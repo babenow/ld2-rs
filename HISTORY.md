@@ -7,6 +7,28 @@
 
 ## 2026-11-28
 
+- **Подпись релизов и «издатель»** (заказчик): добавлены
+  `scripts/sign-windows.ps1` (Authenticode: PFX или отпечаток из
+  хранилища/HSM, SHA-256 + timestamp, `signtool verify`,
+  вывод Subject) и `scripts/sign-macos.sh` (Developer ID + hardened
+  runtime, импорт `.p12` во временную связку, `notarytool` по API-ключу
+  или Apple ID, `stapler`). Release-workflow вызывает их при заданных
+  секретах; без них — прежний dev-only режим (без подписи / ad-hoc).
+  Документация: [`docs/signing.md`](./docs/signing.md) (варианты
+  сертификатов, ограничение HSM с 2023, секреты, проверка
+  `Get-AuthenticodeSignature` / `spctl`). Ключи (`*.pfx`/`*.p12`/`*.p8`)
+  в `.gitignore`.
+
+- **Release-упаковка клиента: Win32-приложение + macOS .app** (заказчик):
+  в release-сборке `ld2-gpui` на Windows — GUI-приложение без консольного
+  окна (`#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]`,
+  в debug консоль остаётся для логов/паник). Для macOS добавлен
+  `MACOS_BUNDLE`: `[package.metadata.bundle]` в `ld2-client/Cargo.toml`
+  (cargo-bundle → `target/release/bundle/osx/ld2.app`) и скрипт
+  `scripts/package-macos.sh` (Info.plist, `icon.icns`, ad-hoc `codesign`) —
+  без сторонних инструментов. Релизный workflow macOS теперь использует
+  скрипт (одна точка правды вместо inline Info.plist).
+
 - **M39: базовый шанс камней ещё вдвое ниже — 0.625–1.5 %** (заказчик):
   медь 0.625, олово 0.75, железо 0.875, бронза 0.9375, серебро 1,
   золото/платина 1.25, адамантит 1.375, мифрил 1.5 %. Контент

@@ -27,6 +27,25 @@ unicode-segmentation = "1"
 # версия — та же, что в графе gpui (0.25): типы совпадают.
 image = { version = "0.25", default-features = false, features = ["png"] }
 
+# MACOS_BUNDLE: release-артефакт для macOS — .app, а не голый бинарь
+# (Dock-иконка, CFBundleIdentifier, Launch Services). Читает cargo-bundle:
+#   cargo bundle --release --bin ld2-gpui [--binary-path target/release/ld2-gpui]
+# → target/release/bundle/osx/ld2.app. Без установленного cargo-bundle —
+# scripts/package-macos.sh (тот же layout, нужен CI и локальным сборкам).
+[package.metadata.bundle]
+name = "ld2"
+identifier = "ru.ld2.client"
+icon = ["assets/icons/icon.icns"]
+category = "public.app-category.role-playing-games"
+short_description = "Likedimion — онлайн-клиент (gpui)"
+long_description = """
+Десктоп-клиент онлайн-игры Likedimion: мир, бой, экономика,
+профессии, чат, группы и торговля. Сервер — отдельный процесс ld2-server.
+"""
+
+[package.metadata.bundle.osx]
+minimum_system_version = "12.0"
+
 [build-dependencies]
 # Windows: встраивание icon.ico в exe (проводник/таскбар/ярлыки).
 # build.rs гейтит по CARGO_CFG_TARGET_OS — на других hosts это no-op.

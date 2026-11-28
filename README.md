@@ -31,6 +31,7 @@
 | [`docs/professions.md`](./docs/professions.md) | Справочник профессий: уровни/ранги, цены, источники опыта, снятие шкур, контент и wire-команды |
 | [`docs/deployment.md`](./docs/deployment.md) | Эксплуатация сервера: установка, reverse-proxy с `wss`, миграции, бэкап/восстановление, конфиг-reference `server.toml` |
 | [`docs/user-manual.md`](./docs/user-manual.md) | Руководство игрока: установка, интерфейс, окна, чат, настройки, диагностика |
+| [`docs/signing.md`](./docs/signing.md) | Подпись релизов и «издатель»: Authenticode/сертификаты Windows, Developer ID + нотаризация macOS, CI-секреты |
 | [`docs/icons.md`](./docs/icons.md) | Иконки: источники (FA/Ely/свои SVG/глифы), каталог каждой иконки и её назначение |
 | [`crates/ld2-editor/README.md`](./crates/ld2-editor/README.md) | Редактор контента: назначение, установка, поток работы контент-мейкера |
 | [`CONTRIBUTING.md`](./CONTRIBUTING.md) | Правила работы: git, Git Flow, Conventional Commits, SemVer lockstep, теги `vX.Y.Z` / `m<n>-done`, PR и ревью, бюджет рефакторинга |
@@ -73,6 +74,14 @@ ld2-rs/
 ```bash
 # клиент (gpui; бинарь ld2-gpui)
 cargo run -p ld2-client
+
+# release: под Windows — GUI-приложение (подсистема windows, без консоли)
+cargo build --release -p ld2-client
+
+# macOS: release-артефакт — .app-bundle (Dock-иконка, CFBundleIdentifier)
+bash scripts/package-macos.sh            # → target/release/bundle/osx/ld2.app
+# либо при установленном cargo-bundle (метаданные в ld2-client/Cargo.toml):
+cargo bundle --release -p ld2-client     # → target/release/bundle/osx/ld2.app
 
 # редактор контента (gpui; бинарь ld2-editor)
 cargo run -p ld2-editor
