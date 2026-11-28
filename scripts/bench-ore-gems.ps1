@@ -1,4 +1,5 @@
-﻿# Бенчмарк рудных жил: сколько камней падает и как часто (M39).
+﻿# Бенчмарк рудных жил: сколько камней падает, как часто и сколько руды
+# нужно на уровень профессии (M39).
 # Реализация для Windows; запускать через scripts\bench-ore-gems.bat.
 # Отчёт — docs/benchmarks/ore-gems.md (файл в .gitignore).
 
@@ -16,28 +17,46 @@ $LocationsPath = Join-Path $Root 'content/locations.json'
 $ItemsPath = Join-Path $Root 'content/items.json'
 $Culture = [System.Globalization.CultureInfo]::InvariantCulture
 
-function Read-Cfg([string]$Key) {
+function Read-Cfg([string]$Section, [string]$Key) {
     $inside = $false
+    $sectionPattern = '^\[' + [regex]::Escape($Section) + '\]'
     foreach ($line in Get-Content -LiteralPath $ConfigPath -Encoding UTF8) {
-        if ($line -match '^\[gameplay\.professions\]') {
+        if ($line -match $sectionPattern) {
             $inside = $true
             continue
         }
         if ($line -match '^\[') {
             $inside = $false
         }
-        if ($inside -and $line -match "^\s*$Key\s*=\s*([0-9.]+)") {
-            return [double]::Parse($matches[1], $Culture)
+        if ($inside -and $line -match "^\s*$Key\s*=\s*(.+)$") {
+            return (($matches[1] -replace '#.*$', '') -replace '\s', '')
         }
     }
     throw "не найдена настройка $Key в $ConfigPath"
 }
 
-$Base = Read-Cfg 'mining_chance_base'
-$PerLevel = Read-Cfg 'mining_chance_per_level'
-$MinChance = Read-Cfg 'mining_chance_min'
-$MasterMult = Read-Cfg 'mining_master_gem_mult'
-$LampAdd = Read-Cfg 'mining_lamp_gem_bonus'
+function Read-CfgNum([string]$Section, [string]$Key) {
+    return [double]::Parse((Read-Cfg $Section $Key), $Culture)
+}
+
+$Base = Read-CfgNum 'gameplay.professions' 'mining_chance_base'
+$PerLevel = Read-CfgNum 'gameplay.professions' 'mining_chance_per_level'
+$MinChance = Read-CfgNum 'gameplay.professions' 'mining_chance_min'
+$MasterMult = Read-CfgNum 'gameplay.professions' 'mining_master_gem_mult'
+$LampAdd = Read-CfgNum 'gameplay.professions' 'mining_lamp_gem_bonus'
+# Порог уровня профессии: round(level_xp_base × level_xp_growth^L × rank_mult).
+$XpBase = Read-CfgNum 'gameplay.professions' 'level_xp_base'
+$XpGrowth = Read-CfgNum 'gameplay.professions' 'level_xp_growth'
+$RankSpan = Read-CfgNum 'gameplay.professions' 'rank_span'
+# Множитель премиума — только для пометки в отчёте (таблица без премиума).
+$PremiumMult = Read-CfgNum 'gameplay.premium' 'profession_mult'
+$RankMult = @()
+foreach ($part in ((Read-Cfg 'gameplay.professions' 'rank_xp_mult').Trim('[', ']') -split ',')) {
+    $RankMult += [double]::Parse($part, $Culture)
+}
+if ($RankMult.Count -lt 1) {
+    throw "пустой rank_xp_mult в $ConfigPath"
+}
 
 function Format-Num([double]$Value, [int]$Digits = 2) {
     $format = "{0:F$Digits}"
@@ -82,6 +101,23 @@ function Get-Metrics([double]$Chance, [double]$Mult, [double]$Add, [int]$Stock, 
         Cycle = $cycle
         GemsPerHour = $gph
     }
+}
+
+# Порог перехода L → L+1: round(base × growth^L × rank_mult[⌊L/rank_span⌋])
+# (systems/xp.rs, M39). Floor(x + 0.5) — как round() в Rust для положительных.
+function Get-LevelNeed([int]$Level) {
+    $idx = [math]::Floor($Level / [double]$RankSpan)
+    if ($idx -lt 0) { $idx = 0 }
+    if ($idx -ge $RankMult.Count) { $idx = $RankMult.Count - 1 }
+    $raw = $XpBase * [math]::Pow($XpGrowth, $Level) * $RankMult[$idx]
+    return [int][math]::Floor($raw + 0.5)
+}
+
+# Человекочитаемая длительность: секунды / минуты / часы.
+function Format-Dur([double]$Sec) {
+    if ($Sec -lt 90) { return [string]::Format($Culture, '{0:F0} с', $Sec) }
+    if ($Sec -lt 5400) { return [string]::Format($Culture, '{0:F0} мин', ($Sec / 60.0)) }
+    return [string]::Format($Culture, '{0:F1} ч', ($Sec / 3600.0))
 }
 
 $Items = Get-Content -LiteralPath $ItemsPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -131,7 +167,7 @@ function Add-Line([string]$Text = '') {
     $Lines.Add($Text)
 }
 
-Add-Line '# Бенчмарк рудных жил — камни (M39)'
+Add-Line '# Бенчмарк рудных жил — камни и опыт (M39)'
 Add-Line ''
 Add-Line 'Сгенерировано `scripts/bench-ore-gems.sh` / `bench-ore-gems.bat` по `content/locations.json` и `server.example.toml`.'
 Add-Line ''
@@ -143,7 +179,9 @@ Add-Line '- одна попытка = одна единица запаса; ка
 Add-Line '- шанс жилы = `gems.chance × gems.chance_mult`; по умолчанию `chance_mult = 1.0`;'
 Add-Line '- «Камней/час» — одна жила: полный запас × 2 с + средний респавн; без переходов между жилами;'
 Add-Line '- для руды взята самая ёмкая жила (у олова в лесу есть жила с запасом 2);'
-Add-Line ("- инструменты: кирка ×{0}, лампа +{1} п.п. (`mining_master_gem_mult` / `mining_lamp_gem_bonus`)." -f (Format-Num $MasterMult 0), (Format-Num ($LampAdd * 100) 0))
+Add-Line ('- инструменты: кирка ×{0}, лампа +{1} п.п. (`mining_master_gem_mult` / `mining_lamp_gem_bonus`).' -f (Format-Num $MasterMult 0), (Format-Num ($LampAdd * 100) 0))
+Add-Line ('- опыт: за успешную добычу на уровне жилы — 10 XP (`action_xp_gain`, шанс = базовый); таблица без премиума (премиум ×{0} сокращает число добыч в {0} раза).' -f (Format-Num $PremiumMult 1))
+Add-Line '- порог уровня: `round(level_xp_base × level_xp_growth^L × rank_xp_mult[⌊L / rank_span⌋])` (формула — `crates/ld2-server/src/systems/xp.rs`).'
 Add-Line ''
 Add-Line '## 1. Без инструментов'
 Add-Line ''
@@ -234,13 +272,56 @@ foreach ($ore in $Order) {
         $Names[$ore], $v.Stock, ($plainParts -join ' / '), ($bothParts -join ' / '))
 }
 Add-Line ''
-Add-Line '## 4. Ограничения'
+Add-Line '## 4. Сколько руды на уровень'
+Add-Line ''
+Add-Line '### Как читать таблицу 4'
+Add-Line ''
+Add-Line 'Ответ на вопрос «сколько руды собрать, чтобы прокачать уровень» — для перехода L → L+1, когда уровень профессии равен требуемому уровню жилы. Шанс добычи при этом 95 % → `action_xp_gain` даёт **10 XP за успешную добычу**, поэтому число добыч — `ceil(порог / 10)`.'
+Add-Line ''
+Add-Line '- **XP на уровень** — `round(level_xp_base × level_xp_growth^L × rank_xp_mult[⌊L/50⌋])`: порог перехода L → L+1.'
+Add-Line '- **Руды, шт.** — сколько успешных добыч (единиц руды) нужно: `ceil(XP на уровень / 10)`.'
+Add-Line '- **Попыток** — среднее число попыток с учётом 5 % провала: `добыч / 0.95`; провал тратит запас жилы, но не даёт опыта.'
+Add-Line '- **Жил** — сколько раз опустошить самую ёмкую жилу: `попыток / запас жилы`.'
+Add-Line '- **Добыча, мин** — чистое время добычи без респавнов: `попыток × 2 с`.'
+Add-Line '- **Одна жила** — то же плюс ожидание респавнов на одной жиле: `(попыток × 2 с + жил × средний респавн)`; единица подбирается автоматически (с/мин/ч).'
+Add-Line ''
+Add-Line '| Руда | Ур. | XP на уровень | Руды, шт. | Попыток | Жил | Добыча, мин | Одна жила |'
+Add-Line '|---|---:|---:|---:|---:|---:|---:|---:|'
+foreach ($ore in $Order) {
+    if (-not $Veins.ContainsKey($ore)) { continue }
+    $v = $Veins[$ore]
+    $need = Get-LevelNeed $v.Required
+    $gathers = [math]::Ceiling($need / 10.0)
+    $attempts = $gathers / $Base
+    $cycles = $attempts / $v.Stock
+    $veinSec = $attempts * 2.0 + $cycles * ($v.Rmin + $v.Rmax) / 2.0
+    Add-Line ("| {0} | {1} | {2} | {3} | {4} | {5} | {6} | {7} |" -f `
+        $Names[$ore], $v.Required, $need, $gathers,
+        (Format-Num $attempts 1), (Format-Num $cycles 1),
+        (Format-Num ($attempts * 2.0 / 60.0) 1), (Format-Dur $veinSec))
+}
+Add-Line ''
+if ($Veins.ContainsKey('ore_copper')) {
+    $v = $Veins['ore_copper']
+    $need = Get-LevelNeed $v.Required
+    $gathers = [math]::Ceiling($need / 10.0)
+    $attempts = $gathers / $Base
+    $cycles = $attempts / $v.Stock
+    $veinSec = $attempts * 2.0 + $cycles * ($v.Rmin + $v.Rmax) / 2.0
+    Add-Line ("Пример для меди: L = {0} → порог {1} XP → {2} успешных добыч ≈ {3} попытки ≈ {4} жилы; чистая добыча {5} мин, по одной жиле — {6}." -f `
+        $v.Required, $need, $gathers, (Format-Num $attempts 1), (Format-Num $cycles 1),
+        (Format-Num ($attempts * 2.0 / 60.0) 1), (Format-Dur $veinSec))
+}
+Add-Line ''
+Add-Line '## 5. Ограничения'
 Add-Line ''
 Add-Line '- Уровень профессии равен требуемому: шанс добычи 95 %, время 2 с. При более низком уровне шанс падает, время растёт — камни/час будут ниже.'
 Add-Line '- Учитывается одна жила; переходы между жилами, конкуренция и простои не моделируются.'
 Add-Line '- Средний респавн — `(min_s + max_s) / 2`; фактическое время случайно.'
 Add-Line '- Двойная руда от лампы на камни не влияет; распределение типов камней (`mixed_share`) здесь не считается.'
 Add-Line '- Точные значения — биномиальное распределение; камень выпадает только при успешной добыче.'
+Add-Line '- Таблица 4 — один переход L → L+1 «с нуля»: излишек опыта переносится на следующий уровень, каждый следующий уровень дороже на 2 % (`level_xp_growth`), потолок — `max_level`.'
+Add-Line '- С +25 уровней над жилой опыт не начисляется (серая цель); ниже жилы шанс добычи падает, а XP за действие растёт (до 40) — такие переходы здесь не считаются.'
 
 $Text = ($Lines -join [Environment]::NewLine) + [Environment]::NewLine
 if ($Stdout) {
