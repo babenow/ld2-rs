@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Бенчмарк рудных жил: сколько камней падает и как часто (M39).
+# Бенчмарк рудных жил: сколько камней падает, как часто и сколько руды
+# нужно на уровень профессии (M39).
 #
 # Считает по реальному контенту (content/locations.json) и дефолтному
-# конфигу (crates/ld2-server/server.example.toml). Отчёт — Markdown,
-# по умолчанию пишется в docs/benchmarks/ore-gems.md (файл в .gitignore).
+# конфигу (crates/ld2-server/server.example.toml); формулы опыта —
+# crates/ld2-server/src/systems/xp.rs. Отчёт — Markdown, по умолчанию
+# пишется в docs/benchmarks/ore-gems.md (файл в .gitignore).
 #
 # Требования: bash, jq, awk. Запуск:
 #   scripts/bench-ore-gems.sh
@@ -38,9 +40,9 @@ command -v jq >/dev/null 2>&1 || {
 }
 
 read_cfg() {
-    local key="$1"
-    awk -v key="$key" '
-        /^\[gameplay\.professions\]/ { inside = 1; next }
+    local section="$1" key="$2"
+    awk -v section="$section" -v key="$key" '
+        index($0, "[" section "]") == 1 { inside = 1; next }
         /^\[/ { inside = 0 }
         inside && $0 ~ "^[[:space:]]*" key "[[:space:]]*=" {
             line = $0
@@ -54,14 +56,22 @@ read_cfg() {
     ' "$CONFIG"
 }
 
-BASE=$(read_cfg mining_chance_base)
-PER_LEVEL=$(read_cfg mining_chance_per_level)
-MIN=$(read_cfg mining_chance_min)
-MASTER_MULT=$(read_cfg mining_master_gem_mult)
-LAMP_ADD=$(read_cfg mining_lamp_gem_bonus)
+BASE=$(read_cfg gameplay.professions mining_chance_base)
+PER_LEVEL=$(read_cfg gameplay.professions mining_chance_per_level)
+MIN=$(read_cfg gameplay.professions mining_chance_min)
+MASTER_MULT=$(read_cfg gameplay.professions mining_master_gem_mult)
+LAMP_ADD=$(read_cfg gameplay.professions mining_lamp_gem_bonus)
+# Порог уровня профессии: round(level_xp_base × level_xp_growth^L × rank_mult).
+XP_BASE=$(read_cfg gameplay.professions level_xp_base)
+XP_GROWTH=$(read_cfg gameplay.professions level_xp_growth)
+RANK_SPAN=$(read_cfg gameplay.professions rank_span)
+RANK_MULT=$(read_cfg gameplay.professions rank_xp_mult)
+# Множитель премиума — только для пометки в отчёте (таблица без премиума).
+PREMIUM_MULT=$(read_cfg gameplay.premium profession_mult)
 
-for value in "$BASE" "$PER_LEVEL" "$MIN" "$MASTER_MULT" "$LAMP_ADD"; do
-    [[ -n "$value" ]] || { echo "не найдены настройки [gameplay.professions]" >&2; exit 1; }
+for value in "$BASE" "$PER_LEVEL" "$MIN" "$MASTER_MULT" "$LAMP_ADD" \
+    "$XP_BASE" "$XP_GROWTH" "$RANK_SPAN" "$RANK_MULT" "$PREMIUM_MULT"; do
+    [[ -n "$value" ]] || { echo "не найдены настройки [gameplay.professions]/[gameplay.premium]" >&2; exit 1; }
 done
 
 NAMES=$(jq -r '.items[] | select(.id | startswith("ore_")) | [.id, .name] | @tsv' "$ITEMS")
@@ -84,7 +94,10 @@ VEINS=$(jq -r '
 render() {
     awk -F '\t' \
         -v base="$BASE" -v per_level="$PER_LEVEL" -v min_chance="$MIN" \
-        -v master_mult="$MASTER_MULT" -v lamp_add="$LAMP_ADD" '
+        -v master_mult="$MASTER_MULT" -v lamp_add="$LAMP_ADD" \
+        -v xp_base="$XP_BASE" -v xp_growth="$XP_GROWTH" \
+        -v rank_span="$RANK_SPAN" -v rank_mult="$RANK_MULT" \
+        -v premium_mult="$PREMIUM_MULT" '
     function min(a, b) { return a < b ? a : b }
     function max(a, b) { return a > b ? a : b }
     function comb(n, k,    i, r) {
@@ -95,8 +108,10 @@ render() {
     function pmf(n, p, k) {
         return comb(n, k) * (p ^ k) * ((1 - p) ^ (n - k))
     }
-    function pct(p, digits) { return sprintf("%." digits "f%%", p * 100) }
-    function num(x, digits) { return sprintf("%." digits "f", x) }
+    # Округление «вверх от половины» — как `.NET F2/F1` (bash и PowerShell
+    # иначе разошлись бы на точных полу-значениях вроде 0.625 %).
+    function pct(p, digits) { return sprintf("%." digits "f%%", p * 100 + 1e-9) }
+    function num(x, digits) { return sprintf("%." digits "f", x + 1e-9) }
     function action_chance(required,    diff) {
         diff = max(0, required - required) # уровень = требуемому
         return min(max(base - diff * per_level, min_chance), base)
@@ -110,9 +125,30 @@ render() {
         cycle = stock * 2 + (rmin + rmax) / 2
         return sprintf("%s\t%s\t%s\t%s\t%s\t%s", pg, pa, expected, p0, cycle, expected * 3600 / cycle)
     }
+    # Множитель ранга для уровня L: rank_xp_mult[⌊L / rank_span⌋] (M39).
+    function rank_mult_at(l,    idx) {
+        idx = int(l / rank_span)
+        if (idx < 0) idx = 0
+        if (idx >= rm_n) idx = rm_n - 1
+        return rm[idx + 1]
+    }
+    # Порог перехода L → L+1: round(base × growth^L × rank_mult) (systems/xp.rs).
+    function level_need(l) {
+        return int(xp_base * (xp_growth ^ l) * rank_mult_at(l) + 0.5)
+    }
+    # Человекочитаемая длительность: секунды / минуты / часы.
+    function dur(sec) {
+        if (sec < 90) return sprintf("%.0f с", sec)
+        if (sec < 5400) return sprintf("%.0f мин", sec / 60)
+        return sprintf("%.1f ч", sec / 3600)
+    }
     BEGIN {
         split("ore_copper ore_tin ore_iron ore_bronze ore_silver ore_gold ore_platinum ore_adamantite ore_mithril", order, " ")
-        print "# Бенчмарк рудных жил — камни (M39)"
+        # Множители рангов: rank_xp_mult = [1.0, 1.2, …] → массив rm[] (1-based).
+        gsub(/[][]/, "", rank_mult)
+        rm_n = split(rank_mult, rm, ",")
+        if (rm_n < 1) { rm_n = 1; rm[1] = 1 }
+        print "# Бенчмарк рудных жил — камни и опыт (M39)"
         print ""
         print "Сгенерировано `scripts/bench-ore-gems.sh` / `bench-ore-gems.bat` по `content/locations.json` и `server.example.toml`."
         print ""
@@ -125,6 +161,8 @@ render() {
         print "- «Камней/час» — одна жила: полный запас × 2 с + средний респавн; без переходов между жилами;"
         print "- для руды взята самая ёмкая жила (у олова в лесу есть жила с запасом 2);"
         printf("- инструменты: кирка ×%g, лампа +%g п.п. (`mining_master_gem_mult` / `mining_lamp_gem_bonus`).\n", master_mult, lamp_add * 100)
+        printf("- опыт: за успешную добычу на уровне жилы — 10 XP (`action_xp_gain`, шанс = базовый); таблица без премиума (премиум ×%g сокращает число добыч в %g раза).\n", premium_mult, premium_mult)
+        print "- порог уровня: `round(level_xp_base × level_xp_growth^L × rank_xp_mult[⌊L / rank_span⌋])` (формула — `crates/ld2-server/src/systems/xp.rs`)."
         print ""
         print "## 1. Без инструментов"
         print ""
@@ -231,13 +269,55 @@ render() {
             printf("| %s | %d | %s | %s |\n", name[ore], n, plain, both)
         }
         print ""
-        print "## 4. Ограничения"
+        print "## 4. Сколько руды на уровень"
+        print ""
+        print "### Как читать таблицу 4"
+        print ""
+        print "Ответ на вопрос «сколько руды собрать, чтобы прокачать уровень» — для перехода L → L+1, когда уровень профессии равен требуемому уровню жилы. Шанс добычи при этом 95 % → `action_xp_gain` даёт **10 XP за успешную добычу**, поэтому число добыч — `ceil(порог / 10)`."
+        print ""
+        print "- **XP на уровень** — `round(level_xp_base × level_xp_growth^L × rank_xp_mult[⌊L/50⌋])`: порог перехода L → L+1."
+        print "- **Руды, шт.** — сколько успешных добыч (единиц руды) нужно: `ceil(XP на уровень / 10)`."
+        print "- **Попыток** — среднее число попыток с учётом 5 % провала: `добыч / 0.95`; провал тратит запас жилы, но не даёт опыта."
+        print "- **Жил** — сколько раз опустошить самую ёмкую жилу: `попыток / запас жилы`."
+        print "- **Добыча, мин** — чистое время добычи без респавнов: `попыток × 2 с`."
+        print "- **Одна жила** — то же плюс ожидание респавнов на одной жиле: `(попыток × 2 с + жил × средний респавн)`; единица подбирается автоматически (с/мин/ч)."
+        print ""
+        print "| Руда | Ур. | XP на уровень | Руды, шт. | Попыток | Жил | Добыча, мин | Одна жила |"
+        print "|---|---:|---:|---:|---:|---:|---:|---:|"
+        for (i = 1; i <= 9; i++) {
+            ore = order[i]
+            if (!(ore in best_stock)) continue
+            l = best_required[ore]
+            need = level_need(l)
+            gathers = int((need + 9) / 10)   # ceil(need / 10 XP за добычу)
+            attempts = gathers / base        # 5 % провала не дают опыта
+            cycles = attempts / best_stock[ore]
+            printf("| %s | %d | %d | %d | %.1f | %.1f | %.1f | %s |\n",
+                name[ore], l, need, gathers, attempts, cycles,
+                attempts * 2 / 60,
+                dur(attempts * 2 + cycles * (best_rmin[ore] + best_rmax[ore]) / 2))
+        }
+        print ""
+        if ("ore_copper" in best_stock) {
+            lc = best_required["ore_copper"]
+            need = level_need(lc)
+            gathers = int((need + 9) / 10)
+            attempts = gathers / base
+            cycles = attempts / best_stock["ore_copper"]
+            printf("Пример для меди: L = %d → порог %d XP → %d успешных добыч ≈ %.1f попытки ≈ %.1f жилы; чистая добыча %.1f мин, по одной жиле — %s.\n",
+                lc, need, gathers, attempts, cycles, attempts * 2 / 60,
+                dur(attempts * 2 + cycles * (best_rmin["ore_copper"] + best_rmax["ore_copper"]) / 2))
+        }
+        print ""
+        print "## 5. Ограничения"
         print ""
         print "- Уровень профессии равен требуемому: шанс добычи 95 %, время 2 с. При более низком уровне шанс падает, время растёт — камни/час будут ниже."
         print "- Учитывается одна жила; переходы между жилами, конкуренция и простои не моделируются."
         print "- Средний респавн — `(min_s + max_s) / 2`; фактическое время случайно."
         print "- Двойная руда от лампы на камни не влияет; распределение типов камней (`mixed_share`) здесь не считается."
         print "- Точные значения — биномиальное распределение; камень выпадает только при успешной добыче."
+        print "- Таблица 4 — один переход L → L+1 «с нуля»: излишек опыта переносится на следующий уровень, каждый следующий уровень дороже на 2 % (`level_xp_growth`), потолок — `max_level`."
+        print "- С +25 уровней над жилой опыт не начисляется (серая цель); ниже жилы шанс добычи падает, а XP за действие растёт (до 40) — такие переходы здесь не считаются."
     }
     ' <(printf '%s\n' "$NAMES") <(printf '%s\n' "$VEINS")
 }
