@@ -4,6 +4,12 @@
 //! Логика игры — в `ld2-core` (D12): здесь только gpui-рендер, опрос
 //! ingress-канала транспорта и исполнение эффектов (см. [`crate::root`]).
 
+// Release — GUI-приложение Win32 (подсистема windows): без консольного
+// окна рядом с игрой. В debug консоль остаётся — stdout/panic-трейсы видны.
+// Аналог для macOS — .app-bundle (MACOS_BUNDLE: `scripts/package-macos.sh`
+// или `cargo bundle --release`).
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 mod fa;
 mod gem_glyph;
 mod map;

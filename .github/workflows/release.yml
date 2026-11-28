@@ -87,10 +87,20 @@ jobs:
           sha256sum "${DIR}.tar.gz" "ld2-${VER}_amd64.deb" > SHA256SUMS-linux.txt
           echo "ASSETS=${DIR}.tar.gz,ld2-${VER}_amd64.deb,SHA256SUMS-linux.txt" >> "$GITHUB_ENV"
 
-      # ── macOS: universal .app → .dmg (lipo; код-подпись ad-hoc = dev-only) ──
+      # ── macOS: universal .app → .dmg (lipo; Developer ID + notarize) ──
       - name: package (macos)
         if: matrix.name == 'macos'
         shell: bash
+        env:
+          MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+          MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+          MACOS_NOTARY_KEY_BASE64: ${{ secrets.MACOS_NOTARY_KEY_BASE64 }}
+          MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+          MACOS_NOTARY_ISSUER: ${{ secrets.MACOS_NOTARY_ISSUER }}
+          MACOS_APPLE_ID: ${{ secrets.MACOS_APPLE_ID }}
+          MACOS_APPLE_TEAM_ID: ${{ secrets.MACOS_APPLE_TEAM_ID }}
+          MACOS_APPLE_APP_PASSWORD: ${{ secrets.MACOS_APPLE_APP_PASSWORD }}
         run: |
           set -euo pipefail
           VER="${GITHUB_REF_NAME#v}"
@@ -101,42 +111,43 @@ jobs:
           fi
           GPUI_BIN="universal-ld2-gpui"
           if [ ! -f "$GPUI_BIN" ]; then GPUI_BIN="target/release/ld2-gpui"; fi
-          APP="ld2.app"
-          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-          cp "$GPUI_BIN" "$APP/Contents/MacOS/ld2-gpui"
-          # Иконка .app в Dock/Finder (CFBundleIconFile → Resources/icon.icns).
-          cp crates/ld2-client/assets/icons/icon.icns "$APP/Contents/Resources/icon.icns"
-          cat > "$APP/Contents/Info.plist" <<EOF
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>CFBundleName</key><string>ld2</string>
-            <key>CFBundleDisplayName</key><string>Likedimion</string>
-            <key>CFBundleIdentifier</key><string>ru.ld2.client</string>
-            <key>CFBundleVersion</key><string>${VER}</string>
-            <key>CFBundleShortVersionString</key><string>${VER}</string>
-            <key>CFBundleExecutable</key><string>ld2-gpui</string>
-            <key>CFBundleIconFile</key><string>icon</string>
-            <key>CFBundlePackageType</key><string>APPL</string>
-          </dict>
-          </plist>
-          EOF
-          # ad-hoc подпись (codesign/notarize — секреты CI, P1 §12).
-          codesign --force --sign - "$APP" || true
+          # .app: единая точка правды — scripts/package-macos.sh (Info.plist,
+          # icon.icns, ad-hoc codesign); APP/BIN/VER передаются снаружи.
+          APP="ld2.app" BIN="$GPUI_BIN" VER="$VER" bash scripts/package-macos.sh
+          # Developer ID + нотаризация: «издатель» в Gatekeeper — сертификат
+          # из секретов (docs/signing.md). Без секрета — ad-hoc (dev-only).
+          if [ -n "${MACOS_SIGN_IDENTITY:-}" ]; then
+            bash scripts/sign-macos.sh "$APP"
+          else
+            echo "MACOS_SIGN_IDENTITY не задан — ad-hoc подпись (dev-only)"
+          fi
           hdiutil create -volname "ld2 ${VER}" -srcfolder "$APP" -ov -format UDZO "ld2-${VER}-macos.dmg"
           tar -czf "ld2-${VER}-macos-universal.tar.gz" "$APP"
           shasum -a 256 "ld2-${VER}-macos.dmg" "ld2-${VER}-macos-universal.tar.gz" > SHA256SUMS-macos.txt
           echo "ASSETS=ld2-${VER}-macos.dmg,ld2-${VER}-macos-universal.tar.gz,SHA256SUMS-macos.txt" >> "$GITHUB_ENV"
 
-      # ── Windows: portable .zip (exe) ──
+      # ── Windows: portable .zip (exe); Authenticode — если задан секрет ──
       - name: package (windows)
         if: matrix.name == 'windows'
         shell: pwsh
+        env:
+          WINDOWS_PFX_BASE64: ${{ secrets.WINDOWS_PFX_BASE64 }}
+          WINDOWS_PFX_PASSWORD: ${{ secrets.WINDOWS_PFX_PASSWORD }}
         run: |
           $ver = $env:GITHUB_REF_NAME.TrimStart("v")
           $dir = "ld2-$ver-windows-x86_64"
           New-Item -ItemType Directory -Path $dir | Out-Null
+          # Authenticode: «издатель» в свойствах exe/UAC/SmartScreen —
+          # Subject сертификата (docs/signing.md). Без секрета — dev-only.
+          if ($env:WINDOWS_PFX_BASE64) {
+            $pfx = Join-Path $env:RUNNER_TEMP "ld2-codesign.pfx"
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_PFX_BASE64))
+            ./scripts/sign-windows.ps1 -Path target/release/ld2-gpui.exe `
+              -Pfx $pfx -Password $env:WINDOWS_PFX_PASSWORD
+            Remove-Item $pfx -Force
+          } else {
+            Write-Host "WINDOWS_PFX_BASE64 не задан — exe без подписи (dev-only)"
+          }
           Copy-Item target/release/ld2-gpui.exe $dir/
           # .ico рядом с exe — для ярлыков (иконка exe уже встроена
           # через build.rs/winresource).
