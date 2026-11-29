@@ -8,7 +8,7 @@
 crates/ld2-client/src/root/admin.rs 726 167
 crates/ld2-client/src/root/backpack.rs 1119 150
 crates/ld2-client/src/root/craft.rs 970 162
-crates/ld2-client/src/root/game/dialog.rs 912 225
+crates/ld2-client/src/root/game/dialog.rs 924 233
 crates/ld2-client/src/root/game/entities.rs 726 211
 crates/ld2-client/src/root/game.rs 755 150
 crates/ld2-client/src/root/settings.rs 757 183
@@ -16,7 +16,7 @@ crates/ld2-client/src/root/sheet/character.rs 788 150
 crates/ld2-client/src/root/sheet/equip.rs 664 183
 crates/ld2-client/src/root/sheet/widgets.rs 628 150
 crates/ld2-client/src/root/social.rs 629 153
-crates/ld2-client/src/root.rs 958 187
+crates/ld2-client/src/root.rs 987 187
 crates/ld2-client/src/text_input.rs 699 150
 crates/ld2-core/src/l10n/en.rs 608 604
 crates/ld2-core/src/l10n/mod.rs 826 150

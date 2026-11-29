@@ -121,7 +121,11 @@ impl Root {
             .flex()
             .flex_col()
             .size_full()
-            .child(div().flex_grow_1().min_h_0().child(body))
+            .child(
+                // Окно обучения/истории внутри — flex-контейнер с
+                // ограниченной высотой, иначе ScrollArea не прокручивается.
+                div().flex().flex_col().flex_grow_1().min_h_0().child(body),
+            )
             .when_some(self.npc_order_bar(pal), |d, bar| d.child(bar));
 
         // M18/F41: контекстные кнопки диалога — иконки слева в шапке
@@ -368,7 +372,7 @@ impl Root {
         dialog: &NpcDialogView,
     ) -> Div {
         let lang = self.lang;
-        let mut col = div().flex().flex_col().gap_1().size_full();
+        let mut col = div().flex().flex_col().gap_1();
         col = col.child(
             div()
                 .text_size(px(crate::ui_tokens::FONT_SM))
@@ -560,31 +564,39 @@ impl Root {
                 col = col.child(row);
             }
         }
-        // «К диалогу» — внизу слева (паритет панели магазина F41).
-        col = col.child(div().flex_grow_1().min_h_0());
-        col = col.child(
-            div()
-                .flex()
-                .flex_row()
-                .justify_start()
-                .pt_1()
-                .child(act_btn_hover(
-                    cx,
-                    t(lang, Key::ShopBack),
-                    pal.panel,
-                    pal.selection,
-                    pal.text,
-                    |this, cx| {
-                        if let Some(view) = this.store.npc_dialog.as_mut() {
-                            view.training_open = false;
-                        }
-                        let _ = cx;
-                    },
-                )),
-        );
-        // M22: прокрутка контента панели обучения (навыки +
-        // профессии) — кнопка «К диалогу» остаётся под скроллом.
-        scrollable_tab("ld2-training-scroll", &self.training_scroll, col)
+        // M43e: скролл только у списка, кнопка «К диалогу» — фиксированно
+        // под ним; у области постоянный скроллбар.
+        div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .size_full()
+            .child(scrollable_tab_bar(
+                "ld2-training-scroll",
+                "ld2-training-scrollbar",
+                &self.training_scroll,
+                col,
+            ))
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .justify_start()
+                    .pt_1()
+                    .child(act_btn_hover(
+                        cx,
+                        t(lang, Key::ShopBack),
+                        pal.panel,
+                        pal.selection,
+                        pal.text,
+                        |this, cx| {
+                            if let Some(view) = this.store.npc_dialog.as_mut() {
+                                view.training_open = false;
+                            }
+                            let _ = cx;
+                        },
+                    )),
+            )
     }
 
     // ── модалки (паритет egui-окон) ───────────────────────────────────────

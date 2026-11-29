@@ -81,7 +81,7 @@ use ely::forms::{
     hex, parse_hex, Checkbox, Choice, ColorPicker, HotkeyInput, Input, InputEvent, NumberInput,
     PasswordInput, Slider, Switch, TextInput,
 };
-use ely::layout::ScrollArea;
+use ely::layout::{ScrollArea, Scrollbar};
 use ely::navigation::Tabs;
 use ely::overlays::Dialog;
 use ely::primitives::{IconName, Tooltip};
@@ -813,6 +813,35 @@ fn scrollable_tab(id: &'static str, handle: &ScrollHandle, body: Div) -> Div {
             .min_h_0()
             .child(body),
     )
+}
+
+/// M43e: прокручиваемая область с **постоянно видимым** скроллбаром
+/// (Ely `ScrollArea` показывает свой только во время прокрутки/наведения).
+/// Используется окном обучения, где длинный список навыков/рецептов.
+fn scrollable_tab_bar(
+    id: &'static str,
+    bar_id: &'static str,
+    handle: &ScrollHandle,
+    body: Div,
+) -> Div {
+    div()
+        .relative()
+        .flex()
+        .flex_col()
+        .flex_grow_1()
+        .min_h_0()
+        .child(
+            div()
+                .id(id)
+                .flex_grow_1()
+                .min_h_0()
+                .overflow_y_scroll()
+                .overflow_x_hidden()
+                .track_scroll(handle)
+                .on_scroll(|_, _, cx| cx.stop_propagation())
+                .child(body),
+        )
+        .child(Scrollbar::new(bar_id, handle, gpui::Axis::Vertical))
 }
 
 /// Кнопка: статичные цвета + hover, действие — [`Click`].
