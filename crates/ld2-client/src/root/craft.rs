@@ -530,7 +530,19 @@ impl Root {
             ))
             .child(self.craft_recipe_list(cx, pal, lang, &recipes));
         let right = match self.selected_recipe() {
-            Some(recipe) => self.craft_details(cx, pal, lang, &recipe),
+            Some(recipe) => {
+                let details = self.craft_details(cx, pal, lang, &recipe);
+                // M43e: кнопки «Создать все» / «Создать» — внизу правой
+                // колонки, под выбранным рецептом, а не окна целиком.
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_grow_1()
+                    .min_w_0()
+                    .min_h_0()
+                    .child(details)
+                    .child(self.craft_bottom(cx, pal, lang))
+            }
             None => div()
                 .flex()
                 .flex_col()
@@ -540,25 +552,14 @@ impl Root {
                 .child(t(lang, Key::CraftSelectHint)),
         };
 
-        // M43e: кнопки «Создать все» / «Создать» — в самом низу окна,
-        // на всю ширину; поле количества по центру между ними.
         div()
             .flex()
-            .flex_col()
+            .flex_row()
             .gap_2()
             .h_full()
             .min_h_0()
-            .child(
-                div()
-                    .flex()
-                    .flex_row()
-                    .flex_grow_1()
-                    .gap_2()
-                    .min_h_0()
-                    .child(left)
-                    .child(right),
-            )
-            .child(self.craft_bottom(cx, pal, lang))
+            .child(left)
+            .child(right)
     }
 
     /// Левая колонка: группы по рангу + список рецептов.
