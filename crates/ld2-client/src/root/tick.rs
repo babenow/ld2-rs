@@ -94,6 +94,8 @@ impl Root {
             || self.store.npc_dialog.as_ref().is_some_and(|dialog| {
                 dialog.orders.iter().any(|order| order.until_ms > now_ms)
             })
+            // M43c: полоса очереди крафта в окне/HUD.
+            || self.store.craft_progress.is_some()
             // M36: обратный отсчёт AFK-предупреждения.
             || self.store.afk_until_ms.is_some();
 

@@ -870,6 +870,8 @@ pub(super) async fn apply_mob_hit(state: &SharedState, hit: &MobHit) -> Vec<(Str
                 return Vec::new();
             }
         };
+    // M43: урон очищает очередь крафта и возвращает входы.
+    let queue_evt = crate::tick::cancel_queue(state, &hit.char_id, "damage").await;
     if hp_cur == 0 {
         // Смерть: позиция после респауна — источник истины для мира.
         let mut events = crate::death::kill_character(state, &hit.char_id).await;
@@ -881,6 +883,9 @@ pub(super) async fn apply_mob_hit(state: &SharedState, hit: &MobHit) -> Vec<(Str
         }
         // M24: прерванная уроном разделка — итог клиенту и при смерти.
         if let Some(text) = harvest_evt {
+            events.push((hit.char_id.clone(), text));
+        }
+        if let Some(text) = queue_evt {
             events.push((hit.char_id.clone(), text));
         }
         return events;
@@ -910,6 +915,9 @@ pub(super) async fn apply_mob_hit(state: &SharedState, hit: &MobHit) -> Vec<(Str
     let mut out = vec![(hit.char_id.clone(), text)];
     // M24: итог прерванной разделки — следом за патчем характеристик.
     if let Some(text) = harvest_evt {
+        out.push((hit.char_id.clone(), text));
+    }
+    if let Some(text) = queue_evt {
         out.push((hit.char_id.clone(), text));
     }
     out

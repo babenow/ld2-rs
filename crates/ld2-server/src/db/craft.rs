@@ -172,3 +172,47 @@ pub async fn take_job(pool: &PgPool, job_id: i64) -> Result<bool, sqlx::Error> {
         .await?;
     Ok(result.rows_affected() == 1)
 }
+
+/// M43: сохранить входы активного крафта (возврат при рестарте).
+pub async fn set_active_inputs(
+    pool: &PgPool,
+    char_id: &str,
+    inputs: &serde_json::Value,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "INSERT INTO craft_active (character_id, inputs) VALUES ($1, $2) \
+         ON CONFLICT (character_id) DO UPDATE SET inputs = EXCLUDED.inputs",
+    )
+    .bind(char_id)
+    .bind(inputs)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+/// M43: входы активного крафта персонажа.
+pub async fn active_inputs(
+    pool: &PgPool,
+    char_id: &str,
+) -> Result<Option<serde_json::Value>, sqlx::Error> {
+    sqlx::query_scalar("SELECT inputs FROM craft_active WHERE character_id = $1")
+        .bind(char_id)
+        .fetch_optional(pool)
+        .await
+}
+
+/// M43: убрать запись активного крафта.
+pub async fn clear_active(pool: &PgPool, char_id: &str) -> Result<(), sqlx::Error> {
+    sqlx::query("DELETE FROM craft_active WHERE character_id = $1")
+        .bind(char_id)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
+/// M43: все активные крафты (возврат при старте сервера).
+pub async fn all_active(pool: &PgPool) -> Result<Vec<(String, serde_json::Value)>, sqlx::Error> {
+    sqlx::query_as("SELECT character_id, inputs FROM craft_active")
+        .fetch_all(pool)
+        .await
+}

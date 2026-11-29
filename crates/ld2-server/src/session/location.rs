@@ -218,6 +218,8 @@ impl Session {
                 Some(presence::came_line(&name, &gender)),
             );
         }
+        // M43: уход от станции очищает очередь и возвращает входы.
+        let queue_evt = crate::tick::cancel_queue(&self.state, &char_id, "left_station").await;
         let location = match db::locations::get(&self.state.pool, &target).await {
             Ok(Some(row)) => self.location_with_world(row.snapshot()),
             Ok(None) => {
@@ -242,7 +244,12 @@ impl Session {
             Some(state_version),
             serde_json::to_value(LocationChanged { location }).unwrap_or_default(),
         );
-        vec![ack, changed]
+        let mut outs = vec![ack];
+        if let Some(text) = queue_evt {
+            outs.push(Out::Text(text));
+        }
+        outs.push(changed);
+        outs
     }
 
     /// `cmd/state.resync` (§3): всегда полный снапшот (spec-легально: сервер

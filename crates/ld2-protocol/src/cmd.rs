@@ -345,6 +345,17 @@ pub struct CraftStart {
     pub qty: i64,
 }
 
+/// M43: очередь крафта — одно задание на N предметов выбранного рецепта.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct CraftQueue {
+    pub recipe_id: String,
+    pub qty: i64,
+}
+
+/// M43: отменить очередь и вернуть материалы текущего крафта.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct CraftCancel {}
+
 // ─── квесты (ФР-12) ──────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -646,6 +657,8 @@ impl_commands!(
     (CraftReset, "cmd/craft.reset", false),
     (CraftRankUp, "cmd/craft.rank_up", false),
     (CraftStart, "cmd/craft.start", false),
+    (CraftQueue, "cmd/craft.queue", false),
+    (CraftCancel, "cmd/craft.cancel", false),
     (QuestList, "cmd/quest.list", true),
     (QuestAccept, "cmd/quest.accept", false),
     (QuestTurnIn, "cmd/quest.turn_in", false),

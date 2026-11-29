@@ -17,6 +17,7 @@ use tracing::warn;
 use crate::state::SharedState;
 
 use super::combat::{apply_mob_hit, apply_rage_dealt, grant_kill_xp, plan_combat};
+use super::craft_queue::{craft_queue_step, refund_on_start};
 use super::expire::{
     buff_expire_step, corpse_expire_step, crime_expire_step, ground_expire_step, respawn_step,
 };
@@ -34,6 +35,7 @@ pub async fn init(state: &SharedState) -> Result<(), sqlx::Error> {
         sqlx::query_as("SELECT id, entities FROM locations")
             .fetch_all(&state.pool)
             .await?;
+    refund_on_start(state).await;
     {
         let mut world = state.world.lock().expect("мир");
         world.seed_mobs(
@@ -69,6 +71,7 @@ pub async fn run(state: SharedState) {
         // M39: сбор завершается на границе своего бара (мс), а не раз
         // в секунду — проверяем каждый тик.
         gather_step(&state).await;
+        craft_queue_step(&state).await;
         ticks += 1;
         if ticks.is_multiple_of(u64::from(tick_hz)) {
             // Раз в секунду: мана-реген (§2.4), истечение статусов (§10)

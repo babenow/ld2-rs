@@ -96,6 +96,12 @@ pub const EVT_DIALOG_OPEN: &str = <super::evt::DialogOpen as Event>::TYPE;
 pub const EVT_UPGRADE_RESULT: &str = <super::evt::UpgradeResult as Event>::TYPE;
 /// `evt/craft/result`
 pub const EVT_CRAFT_RESULT: &str = <super::evt::CraftResult as Event>::TYPE;
+/// `evt/craft/started`
+pub const EVT_CRAFT_STARTED: &str = <super::evt::CraftStarted as Event>::TYPE;
+/// `evt/craft/crit`
+pub const EVT_CRAFT_CRIT: &str = <super::evt::CraftCrit as Event>::TYPE;
+/// `evt/craft/queue_cleared`
+pub const EVT_CRAFT_QUEUE_CLEARED: &str = <super::evt::CraftQueueCleared as Event>::TYPE;
 /// `evt/craft/profession`
 pub const EVT_CRAFT_PROFESSION: &str = <super::evt::CraftProfession as Event>::TYPE;
 /// M43e: `evt/craft/recipe_learned` — редкий рецепт выучен.
@@ -239,6 +245,10 @@ pub const CMD_CRAFT_RESET: &str = <super::cmd::CraftReset as Command>::TYPE;
 pub const CMD_CRAFT_RANK_UP: &str = <super::cmd::CraftRankUp as Command>::TYPE;
 /// `cmd/craft.start`
 pub const CMD_CRAFT_START: &str = <super::cmd::CraftStart as Command>::TYPE;
+/// `cmd/craft.queue`
+pub const CMD_CRAFT_QUEUE: &str = <super::cmd::CraftQueue as Command>::TYPE;
+/// `cmd/craft.cancel`
+pub const CMD_CRAFT_CANCEL: &str = <super::cmd::CraftCancel as Command>::TYPE;
 /// `cmd/quest.list`
 pub const CMD_QUEST_LIST: &str = <super::cmd::QuestList as Command>::TYPE;
 /// `cmd/quest.accept`

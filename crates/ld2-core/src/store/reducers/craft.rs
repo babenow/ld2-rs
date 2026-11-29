@@ -6,6 +6,52 @@ use super::super::*;
 use crate::l10n::tf;
 
 impl AppStore {
+    /// M43: события очереди крафта — прогресс, крит, очистка.
+    fn reduce_craft_queue(&mut self, msg_type: &str, payload: serde_json::Value) -> Vec<Effect> {
+        if msg_type == names::EVT_CRAFT_STARTED {
+            let Ok(started) = serde_json::from_value::<ld2_protocol::evt::CraftStarted>(payload)
+            else {
+                return vec![];
+            };
+            self.craft_progress = Some(CraftProgress {
+                recipe_id: started.recipe_id,
+                started_ms: started.started_ms,
+                finishes_ms: started.finishes_ms,
+                index: started.index,
+                total: started.total,
+                quality: started.quality,
+                gold: false,
+            });
+            return vec![];
+        }
+        if msg_type == names::EVT_CRAFT_CRIT {
+            let Ok(crit) = serde_json::from_value::<ld2_protocol::evt::CraftCrit>(payload) else {
+                return vec![];
+            };
+            if let Some(progress) = self.craft_progress.as_mut() {
+                progress.started_ms = crit.started_ms;
+                progress.finishes_ms = crit.finishes_ms;
+                progress.quality = crit.quality;
+                progress.gold = true;
+            }
+            self.push_log(LogKind::Loot, t(self.lang, Key::CraftCritLog).to_string());
+            return vec![];
+        }
+        if msg_type == names::EVT_CRAFT_QUEUE_CLEARED {
+            let reason = payload["reason"].as_str().unwrap_or("").to_string();
+            self.craft_progress = None;
+            self.push_log(
+                LogKind::Loot,
+                tf(
+                    self.lang,
+                    Key::CraftQueueClearedLog,
+                    &[("{reason}", &reason)],
+                ),
+            );
+        }
+        vec![]
+    }
+
     /// Крафт/квесты/криминал: `evt/craft/*`, `evt/quest/*`, `evt/crime/*` (RF4h).
     pub(crate) fn reduce_craft(
         &mut self,
@@ -13,6 +59,9 @@ impl AppStore {
         payload: serde_json::Value,
     ) -> Vec<Effect> {
         match msg_type {
+            names::EVT_CRAFT_STARTED | names::EVT_CRAFT_CRIT | names::EVT_CRAFT_QUEUE_CLEARED => {
+                self.reduce_craft_queue(msg_type, payload)
+            }
             names::EVT_QUEST_PROGRESS | names::EVT_QUEST_UPDATED => {
                 #[derive(serde::Deserialize)]
                 struct WithQuest {
@@ -53,6 +102,7 @@ impl AppStore {
                 else {
                     return vec![];
                 };
+                self.craft_progress = None;
                 if result.ok {
                     let made: Vec<String> = result
                         .made

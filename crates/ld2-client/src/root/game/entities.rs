@@ -441,6 +441,9 @@ impl Root {
     /// «Действие · имя», запуск — `Root::start_progress`); гаснет в
     /// tick по исчезновению источника, плавность — быстрый тик.
     pub(crate) fn progress_bar(&self, pal: &Palette) -> Option<Div> {
+        if let Some(bar) = self.craft_progress_bar(pal, self.lang) {
+            return Some(bar);
+        }
         let p = self.cast_progress.as_ref()?;
         let elapsed = (self.now_ms() - p.started_ms).max(0);
         let frac = elapsed as f32 / p.duration_ms as f32;

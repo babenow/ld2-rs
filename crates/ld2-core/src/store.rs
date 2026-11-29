@@ -175,6 +175,7 @@ impl AppStore {
             rtt_ms: None,
             recipes: Vec::new(),
             recipes_loaded: false,
+            craft_progress: None,
             notice: None,
             min_client_required: None,
             forced_update: false,
@@ -1758,6 +1759,34 @@ mod tests {
                 .any(|e| matches!(e, Effect::Notify(NotifyKind::Whisper))),
             "своё сообщение не уведомляет"
         );
+    }
+
+    #[test]
+    fn craft_progress_events_update_and_clear() {
+        let mut store = store_with_session();
+        store.apply_event(
+            "evt/craft/started",
+            Some(serde_json::json!({
+                "recipe_id": "r1", "started_ms": 1000, "finishes_ms": 2000,
+                "index": 1, "total": 3, "quality": 1
+            })),
+        );
+        let p = store.craft_progress.as_ref().expect("прогресс");
+        assert_eq!((p.index, p.total), (1, 3));
+        assert!(!p.gold);
+        store.apply_event(
+            "evt/craft/crit",
+            Some(serde_json::json!({
+                "recipe_id": "r1", "quality": 1,
+                "started_ms": 1500, "finishes_ms": 2500
+            })),
+        );
+        assert!(store.craft_progress.as_ref().expect("крит").gold);
+        store.apply_event(
+            "evt/craft/queue_cleared",
+            Some(serde_json::json!({ "reason": "cancelled" })),
+        );
+        assert!(store.craft_progress.is_none());
     }
 
     #[test]
