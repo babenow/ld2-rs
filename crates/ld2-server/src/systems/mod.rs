@@ -206,7 +206,16 @@ mod tests {
             craft_xp_multiplier(10, 20) < 1.0,
             "ниже уровня — меньше опыта"
         );
-        assert!((craft_xp_multiplier(1, 250) - 0.1).abs() < 1e-9, "пол 10 %");
+        assert!(
+            (craft_xp_multiplier(1, 25) - 0.1).abs() < 1e-9,
+            "за 24 уровня — пол 10 %"
+        );
+        assert_eq!(
+            craft_xp_multiplier(1, 26),
+            0.0,
+            "на 26-м уровне медный рецепт уже без опыта"
+        );
+        assert_eq!(craft_xp_gain(15, 1, 26), 0);
         assert_eq!(craft_xp_gain(0, 100, 1), 0);
         assert!(craft_xp_gain(20, 20, 10) > 20);
     }

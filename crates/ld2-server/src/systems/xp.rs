@@ -122,8 +122,11 @@ pub fn craft_success_chance(
 /// (оранжево-коричневый), ниже — меньше (серый, минимум 10 %).
 pub fn craft_xp_multiplier(required_level: u32, prof_level: u32) -> f64 {
     const BAND: i64 = 5;
+    const GREY_AFTER: i64 = 25;
     let diff = i64::from(required_level.max(1)) - i64::from(prof_level.max(1));
-    if diff > BAND {
+    if diff <= -GREY_AFTER {
+        0.0
+    } else if diff > BAND {
         1.0 + (diff - BAND) as f64 * 0.05
     } else if diff < -BAND {
         (1.0 - (-diff - BAND) as f64 * 0.05).max(0.1)

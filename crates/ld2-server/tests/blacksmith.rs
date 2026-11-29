@@ -71,6 +71,21 @@ async fn learn_recipe(db_url: &str, char_id: &str, recipe_id: &str) {
     pool.close().await;
 }
 
+async fn set_blacksmith_level(db_url: &str, char_id: &str, level: i32) {
+    let cfg = common::test_config(db_url, |_| {});
+    let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    sqlx::query(
+        "UPDATE character_professions SET level = $1, xp = 0 \
+         WHERE character_id = $2 AND profession_id = 'blacksmith'",
+    )
+    .bind(level)
+    .bind(char_id)
+    .execute(&pool)
+    .await
+    .expect("уровень кузнеца");
+    pool.close().await;
+}
+
 async fn learn_blacksmith(c: &mut ld2_test_kit::WsClient) {
     give_gold(c, 1000).await;
     let seq = c
@@ -250,6 +265,8 @@ async fn smelting_and_forging_use_separate_stations() {
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
     learn_blacksmith(&mut c).await;
+    // M43e: на 80-м уровне медный рецепт уже «серый» — опыта 0.
+    set_blacksmith_level(&db_url, &char_id, 80).await;
     move_to_forge(&mut c).await;
 
     // Горн показывает плавку, Наковальня — ковку.
@@ -266,6 +283,8 @@ async fn smelting_and_forging_use_separate_stations() {
         .find(|r| r["id"] == "rec_smelt_copper")
         .expect("плавка у Горна");
     assert_eq!(smelt["tool"]["name"], "Кузнечные клещи", "{smelt}");
+    assert_eq!(smelt["xp"]["effective"], 0, "на 80-м опыта нет: {smelt}");
+    assert_eq!(smelt["xp"]["multiplier"], 0.0, "серая цель: {smelt}");
     assert!(
         !smelter.iter().any(|r| r["id"] == "rec_forge_sword_copper"),
         "ковка не в Горне"

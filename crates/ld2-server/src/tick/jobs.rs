@@ -873,8 +873,15 @@ pub(super) async fn profession_xp_step(
         recipe.required_level.max(1) as u32,
         level.max(0) as u32,
     );
+    // M43e: рецепт на 25+ уровней ниже — «серая» цель, опыта нет.
+    if gain <= 0 {
+        return None;
+    }
     // M33/M34: премиум и другие множители опыта профессии.
     let gain = crate::progress::profession_xp(state, char_id, gain).await;
+    if gain <= 0 {
+        return None;
+    }
     // M21: опыт растит УРОВЕНЬ (остаток переносится, потолок —
     // max_level); ранг меняет только тренер/награда квеста.
     let (xp, level_new) = crate::systems::profession_level_up(cfg, xp, level.max(0) as u32, gain);
