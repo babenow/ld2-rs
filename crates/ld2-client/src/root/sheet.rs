@@ -365,6 +365,7 @@ mod tests {
             description: None,
             personal: false,
             rarity: "common".into(),
+            quality: None,
             upgrade: 0,
             stats: Default::default(),
             requires: None,

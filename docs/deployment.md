@@ -217,6 +217,16 @@ Rate-limit auth-команд по IP (D30) — фиксированное зна
 | `party_max_members` | u32 | `4` | Лимит состава группы (ФР-14) → `E_PARTY_FULL` |
 | `raid_max_members` | u32 | `8` | M40/F40a: лимит состава рейда → `E_RAID_FULL`; ≥ `party_max_members` |
 
+### `[gameplay.crafting]` (M42)
+
+| Ключ | Тип | Пример | Назначение |
+|---|---|---|---|
+| `quality_chances` | list<f64> | `[0.25, 0.12, 0.05, 0.02]` | базовые шансы q1…q4 |
+| `quality_rank_penalty` | f64 | `0.02` | штраф за ранг рецепта выше 1 |
+| `quality_artifact_mult` | f64 | `2.0` | множитель «Молота Палента» |
+| `quality_chance_min` | f64 | `0.01` | нижний кламп |
+| `quality_chance_max` | f64 | `0.60` | верхний кламп |
+
 ### `[gameplay.combat]` (ФР-05, M12.5)
 
 | Ключ | Тип | Пример | Назначение |

@@ -214,6 +214,10 @@ pub struct ItemSnapshot {
     pub personal: bool,
     /// Rarity: открытая строка (common…legendary + расширения сервера).
     pub rarity: String,
+    /// M42: ступень качества crafted-предмета (1–4); `None` — обычный.
+    /// Аддитивно §11: старый клиент поле игнорирует.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quality: Option<u8>,
     /// Уровень улучшения `+N` (ФР-10).
     pub upgrade: i32,
     #[serde(default)]

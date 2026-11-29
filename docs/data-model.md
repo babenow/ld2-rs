@@ -208,11 +208,14 @@ level)`. Две шкалы: **уровень** 0…250 и **ранг** 1…5; р
 | `station` | str? | `alchemy_table` / `workbench` / `scribe_table` / `forge` |
 | `tool` | obj? | `{type}` — тип предмета-инструмента |
 | `requires` | obj | `{attr, skill}` — дополнительные гейты |
-| `inputs` | list | `[{type, qty}]` |
+| `inputs` | list | `[{type, id?, qty}]` — `id` (M42) адресует точное определение |
 | `time_s` | int | длительность крафта (дефолт 1) |
 | `xp` | obj | `{profession: N}` — опыт профессии |
 | `output` | obj | `{type, qty}` |
 | `station_label` | str? | подпись станка в UI |
+| `crit_output` | str? | M42: id q1-предмета при крите базового рецепта |
+| `quality_target` | int? | M42: целевая ступень 1–4 для перекрафта |
+| `destroy_on_fail` | bool | M42: провал уничтожает входы (перекрафт) |
 | `extra` | obj | расширения |
 
 | `id` | Профессия | Станок | Инструмент | Вход | Время | XP | Выход |
@@ -486,7 +489,7 @@ price        = max(round(price_gold × rate), 1)
 
 | Таблица | Колонки | Смысл |
 |---|---|---|
-| `item_defs` | `id`, `item_type`, `name`, `description`, `personal`, `rarity`, `upgrade`, `stats`, `requires`, `gold_value`, `qty`, `skill`, `sockets`, `rune_sockets`, `slot`, `hands`, `cooldown_s`, `bonuses` | определения предметов |
+| `item_defs` | `id`, `item_type`, `name`, `description`, `personal`, `rarity`, `quality`, `upgrade`, `stats`, `requires`, `gold_value`, `qty`, `skill`, `sockets`, `rune_sockets`, `slot`, `hands`, `cooldown_s`, `bonuses` | определения предметов; `quality` (M42, 0–4) |
 | `items` | `uid`, `character_id?`, `def_id FK`, `qty`, `upgrade`, `personal`, `equipped_slot`, `created_at`, `sockets`, `sort_order`, `bonuses` | инстансы; `upgrade` — дельта к `item_defs.upgrade`; `personal` — печать персональности (M39) |
 | `loot_taken` | `uid`, `character_id`, `taken_at`; PK `(uid, character_id)` | отметки взятого лута; сбрасываются при респавне сущности |
 | `character_skills` | `character_id`, `skill_id`, `xp`, `rank`; PK пара | прогресс навыков |
@@ -532,7 +535,7 @@ price        = max(round(price_gold × rate), 1)
 | Таблица | Колонки | Смысл |
 |---|---|---|
 | `locations` | `id`, `name`, `flags`, `text`, `exits`, `entities` | снимок локаций из контента; `exits`/`entities` — JSONB |
-| `recipes` | `id`, `name`, `profession`, `rank`, `station`, `tool_type`, `requires`, `inputs`, `time_s`, `xp_profession`, `output_type`, `output_qty`, `station_label` | рецепты |
+| `recipes` | `id`, `name`, `profession`, `rank`, `station`, `tool_type`, `requires`, `inputs`, `time_s`, `xp_profession`, `output_type`, `output_qty`, `station_label`, `crit_output`, `quality_target`, `destroy_on_fail` | рецепты (M42: крит/перекрафт) |
 | `craft_jobs` | `id`, `character_id`, `recipe_id`, `qty`, `output_type`, `output_qty`, `finishes_at`, `created_at` | запущенные крафты |
 | `character_dialog_lines` | `character_id`, `npc_id`, `line_id`, `shown_at`; PK | показы реплик/кулдауны |
 | `chat_history` | `id`, `channel`, `from_char`, `name`, `text`, `sent_at` | кольцевая история чата (200/канал) |

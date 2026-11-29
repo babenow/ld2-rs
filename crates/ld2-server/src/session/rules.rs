@@ -142,6 +142,7 @@ pub(crate) fn item_snapshot(
         description: (!def.description.trim().is_empty()).then(|| def.description.clone()),
         personal: item.personal,
         rarity: def.rarity.clone(),
+        quality: (def.quality > 0).then_some(def.quality as u8),
         upgrade: def.upgrade + item.upgrade,
         stats: def.stats.clone().as_object().cloned().unwrap_or_default(),
         requires: def
@@ -228,6 +229,9 @@ pub(super) fn recipe_payload(r: &db::craft::RecipeRow) -> serde_json::Value {
         "xp": { "profession": i64::from(r.xp_profession) },
         "output": { "type": r.output_type, "qty": i64::from(r.output_qty) },
         "station_label": r.station_label,
+        "crit_output": r.crit_output,
+        "quality_target": r.quality_target,
+        "destroy_on_fail": r.destroy_on_fail,
     })
 }
 
@@ -290,6 +294,7 @@ mod tests {
             description: String::new(),
             personal: false,
             rarity: "common".into(),
+            quality: 0,
             upgrade: 1,
             stats: json!({
                 "dmg": 5,
@@ -413,6 +418,17 @@ mod tests {
     }
 
     #[test]
+    fn item_snapshot_carries_quality() {
+        let mut def = item_def("weapon", 0, None);
+        def.quality = 2;
+        let snap = item_snapshot(&item_row(json!([]), None), &def);
+        assert_eq!(snap.quality, Some(2));
+        // Обычный предмет не сериализует поле (None).
+        let base = item_snapshot(&item_row(json!([]), None), &item_def("weapon", 0, None));
+        assert_eq!(base.quality, None);
+    }
+
+    #[test]
     fn item_snapshot_lazily_initializes_sockets() {
         let snap = item_snapshot(&item_row(json!([]), None), &item_def("weapon", 2, None));
         let sockets = snap.sockets.expect("ленивые сокеты");
@@ -515,6 +531,9 @@ mod tests {
             output_type: "weapon".into(),
             output_qty: 1,
             station_label: Some("Кузница".into()),
+            crit_output: None,
+            quality_target: None,
+            destroy_on_fail: false,
         };
         let payload = recipe_payload(&row);
         assert_eq!(payload["id"], "r_1");

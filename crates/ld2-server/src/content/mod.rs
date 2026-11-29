@@ -114,12 +114,12 @@ async fn seed_content(
         let stats = serde_json::Value::Object(item.stats.clone());
         let requires = serde_json::to_value(&item.requires).unwrap_or(serde_json::Value::Null);
         sqlx::query(
-            "INSERT INTO item_defs (id, item_type, name, description, personal, rarity, upgrade, stats, requires, gold_value, qty, skill, sockets, rune_sockets, slot, hands, cooldown_s, bonuses, bag_slots, bag_types, bag_kind) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21) \
+            "INSERT INTO item_defs (id, item_type, name, description, personal, rarity, quality, upgrade, stats, requires, gold_value, qty, skill, sockets, rune_sockets, slot, hands, cooldown_s, bonuses, bag_slots, bag_types, bag_kind) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22) \
              ON CONFLICT (id) DO UPDATE SET \
                item_type = EXCLUDED.item_type, name = EXCLUDED.name, \
                description = EXCLUDED.description, personal = EXCLUDED.personal, \
-               rarity = EXCLUDED.rarity, \
+               rarity = EXCLUDED.rarity, quality = EXCLUDED.quality, \
                upgrade = EXCLUDED.upgrade, stats = EXCLUDED.stats, requires = EXCLUDED.requires, \
                gold_value = EXCLUDED.gold_value, qty = EXCLUDED.qty, skill = EXCLUDED.skill, \
                sockets = EXCLUDED.sockets, rune_sockets = EXCLUDED.rune_sockets, \
@@ -134,6 +134,7 @@ async fn seed_content(
         .bind(&item.description)
         .bind(item.personal)
         .bind(&item.rarity)
+        .bind(i16::from(item.quality))
         .bind(item.upgrade)
         .bind(stats)
         .bind(requires)
@@ -169,15 +170,19 @@ async fn seed_content(
         let inputs = serde_json::to_value(&recipe.inputs).unwrap_or_default();
         sqlx::query(
             "INSERT INTO recipes (id, name, profession, rank, station, tool_type, requires, \
-               inputs, time_s, xp_profession, output_type, output_qty, station_label) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) \
+               inputs, time_s, xp_profession, output_type, output_qty, station_label, \
+               crit_output, quality_target, destroy_on_fail) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, \
+                     $14, $15, $16) \
              ON CONFLICT (id) DO UPDATE SET \
                name = EXCLUDED.name, profession = EXCLUDED.profession, rank = EXCLUDED.rank, \
                station = EXCLUDED.station, tool_type = EXCLUDED.tool_type, \
                requires = EXCLUDED.requires, inputs = EXCLUDED.inputs, \
                time_s = EXCLUDED.time_s, xp_profession = EXCLUDED.xp_profession, \
                output_type = EXCLUDED.output_type, output_qty = EXCLUDED.output_qty, \
-               station_label = EXCLUDED.station_label",
+               station_label = EXCLUDED.station_label, \
+               crit_output = EXCLUDED.crit_output, quality_target = EXCLUDED.quality_target, \
+               destroy_on_fail = EXCLUDED.destroy_on_fail",
         )
         .bind(&recipe.id)
         .bind(&recipe.name)
@@ -192,6 +197,9 @@ async fn seed_content(
         .bind(&recipe.output.item_type)
         .bind(recipe.output.qty)
         .bind(&recipe.station_label)
+        .bind(&recipe.crit_output)
+        .bind(recipe.quality_target.map(i16::from))
+        .bind(recipe.destroy_on_fail)
         .execute(&mut *tx)
         .await?;
     }

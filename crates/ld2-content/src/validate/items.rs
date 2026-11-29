@@ -255,6 +255,12 @@ pub fn validate_items(content: &GameContent) -> Vec<String> {
                 item.rarity
             ));
         }
+        if item.quality > 4 {
+            warnings.push(format!(
+                "предмет {item_id}: quality={} вне диапазона 0..4",
+                item.quality
+            ));
+        }
         if let Some(slot) = &item.slot {
             if !ITEM_SLOTS.contains(&slot.as_str()) {
                 warnings.push(format!("предмет {item_id}: неизвестный слот {slot}"));

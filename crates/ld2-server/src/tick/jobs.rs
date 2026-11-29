@@ -702,9 +702,51 @@ pub(super) async fn craft_finish_step(state: &SharedState) {
             continue; // забран параллельным шагом
         }
         let mut events: Vec<(String, String)> = Vec::new();
-        // Выдача предметов (output_type × total_qty).
-        let output_type = recipe_output_type(state, &recipe_id).await;
-        let made =
+        let Ok(Some(recipe)) = crate::db::craft::recipe(&state.pool, &recipe_id).await else {
+            warn!("крафт: рецепт {recipe_id} пропал");
+            continue;
+        };
+        // M42: базовый крит (q0→q1) или перекрафт (qN→qN+1, провал
+        // уничтожает входы). Шанс — из конфига, Палента учитывается.
+        let target = recipe
+            .quality_target
+            .and_then(|q| u8::try_from(q).ok())
+            .filter(|q| *q > 0)
+            .or_else(|| recipe.crit_output.as_ref().map(|_| 1))
+            .unwrap_or(0);
+        let crafted = if target > 0 {
+            let palenta =
+                crate::db::items::has_equipped_def(&state.pool, &char_id, "artifact_palenta")
+                    .await
+                    .unwrap_or(false);
+            let chance = crate::systems::quality_chance(
+                &state.config.gameplay.crafting,
+                target,
+                recipe.rank,
+                palenta,
+            );
+            let roll = {
+                let mut world = state.world.lock().expect("мир");
+                world.roll01()
+            };
+            roll < chance
+        } else {
+            true
+        };
+        let success = if recipe.destroy_on_fail {
+            crafted
+        } else {
+            true
+        };
+        let output_type = if crafted && recipe.crit_output.is_some() {
+            recipe
+                .crit_output
+                .clone()
+                .unwrap_or_else(|| recipe.output_type.clone())
+        } else {
+            recipe.output_type.clone()
+        };
+        let made = if success {
             match crate::db::items::insert_by_type(&state.pool, &char_id, &output_type, total_qty)
                 .await
             {
@@ -717,10 +759,13 @@ pub(super) async fn craft_finish_step(state: &SharedState) {
                     warn!("крафт (выдача {char_id}): {e}");
                     Vec::new()
                 }
-            };
+            }
+        } else {
+            Vec::new()
+        };
         let result = ld2_protocol::evt::CraftResult {
             recipe_id: recipe_id.clone(),
-            ok: true,
+            ok: success,
             made: made
                 .iter()
                 .filter_map(|m| {
@@ -730,7 +775,11 @@ pub(super) async fn craft_finish_step(state: &SharedState) {
                     })
                 })
                 .collect(),
-            consumed: Vec::new(),
+            consumed: if success {
+                Vec::new()
+            } else {
+                recipe.inputs.as_array().cloned().unwrap_or_default()
+            },
             extra: Default::default(),
         };
         events.push((
@@ -742,7 +791,8 @@ pub(super) async fn craft_finish_step(state: &SharedState) {
             ),
         ));
         // XP профессии (skills.md §5.1: 40 + 25×ранг — уже в xp рецепта).
-        if xp > 0 {
+        // Провал перекрафта опыта не даёт.
+        if success && xp > 0 {
             if let Some(text) = profession_xp_step(state, &char_id, &recipe_id, xp).await {
                 events.push((char_id.clone(), text));
             }
@@ -754,16 +804,6 @@ pub(super) async fn craft_finish_step(state: &SharedState) {
             }
         }
     }
-}
-
-/// `output_type` рецепта (для вставки предмета по типу).
-pub(super) async fn recipe_output_type(state: &SharedState, recipe_id: &str) -> String {
-    crate::db::craft::recipe(&state.pool, recipe_id)
-        .await
-        .ok()
-        .flatten()
-        .map(|r| r.output_type)
-        .unwrap_or_else(|| recipe_id.to_string())
 }
 
 /// XP в профессию рецепта с повышением ранга (skills.md §5.1) → событие

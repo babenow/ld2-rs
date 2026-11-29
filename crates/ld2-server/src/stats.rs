@@ -506,6 +506,7 @@ mod tests {
             description: None,
             personal: false,
             rarity: "common".into(),
+            quality: None,
             upgrade: 0,
             stats: stats.as_object().cloned().unwrap_or_default(),
             requires: None,

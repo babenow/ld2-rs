@@ -53,6 +53,8 @@ pub struct ItemDefRow {
     /// M39: персональный предмет — нельзя передавать, выброс уничтожает.
     pub personal: bool,
     pub rarity: String,
+    /// M42: ступень качества crafted-предмета (0–4).
+    pub quality: i16,
     pub upgrade: i32,
     pub stats: Value,
     pub requires: Option<Value>,

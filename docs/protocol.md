@@ -243,6 +243,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 // ItemSnapshot
 { "uid": "i_17", "type": "staff",            // weapon|armor|staff|shield|artifact|potion|scroll|rune|gem|material|quest|bag
   "name": "Ясеневый посох", "rarity": "rare",
+  "quality": 2,                              // M42: качество crafted-предмета 1–4; нет поля — обычный
   "description": "Посох огня: +2 к магии.",  // M39: текст для карточки/тултипа; нет поля — без описания
   "personal": true,                          // M39: печать (нельзя передавать; выброс уничтожает); нет поля — обычный
   "upgrade": 2,                              // +N, 0 если не улучшен
@@ -334,7 +335,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `craft.learn` | `{profession_id}` | `{profession}` | − | изучить профессию у NPC |
 | `craft.reset` | `{profession_id}` | `{profession_id}` | − | забыть профессию (окно профессий): прогресс теряется, слот основной освобождается; `E_PROFESSION` — не изучена |
 | `craft.rank_up` | `{profession_id}` | `{profession}` | − | M21: повысить ранг **у тренера** (уровень ≥ границы → `E_LEVEL_REQUIRED`, без тренера → `E_NO_TRAINER`, без золота → `E_INGREDIENTS`; цена `round(base × growth^ранг)`) |
-| `craft.start` | `{recipe_id, qty}` | `{}` (→ `evt/craft/result`) | − | крафт |
+| `craft.start` | `{recipe_id, qty}` | `{}` (→ `evt/craft/result`) | − | крафт; входы рецепта адресуются по `type` или точному `id` (M42), провал перекрафта уничтожает входы |
 | `quest.list` | `{}` | `{quests[]}` | + | журнал квестов |
 | `quest.accept` / `quest.turn_in` / `quest.abandon` | `{quest_id}` | `{quest}` | − | взаимодействие; `accept` ограничен `quests.max_active` (§5, M18/F36 → `E_QUEST_LIMIT`) |
 | `crime.log` | `{limit?}` | `{entries[]}` | + | журнал нарушений |

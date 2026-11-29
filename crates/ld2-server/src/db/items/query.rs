@@ -84,7 +84,7 @@ pub async fn with_sockets(
 /// Определение предмета; `None` — нет в сиде.
 pub async fn def(pool: &PgPool, def_id: &str) -> Result<Option<ItemDefRow>, sqlx::Error> {
     sqlx::query_as::<_, ItemDefRow>(
-        "SELECT id, item_type, name, description, personal, rarity, upgrade, stats, \
+        "SELECT id, item_type, name, description, personal, rarity, quality, upgrade, stats, \
                 requires, gold_value, qty, sockets, rune_sockets, slot, hands, skill, \
                 cooldown_s, bonuses, bag_slots, bag_types, bag_kind \
          FROM item_defs WHERE id = $1",
@@ -112,7 +112,7 @@ pub async fn admin_inventory(
 /// запросом); порядок — по типу и имени.
 pub async fn defs_all(pool: &PgPool) -> Result<Vec<ItemDefRow>, sqlx::Error> {
     sqlx::query_as::<_, ItemDefRow>(
-        "SELECT id, item_type, name, description, personal, rarity, upgrade, stats, \
+        "SELECT id, item_type, name, description, personal, rarity, quality, upgrade, stats, \
                 requires, gold_value, qty, sockets, rune_sockets, slot, hands, skill, \
                 cooldown_s, bonuses, bag_slots, bag_types, bag_kind \
          FROM item_defs ORDER BY item_type, name",
@@ -265,6 +265,17 @@ pub async fn inventory_has_type(
     .fetch_one(pool)
     .await?;
     Ok(n > 0)
+}
+
+/// Сколько штук (сумма стаков) предметов данного `def_id`.
+pub async fn count_by_def(pool: &PgPool, char_id: &str, def_id: &str) -> Result<i64, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT COALESCE(SUM(qty), 0) FROM items          WHERE character_id = $1 AND def_id = $2",
+    )
+    .bind(char_id)
+    .bind(def_id)
+    .fetch_one(pool)
+    .await
 }
 
 /// Сколько штук (сумма стаков) предметов данного `item_type`.

@@ -189,4 +189,56 @@ mod tests {
             assert!(joined.contains(needle), "нет {needle}: {joined}");
         }
     }
+
+    /// M42: поля крита/перекрафта и вход по точному id парсятся, старый
+    /// контент без них — валиден (дефолты).
+    #[test]
+    fn recipe_quality_fields_and_input_id_round_trip() {
+        let json = serde_json::json!({
+            "id": "rec_x",
+            "name": "Тест",
+            "profession": "blacksmith",
+            "inputs": [
+                { "type": "gem", "id": "gem_stone_damage_2", "qty": 1 },
+                { "type": "ore_copper", "qty": 4 }
+            ],
+            "output": { "type": "sword_x", "qty": 1 },
+            "crit_output": "sword_x_q1",
+            "quality_target": 1,
+            "destroy_on_fail": true
+        });
+        let recipe: crate::model::ContentRecipe = serde_json::from_value(json).expect("рецепт M42");
+        assert_eq!(
+            recipe.inputs[0].def_id.as_deref(),
+            Some("gem_stone_damage_2")
+        );
+        assert_eq!(recipe.crit_output.as_deref(), Some("sword_x_q1"));
+        assert_eq!(recipe.quality_target, Some(1));
+        assert!(recipe.destroy_on_fail);
+
+        let legacy: crate::model::ContentRecipe = serde_json::from_value(serde_json::json!({
+            "id": "rec_old",
+            "name": "Старый",
+            "profession": "blacksmith",
+            "inputs": [{ "type": "ore_copper", "qty": 1 }],
+            "output": { "type": "sword_old", "qty": 1 }
+        }))
+        .expect("старый рецепт");
+        assert!(legacy.crit_output.is_none());
+        assert!(legacy.quality_target.is_none());
+        assert!(!legacy.destroy_on_fail);
+        assert!(legacy.inputs[0].def_id.is_none());
+    }
+
+    /// M42: неизвестный `id` входа — предупреждение ссылочной проверки.
+    #[test]
+    fn unknown_input_id_is_warning() {
+        let mut content = repo_content();
+        content.recipes[0].inputs[0].def_id = Some("no_such_item".into());
+        let warnings = validate_references(&content);
+        assert!(
+            warnings.iter().any(|w| w.contains("no_such_item")),
+            "{warnings:?}"
+        );
+    }
 }
