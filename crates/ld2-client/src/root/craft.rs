@@ -7,6 +7,7 @@
 
 use ely::forms::{Choice, NumberInput, SearchInput};
 use ely::navigation::Tabs;
+use ely::primitives::Tooltip;
 use gpui::{div, prelude::*, px, rgb, Context, Div};
 use ld2_core::l10n::{t, tf, Key, Lang};
 use ld2_core::store::{Act, Screen};
@@ -596,7 +597,13 @@ impl Root {
             let id = recipe["id"].as_str().unwrap_or_default().to_string();
             let selected = self.craft_selected.as_deref() == Some(id.as_str());
             let name = recipe["name"].as_str().unwrap_or(&id).to_string();
+            let short_name = Self::ellipsize(&name, 32);
+            let output_name = recipe["output"]["name"]
+                .as_str()
+                .unwrap_or(&name)
+                .to_string();
             let level = recipe["required_level"].as_i64().unwrap_or(1);
+            let rank = recipe["rank"].as_i64().unwrap_or(1);
             let time = recipe["time_s"].as_i64().unwrap_or(1);
             let xp = recipe["xp"]["effective"]
                 .as_i64()
@@ -610,33 +617,192 @@ impl Root {
             } else {
                 pal.success
             };
-            let meta = format!(
-                "{xp} XP · {} · {}",
-                tf(lang, Key::CraftLevelShort, &[("{n}", &level.to_string())]),
-                tf(lang, Key::CraftTime, &[("{n}", &time.to_string())])
-            );
+            let xp_label = tf(lang, Key::CraftXp, &[("{n}", &xp.to_string())]);
+            let level_label = tf(lang, Key::CraftLevelShort, &[("{n}", &level.to_string())]);
+            let time_label = tf(lang, Key::CraftTime, &[("{n}", &time.to_string())]);
+            let rank_label = tf(lang, Key::CraftRank, &[("{n}", &rank.to_string())]);
+            let level_full = tf(lang, Key::CraftLevel, &[("{n}", &level.to_string())]);
+            let success_label = recipe["success_chance"].as_f64().map(|chance| {
+                tf(
+                    lang,
+                    Key::CraftSuccessChance,
+                    &[("{pct}", &format!("{:.0}", chance * 100.0))],
+                )
+            });
+            let quality_label = recipe["quality_chance"].as_f64().map(|chance| {
+                tf(
+                    lang,
+                    Key::CraftChance,
+                    &[("{pct}", &format!("{:.0}", chance * 100.0))],
+                )
+            });
+            let station = recipe["station_label"].as_str().unwrap_or("—").to_string();
+            let station_label = format!("{}: {station}", t(lang, Key::CraftStation));
+            let tool_name = recipe["tool"]["name"].as_str().unwrap_or_default();
+            let tool_ok = tool_name.is_empty()
+                || recipe["tool"]["type"]
+                    .as_str()
+                    .is_none_or(|tool| self.inv_have(None, tool) > 0);
+            let tool_label = (!tool_name.is_empty()).then(|| {
+                format!(
+                    "{}: {}",
+                    t(lang, Key::CraftTool),
+                    if tool_ok {
+                        tool_name
+                    } else {
+                        t(lang, Key::CraftNoTool)
+                    }
+                )
+            });
+            let materials_label = t(lang, Key::CraftMaterials).to_string();
+            let destroy_label = (recipe["destroy_on_fail"].as_bool() == Some(true))
+                .then(|| t(lang, Key::CraftDestroy).to_string());
+            let materials: Vec<(String, i64, i64)> = recipe["inputs"]
+                .as_array()
+                .map(|inputs| {
+                    inputs
+                        .iter()
+                        .map(|input| {
+                            let need = input["qty"].as_i64().unwrap_or(1);
+                            let def_id = input["id"].as_str();
+                            let item_type = input["type"].as_str().unwrap_or_default();
+                            let have = self.inv_have(def_id, item_type);
+                            let name = input["name"].as_str().unwrap_or(item_type).to_string();
+                            (name, have, need)
+                        })
+                        .collect()
+                })
+                .unwrap_or_default();
+            let tip_pal = *pal;
+            let tip_name_color = name_color;
+            let tip_name = name.clone();
+            let tip_output = output_name.clone();
+            let tip_meta = format!("{rank_label} · {level_full} · {time_label} · {xp_label}");
+            let tip_success_color = if recipe["success_chance"]
+                .as_f64()
+                .is_some_and(|chance| chance < 0.95)
+            {
+                tip_pal.danger
+            } else {
+                tip_pal.muted
+            };
+            let tip_station = station_label.clone();
+            let tip_tool = tool_label.clone();
+            let tip_destroy = destroy_label.clone();
+            let tip_success = success_label.clone();
+            let tip_quality = quality_label.clone();
+            let tip_materials_label = materials_label.clone();
             let row = div()
                 .id(format!("ld2-craft-recipe-{id}"))
                 .flex()
-                .flex_row()
-                .justify_between()
-                .gap_2()
+                .flex_col()
+                .gap_1()
                 .px_2()
                 .py_1()
                 .rounded_md()
                 .cursor_pointer()
                 .bg(rgb(if selected { pal.selection } else { pal.panel }))
-                .text_color(rgb(name_color))
                 .hover(move |s| s.bg(rgb(pal.selection)))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.on_click(Click::CraftSelect(id.clone()), cx);
                 }))
-                .child(div().child(name))
+                .tooltip(Tooltip::rich(move |_, _| {
+                    let mut tip = div().flex().flex_col().gap_1().w(px(320.0));
+                    tip = tip.child(
+                        div()
+                            .font_weight(gpui::FontWeight::BOLD)
+                            .text_color(rgb(tip_name_color))
+                            .child(tip_name.clone()),
+                    );
+                    tip = tip.child(
+                        div()
+                            .text_size(px(crate::ui_tokens::FONT_SM))
+                            .text_color(rgb(tip_pal.accent))
+                            .child(tip_output.clone()),
+                    );
+                    tip = tip.child(
+                        div()
+                            .text_size(px(crate::ui_tokens::FONT_SM))
+                            .text_color(rgb(tip_pal.text))
+                            .child(tip_meta.clone()),
+                    );
+                    if let Some(label) = &tip_success {
+                        tip = tip.child(
+                            div()
+                                .text_size(px(crate::ui_tokens::FONT_SM))
+                                .text_color(rgb(tip_success_color))
+                                .child(label.clone()),
+                        );
+                    }
+                    if let Some(label) = &tip_quality {
+                        tip = tip.child(
+                            div()
+                                .text_size(px(crate::ui_tokens::FONT_SM))
+                                .text_color(rgb(tip_pal.success))
+                                .child(label.clone()),
+                        );
+                    }
+                    tip = tip.child(
+                        div()
+                            .font_weight(gpui::FontWeight::BOLD)
+                            .text_color(rgb(tip_pal.text))
+                            .child(tip_materials_label.clone()),
+                    );
+                    for (name, have, need) in &materials {
+                        tip = tip.child(
+                            div()
+                                .text_size(px(crate::ui_tokens::FONT_SM))
+                                .text_color(rgb(if have >= need {
+                                    tip_pal.text
+                                } else {
+                                    tip_pal.danger
+                                }))
+                                .child(format!("{name}  {have}/{need}")),
+                        );
+                    }
+                    tip = tip.child(
+                        div()
+                            .text_size(px(crate::ui_tokens::FONT_SM))
+                            .text_color(rgb(tip_pal.muted))
+                            .child(tip_station.clone()),
+                    );
+                    if let Some(tool) = &tip_tool {
+                        tip = tip.child(
+                            div()
+                                .text_size(px(crate::ui_tokens::FONT_SM))
+                                .text_color(rgb(tip_pal.muted))
+                                .child(tool.clone()),
+                        );
+                    }
+                    if let Some(label) = &tip_destroy {
+                        tip = tip.child(
+                            div()
+                                .text_size(px(crate::ui_tokens::FONT_SM))
+                                .text_color(rgb(tip_pal.danger))
+                                .child(label.clone()),
+                        );
+                    }
+                    tip.into_any_element()
+                }))
                 .child(
                     div()
+                        .w_full()
+                        .min_w_0()
+                        .overflow_hidden()
+                        .text_ellipsis()
+                        .text_color(rgb(name_color))
+                        .child(short_name),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .flex_row()
+                        .gap_2()
                         .text_size(px(crate::ui_tokens::FONT_XS))
                         .text_color(rgb(pal.muted))
-                        .child(meta),
+                        .child(xp_label)
+                        .child(level_label)
+                        .child(time_label),
                 );
             list = list.child(row);
         }
@@ -663,6 +829,16 @@ impl Root {
                 &self.craft_scroll,
                 list,
             ))
+    }
+
+    /// Короткая подпись с многоточием: длинные названия не ломают строку.
+    fn ellipsize(value: &str, max: usize) -> String {
+        if value.chars().count() <= max {
+            return value.to_string();
+        }
+        let mut out: String = value.chars().take(max.saturating_sub(3)).collect();
+        out.push_str("...");
+        out
     }
 
     /// Правая колонка: карточка выбранного рецепта; кнопки количества —
