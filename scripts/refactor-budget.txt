@@ -7,7 +7,7 @@
 # --- прод-лимиты (файлы > 600 строк и целевые модули) ---
 crates/ld2-client/src/root/admin.rs 726 167
 crates/ld2-client/src/root/backpack.rs 1119 150
-crates/ld2-client/src/root/craft.rs 970 162
+crates/ld2-client/src/root/craft.rs 998 165
 crates/ld2-client/src/root/game/dialog.rs 924 233
 crates/ld2-client/src/root/game/entities.rs 726 211
 crates/ld2-client/src/root/game.rs 755 150
@@ -32,7 +32,7 @@ crates/ld2-server/src/config/validate.rs 646 150
 crates/ld2-server/src/content/mod.rs 272 201
 crates/ld2-server/src/session/chars.rs 763 235
 crates/ld2-server/src/session/combat.rs 825 316
-crates/ld2-server/src/session/craft.rs 951 189
+crates/ld2-server/src/session/craft.rs 962 189
 crates/ld2-server/src/session/dev.rs 661 294
 crates/ld2-server/src/session/entity.rs 452 238
 crates/ld2-server/src/session/items.rs 1080 250
@@ -43,7 +43,7 @@ crates/ld2-server/src/session/quests.rs 738 412
 crates/ld2-server/src/session/socketing.rs 516 312
 crates/ld2-server/src/session/upgrade.rs 479 345
 crates/ld2-server/src/tick/combat.rs 1184 167
-crates/ld2-server/src/tick/jobs.rs 1031 159
+crates/ld2-server/src/tick/jobs.rs 1038 159
 crates/ld2-server/src/world/entities.rs 611 150
 crates/ld2-server/src/world/mobs.rs 666 150
 crates/ld2-test-kit/src/fixtures.rs 659 150
@@ -54,5 +54,5 @@ tests ld2-content 20
 tests ld2-core 131
 tests ld2-editor 28
 tests ld2-protocol 20
-tests ld2-server 117
+tests ld2-server 118
 tests ld2-test-kit 0

@@ -450,11 +450,24 @@ impl Root {
             })
             .cloned()
             .collect();
-        recipes.sort_by_key(|recipe| {
-            (
-                recipe["rank"].as_i64().unwrap_or(1),
-                recipe["name"].as_str().unwrap_or_default().to_string(),
-            )
+        // M43e: внутри ранга — от большего опыта (оранжево-коричневый)
+        // к 100 % (зелёный) и меньшему (серый).
+        recipes.sort_by(|a, b| {
+            a["rank"]
+                .as_i64()
+                .unwrap_or(1)
+                .cmp(&b["rank"].as_i64().unwrap_or(1))
+                .then_with(|| {
+                    let ma = a["xp"]["multiplier"].as_f64().unwrap_or(1.0);
+                    let mb = b["xp"]["multiplier"].as_f64().unwrap_or(1.0);
+                    mb.partial_cmp(&ma).unwrap_or(std::cmp::Ordering::Equal)
+                })
+                .then_with(|| {
+                    a["name"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .cmp(b["name"].as_str().unwrap_or_default())
+                })
         });
         if self
             .craft_selected
@@ -596,8 +609,20 @@ impl Root {
             let name = recipe["name"].as_str().unwrap_or(&id).to_string();
             let level = recipe["required_level"].as_i64().unwrap_or(1);
             let time = recipe["time_s"].as_i64().unwrap_or(1);
+            let xp = recipe["xp"]["effective"]
+                .as_i64()
+                .or_else(|| recipe["xp"]["profession"].as_i64())
+                .unwrap_or(0);
+            let xp_mult = recipe["xp"]["multiplier"].as_f64().unwrap_or(1.0);
+            let name_color = if xp_mult > 1.0 {
+                pal.warn
+            } else if xp_mult < 1.0 {
+                pal.muted
+            } else {
+                pal.success
+            };
             let meta = format!(
-                "{} · {}",
+                "{xp} XP · {} · {}",
                 tf(lang, Key::CraftLevelShort, &[("{n}", &level.to_string())]),
                 tf(lang, Key::CraftTime, &[("{n}", &time.to_string())])
             );
@@ -612,7 +637,7 @@ impl Root {
                 .rounded_md()
                 .cursor_pointer()
                 .bg(rgb(if selected { pal.selection } else { pal.panel }))
-                .text_color(rgb(if selected { pal.accent } else { pal.text }))
+                .text_color(rgb(name_color))
                 .hover(move |s| s.bg(rgb(pal.selection)))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.on_click(Click::CraftSelect(id.clone()), cx);
@@ -675,7 +700,10 @@ impl Root {
         let rank = recipe["rank"].as_i64().unwrap_or(1);
         let level = recipe["required_level"].as_i64().unwrap_or(1);
         let time = recipe["time_s"].as_i64().unwrap_or(1);
-        let xp = recipe["xp"]["profession"].as_i64().unwrap_or(0);
+        let xp = recipe["xp"]["effective"]
+            .as_i64()
+            .or_else(|| recipe["xp"]["profession"].as_i64())
+            .unwrap_or(0);
         let rank_label = tf(lang, Key::CraftRank, &[("{n}", &rank.to_string())]);
         let level_label = tf(lang, Key::CraftLevelShort, &[("{n}", &level.to_string())]);
         let time_label = tf(lang, Key::CraftTime, &[("{n}", &time.to_string())]);

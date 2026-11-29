@@ -219,7 +219,7 @@ xp_to_next(rank) = round( BASE_XP × GROWTH^rank )       # BASE_XP=120, GROWTH=1
   "requires": { "attr": { "str": 10 }, "skill": { "armor_heavy": 0 } },
   "inputs": [ { "type": "ingot_iron", "qty": 3 }, { "type": "wood_oak", "qty": 1 } ],
   "time_s": 20,
-  "xp": { "profession": 25 },
+  "xp": { "profession": 25, "effective": 25, "multiplier": 1.0 },
   "output": { "type": "sword_iron", "qty": 1, "name": "Железный меч" },
   "success_chance": 0.95,                // любой крафт может провалиться
   "quality_chance": 0.23,                 // шанс крита качества (q1)

@@ -856,6 +856,13 @@ pub(super) async fn profession_xp_step(
         .map(|(_, x, r, l)| (*x, *r, *l))
         .unwrap_or((0, 1, 0));
     let cfg = &state.config.gameplay.professions;
+    // M43e: сложность рецепта — рецепт выше уровня даёт больше опыта,
+    // сильно ниже — меньше (цвета в окне профессии).
+    let gain = crate::systems::craft_xp_gain(
+        gain,
+        recipe.required_level.max(1) as u32,
+        level.max(0) as u32,
+    );
     // M33/M34: премиум и другие множители опыта профессии.
     let gain = crate::progress::profession_xp(state, char_id, gain).await;
     // M21: опыт растит УРОВЕНЬ (остаток переносится, потолок —

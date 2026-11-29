@@ -171,6 +171,17 @@ impl Session {
                         recipe.required_level.max(1) as u32,
                         prof_level,
                     ));
+                // M43e: эффективный опыт и цвет рецепта в списке.
+                let xp_mult = crate::systems::craft_xp_multiplier(
+                    recipe.required_level.max(1) as u32,
+                    prof_level,
+                );
+                payload["xp"]["effective"] = serde_json::json!(crate::systems::craft_xp_gain(
+                    i64::from(recipe.xp_profession),
+                    recipe.required_level.max(1) as u32,
+                    prof_level,
+                ));
+                payload["xp"]["multiplier"] = serde_json::json!(xp_mult);
                 let target = recipe
                     .quality_target
                     .and_then(|q| u8::try_from(q).ok())

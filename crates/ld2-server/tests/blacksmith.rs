@@ -122,6 +122,9 @@ async fn blacksmith_crits_and_recrafts_to_q2() {
             .is_some_and(|chance| chance > 0.0),
         "шанс качества: {sword}"
     );
+    // M43e: цвет/опыт рецепта — на своём уровне 100 % и полный XP.
+    assert_eq!(sword["xp"]["multiplier"], 1.0, "зелёный рецепт: {sword}");
+    assert_eq!(sword["xp"]["effective"], sword["xp"]["profession"]);
 
     grant(&db_url, &char_id, "ingot_copper", 200).await;
     grant(&db_url, &char_id, "wood_oak", 10).await;

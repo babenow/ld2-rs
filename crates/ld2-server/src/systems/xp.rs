@@ -117,6 +117,29 @@ pub fn craft_success_chance(
     (base - diff * cfg.success_chance_per_level.max(0.0)).clamp(min, base)
 }
 
+/// M43e: множитель опыта рецепта от разницы уровней. Рецепт в
+/// пределах ±5 уровней даёт 100 % (зелёный), выше — больше
+/// (оранжево-коричневый), ниже — меньше (серый, минимум 10 %).
+pub fn craft_xp_multiplier(required_level: u32, prof_level: u32) -> f64 {
+    const BAND: i64 = 5;
+    let diff = i64::from(required_level.max(1)) - i64::from(prof_level.max(1));
+    if diff > BAND {
+        1.0 + (diff - BAND) as f64 * 0.05
+    } else if diff < -BAND {
+        (1.0 - (-diff - BAND) as f64 * 0.05).max(0.1)
+    } else {
+        1.0
+    }
+}
+
+/// M43e: опыт за крафт с учётом сложности рецепта (база × множитель).
+pub fn craft_xp_gain(base: i64, required_level: u32, prof_level: u32) -> i64 {
+    if base <= 0 {
+        return 0;
+    }
+    (base as f64 * craft_xp_multiplier(required_level, prof_level)).round() as i64
+}
+
 /// M39: время добычи руды — 2..6 с по разнице уровней жилы и
 /// профессии; выше жила — дольше (гейт не пускает разницу 25+).
 pub fn mining_gather_seconds(required: u32, prof_level: u32) -> i64 {

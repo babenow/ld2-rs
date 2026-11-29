@@ -189,6 +189,28 @@ mod tests {
         assert!((craft_success_chance(&cfg, 75, 50) - 0.15).abs() < 1e-9);
     }
 
+    /// M43e: опыт рецепта — зелёный (±5 уровней, 100 %), выше уровня
+    /// больше (оранжево-коричневый), ниже — меньше (серый, пол 10 %).
+    #[test]
+    fn craft_xp_multiplier_bands() {
+        assert!((craft_xp_multiplier(10, 10) - 1.0).abs() < 1e-9, "ровно");
+        assert!(
+            (craft_xp_multiplier(15, 10) - 1.0).abs() < 1e-9,
+            "в пределах +5 — 100 %"
+        );
+        assert!(
+            craft_xp_multiplier(20, 10) > 1.0,
+            "выше уровня — больше опыта"
+        );
+        assert!(
+            craft_xp_multiplier(10, 20) < 1.0,
+            "ниже уровня — меньше опыта"
+        );
+        assert!((craft_xp_multiplier(1, 250) - 0.1).abs() < 1e-9, "пол 10 %");
+        assert_eq!(craft_xp_gain(0, 100, 1), 0);
+        assert!(craft_xp_gain(20, 20, 10) > 20);
+    }
+
     /// M39: время добычи руды — 2..6 с по разнице уровней; выше
     /// жила — дольше, разница 25+ зажата в 6 с.
     #[test]
