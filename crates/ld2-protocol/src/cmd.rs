@@ -323,6 +323,9 @@ pub struct CraftList {}
 pub struct CraftRecipes {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub profession: Option<String>,
+    /// M43e: станция окна — рецепты только этого верстака (Горн/Наковальня).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub station: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]

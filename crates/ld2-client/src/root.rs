@@ -186,6 +186,8 @@ pub(crate) enum Click {
     UseStation {
         profession: String,
         station: String,
+        /// Инструмент станции (Наковальня — hammer; Горн — без него).
+        tool: Option<String>,
     },
     /// M43: выбрать рецепт в окне крафта.
     CraftSelect(String),

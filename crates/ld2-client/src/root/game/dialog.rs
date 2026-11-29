@@ -227,7 +227,6 @@ impl Root {
         // ── Зона 2: реплики персонажа и предложения NPC (внизу) ──
         let actions = div().flex().flex_col().gap_1();
         let actions = self.npc_reply_buttons(actions, cx, pal, lang, dialog, now_ms);
-        let actions = self.npc_quest_cards(actions, cx, pal, lang, dialog, now_ms);
 
         // M22: две горизонтальные строки —30 % текущая реплика
         // сверху,70 % реплики персонажа/контент внизу; каждая с
@@ -906,84 +905,6 @@ impl Root {
                         let _ = cx;
                     },
                 ));
-            }
-        }
-        actions
-    }
-
-    /// Карточки квестов NPC в диалоге (RF3m: часть `npc_dialog_view`).
-    fn npc_quest_cards(
-        &mut self,
-        mut actions: gpui::Div,
-        cx: &mut Context<'_, Self>,
-        pal: &Palette,
-        lang: ld2_core::l10n::Lang,
-        dialog: &NpcDialogView,
-        _now_ms: i64,
-    ) -> gpui::Div {
-        if !dialog.quests.is_empty() {
-            actions = actions.child(
-                div()
-                    .text_size(px(crate::ui_tokens::FONT_SM))
-                    .text_color(rgb(pal.muted))
-                    .child(t(lang, Key::QuestsTab)),
-            );
-            for quest in &dialog.quests {
-                let mut card = div()
-                    .flex()
-                    .flex_col()
-                    .gap_1()
-                    .px_2()
-                    .py_1()
-                    .rounded_md()
-                    .bg(rgb(pal.panel))
-                    .border_1()
-                    .border_color(rgb(pal.border))
-                    .child(
-                        div()
-                            .font_weight(gpui::FontWeight::BOLD)
-                            .child(quest.title.clone().unwrap_or_else(|| quest.id.clone())),
-                    );
-                if !quest.goals.is_empty() {
-                    card = card.child(
-                        div()
-                            .text_size(px(crate::ui_tokens::FONT_SM))
-                            .text_color(rgb(pal.muted))
-                            .child(format!("• {}", goals_summary(quest))),
-                    );
-                }
-                if let Some(label) = &quest.reward_label {
-                    card = card.child(
-                        div()
-                            .text_size(px(crate::ui_tokens::FONT_SM))
-                            .text_color(rgb(pal.muted))
-                            .child(label.clone()),
-                    );
-                } else if let Some(reward) = &quest.reward_preview {
-                    if let Some(xp) = reward.xp {
-                        card = card.child(
-                            div()
-                                .text_size(px(crate::ui_tokens::FONT_SM))
-                                .text_color(rgb(pal.muted))
-                                .child(format!("{}: {xp} XP", t(lang, Key::RewardLabel))),
-                        );
-                    }
-                }
-                let qid = quest.id.clone();
-                card = card.child(act_btn(
-                    cx,
-                    t(lang, Key::BtnAccept),
-                    pal.accent,
-                    pal.accent_text,
-                    move |this, cx| {
-                        let cmd = ld2_protocol::cmd::QuestAccept {
-                            quest_id: qid.clone(),
-                        };
-                        this.send_cmd(&cmd, Act::Quest);
-                        let _ = cx;
-                    },
-                ));
-                actions = actions.child(card);
             }
         }
         actions

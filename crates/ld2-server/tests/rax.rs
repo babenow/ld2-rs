@@ -469,3 +469,45 @@ async fn rank_quest_gates_gold_rank_up() {
     assert_eq!(ack["result"], "ok", "ранг после квеста: {ack}");
     assert_eq!(ack["payload"]["profession"]["rank"], 2);
 }
+
+#[tokio::test]
+async fn rank_quests_accept_by_dialog_reply() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let _guard = ERRANDS.lock().await;
+    let ws = common::start_ws_server(&db_url).await;
+    let (mut c, _login, _char_id) = in_world(&ws).await;
+    move_to_forge(&mut c).await;
+
+    // Ракс → «Что нужно для повышения ранга?» → испытание → «Берусь».
+    let payload = talk(&mut c, "npc_rax").await;
+    assert!(
+        payload["node"]["replies"]
+            .as_array()
+            .expect("replies")
+            .iter()
+            .any(|r| r["id"] == "r_rank"),
+        "вход в испытания"
+    );
+    let payload = reply(&mut c, "npc_rax", "l_hello", "r_rank").await;
+    assert_eq!(payload["node"]["id"], "l_rank");
+    let payload = reply(&mut c, "npc_rax", "l_rank", "r_rank_2").await;
+    assert_eq!(payload["node"]["id"], "l_rank_2_ask", "описание испытания");
+    let payload = reply(&mut c, "npc_rax", "l_rank_2_ask", "r_rank_2_accept").await;
+    assert_eq!(
+        payload["node"]["id"], "l_rank_2_taken",
+        "квест взят репликой"
+    );
+
+    let seq = c.send("cmd/quest.list", json!({})).await;
+    let ack = c.ack(seq).await;
+    let quest = ack["payload"]["quests"]
+        .as_array()
+        .expect("quests")
+        .iter()
+        .find(|q| q["id"] == "q_blacksmith_rank_2")
+        .expect("rank quest");
+    assert_eq!(quest["state"], "active");
+}

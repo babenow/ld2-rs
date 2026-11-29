@@ -495,13 +495,6 @@
       ],
       "entities": [
         {
-          "id": "st_forge",
-          "kind": "object",
-          "name": "Наковальня",
-          "station": "forge",
-          "profession": "blacksmith"
-        },
-        {
           "id": "npc_rax",
           "kind": "npc",
           "name": "Ракс",
@@ -538,6 +531,21 @@
               }
             ]
           }
+        },
+        {
+          "id": "st_smelter",
+          "kind": "object",
+          "name": "Горн",
+          "station": "smelter",
+          "profession": "blacksmith"
+        },
+        {
+          "id": "st_forge",
+          "kind": "object",
+          "name": "Наковальня",
+          "station": "anvil",
+          "profession": "blacksmith",
+          "tool": "hammer"
         }
       ],
       "flags": []

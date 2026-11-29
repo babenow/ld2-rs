@@ -75,6 +75,12 @@
           "every_s": 1800,
           "replies": [
             {
+              "id": "r_errand_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_wolf_hunt",
+              "next": "l_errand_taken"
+            },
+            {
               "id": "r_errand_bye",
               "text": "Хорошо, позже зайду.",
               "next": null
@@ -145,6 +151,22 @@
               "id": "r_back_l_veteran",
               "text": "К началу разговора.",
               "next": "l_hello"
+            }
+          ]
+        },
+        {
+          "id": "l_errand_taken",
+          "text": "Вот и славно. Волк в Чёрном лесу; будь осторожен.",
+          "replies": [
+            {
+              "id": "r_back_errand_taken",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_errand_taken",
+              "text": "Позже.",
+              "next": null
             }
           ]
         }
@@ -591,6 +613,11 @@
               "id": "r_bye",
               "text": "До встречи.",
               "next": null
+            },
+            {
+              "id": "r_rank",
+              "text": "Что нужно для повышения ранга?",
+              "next": "l_rank"
             }
           ]
         },
@@ -662,7 +689,7 @@
           "replies": [
             {
               "id": "r_ore_accept",
-              "text": "Я принесу.",
+              "text": "Берусь.",
               "accept_quest": "q_rax_ore",
               "next": "l_ore_taken"
             },
@@ -739,7 +766,7 @@
           "replies": [
             {
               "id": "r_deliver_accept",
-              "text": "Отнесу.",
+              "text": "Берусь.",
               "accept_quest": "q_rax_deliver",
               "next": "l_deliver_taken"
             },
@@ -909,7 +936,7 @@
           "replies": [
             {
               "id": "r_forge_accept",
-              "text": "Будет сделано.",
+              "text": "Берусь.",
               "accept_quest": "q_rax_forge",
               "next": "l_forge_taken"
             },
@@ -978,6 +1005,198 @@
               "next": null
             }
           ]
+        },
+        {
+          "id": "l_rank",
+          "text": "Для каждого ранга — своё испытание. Что тебя интересует?",
+          "replies": [
+            {
+              "id": "r_rank_2",
+              "text": "Испытание на ранг 2.",
+              "next": "l_rank_2_ask"
+            },
+            {
+              "id": "r_rank_3",
+              "text": "Испытание на ранг 3.",
+              "next": "l_rank_3_ask"
+            },
+            {
+              "id": "r_rank_4",
+              "text": "Испытание на ранг 4.",
+              "next": "l_rank_4_ask"
+            },
+            {
+              "id": "r_rank_5",
+              "text": "Испытание на ранг 5.",
+              "next": "l_rank_5_ask"
+            },
+            {
+              "id": "r_rank_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_rank_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_rank_2_ask",
+          "text": "Выплави 20 медных слитков — и я допущу тебя к рангу 2.",
+          "quest": "q_blacksmith_rank_2",
+          "replies": [
+            {
+              "id": "r_rank_2_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_blacksmith_rank_2",
+              "next": "l_rank_2_taken"
+            },
+            {
+              "id": "r_rank_2_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_rank_2_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_rank_2_taken",
+          "text": "Вот и славно. Когда выполнишь — возвращайся.",
+          "replies": [
+            {
+              "id": "r_rank_2_taken_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_rank_2_taken_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_rank_3_ask",
+          "text": "Выкуй 3 медных меча и принеси 10 бронзовых слитков — это испытание на ранг 3.",
+          "quest": "q_blacksmith_rank_3",
+          "replies": [
+            {
+              "id": "r_rank_3_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_blacksmith_rank_3",
+              "next": "l_rank_3_taken"
+            },
+            {
+              "id": "r_rank_3_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_rank_3_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_rank_3_taken",
+          "text": "Вот и славно. Когда выполнишь — возвращайся.",
+          "replies": [
+            {
+              "id": "r_rank_3_taken_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_rank_3_taken_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_rank_4_ask",
+          "text": "Выкуй 3 бронзовых доспеха и принеси 5 стальных слитков — это испытание на ранг 4.",
+          "quest": "q_blacksmith_rank_4",
+          "replies": [
+            {
+              "id": "r_rank_4_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_blacksmith_rank_4",
+              "next": "l_rank_4_taken"
+            },
+            {
+              "id": "r_rank_4_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_rank_4_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_rank_4_taken",
+          "text": "Вот и славно. Когда выполнишь — возвращайся.",
+          "replies": [
+            {
+              "id": "r_rank_4_taken_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_rank_4_taken_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_rank_5_ask",
+          "text": "Перекуй 2 железных щита до улучшенного качества и принеси 5 платиновых слитков — это испытание на ранг 5.",
+          "quest": "q_blacksmith_rank_5",
+          "replies": [
+            {
+              "id": "r_rank_5_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_blacksmith_rank_5",
+              "next": "l_rank_5_taken"
+            },
+            {
+              "id": "r_rank_5_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_rank_5_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_rank_5_taken",
+          "text": "Вот и славно. Когда выполнишь — возвращайся.",
+          "replies": [
+            {
+              "id": "r_rank_5_taken_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_rank_5_taken_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
         }
       ]
     },
@@ -996,12 +1215,12 @@
             },
             {
               "id": "r_lock",
-              "text": "У меня сломался замок.",
+              "text": "Есть работа для меня?",
               "next": "l_lock_ask"
             },
             {
               "id": "r_lock_none",
-              "text": "Что по замку?",
+              "text": "Есть работа для меня?",
               "next": "l_lock_none"
             },
             {
@@ -1027,12 +1246,12 @@
         },
         {
           "id": "l_lock_ask",
-          "text": "Вот сломанный замок. Отнеси его Раксу в кузницу — он починит. За работу заплачу.",
+          "text": "Да, отнеси сломанный замок кузнецу Раксу — пусть починит. Заберёшь и принесёшь обратно.",
           "quest": "q_lock_give",
           "replies": [
             {
               "id": "r_lock_accept",
-              "text": "Отнесу.",
+              "text": "Берусь.",
               "accept_quest": "q_lock_give",
               "next": "l_lock_taken"
             },
@@ -1066,7 +1285,7 @@
         },
         {
           "id": "l_lock_none",
-          "text": "Сейчас по замку ничего нет. Загляни позже.",
+          "text": "Сейчас по этому делу ничего нет. Загляни позже.",
           "when": {
             "errand_cooldown": "q_lock_give"
           },

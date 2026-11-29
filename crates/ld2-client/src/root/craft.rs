@@ -22,6 +22,7 @@ impl Root {
         &mut self,
         profession: String,
         station: String,
+        tool: Option<String>,
         cx: &mut Context<'_, Self>,
     ) {
         let lang = self.lang;
@@ -30,13 +31,12 @@ impl Root {
                 return;
             };
             let learned = snap.char.professions.iter().any(|p| p.id == profession);
-            let has_tool = if profession == "blacksmith" {
-                snap.char.inventory.iter().any(|item| {
-                    item.item_type == "hammer" || item.def_id.as_deref() == Some("hammer")
-                })
-            } else {
-                true
-            };
+            let has_tool = tool.as_deref().is_none_or(|tool| {
+                snap.char
+                    .inventory
+                    .iter()
+                    .any(|item| item.item_type == tool || item.def_id.as_deref() == Some(tool))
+            });
             (learned, has_tool)
         };
         if !learned {
@@ -50,7 +50,7 @@ impl Root {
             return;
         }
         self.craft_profession = Some(profession.clone());
-        self.craft_station = Some(station);
+        self.craft_station = Some(station.clone());
         self.craft_selected = None;
         self.craft_qty = 1;
         self.store.recipes.clear();
@@ -60,6 +60,7 @@ impl Root {
         self.professions_popup.delta = (0.0, -30.0);
         let cmd = CraftRecipes {
             profession: Some(profession),
+            station: Some(station),
         };
         if self.send_or_notice(&cmd, SendSlot::Notice) {
             self.store.on_sheet_sent(Act::Craft);
@@ -78,7 +79,11 @@ impl Root {
             return;
         }
         let profession = self.craft_profession.clone();
-        let cmd = CraftRecipes { profession };
+        let station = self.craft_station.clone();
+        let cmd = CraftRecipes {
+            profession,
+            station,
+        };
         self.store.recipes_loaded = true;
         if self.send_or_notice(&cmd, SendSlot::Notice) {
             self.store.on_sheet_sent(Act::Craft);
@@ -116,7 +121,8 @@ impl Root {
             Click::UseStation {
                 profession,
                 station,
-            } => self.open_station(profession, station, cx),
+                tool,
+            } => self.open_station(profession, station, tool, cx),
             Click::CraftSelect(id) => {
                 self.craft_selected = Some(id);
                 self.craft_qty = 1;

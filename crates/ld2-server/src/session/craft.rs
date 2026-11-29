@@ -100,6 +100,12 @@ impl Session {
         let rows: Vec<_> = rows
             .into_iter()
             .filter(|r| r.learned_by_default || learned_recipes.contains(&r.id))
+            // M43e: окно конкретного верстака — только его рецепты.
+            .filter(|r| {
+                cmd.station
+                    .as_deref()
+                    .is_none_or(|station| r.station.as_deref() == Some(station))
+            })
             .collect();
         let defs = match db::items::defs_all(&self.state.pool).await {
             Ok(defs) => defs,

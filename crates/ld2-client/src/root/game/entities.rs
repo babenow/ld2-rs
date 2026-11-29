@@ -623,6 +623,11 @@ impl Root {
                     Click::UseStation {
                         profession: profession.to_string(),
                         station: station.to_string(),
+                        tool: entity
+                            .extra
+                            .get("tool")
+                            .and_then(|v| v.as_str())
+                            .map(str::to_string),
                     },
                 ));
             }

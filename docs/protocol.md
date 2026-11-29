@@ -332,7 +332,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `upgrade.preview` | `{item_uid}` | `{preview_id, delta{}, cost{}, chance?}` | + | превью «сейчас→после»; **M18/F54:** без активного камня → `E_INGREDIENTS`; `chance` уже включает бонус камня × рейты сервера |
 | `upgrade.start` | `{item_uid, preview_id}` | `{}` (→ `evt/upgrade/result`) | − | улучшение; **M18/F54:** тратит 1 шт. активного камня (`evt/item/state` qty−1 либо `evt/item/removed`), камень сбрасывается |
 | `craft.list` | `{}` | `{professions[]}` | + | мои профессии: id/ранг/уровень/xp (+ `extra`: `rank_span`, `rank_up_gold`) |
-| `craft.recipes` | `{profession?}` | `{recipes[]}` | + | список рецептов; M43: у рецептов есть `output.name`, `inputs[].name`, `quality_chance` |
+| `craft.recipes` | `{profession?, station?}` | `{recipes[]}` | + | список рецептов; M43: у рецептов есть `output.name`, `inputs[].name`, `quality_chance`; M43e: `station` — только рецепты этого верстака (Горн/Наковальня) |
 | `craft.learn` | `{profession_id}` | `{profession}` | − | изучить профессию у NPC |
 | `craft.learn_recipe` | `{recipe_id}` | `{recipe_id, name}` | − | M43e: купить редкий рецепт у тренера (золото из `trainer.recipes`) |
 | `craft.reset` | `{profession_id}` | `{profession_id}` | − | забыть профессию (окно профессий): прогресс теряется, слот основной освобождается; `E_PROFESSION` — не изучена |

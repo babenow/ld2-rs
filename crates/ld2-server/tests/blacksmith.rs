@@ -220,3 +220,75 @@ async fn blacksmith_recraft_failure_destroys_item() {
         .sum();
     assert_eq!(ingots, 0, "слитки уничтожены: {inv:?}");
 }
+
+/// M43e: плавка и ковка — разные верстаки (Горн/Наковальня); плавке
+/// нужны только руда и клещи, молот не требуется.
+#[tokio::test]
+async fn smelting_and_forging_use_separate_stations() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.time_scale = 0.01;
+    })
+    .await;
+    let (mut c, _login, char_id) = in_world(&server.ws).await;
+    learn_blacksmith(&mut c).await;
+    move_to_forge(&mut c).await;
+
+    // Горн показывает плавку, Наковальня — ковку.
+    let seq = c
+        .send(
+            "cmd/craft.recipes",
+            json!({ "profession": "blacksmith", "station": "smelter" }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    let smelter = ack["payload"]["recipes"].as_array().expect("recipes");
+    assert!(
+        smelter.iter().any(|r| r["id"] == "rec_smelt_copper"),
+        "плавка у Горна: {smelter:?}"
+    );
+    assert!(
+        !smelter.iter().any(|r| r["id"] == "rec_forge_sword_copper"),
+        "ковка не в Горне"
+    );
+
+    let seq = c
+        .send(
+            "cmd/craft.recipes",
+            json!({ "profession": "blacksmith", "station": "anvil" }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    let anvil = ack["payload"]["recipes"].as_array().expect("recipes");
+    assert!(
+        anvil.iter().any(|r| r["id"] == "rec_forge_sword_copper"),
+        "ковка у Наковальни: {anvil:?}"
+    );
+    assert!(
+        !anvil.iter().any(|r| r["id"] == "rec_smelt_copper"),
+        "плавка не у Наковальни"
+    );
+
+    // Руда + клещи, без молота: слиток плавится.
+    grant(&db_url, &char_id, "ore_copper", 4).await;
+    grant(&db_url, &char_id, "tongs", 1).await;
+    let seq = c
+        .send(
+            "cmd/craft.start",
+            json!({ "recipe_id": "rec_smelt_copper", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "старт плавки");
+    let result = wait_craft(&mut c).await;
+    assert_eq!(result["payload"]["ok"], true, "{result}");
+    let inv = inventory(&mut c).await;
+    let ingots: i64 = inv
+        .iter()
+        .filter(|item| item["def_id"] == "ingot_copper")
+        .filter_map(|item| item["qty"].as_i64())
+        .sum();
+    assert_eq!(ingots, 1, "медный слиток выплавлен: {inv:?}");
+}
