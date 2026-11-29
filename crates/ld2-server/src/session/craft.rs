@@ -515,8 +515,10 @@ impl Session {
         }
 
         // Джоб: материалы уже списаны, рестарт не теряет их (D27).
-        let finishes_at =
-            crate::time::now_epoch() as f64 + f64::from(recipe.time_s) * cmd.qty as f64;
+        // M42/M43: time_scale — тестовый/серверный множитель времени.
+        let scale = self.state.config.gameplay.crafting.time_scale;
+        let seconds = (f64::from(recipe.time_s) * scale).max(0.1);
+        let finishes_at = crate::time::now_epoch() as f64 + seconds * cmd.qty as f64;
         if let Err(e) = db::craft::enqueue(&pool, &char_id, &recipe, cmd.qty, finishes_at).await {
             warn!("craft.start (джоб): {e}");
             return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];

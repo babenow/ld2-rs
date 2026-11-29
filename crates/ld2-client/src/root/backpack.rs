@@ -248,7 +248,13 @@ impl BackpackTab {
 /// `content/items.json`).
 pub(crate) fn tab_for_type(item_type: &str) -> BackpackTab {
     match item_type {
-        t if t.starts_with("ore_") || t.starts_with("raw_") => BackpackTab::Material,
+        t if t.starts_with("ore_")
+            || t.starts_with("raw_")
+            || t.starts_with("ingot_")
+            || t == "boss_material" =>
+        {
+            BackpackTab::Material
+        }
         domain::ITEM_WEAPON | domain::ITEM_STAFF => BackpackTab::Weapon,
         domain::ITEM_POTION => BackpackTab::Potion,
         domain::ITEM_RUNE | domain::ITEM_SCROLL => BackpackTab::Magic,
@@ -263,7 +269,9 @@ pub(crate) fn tab_for_type(item_type: &str) -> BackpackTab {
         | domain::ITEM_MEAT
         | domain::ITEM_OFFAL
         | domain::ITEM_AMMO
-        | domain::ITEM_KEY => BackpackTab::Material,
+        | domain::ITEM_KEY
+        | "leather"
+        | "leather_pad" => BackpackTab::Material,
         // M20/F20b: инструменты добычи (топор/кирка/серп) — к инструментам.
         domain::ITEM_FLASK
         | domain::ITEM_CHISEL
@@ -272,7 +280,9 @@ pub(crate) fn tab_for_type(item_type: &str) -> BackpackTab {
         | domain::ITEM_AXE
         | domain::ITEM_PICKAXE
         | domain::ITEM_SICKLE
-        | domain::ITEM_SKINNING_KNIFE => BackpackTab::Tool,
+        | domain::ITEM_SKINNING_KNIFE
+        | "hammer"
+        | "tongs" => BackpackTab::Tool,
         domain::ITEM_BAG => BackpackTab::Bag,
         domain::ITEM_MONEY => BackpackTab::Currencies,
         domain::ITEM_ARMOR | domain::ITEM_SHIELD => BackpackTab::Armor,

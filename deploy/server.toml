@@ -160,6 +160,7 @@ quality_rank_penalty = 0.02  # −2 п.п. за ранг рецепта выше
 quality_artifact_mult = 2.0  # «Молот Палента» (надетый) ×2
 quality_chance_min = 0.01
 quality_chance_max = 0.60
+time_scale = 1.0          # множитель времени крафта (тесты/ускорение)
 
 [gameplay.magic]
 rune_recharge = "time"         # M18/F58c (ADR-012 §4): тикер зарядов; "item" — только извлечением
