@@ -108,9 +108,14 @@ impl Root {
 
         // Шапка: сворачивание + операции.
         let mut head = div().flex().flex_row().gap_1().items_center();
+        let title = if party.as_ref().is_some_and(|p| p.is_raid()) {
+            Key::ChRaid
+        } else {
+            Key::PartyLabel
+        };
         head = head.child(act_btn(
             cx,
-            t(lang, Key::PartyLabel),
+            t(lang, title),
             if collapsed { pal.panel } else { pal.accent },
             pal.text,
             |this, cx| {
@@ -149,6 +154,17 @@ impl Root {
                     },
                 ),
             });
+        }
+        if let Some(p) = &party {
+            let party_max = self
+                .store
+                .session
+                .as_ref()
+                .map(|s| s.party_max_members)
+                .unwrap_or(4);
+            head = head.child(super::social_party::convert_buttons(
+                cx, pal, lang, p, &my_id, party_max,
+            ));
         }
         block = block.child(head);
 

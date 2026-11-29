@@ -159,6 +159,8 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
                "refresh": { "token": "…", "expires_in_s": 2592000 } },
   "char_slot_limit": 8,
   "profession_limit": 2,
+  "party_max_members": 4,                 // M12.7b: лимит группы
+  "raid_max_members": 8,                  // M40/F40a: лимит рейда (≥ группы)
   "role": "player",                       // player|admin|moderator (M14/F19)
   "premium_until": 1798761600,            // M33: премиум до (epoch-с); нет поля — без премиума
   "features": {
@@ -175,7 +177,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
     ]
   },
   "chat": { "server_history": 200,
-            "channels": ["system","location","global","party","guild","whisper"],
+            "channels": ["system","location","global","party","raid","guild","whisper"],
             "max_len": 500, "cooldown_s": 1.5 },
   "journal_ttl_s": 30,        // M25: жизнь строки журнала (Лог), с; 0 — не удаляются
   "inventory": { "slots": 20, "bag_slots": 4,   // M28: базовые ячейки и слоты под сумки (0 — выключить)
@@ -343,6 +345,8 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `party.accept` / `party.decline` | `{invite_id}` | `{party}` | − | ответить |
 | `party.leave` | `{}` | `{}` | + | выйти |
 | `party.kick` | `{player_id}` | `{}` | − | исключить |
+| `party.convert_raid` | `{}` | `{party}` | − | M40/F40a: лидер превращает группу в рейд (до `raid_max_members`) |
+| `party.convert_party` | `{}` | `{party}` | − | M40/F40a: лидер возвращает рейд в группу (если участников ≤ `party_max_members`) |
 | `trade.open` | `{player_id}` | `{offer_id}` (→ `evt/trade/state`) | − | открыть сделку |
 | `trade.add_item` | `{offer_id, item_uid, qty?}` | `{}` (→ `evt/trade/state`) | − | положить предмет; надетый нельзя (`E_BUSY`), с печатью — `E_ITEM_PERSONAL` (M39) |
 | `trade.set_gold` | `{offer_id, gold}` | `{}` (→ `evt/trade/state`) | − | предложить золото |
@@ -445,7 +449,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 |---|---|---|
 | `evt/chat/message` | `{ id?, channel, from, name, text, tags[]?, sent_at (ISO-8601), replay? }` | сообщение чата (`id` — для удаления M14/F19; `replay:true` — реплей истории при входе, клиент не показывает, M14/F22) |
 | `evt/chat/deleted` | `{ id }` | сообщение удалено из истории (M14/F19) |
-| `evt/party/updated` | `{ party: PartyState \| null }` | полное состояние группы (список, лидер, HP) |
+| `evt/party/updated` | `{ party: PartyState \| null }` | полное состояние группы/рейда (список, лидер, HP); `party.kind` = `party`\|`raid` |
 | `evt/trade/state` | `{ offer_id, version, you: ItemSnapshot[], them: ItemSnapshot[], you_gold, them_gold, you_locked, them_locked, value_hint? }` | каждое изменение = новый `version` |
 | `evt/trade/closed` | `{ offer_id, reason: "done"\|"cancelled"\|"failed", result? }` | завершение сделки |
 | `evt/guild/updated` | `{ guild: GuildState \| null }` | полное состояние гильдии |
@@ -499,6 +503,8 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `E_TRADE_STALE` | `version` сделки не совпал → перерисовать окно |
 | `E_TRADE_PARTNER_GONE` | партнёр ушёл |
 | `E_PARTY_FULL` / `E_GUILD_LIMIT` | лимиты группы/гильдии |
+| `E_RAID_FULL` | M40/F40a: рейд заполнен (`raid_max_members`) |
+| `E_NOT_LEADER` | M40/F40a: действие доступно только лидеру группы/рейда |
 | `E_GUILD_PERMISSION` | нет прав (ранг) |
 | `E_PERMISSION` | нет прав роли аккаунта (модерация чата, M14/F19) |
 | `E_XP_POOL` | не хватает очков опыта (`skill.train`) |

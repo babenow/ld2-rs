@@ -215,6 +215,7 @@ Rate-limit auth-команд по IP (D30) — фиксированное зна
 | `char_slot_limit` | u32 | `8` | Лимит слотов персонажей (§5) |
 | `profession_limit` | u32 | `2` | Лимит **первичных** профессий (§5) |
 | `party_max_members` | u32 | `4` | Лимит состава группы (ФР-14) → `E_PARTY_FULL` |
+| `raid_max_members` | u32 | `8` | M40/F40a: лимит состава рейда → `E_RAID_FULL`; ≥ `party_max_members` |
 
 ### `[gameplay.combat]` (ФР-05, M12.5)
 

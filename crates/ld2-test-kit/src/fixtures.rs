@@ -106,6 +106,8 @@ fn session_config_impl(char_slot_limit: u32) -> SessionConfig {
         },
         char_slot_limit,
         profession_limit: PROFESSION_LIMIT,
+        party_max_members: 4,
+        raid_max_members: 8,
         role: "player".into(),
         premium_until: None,
         features,

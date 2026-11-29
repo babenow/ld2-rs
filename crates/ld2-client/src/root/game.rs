@@ -451,6 +451,7 @@ fn log_color(kind: LogKind, dark: bool) -> u32 {
             // Каналы чата (заказчик): каждая — свой цвет.
             ChatGlobal => 0x2b_6c_b0,
             ChatParty => 0x2e_7d32,
+            ChatRaid => 0xb2_6a_00,
             ChatGuild => 0x8e_44_ad,
             ChatWhisper => 0xc2_18_5b,
             ChatSystem => 0xb2_6a_00,
@@ -473,6 +474,7 @@ fn log_color(kind: LogKind, dark: bool) -> u32 {
         Chat => 0xeb_eb_eb,
         ChatGlobal => 0x61_af_ef,
         ChatParty => 0x98_c3_79,
+        ChatRaid => 0xe5_a0_50,
         ChatGuild => 0xc6_78_dd,
         ChatWhisper => 0xe8_7a_93,
         ChatSystem => 0xe5_c0_7b,

@@ -311,7 +311,7 @@ cmd/session.refresh — продление access-token (клиент треки
   },
   "crime": { "t_max_s": 604800, "base": { "murderer_s": 21600, "marauder_s": 7200 },
               "blend_k": 0.5 },
-  "chat": { "server_history": 200, "channels": ["system","location","global","party","guild","whisper"] },
+  "chat": { "server_history": 200, "channels": ["system","location","global","party","raid","guild","whisper"] },
   "upgrade": { "max_level": 9, "preview": true }
 }
 ```

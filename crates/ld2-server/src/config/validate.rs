@@ -149,6 +149,9 @@ impl Config {
         if self.gameplay.party_max_members < 2 {
             out.push("gameplay.party_max_members: должен быть ≥ 2".into());
         }
+        if self.gameplay.raid_max_members < self.gameplay.party_max_members {
+            out.push("gameplay.raid_max_members: должен быть ≥ party_max_members".into());
+        }
     }
 
     fn check_quests(&self, out: &mut Vec<String>) {

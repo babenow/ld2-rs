@@ -36,6 +36,7 @@ cmd_rate_per_min = 240   # R15: per-session лимит мутирующих ко
 afk_timeout_s = 300      # M36: бездействие персонажа, с (0 — выключено)
 
 party_max_members = 4   # ФР-14: лимит состава группы
+raid_max_members = 8    # M40/F40a: лимит состава рейда
 
 [gameplay.quests]           # M18/F36: квесты → §5 quests.max_active
 max_active = 10             # лимит текущих (взятых) квестов на персонажа
@@ -102,7 +103,7 @@ severity = "medium"
 server_history = 200       # размер кольцевой истории в БД
 max_len = 500
 cooldown_s = 1.5
-channels = ["system", "location", "global", "party", "guild", "whisper"]
+channels = ["system", "location", "global", "party", "raid", "guild", "whisper"]
 
 [gameplay.inventory]
 slots = 20

@@ -77,6 +77,8 @@ pub const CHANNEL_SYSTEM: &str = "system";
 pub const CHANNEL_LOCATION: &str = "location";
 pub const CHANNEL_GLOBAL: &str = "global";
 pub const CHANNEL_PARTY: &str = "party";
+/// M40/F40a: канал рейда (те же участники, отдельная вкладка).
+pub const CHANNEL_RAID: &str = "raid";
 pub const CHANNEL_GUILD: &str = "guild";
 pub const CHANNEL_WHISPER: &str = "whisper";
 

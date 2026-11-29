@@ -66,6 +66,10 @@ pub enum ErrorCode {
     TradeStale,
     TradePartnerGone,
     PartyFull,
+    /// M40/F40a: рейд заполнен (лимит `raid_max_members`).
+    RaidFull,
+    /// M40/F40a: действие доступно только лидеру группы/рейда.
+    NotLeader,
     GuildLimit,
     GuildPermission,
     /// Недостаточно прав роли аккаунта (модерация чата, M14/F19).
@@ -142,6 +146,8 @@ impl ErrorCode {
             Self::TradeStale => "E_TRADE_STALE",
             Self::TradePartnerGone => "E_TRADE_PARTNER_GONE",
             Self::PartyFull => "E_PARTY_FULL",
+            Self::RaidFull => "E_RAID_FULL",
+            Self::NotLeader => "E_NOT_LEADER",
             Self::GuildLimit => "E_GUILD_LIMIT",
             Self::GuildPermission => "E_GUILD_PERMISSION",
             Self::Permission => "E_PERMISSION",
@@ -208,6 +214,8 @@ impl FromStr for ErrorCode {
             "E_TRADE_STALE" => Self::TradeStale,
             "E_TRADE_PARTNER_GONE" => Self::TradePartnerGone,
             "E_PARTY_FULL" => Self::PartyFull,
+            "E_RAID_FULL" => Self::RaidFull,
+            "E_NOT_LEADER" => Self::NotLeader,
             "E_GUILD_LIMIT" => Self::GuildLimit,
             "E_GUILD_PERMISSION" => Self::GuildPermission,
             "E_PERMISSION" => Self::Permission,

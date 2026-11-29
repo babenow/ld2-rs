@@ -411,6 +411,14 @@ pub struct PartyKick {
     pub player_id: String,
 }
 
+/// M40/F40a: лидер превращает группу в рейд (до `raid_max_members`).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct PartyConvertRaid {}
+
+/// M40/F40a: лидер возвращает рейд в группу (если участников ≤ лимита).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct PartyConvertParty {}
+
 // ─── торговля (ФР-15) ────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -641,6 +649,8 @@ impl_commands!(
     (PartyDecline, "cmd/party.decline", false),
     (PartyLeave, "cmd/party.leave", true),
     (PartyKick, "cmd/party.kick", false),
+    (PartyConvertRaid, "cmd/party.convert_raid", false),
+    (PartyConvertParty, "cmd/party.convert_party", false),
     (TradeOpen, "cmd/trade.open", false),
     (TradeAddItem, "cmd/trade.add_item", false),
     (TradeSetGold, "cmd/trade.set_gold", false),

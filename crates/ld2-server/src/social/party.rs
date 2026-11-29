@@ -1,6 +1,6 @@
 //! Группы (ФР-14, M12.7b): создание, приглашения, вход/выход, исключение.
 
-use ld2_protocol::types::{PartyMember, PartyState};
+use ld2_protocol::types::{PartyMember, PartyState, PARTY_KIND_PARTY, PARTY_KIND_RAID};
 
 use super::SocialState;
 
@@ -23,6 +23,7 @@ impl SocialState {
         let party = PartyState {
             id: id.clone(),
             leader: char_id.to_string(),
+            kind: PARTY_KIND_PARTY.to_string(),
             members: vec![member(char_id, name)],
             extra: Default::default(),
         };
@@ -80,7 +81,8 @@ impl SocialState {
         char_id: &str,
         name: &str,
         invite_id: &str,
-        max_members: u32,
+        party_max: u32,
+        raid_max: u32,
     ) -> Result<(PartyState, Vec<String>), InviteError> {
         let invite = self
             .invites
@@ -94,8 +96,17 @@ impl SocialState {
             .parties
             .get_mut(&invite.party_id)
             .ok_or(InviteError::NoParty)?;
-        if party.members.len() as u32 >= max_members {
-            return Err(InviteError::Full);
+        let limit = if party.kind == PARTY_KIND_RAID {
+            raid_max
+        } else {
+            party_max
+        };
+        if party.members.len() as u32 >= limit {
+            return Err(if party.kind == PARTY_KIND_RAID {
+                InviteError::RaidFull
+            } else {
+                InviteError::Full
+            });
         }
         if party.members.iter().any(|m| m.id == char_id) {
             return Err(InviteError::AlreadyIn);
@@ -161,6 +172,60 @@ impl SocialState {
         self.leave_party(target_id).ok_or(InviteError::NoTarget)
     }
 
+    /// M40/F40a: лидер превращает группу в рейд (до `max`).
+    pub fn convert_raid(
+        &mut self,
+        leader_id: &str,
+        max: u32,
+    ) -> Result<(PartyState, Vec<String>), InviteError> {
+        let party_id = self
+            .char_party
+            .get(leader_id)
+            .cloned()
+            .ok_or(InviteError::NoParty)?;
+        let party = self
+            .parties
+            .get_mut(&party_id)
+            .ok_or(InviteError::NoParty)?;
+        if party.leader != leader_id {
+            return Err(InviteError::NotLeader);
+        }
+        if party.members.len() as u32 > max {
+            return Err(InviteError::RaidFull);
+        }
+        party.kind = PARTY_KIND_RAID.to_string();
+        let updated = party.clone();
+        let members = updated.members.iter().map(|m| m.id.clone()).collect();
+        Ok((updated, members))
+    }
+
+    /// M40/F40a: лидер возвращает рейд в группу (если участников ≤ `max`).
+    pub fn convert_party(
+        &mut self,
+        leader_id: &str,
+        max: u32,
+    ) -> Result<(PartyState, Vec<String>), InviteError> {
+        let party_id = self
+            .char_party
+            .get(leader_id)
+            .cloned()
+            .ok_or(InviteError::NoParty)?;
+        let party = self
+            .parties
+            .get_mut(&party_id)
+            .ok_or(InviteError::NoParty)?;
+        if party.leader != leader_id {
+            return Err(InviteError::NotLeader);
+        }
+        if party.members.len() as u32 > max {
+            return Err(InviteError::Full);
+        }
+        party.kind = PARTY_KIND_PARTY.to_string();
+        let updated = party.clone();
+        let members = updated.members.iter().map(|m| m.id.clone()).collect();
+        Ok((updated, members))
+    }
+
     /// Группа игрока (`evt/party/updated` / снапшот §3).
     pub fn party_of(&self, char_id: &str) -> Option<PartyState> {
         let id = self.char_party.get(char_id)?;
@@ -208,6 +273,7 @@ pub enum InviteError {
     TargetInParty,
     NoInvite,
     Full,
+    RaidFull,
     AlreadyIn,
     NotLeader,
     NoTarget,
@@ -222,6 +288,7 @@ impl InviteError {
             Self::TargetInParty => "игрок уже в группе",
             Self::NoInvite => "приглашение не найдено",
             Self::Full => "группа заполнена",
+            Self::RaidFull => "рейд заполнен",
             Self::AlreadyIn => "вы уже в этой группе",
             Self::NotLeader => "только лидер может это сделать",
             Self::NoTarget => "игрок не в группе",
@@ -237,5 +304,52 @@ fn member(id: &str, name: &str) -> PartyMember {
         location_id: None,
         ready: None,
         extra: Default::default(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn convert_raid_respects_limits_and_leader() {
+        let mut social = SocialState::default();
+        let party = social.create_party("a", "A").expect("party");
+        for i in 1..8 {
+            let id = format!("c{i}");
+            social
+                .parties
+                .get_mut(&party.id)
+                .expect("party")
+                .members
+                .push(member(&id, &id));
+        }
+        let (raid, _) = social.convert_raid("a", 8).expect("8 in raid");
+        assert!(raid.is_raid());
+        assert_eq!(raid.members.len(), 8);
+
+        // 9-й участник в рейд не влезает.
+        social
+            .parties
+            .get_mut(&party.id)
+            .expect("party")
+            .members
+            .push(member("c8", "c8"));
+        assert!(matches!(
+            social.convert_raid("a", 8),
+            Err(InviteError::RaidFull)
+        ));
+
+        // В группу с 9 участниками нельзя.
+        assert!(matches!(
+            social.convert_party("a", 4),
+            Err(InviteError::Full)
+        ));
+        // Не-лидер не конвертирует.
+        social.char_party.insert("c1".into(), party.id.clone());
+        assert!(matches!(
+            social.convert_raid("c1", 8),
+            Err(InviteError::NotLeader)
+        ));
     }
 }

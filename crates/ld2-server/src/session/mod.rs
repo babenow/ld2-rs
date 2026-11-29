@@ -313,6 +313,8 @@ impl Session {
             names::CMD_PARTY_DECLINE => self.party_decline(env, seq).await,
             names::CMD_PARTY_LEAVE => self.party_leave(seq).await,
             names::CMD_PARTY_KICK => self.party_kick(env, seq).await,
+            names::CMD_PARTY_CONVERT_RAID => self.party_convert_raid(seq).await,
+            names::CMD_PARTY_CONVERT_PARTY => self.party_convert_party(seq).await,
             // профессии/крафт (ФР-08, M12.6)
             names::CMD_CRAFT_LIST => self.craft_list(seq).await,
             names::CMD_CRAFT_RECIPES => self.craft_recipes(env, seq).await,

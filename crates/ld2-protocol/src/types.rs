@@ -586,15 +586,32 @@ pub struct PartyMember {
     pub extra: JsonMap,
 }
 
+/// M40/F40a: вид состава — обычная группа или рейд.
+pub const PARTY_KIND_PARTY: &str = "party";
+pub const PARTY_KIND_RAID: &str = "raid";
+
+fn default_party_kind() -> String {
+    PARTY_KIND_PARTY.to_string()
+}
+
 /// Полное состояние группы (§8): `party: null` — группы нет.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PartyState {
     pub id: String,
     pub leader: String,
+    /// M40/F40a: `party` | `raid`; старый сервер без поля → `party`.
+    #[serde(default = "default_party_kind")]
+    pub kind: String,
     #[serde(default)]
     pub members: Vec<PartyMember>,
     #[serde(flatten, default)]
     pub extra: JsonMap,
+}
+
+impl PartyState {
+    pub fn is_raid(&self) -> bool {
+        self.kind == PARTY_KIND_RAID
+    }
 }
 
 /// Участник гильдии (`evt/guild/updated`, §8).

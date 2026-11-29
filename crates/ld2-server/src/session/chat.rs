@@ -139,7 +139,7 @@ impl Session {
             })
             .unwrap_or_default();
         let location = self.current_location(&char_id).await;
-        // Каналы группы/гильдии (ФР-13): участникам своего состава.
+        // Каналы группы/рейда/гильдии (ФР-13): участникам своего состава.
         if cmd.channel == "party" {
             let members = {
                 let social = self.state.social.lock().expect("соц");
@@ -147,6 +147,20 @@ impl Session {
             };
             if members.is_empty() {
                 return vec![Self::err(seq, ErrorCode::TargetGone, "вы не в группе")];
+            }
+            return self
+                .chat_deliver(seq, &cmd, &char_id, &name, &members, history_limit)
+                .await;
+        }
+        if cmd.channel == "raid" {
+            let (members, is_raid) = {
+                let social = self.state.social.lock().expect("соц");
+                let party = social.party_of(&char_id);
+                let is_raid = party.as_ref().is_some_and(|p| p.is_raid());
+                (social.party_members(&char_id), is_raid)
+            };
+            if !is_raid || members.is_empty() {
+                return vec![Self::err(seq, ErrorCode::TargetGone, "вы не в рейде")];
             }
             return self
                 .chat_deliver(seq, &cmd, &char_id, &name, &members, history_limit)

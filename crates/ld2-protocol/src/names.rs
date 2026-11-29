@@ -261,6 +261,10 @@ pub const CMD_PARTY_DECLINE: &str = <super::cmd::PartyDecline as Command>::TYPE;
 pub const CMD_PARTY_LEAVE: &str = <super::cmd::PartyLeave as Command>::TYPE;
 /// `cmd/party.kick`
 pub const CMD_PARTY_KICK: &str = <super::cmd::PartyKick as Command>::TYPE;
+/// `cmd/party.convert_raid`
+pub const CMD_PARTY_CONVERT_RAID: &str = <super::cmd::PartyConvertRaid as Command>::TYPE;
+/// `cmd/party.convert_party`
+pub const CMD_PARTY_CONVERT_PARTY: &str = <super::cmd::PartyConvertParty as Command>::TYPE;
 /// `cmd/trade.open`
 pub const CMD_TRADE_OPEN: &str = <super::cmd::TradeOpen as Command>::TYPE;
 /// `cmd/trade.add_item`

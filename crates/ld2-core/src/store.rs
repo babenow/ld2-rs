@@ -39,7 +39,9 @@ pub use types::*;
 /// Ёмкость журнала мира (НФР §8: лог локации ≤ 10 000; M3 — 1000).
 const LOG_LIMIT: usize = 1000;
 /// Каналы чата из §5 (порядок вкладок UI).
-pub const CHAT_CHANNELS: [&str; 6] = ["system", "location", "global", "party", "guild", "whisper"];
+pub const CHAT_CHANNELS: [&str; 7] = [
+    "system", "location", "global", "party", "raid", "guild", "whisper",
+];
 /// Ёмкость истории посещённых.
 const VISITED_LIMIT: usize = 50;
 
@@ -1759,6 +1761,7 @@ mod tests {
         store.party = Some(PartyState {
             id: "pt_1".into(),
             leader: "c1".into(),
+            kind: "party".into(),
             members: vec![],
             extra: Default::default(),
         });
@@ -3444,6 +3447,12 @@ mod tests {
         let last = store.log.back().expect("строка журнала");
         assert!(last.text.contains("[Party]"), "{}", last.text);
         assert!(matches!(last.kind, LogKind::ChatParty), "{:?}", last.kind);
+
+        // M40/F40a: рейд-канал — своя метка и свой цвет.
+        store.apply(chat_event("raid"));
+        let last = store.log.back().expect("строка журнала");
+        assert!(last.text.contains("[Raid]"), "{}", last.text);
+        assert!(matches!(last.kind, LogKind::ChatRaid), "{:?}", last.kind);
 
         // ru: [Гильдия].
         store.lang = Lang::Ru;
