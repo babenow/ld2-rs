@@ -446,6 +446,9 @@ pub struct ContentDialogWhen {
     /// M43e: у персонажа это поручение активно (взято/к сдаче).
     #[serde(default)]
     pub quest_active: Option<String>,
+    /// M43e: цели выполнены, поручение ждёт сдачи у этого NPC.
+    #[serde(default)]
+    pub quest_turn_in: Option<String>,
     /// M43e: общее поручение на серверном кулдауне (и не взято этим
     /// персонажем) — отдельная реплика «сейчас ничего нет».
     #[serde(default)]

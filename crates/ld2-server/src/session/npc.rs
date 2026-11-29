@@ -11,8 +11,8 @@ use ld2_protocol::types::Entity;
 use ld2_protocol::ErrorCode;
 use tracing::warn;
 
-use super::quests::target_counts;
-use super::{out_event, Out, Session};
+use super::quests::refresh_errand_progress;
+use super::{Out, Session};
 use crate::db;
 
 /// M43e: срез квестов NPC для диалога.
@@ -22,6 +22,8 @@ pub(super) struct NpcQuestGate {
     pub available: std::collections::HashSet<String>,
     /// Взятые/к сдаче этим персонажем (условие `quest_active`).
     pub active: std::collections::HashSet<String>,
+    /// Цели выполнены и ждут сдачи (условие `quest_turn_in`).
+    pub turn_in: std::collections::HashSet<String>,
     /// Общие поручения на серверном кулдауне (условие `errand_cooldown`).
     pub cooldowns: std::collections::HashSet<String>,
     /// Карточки квестов (не общие поручения).
@@ -203,7 +205,7 @@ impl Session {
         seq: u32,
     ) -> Result<NpcQuestGate, Out> {
         let pool = &self.state.pool;
-        let (defs, progress) = match (
+        let (defs, mut progress) = match (
             db::quests::defs(pool).await,
             db::quests::progress(pool, char_id).await,
         ) {
@@ -213,6 +215,14 @@ impl Session {
                 return Err(Self::err(seq, ErrorCode::Internal, "внутренняя ошибка"));
             }
         };
+        // M43e: цели collect/deliver пересчитываются перед диалогом —
+        // иначе реплика «принёс» не появится до открытия журнала.
+        let location = self.location_id.clone().unwrap_or_default();
+        if let Err(e) =
+            refresh_errand_progress(pool, char_id, &location, &defs, &mut progress).await
+        {
+            warn!("npc (прогресс поручений): {e}");
+        }
         let cooldowns: std::collections::HashSet<String> = db::quests::active_cooldowns(pool)
             .await
             .unwrap_or_default()
@@ -224,6 +234,9 @@ impl Session {
         for (id, state, _) in &progress {
             if matches!(state.as_str(), "active" | "turn_in") {
                 gate.active.insert(id.clone());
+            }
+            if state == "turn_in" {
+                gate.turn_in.insert(id.clone());
             }
         }
         for def in &defs {
@@ -312,7 +325,12 @@ impl Session {
             }
         };
         let now = crate::time::now_epoch();
-        let ctx = context.line_ctx(&gate.available, &gate.active, &gate.cooldowns);
+        let ctx = context.line_ctx(
+            &gate.available,
+            &gate.active,
+            &gate.turn_in,
+            &gate.cooldowns,
+        );
         let orders = order_views(pool, &entity.id).await;
         let content = self.state.content();
         let node = match content.dialogs.get(&entity.id) {
@@ -489,7 +507,12 @@ impl Session {
             }
         };
         let now = crate::time::now_epoch();
-        let ctx = context.line_ctx(&gate.available, &gate.active, &gate.cooldowns);
+        let ctx = context.line_ctx(
+            &gate.available,
+            &gate.active,
+            &gate.turn_in,
+            &gate.cooldowns,
+        );
 
         // Валидация связи (stateless): строка → ответ → цель.
         let Some(node_line) = def.lines.iter().find(|line| line.id == cmd.node_id) else {
@@ -531,7 +554,12 @@ impl Session {
                 Err(out) => return vec![out],
             };
         }
-        let ctx = context.line_ctx(&gate.available, &gate.active, &gate.cooldowns);
+        let ctx = context.line_ctx(
+            &gate.available,
+            &gate.active,
+            &gate.turn_in,
+            &gate.cooldowns,
+        );
         let node = match next_id {
             // Конец диалога — без следующего узла.
             None => serde_json::Value::Null,
@@ -560,169 +588,34 @@ impl Session {
         outs
     }
 
-    /// M43e: сдача поручения «отнести предмет» в диалоге получателя:
-    /// проверка локации/предметов, списание, награда, state=done.
+    /// M43e: сдача любого поручения/квеста в диалоге. Использует общую
+    /// ветку `quest.turn_in`: `collect`/`deliver`/`craft`/`kill`,
+    /// списание предметов, XP-пул, предметы, профессия, ранг и unlocks.
+    /// Ack команды остаётся у `npc.reply`.
     async fn complete_errand(
         &mut self,
         seq: u32,
-        char_id: &str,
+        _char_id: &str,
         quest_id: &str,
     ) -> Result<Vec<Out>, Out> {
-        let pool = self.state.pool.clone();
-        let defs = match db::quests::defs(&pool).await {
-            Ok(defs) => defs,
-            Err(e) => {
-                warn!("поручение (квесты): {e}");
-                return Err(Self::err(seq, ErrorCode::Internal, "внутренняя ошибка"));
-            }
+        let env = Envelope::new(
+            names::CMD_QUEST_TURN_IN,
+            Some(serde_json::json!({ "quest_id": quest_id })),
+        );
+        let mut outs = self.quest_transition(&env, seq, "turn_in").await;
+        let Some(first) = (!outs.is_empty()).then(|| outs.remove(0)) else {
+            return Ok(Vec::new());
         };
-        let Some(def) = defs.iter().find(|d| d.0 == quest_id) else {
-            return Err(Self::err(seq, ErrorCode::TargetGone, "квеста нет"));
-        };
-        let progress = match db::quests::progress(&pool, char_id).await {
-            Ok(rows) => rows,
-            Err(e) => {
-                warn!("поручение (прогресс): {e}");
-                return Err(Self::err(seq, ErrorCode::Internal, "внутренняя ошибка"));
-            }
-        };
-        let Some((_, state, _)) = progress.iter().find(|(id, _, _)| id == quest_id) else {
-            return Err(Self::err(seq, ErrorCode::TargetGone, "квест не взят"));
-        };
-        if state != "active" && state != "turn_in" {
-            return Err(Self::err(seq, ErrorCode::Internal, "квест уже завершён"));
-        }
-        let location = self.current_location(char_id).await;
-        let counts = match target_counts(&pool, char_id).await {
-            Ok(counts) => counts,
-            Err(e) => {
-                warn!("поручение (предметы): {e}");
-                return Err(Self::err(seq, ErrorCode::Internal, "внутренняя ошибка"));
-            }
-        };
-        // Цели deliver: локация получателя и предметы; забираем всё в tx.
-        let goals = def.3.as_array().cloned().unwrap_or_default();
-        let mut take: Vec<(String, i64)> = Vec::new();
-        for goal in &goals {
-            let kind = goal.get("type").and_then(|v| v.as_str());
-            if kind != Some("deliver") {
-                continue;
-            }
-            let target = goal
-                .get("target")
-                .and_then(|v| v.as_str())
-                .unwrap_or_default();
-            if target != location {
-                return Err(Self::err(
-                    seq,
-                    ErrorCode::NotInLocation,
-                    "предмет нужно отнести в другое место",
-                ));
-            }
-            let item = goal
-                .get("item")
-                .and_then(|v| v.as_str())
-                .unwrap_or(target)
-                .to_string();
-            let need = goal.get("need").and_then(|v| v.as_i64()).unwrap_or(1);
-            let have = counts.get(&item).copied().unwrap_or(0);
-            if have < need {
-                return Err(Self::err(
-                    seq,
-                    ErrorCode::Ingredients,
-                    format!("нужно {item} ×{need} (есть {have})"),
-                ));
-            }
-            take.push((item, need));
-        }
-        if take.is_empty() {
-            return Err(Self::err(
-                seq,
-                ErrorCode::Internal,
-                "у квеста нет цели доставки",
-            ));
-        }
-        let reward_xp = def.4.get("xp").and_then(|v| v.as_i64()).unwrap_or(0);
-        let reward_items: Vec<(String, i64)> = def
-            .4
-            .get("items")
-            .and_then(|v| v.as_array())
-            .map(|a| {
-                a.iter()
-                    .filter_map(|it| {
-                        Some((
-                            it.get("type")?.as_str()?.to_string(),
-                            it.get("qty").and_then(|q| q.as_i64()).unwrap_or(1),
-                        ))
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
-        let mut tx = match pool.begin().await {
-            Ok(tx) => tx,
-            Err(e) => {
-                warn!("поручение (tx): {e}");
-                return Err(Self::err(seq, ErrorCode::Internal, "внутренняя ошибка"));
-            }
-        };
-        let mut item_events = Vec::new();
-        for (item, need) in take {
-            let changes = match db::items::consume_goal_item_tx(&mut tx, char_id, &item, need).await
-            {
-                Ok(Some(changes)) => changes,
-                Ok(None) => {
-                    return Err(Self::err(
-                        seq,
-                        ErrorCode::Ingredients,
-                        format!("не хватает {item}"),
-                    ));
+        // Первый ответ — ack `quest.turn_in`; при ошибке отдаём её
+        // клиенту как ack npc.reply (одна команда — один ack).
+        match first {
+            Out::Text(text) => {
+                let ack: serde_json::Value = serde_json::from_str(&text).unwrap_or_default();
+                if ack.get("result").and_then(|v| v.as_str()) == Some("error") {
+                    return Err(Out::Text(text));
                 }
-                Err(e) => {
-                    warn!("поручение (списание {item}): {e}");
-                    return Err(Self::err(seq, ErrorCode::Internal, "внутренняя ошибка"));
-                }
-            };
-            item_events.extend(changes);
-        }
-        if reward_xp > 0 {
-            if let Err(e) = db::characters::add_xp_pool(&mut *tx, char_id, reward_xp).await {
-                warn!("поручение (XP): {e}");
-                return Err(Self::err(seq, ErrorCode::Internal, "внутренняя ошибка"));
             }
-        }
-        for (item_type, qty) in &reward_items {
-            if let Err(e) = db::items::insert_by_type_tx(&mut tx, char_id, item_type, *qty).await {
-                warn!("поручение (награда): {e}");
-                return Err(Self::err(seq, ErrorCode::Internal, "внутренняя ошибка"));
-            }
-        }
-        if let Err(e) = db::quests::set_state(&mut *tx, char_id, quest_id, "done").await {
-            warn!("поручение (done): {e}");
-            return Err(Self::err(seq, ErrorCode::Internal, "внутренняя ошибка"));
-        }
-        if let Err(e) = db::quests::apply_unlocks(&mut tx, &def.4).await {
-            warn!("поручение (unlocks): {e}");
-            return Err(Self::err(seq, ErrorCode::Internal, "внутренняя ошибка"));
-        }
-        if let Err(e) = tx.commit().await {
-            warn!("поручение (commit): {e}");
-            return Err(Self::err(seq, ErrorCode::Internal, "внутренняя ошибка"));
-        }
-        let fresh = db::quests::progress(&pool, char_id)
-            .await
-            .unwrap_or_default();
-        let row = fresh.iter().find(|(id, _, _)| id == quest_id);
-        let state = db::quests::build_state(def, row);
-        let mut outs = Self::money_events(item_events);
-        outs.push(out_event(
-            names::EVT_QUEST_UPDATED,
-            None,
-            serde_json::json!({ "quest": state }),
-        ));
-        if let Ok(Some(row)) = db::characters::get(&pool, char_id).await {
-            if let Some(snap) = self.char.as_mut() {
-                snap.xp_pool = row.xp_pool;
-            }
+            Out::Close => return Err(Out::Close),
         }
         Ok(outs)
     }

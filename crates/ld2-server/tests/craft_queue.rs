@@ -309,7 +309,7 @@ async fn craft_reports_materials_and_broadcasts_item() {
     let journal = wait_event(&mut c, "evt/journal/message").await;
     let text = journal["payload"]["text"].as_str().unwrap_or_default();
     assert!(
-        text.contains("выковал") && text.contains("медный меч"),
-        "громкая строка: {journal}"
+        text.contains("Вы выковали") && text.contains("медный меч"),
+        "личная строка: {journal}"
     );
 }

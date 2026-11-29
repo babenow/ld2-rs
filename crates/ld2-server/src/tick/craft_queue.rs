@@ -421,17 +421,20 @@ pub(crate) async fn announce_craft(
             return;
         }
     };
-    let verb = match recipe.station.as_deref() {
-        Some("smelter") => "выплавил",
-        Some("anvil") => "выковал",
-        _ => "создал",
+    let (verb, self_verb) = match recipe.station.as_deref() {
+        Some("smelter") => ("выплавил", "выплавили"),
+        Some("anvil") => ("выковал", "выковали"),
+        _ => ("создал", "создали"),
     };
+    let item_name = item_name.to_lowercase();
+    let world = state.world.lock().expect("мир");
+    // Себе — «Вы выковали …», остальным — «[имя] выковал …».
+    crate::journal::to_char(&world, char_id, format!("Вы {self_verb} {item_name}"));
     let verb = if gender == "female" {
         format!("{verb}а")
     } else {
         verb.to_string()
     };
-    let text = format!("{name} {verb} {}", item_name.to_lowercase());
-    let world = state.world.lock().expect("мир");
-    crate::journal::broadcast(&world, char_id, text, false, &[]);
+    let text = format!("{name} {verb} {item_name}");
+    crate::journal::broadcast(&world, char_id, text, false, &[char_id]);
 }

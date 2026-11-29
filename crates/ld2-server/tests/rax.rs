@@ -300,6 +300,53 @@ async fn shared_errand_cooldown_and_profession_xp() {
     assert_eq!(prof["payload"]["gain"], 80, "опыт поручения");
 }
 
+/// M43e: поручение на 20 руды сдаётся репликой у Ракса; состояние
+/// `turn_in` пересчитывается прямо перед диалогом (без журнала).
+#[tokio::test]
+async fn rax_ore_errand_turns_in_by_dialog_reply() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let _guard = ERRANDS.lock().await;
+    clear_cooldowns(&db_url).await;
+    let ws = common::start_ws_server(&db_url).await;
+    let (mut c, _login, char_id) = in_world(&ws).await;
+    move_to_forge(&mut c).await;
+    learn_blacksmith(&mut c).await;
+
+    let seq = c
+        .send("cmd/quest.accept", json!({ "quest_id": "q_rax_ore" }))
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "взял руду");
+    grant(&db_url, &char_id, "ore_copper", 20).await;
+
+    // Без `cmd/quest.list`: диалог сам видит 20 руды и предлагает сдачу.
+    let payload = talk(&mut c, "npc_rax").await;
+    assert!(
+        payload["node"]["replies"]
+            .as_array()
+            .expect("replies")
+            .iter()
+            .any(|r| r["id"] == "r_ore_done"),
+        "реплика сдачи руды: {payload}"
+    );
+    let payload = reply(&mut c, "npc_rax", "l_hello", "r_ore_done").await;
+    assert_eq!(payload["node"]["id"], "l_ore_done", "руда принята");
+
+    // Событие профессии приходит следом за ack; resync его не должен съесть.
+    let prof = c.wait_event("evt/craft/profession").await;
+    assert_eq!(prof["payload"]["profession"]["id"], "blacksmith");
+    assert_eq!(prof["payload"]["gain"], 80, "награда поручения");
+    let inv = inventory(&mut c).await;
+    let ore: i64 = inv
+        .iter()
+        .filter(|item| item["def_id"] == "ore_copper")
+        .filter_map(|item| item["qty"].as_i64())
+        .sum();
+    assert_eq!(ore, 0, "руда списана: {inv:?}");
+}
+
 #[tokio::test]
 async fn lock_chain_repairs_and_returns() {
     let Some(db_url) = common::test_url() else {

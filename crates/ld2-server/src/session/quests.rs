@@ -128,13 +128,22 @@ impl Session {
         let Some(def) = defs.iter().find(|d| d.0 == quest_id) else {
             return vec![Self::err(seq, ErrorCode::TargetGone, "квеста нет")];
         };
-        let progress = match db::quests::progress(pool, &char_id).await {
+        let mut progress = match db::quests::progress(pool, &char_id).await {
             Ok(rows) => rows,
             Err(e) => {
                 warn!("quest (прогресс): {e}");
                 return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
             }
         };
+        // M43e: перед сдачей пересчитываем collect/deliver — иначе
+        // команда видит устаревшее `active`, хотя предметы уже в рюкзаке.
+        if op == "turn_in" {
+            if let Err(e) =
+                refresh_errand_progress(pool, &char_id, &location, &defs, &mut progress).await
+            {
+                warn!("quest (прогресс поручения): {e}");
+            }
+        }
         let row = progress.iter().find(|(id, _, _)| *id == quest_id);
 
         let mut outs = Vec::new();
@@ -669,7 +678,7 @@ pub(super) async fn target_counts(
 
 /// M43e: обновить цели `collect`/`deliver` активных квестов по
 /// текущему инвентарю и локации; выполненные → state `turn_in`.
-async fn refresh_errand_progress(
+pub(super) async fn refresh_errand_progress(
     pool: &sqlx::PgPool,
     char_id: &str,
     location: &str,

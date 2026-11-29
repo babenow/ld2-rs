@@ -233,6 +233,11 @@ fn when_ok(when: &DialogWhen, ctx: &LineCtx) -> bool {
             return false;
         }
     }
+    if let Some(quest_id) = &when.quest_turn_in {
+        if !ctx.turn_in_quests.contains(quest_id) {
+            return false;
+        }
+    }
     if let Some(quest_id) = &when.errand_cooldown {
         if !ctx.cooldown_quests.contains(quest_id) || ctx.active_quests.contains(quest_id) {
             return false;

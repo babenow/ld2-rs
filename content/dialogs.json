@@ -472,7 +472,7 @@
               "text": "Я принёс слитки от Ракса.",
               "complete_quest": "q_rax_deliver",
               "when": {
-                "quest_active": "q_rax_deliver"
+                "quest_turn_in": "q_rax_deliver"
               },
               "next": "l_ingots_thanks"
             },
@@ -581,7 +581,7 @@
             },
             {
               "id": "r_lock_ready",
-              "text": "Замок готов?",
+              "text": "Я пришёл за замком для Словена.",
               "next": "l_lock_ready"
             },
             {
@@ -593,6 +593,24 @@
               "id": "r_lock_taken",
               "text": "Я уже забрал замок.",
               "next": "l_lock_return_active"
+            },
+            {
+              "id": "r_ore_done",
+              "text": "Я принёс 20 медной руды.",
+              "complete_quest": "q_rax_ore",
+              "when": {
+                "quest_turn_in": "q_rax_ore"
+              },
+              "next": "l_ore_done"
+            },
+            {
+              "id": "r_forge_done",
+              "text": "Три медных меча готовы.",
+              "complete_quest": "q_rax_forge",
+              "when": {
+                "quest_turn_in": "q_rax_forge"
+              },
+              "next": "l_forge_done"
             },
             {
               "id": "r_work",
@@ -754,6 +772,22 @@
             },
             {
               "id": "r_bye_l_ore_active",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_ore_done",
+          "text": "Хорошая руда. Держи обещанную плату.",
+          "replies": [
+            {
+              "id": "r_back_l_ore_done",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_ore_done",
               "text": "Позже.",
               "next": null
             }
@@ -1007,6 +1041,22 @@
           ]
         },
         {
+          "id": "l_forge_done",
+          "text": "Три меча — в срок. Хорошая работа.",
+          "replies": [
+            {
+              "id": "r_back_l_forge_done",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_forge_done",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
           "id": "l_rank",
           "text": "Для каждого ранга — своё испытание. Что тебя интересует?",
           "replies": [
@@ -1233,7 +1283,7 @@
               "text": "Я принёс починенный замок.",
               "complete_quest": "q_lock_return",
               "when": {
-                "quest_active": "q_lock_return"
+                "quest_turn_in": "q_lock_return"
               },
               "next": "l_lock_thanks"
             },
@@ -1347,6 +1397,42 @@
           "id": "l_hello",
           "text": "Я Палент. Горн и наковальня помнят мои руки. Что тебе, {name}?",
           "replies": [
+            {
+              "id": "r_palent_1_done",
+              "text": "Я принёс 20 медной руды.",
+              "complete_quest": "q_palent_ore",
+              "when": {
+                "quest_turn_in": "q_palent_ore"
+              },
+              "next": "l_palent_1_done"
+            },
+            {
+              "id": "r_palent_2_done",
+              "text": "Вот десять медных слитков.",
+              "complete_quest": "q_palent_ingots",
+              "when": {
+                "quest_turn_in": "q_palent_ingots"
+              },
+              "next": "l_palent_2_done"
+            },
+            {
+              "id": "r_palent_3_done",
+              "text": "Медный меч готов.",
+              "complete_quest": "q_palent_first_forge",
+              "when": {
+                "quest_turn_in": "q_palent_first_forge"
+              },
+              "next": "l_palent_3_done"
+            },
+            {
+              "id": "r_palent_4_done",
+              "text": "Белый волк побеждён.",
+              "complete_quest": "q_palent_white_wolf",
+              "when": {
+                "quest_turn_in": "q_palent_white_wolf"
+              },
+              "next": "l_palent_4_done"
+            },
             {
               "id": "r_work",
               "text": "Есть работа для меня?",
@@ -1552,6 +1638,70 @@
             },
             {
               "id": "r_palent_4_taken_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_1_done",
+          "text": "Хорошая руда. Горн тебя ждёт. Держи награду.",
+          "replies": [
+            {
+              "id": "r_back_l_palent_1_done",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_palent_1_done",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_2_done",
+          "text": "Ровные слитки. Рука твёрдая.",
+          "replies": [
+            {
+              "id": "r_back_l_palent_2_done",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_palent_2_done",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_3_done",
+          "text": "Вижу, меч вышел славный.",
+          "replies": [
+            {
+              "id": "r_back_l_palent_3_done",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_palent_3_done",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_4_done",
+          "text": "Ты победил зверя. Возьми мой молот — он твой.",
+          "replies": [
+            {
+              "id": "r_back_l_palent_4_done",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_palent_4_done",
               "text": "Позже.",
               "next": null
             }

@@ -131,6 +131,9 @@ pub struct DialogWhen {
     /// M43e: у персонажа поручение активно (взято/к сдаче).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub quest_active: Option<String>,
+    /// M43e: цели выполнены, поручение ждёт сдачи.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quest_turn_in: Option<String>,
     /// M43e: общее поручение на кулдауне и не взято этим персонажем.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub errand_cooldown: Option<String>,
@@ -185,6 +188,7 @@ impl DialogContext {
         &'a self,
         available: &'a HashSet<String>,
         active: &'a HashSet<String>,
+        turn_in: &'a HashSet<String>,
         cooldowns: &'a HashSet<String>,
     ) -> LineCtx<'a> {
         LineCtx {
@@ -197,6 +201,7 @@ impl DialogContext {
             items: &self.items,
             available_quests: available,
             active_quests: active,
+            turn_in_quests: turn_in,
             cooldown_quests: cooldowns,
         }
     }
@@ -218,6 +223,8 @@ pub struct LineCtx<'a> {
     pub available_quests: &'a HashSet<String>,
     /// Взятые/к сдаче квесты персонажа — условие `quest_active`.
     pub active_quests: &'a HashSet<String>,
+    /// Квесты ровно в фазе `turn_in` — условие `quest_turn_in`.
+    pub turn_in_quests: &'a HashSet<String>,
     /// Общие поручения на серверном кулдауне — `errand_cooldown`.
     pub cooldown_quests: &'a HashSet<String>,
 }
@@ -275,6 +282,7 @@ mod tests {
             items,
             available_quests: quests,
             active_quests: empty_quests(),
+            turn_in_quests: empty_quests(),
             cooldown_quests: empty_quests(),
         }
     }
