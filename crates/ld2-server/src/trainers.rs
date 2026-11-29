@@ -97,6 +97,38 @@ pub async fn trainer_price(
     Ok(None)
 }
 
+/// M43e: цена редкого рецепта у тренера в локации
+/// (`trainer.recipes = [{id, gold}]`); `None` — никто не продаёт.
+pub async fn recipe_price(
+    pool: &PgPool,
+    location_id: &str,
+    recipe_id: &str,
+) -> Result<Option<i64>, sqlx::Error> {
+    let Some(loc) = db::locations::get(pool, location_id).await? else {
+        return Ok(None);
+    };
+    let entities: Vec<ld2_protocol::types::Entity> =
+        serde_json::from_value(loc.entities).unwrap_or_default();
+    for entity in &entities {
+        let Some(list) = entity
+            .extra
+            .get("trainer")
+            .and_then(|m| m.get("recipes"))
+            .and_then(|v| v.as_array())
+        else {
+            continue;
+        };
+        for offer in list {
+            if offer.get("id").and_then(|v| v.as_str()) == Some(recipe_id) {
+                return Ok(Some(
+                    offer.get("gold").and_then(|v| v.as_i64()).unwrap_or(0),
+                ));
+            }
+        }
+    }
+    Ok(None)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

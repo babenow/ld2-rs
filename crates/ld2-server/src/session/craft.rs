@@ -6,9 +6,11 @@
 
 use ld2_protocol::names;
 
-use ld2_protocol::cmd::{CraftLearn, CraftRankUp, CraftRecipes, CraftReset, CraftStart};
+use ld2_protocol::cmd::{
+    CraftLearn, CraftLearnRecipe, CraftRankUp, CraftRecipes, CraftReset, CraftStart,
+};
 use ld2_protocol::envelope::Envelope;
-use ld2_protocol::evt::CraftProfession;
+use ld2_protocol::evt::{CraftProfession, CraftRecipeLearned};
 use ld2_protocol::types::{Entity, ProfessionSnapshot};
 use ld2_protocol::ErrorCode;
 use tracing::warn;
@@ -87,6 +89,18 @@ impl Session {
                 return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
             }
         };
+        // M43e: редкие рецепты видны только после изучения (тренер/свиток).
+        let learned_recipes = match db::craft::learned_recipes(&self.state.pool, &char_id).await {
+            Ok(ids) => ids,
+            Err(e) => {
+                warn!("craft.recipes (изученные): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+        };
+        let rows: Vec<_> = rows
+            .into_iter()
+            .filter(|r| r.learned_by_default || learned_recipes.contains(&r.id))
+            .collect();
         let defs = match db::items::defs_all(&self.state.pool).await {
             Ok(defs) => defs,
             Err(e) => {
@@ -271,6 +285,115 @@ impl Session {
         outs
     }
 
+    /// M43e: изучение редкого рецепта у тренера (`cmd/craft.learn_recipe`)
+    /// — профессия изучена, ранг достаточен, золото по прайсу тренера;
+    /// ack `{recipe_id, name}`, событие `evt/craft/recipe_learned`.
+    pub(super) async fn craft_learn_recipe(&mut self, env: &Envelope, seq: u32) -> Vec<Out> {
+        if let Some(err) = self.require_auth(seq) {
+            return vec![err];
+        }
+        let Ok(cmd) = Self::payload_of::<CraftLearnRecipe>(env, seq) else {
+            return vec![Self::err(seq, ErrorCode::Internal, "некорректный payload")];
+        };
+        let char_id = match self.require_char_id(seq) {
+            Ok(id) => id,
+            Err(out) => return vec![out],
+        };
+        let location = self.current_location(&char_id).await;
+        let pool = &self.state.pool;
+        let recipe = match db::craft::recipe(pool, &cmd.recipe_id).await {
+            Ok(Some(recipe)) => recipe,
+            Ok(None) => return vec![Self::err(seq, ErrorCode::ItemGone, "рецепта нет")],
+            Err(e) => {
+                warn!("craft.learn_recipe (рецепт): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+        };
+        // Уже известен → идемпотентный ack без оплаты.
+        let known = match db::craft::learned_recipes(pool, &char_id).await {
+            Ok(ids) => ids,
+            Err(e) => {
+                warn!("craft.learn_recipe (изученные): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+        };
+        if recipe.learned_by_default || known.contains(&recipe.id) {
+            return vec![Self::ack_payload(
+                seq,
+                &serde_json::json!({ "recipe_id": recipe.id, "name": recipe.name }),
+            )];
+        }
+        // Профессия изучена, ранг не ниже ранга рецепта.
+        let learned = match db::professions::learned(pool, &char_id).await {
+            Ok(rows) => rows,
+            Err(e) => {
+                warn!("craft.learn_recipe (профессии): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+        };
+        let Some((_, _, rank, _)) = learned
+            .into_iter()
+            .find(|(id, _, _, _)| id == &recipe.profession)
+        else {
+            return vec![Self::err(
+                seq,
+                ErrorCode::Profession,
+                "профессия не изучена",
+            )];
+        };
+        if rank < recipe.rank {
+            return vec![Self::err(
+                seq,
+                ErrorCode::RankCap,
+                format!("нужен ранг {} профессии", recipe.rank),
+            )];
+        }
+        // Цена — из прайса тренера в текущей локации.
+        let gold = match trainers::recipe_price(pool, &location, &recipe.id).await {
+            Ok(Some(gold)) => gold,
+            Ok(None) => {
+                return vec![Self::err(
+                    seq,
+                    ErrorCode::NoTrainer,
+                    "здесь не продают этот рецепт",
+                )];
+            }
+            Err(e) => {
+                warn!("craft.learn_recipe (тренер): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+        };
+        let price = trainers::TrainerPrice {
+            gold_base: gold,
+            gold_per_rank: 0,
+            items: Vec::new(),
+        };
+        let money_events = match self.pay_trainer(seq, &char_id, &price, gold).await {
+            Ok(events) => events,
+            Err(e) => return vec![e],
+        };
+        if let Err(e) = db::craft::learn_recipe(pool, &char_id, &recipe.id).await {
+            warn!("craft.learn_recipe (запись): {e}");
+            return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+        }
+        let mut outs = vec![Self::ack_payload(
+            seq,
+            &serde_json::json!({ "recipe_id": recipe.id, "name": recipe.name }),
+        )];
+        outs.push(out_event(
+            names::EVT_CRAFT_RECIPE_LEARNED,
+            None,
+            serde_json::to_value(CraftRecipeLearned {
+                recipe_id: recipe.id,
+                name: recipe.name,
+                profession: recipe.profession,
+            })
+            .unwrap_or_default(),
+        ));
+        outs.extend(money_events);
+        outs
+    }
+
     /// Окно профессий: сброс изученной профессии — прогресс теряется,
     /// слот основной освобождается; ack несёт `profession_id`
     /// (`E_PROFESSION` — не изучена).
@@ -286,10 +409,18 @@ impl Session {
             Err(out) => return vec![out],
         };
         match db::professions::forget(&self.state.pool, &char_id, &cmd.profession_id).await {
-            Ok(true) => vec![Self::ack_payload(
-                seq,
-                &serde_json::json!({ "profession_id": cmd.profession_id }),
-            )],
+            Ok(true) => {
+                // M43e: вместе с профессией забываются и её редкие рецепты.
+                if let Err(e) =
+                    db::craft::forget_recipes(&self.state.pool, &char_id, &cmd.profession_id).await
+                {
+                    warn!("craft.reset (рецепты): {e}");
+                }
+                vec![Self::ack_payload(
+                    seq,
+                    &serde_json::json!({ "profession_id": cmd.profession_id }),
+                )]
+            }
             Ok(false) => {
                 vec![Self::err(
                     seq,
@@ -365,6 +496,31 @@ impl Session {
         let rank_u32 = rank.max(1) as u32;
         if rank_u32 >= crate::systems::profession_rank_max(cfg) {
             return vec![Self::err(seq, ErrorCode::RankCap, "достигнут высший ранг")];
+        }
+        // M43e: допуск к следующему рангу — сданный квест Ракса, если
+        // такой квест есть в контенте (легаси-профессии без квестов
+        // повышаются только за золото).
+        match db::quests::rank_unlock_status(
+            pool,
+            &char_id,
+            &cmd.profession_id,
+            i64::from(rank_u32 + 1),
+        )
+        .await
+        {
+            Ok(Some(true)) => {}
+            Ok(Some(false)) => {
+                return vec![Self::err(
+                    seq,
+                    ErrorCode::LevelRequired,
+                    format!("сначала выполните поручение на ранг {}", rank_u32 + 1),
+                )];
+            }
+            Ok(None) => {}
+            Err(e) => {
+                warn!("rank_up (допуск квеста): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
         }
         // Граница следующего ранга: level ≥ rank × span.
         let need_level = rank_u32.saturating_mul(cfg.rank_span);
@@ -448,6 +604,20 @@ impl Session {
         }) else {
             return vec![Self::err(seq, ErrorCode::ItemGone, "рецепта нет")];
         };
+
+        // M43e: редкий рецепт должен быть изучен (базовые — всем).
+        if !recipe.learned_by_default {
+            let known = match db::craft::learned_recipes(&pool, &char_id).await {
+                Ok(ids) => ids,
+                Err(e) => {
+                    warn!("craft.start (изученные рецепты): {e}");
+                    return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+                }
+            };
+            if !known.contains(&recipe.id) {
+                return vec![Self::err(seq, ErrorCode::Profession, "рецепт не изучен")];
+            }
+        }
 
         // Ранг профессии.
         let learned = match db::professions::learned(&pool, &char_id).await {

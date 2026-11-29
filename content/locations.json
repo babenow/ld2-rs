@@ -448,6 +448,14 @@
           "id": "npc_weaponsmith",
           "kind": "npc",
           "name": "Оружейник"
+        },
+        {
+          "id": "npc_sloven",
+          "kind": "npc",
+          "name": "Словен",
+          "tags": [
+            "Торговец"
+          ]
         }
       ],
       "flags": []
@@ -492,6 +500,44 @@
           "name": "Наковальня",
           "station": "forge",
           "profession": "blacksmith"
+        },
+        {
+          "id": "npc_rax",
+          "kind": "npc",
+          "name": "Ракс",
+          "tags": [
+            "Кузнец"
+          ],
+          "trainer": {
+            "price_profession": {
+              "gold_base": 500
+            },
+            "professions": [
+              "blacksmith"
+            ],
+            "skills": [
+              "sword",
+              "axe",
+              "armor_heavy",
+              "twohand",
+              "parring"
+            ],
+            "price": {
+              "gold_base": 100,
+              "gold_per_rank": 50,
+              "items": []
+            },
+            "recipes": [
+              {
+                "id": "rec_forge_tongs",
+                "gold": 100
+              },
+              {
+                "id": "rec_forge_hammer",
+                "gold": 100
+              }
+            ]
+          }
         }
       ],
       "flags": []

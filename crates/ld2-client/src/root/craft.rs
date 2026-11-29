@@ -68,6 +68,23 @@ impl Root {
         cx.notify();
     }
 
+    /// M43e: после изучения рецепта (свиток/тренер) перезапросить
+    /// список рецептов, если окно станции открыто.
+    pub(super) fn tick_craft_recipes(&mut self) {
+        if self.craft_profession.is_none()
+            || self.store.recipes_loaded
+            || self.store.pending.is_some()
+        {
+            return;
+        }
+        let profession = self.craft_profession.clone();
+        let cmd = CraftRecipes { profession };
+        self.store.recipes_loaded = true;
+        if self.send_or_notice(&cmd, SendSlot::Notice) {
+            self.store.on_sheet_sent(Act::Craft);
+        }
+    }
+
     /// M43: обновить инвентарь после списания материалов, когда ack свободен.
     pub(super) fn tick_craft_refresh(&mut self) {
         if !self.craft_refresh || self.store.pending.is_some() {

@@ -198,6 +198,81 @@ pub async fn consume_by_def_tx(
     Ok(Some(changes))
 }
 
+/// M43e: списать `need` по id **или** типу (квестовые цели): сначала
+/// точный `item_defs.id`, иначе `item_type`. На внешней транзакции.
+pub async fn consume_goal_item_tx(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    char_id: &str,
+    key: &str,
+    need: i64,
+) -> Result<Option<Vec<(String, Option<i64>)>>, sqlx::Error> {
+    let by_id: Option<String> = sqlx::query_scalar("SELECT id FROM item_defs WHERE id = $1")
+        .bind(key)
+        .fetch_optional(&mut **tx)
+        .await?;
+    if by_id.is_some() {
+        consume_by_def_tx(tx, char_id, key, need).await
+    } else {
+        consume_by_type_tx(tx, char_id, key, need).await
+    }
+}
+
+/// M43e: `consume_by_type` на внешней транзакции (цели доставки).
+pub async fn consume_by_type_tx(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    char_id: &str,
+    item_type: &str,
+    need: i64,
+) -> Result<Option<Vec<(String, Option<i64>)>>, sqlx::Error> {
+    if need <= 0 {
+        return Ok(Some(Vec::new()));
+    }
+    let have: i64 = sqlx::query_scalar(
+        "SELECT COALESCE(SUM(i.qty), 0) FROM items i JOIN item_defs d ON d.id = i.def_id \
+         WHERE i.character_id = $1 AND d.item_type = $2",
+    )
+    .bind(char_id)
+    .bind(item_type)
+    .fetch_one(&mut **tx)
+    .await?;
+    if have < need {
+        return Ok(None);
+    }
+    let rows: Vec<(String, i32)> = sqlx::query_as(
+        "SELECT i.uid, i.qty FROM items i JOIN item_defs d ON d.id = i.def_id \
+         WHERE i.character_id = $1 AND d.item_type = $2 ORDER BY i.created_at, i.uid",
+    )
+    .bind(char_id)
+    .bind(item_type)
+    .fetch_all(&mut **tx)
+    .await?;
+    let mut left = need;
+    let mut changes = Vec::new();
+    for (uid, qty) in rows {
+        if left <= 0 {
+            break;
+        }
+        let take = i64::from(qty).min(left);
+        left -= take;
+        let rest = qty - take as i32;
+        if rest <= 0 {
+            sqlx::query("DELETE FROM items WHERE uid = $1")
+                .bind(&uid)
+                .execute(&mut **tx)
+                .await?;
+            changes.push((uid, None));
+        } else {
+            sqlx::query("UPDATE items SET qty = $2 WHERE uid = $1")
+                .bind(&uid)
+                .bind(i64::from(rest))
+                .execute(&mut **tx)
+                .await?;
+            changes.push((uid, Some(i64::from(rest))));
+        }
+    }
+    Ok(Some(changes))
+}
+
 /// R6: consume_money на внешней транзакции (skill.train).
 pub async fn consume_money_tx(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,

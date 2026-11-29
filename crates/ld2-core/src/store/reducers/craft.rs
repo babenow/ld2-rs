@@ -3,6 +3,7 @@
 use ld2_protocol::names;
 
 use super::super::*;
+use crate::l10n::tf;
 
 impl AppStore {
     /// Крафт/квесты/криминал: `evt/craft/*`, `evt/quest/*`, `evt/crime/*` (RF4h).
@@ -68,6 +69,22 @@ impl AppStore {
                         format!("Крафт провален: {}", result.recipe_id),
                     );
                 }
+                vec![]
+            }
+            names::EVT_CRAFT_RECIPE_LEARNED => {
+                let recipe_id = payload["recipe_id"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_string();
+                let name = payload["name"]
+                    .as_str()
+                    .map(str::to_string)
+                    .unwrap_or_else(|| recipe_id.clone());
+                self.recipes_loaded = false;
+                self.push_log(
+                    LogKind::Loot,
+                    tf(self.lang, Key::RecipeLearnedLog, &[("{name}", &name)]),
+                );
                 vec![]
             }
             names::EVT_CRAFT_PROFESSION => {

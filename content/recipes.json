@@ -2863,7 +2863,8 @@
         "type": "tongs",
         "qty": 1
       },
-      "station_label": "Кузница (город)"
+      "station_label": "Кузница (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_hammer",
@@ -2897,7 +2898,8 @@
         "type": "hammer",
         "qty": 1
       },
-      "station_label": "Кузница (город)"
+      "station_label": "Кузница (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_leather_tan",
@@ -3177,7 +3179,8 @@
       },
       "quality_target": 4,
       "destroy_on_fail": true,
-      "station_label": "Кузница (город)"
+      "station_label": "Кузница (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_armor_bronze_forged",
@@ -3381,7 +3384,8 @@
       },
       "quality_target": 4,
       "destroy_on_fail": true,
-      "station_label": "Кузница (город)"
+      "station_label": "Кузница (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_shield_iron_forged",
@@ -3605,7 +3609,8 @@
       },
       "quality_target": 4,
       "destroy_on_fail": true,
-      "station_label": "Кузница (город)"
+      "station_label": "Кузница (город)",
+      "learned_by_default": false
     }
   ]
 }

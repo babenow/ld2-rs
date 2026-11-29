@@ -131,7 +131,27 @@ impl Root {
                     )),
             );
         } else {
-            row = row.child(div().flex_grow_1().child(entity.name.clone()));
+            let tags: Vec<String> = entity.tags.clone().unwrap_or_default();
+            if entity.kind == EntityKind::Npc && !tags.is_empty() {
+                // M43e: тег под именем: «Ракс <Кузнец>».
+                row = row.child(
+                    div()
+                        .flex_grow_1()
+                        .flex_row()
+                        .flex_wrap()
+                        .gap_1()
+                        .items_center()
+                        .child(entity.name.clone())
+                        .child(
+                            div()
+                                .text_size(px(crate::ui_tokens::FONT_XS))
+                                .text_color(rgb(pal.muted))
+                                .child(format!("<{}>", tags.join(", "))),
+                        ),
+                );
+            } else {
+                row = row.child(div().flex_grow_1().child(entity.name.clone()));
+            }
         }
         if let Some(boss) = &entity.boss {
             row = row.child(
@@ -169,6 +189,10 @@ impl Root {
         }
         row = self.entity_mob_status(row, &entity, lang, pal);
         for tag in entity.tags.iter().flatten() {
+            // M43e: у NPC тег показан в строке имени «<Кузнец>».
+            if entity.kind == EntityKind::Npc {
+                continue;
+            }
             row = row.child(
                 div()
                     .text_size(px(crate::ui_tokens::FONT_XS))

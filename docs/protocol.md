@@ -284,7 +284,8 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 { "id": "q_boars", "title": "Кабаны", "state": "active",     // available|active|turn_in|done
   "goals": [ { "text": "Кабанов убито", "cur": 2, "need": 5 } ],
   "reward_preview": { "xp": 450, "items": [] },
-  "reward_label": "450 XP в пул" }                             // M18/F36, опц.
+  "reward_label": "450 XP в пул",                              // M18/F36, опц.
+  "shared": true }                                             // M43e: общее поручение, опц.
 ```
 
 ---
@@ -310,8 +311,8 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `location.move` | `{exit_id}` | `{location}` | − | переход |
 | `map.world` | `{offset?}` | `{locations[], offset, total, root}` | + | M26: чанк графа мира (статический контент, ~0.5 МБ — не влезает в лимит WS 64 КБ); повторять с `offset` до `offset >= total`; кэш на процесс сбрасывается hot reload (M27) |
 | `entity.info` | `{entity_id}` | `{entity_detail}` | + | осмотр сущности/трупа; M22: у динамического трупа поле `inner[]` — лут освежевания (отдельный блок «Внутри», uid `inner:<corpse>:<idx>`) |
-| `npc.talk` | `{entity_id}` | `{dialog: {id, name}, node, quests[], actions[], training[]}` | + | диалог NPC: **корень ветки** (`node`: `{id, text, quest?, replies: [{id, text, wait_s?, action?}]}`; `wait_s` — секунды до конца кулдауна целевой строки: ответ показывается **неактивным** с таймером, без поля — активен; `action` — действие вместо перехода (`"shop"` → панель магазина, `"train"` → панель обучения; клиент шлёт `shop.list`/`skill.train`); ответы с не выполненными условиями скрыты; `node: null` — нет записи), доступные квесты, `actions`, `training: [{skill, points, gold, items?}]` — чему NPC учит и по какой цене; `professions: [{id, gold}]` — профессии NPC с ценой (M21, изучение — `craft.learn`) (M18/F35, ветки F37/F42/F43/F44; `greeting` убран — ADR-008, обучение — ADR-009) |
-| `npc.reply` | `{entity_id, node_id, reply_id}` | `{node: {...}\|null, quests[]}` | − | ответ персонажа — переход по ветке (`node` — форма из `npc.talk`, включая `wait_s`); `node: null` — конец диалога (M18/F37, ADR-008) |
+| `npc.talk` | `{entity_id}` | `{dialog: {id, name}, node, quests[], actions[], training[]}` | + | диалог NPC: **корень ветки** (`node`: `{id, text, quest?, replies: [{id, text, wait_s?, action?}]}`; `wait_s` — секунды до конца кулдауна целевой строки: ответ показывается **неактивным** с таймером, без поля — активен; `action` — действие вместо перехода (`"shop"` → панель магазина, `"train"` → панель обучения; клиент шлёт `shop.list`/`skill.train`); ответы с не выполненными условиями скрыты; `node: null` — нет записи), доступные квесты, `actions`, `training: [{skill, points, gold, items?}]` — чему NPC учит и по какой цене; `professions: [{id, gold}]` — профессии NPC с ценой (M21, изучение — `craft.learn`); `recipes: [{id, name, rank, gold, learned}]` — редкие рецепты тренера (M43e, покупка — `craft.learn_recipe`); `orders: [{quest_id, title, started_ms, until_ms}]` — заказы-ремонты в работе (M43e, прогресс-бар внизу диалога у всех) (M18/F35, ветки F37/F42/F43/F44; `greeting` убран — ADR-008, обучение — ADR-009) |
+| `npc.reply` | `{entity_id, node_id, reply_id}` | `{node: {...}\|null, quests[], orders[]}` | − | ответ персонажа — переход по ветке (`node` — форма из `npc.talk`, включая `wait_s`); реплики с `accept_quest`/`complete_quest` берут/сдают поручение, `orders` — заказы в работе (M43e); `node: null` — конец диалога (M18/F37, ADR-008) |
 | `shop.list` | `{entity_id}` | `{shop: {tabs: [{currency, currency_name, items[]}]}}` | + | товары NPC с ценами (база `gold_value` × наценка сервера × наценка торговца × скидка; `actions` в `npc.talk` содержит `shop`) (M18/F39) |
 | `shop.buy` | `{entity_id, currency, def_id}` | `{}` | − | покупка: списание валюты (события) + выдача предмета; `E_NOT_ENOUGH_MONEY` / `E_INVENTORY_FULL` (M18/F39) |
 | `combat.attack` | `{target_id}` | `{}` | − | удар |
@@ -333,6 +334,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `craft.list` | `{}` | `{professions[]}` | + | мои профессии: id/ранг/уровень/xp (+ `extra`: `rank_span`, `rank_up_gold`) |
 | `craft.recipes` | `{profession?}` | `{recipes[]}` | + | список рецептов; M43: у рецептов есть `output.name`, `inputs[].name`, `quality_chance` |
 | `craft.learn` | `{profession_id}` | `{profession}` | − | изучить профессию у NPC |
+| `craft.learn_recipe` | `{recipe_id}` | `{recipe_id, name}` | − | M43e: купить редкий рецепт у тренера (золото из `trainer.recipes`) |
 | `craft.reset` | `{profession_id}` | `{profession_id}` | − | забыть профессию (окно профессий): прогресс теряется, слот основной освобождается; `E_PROFESSION` — не изучена |
 | `craft.rank_up` | `{profession_id}` | `{profession}` | − | M21: повысить ранг **у тренера** (уровень ≥ границы → `E_LEVEL_REQUIRED`, без тренера → `E_NO_TRAINER`, без золота → `E_INGREDIENTS`; цена `round(base × growth^ранг)`) |
 | `craft.start` | `{recipe_id, qty}` | `{}` (→ `evt/craft/result`) | − | крафт; входы рецепта адресуются по `type` или точному `id` (M42), провал перекрафта уничтожает входы |
@@ -434,6 +436,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `evt/upgrade/result` | `{ uid, ok, new_upgrade?, item_destroyed?, cost {} }` | итог улучшения |
 | `evt/craft/result` | `{ recipe_id, ok, made: [{uid, qty}], consumed [] }` | итог крафта |
 | `evt/craft/profession` | `{ profession: { id, rank, level, xp, xp_to_next }, name?, gain? }` | профессия изучена / уровень растёт / ранг повышен (M21: `level` — вторая шкала; M22: `name` — рус. имя и `gain` — полученный опыт → журнал «{name}: опыт +{n}»/«Уровень профессии {name}: {level}») |
+| `evt/craft/recipe_learned` | `{ recipe_id, name, profession }` | M43e: редкий рецепт выучен (тренер/свиток) → журнал и обновление окна крафта |
 | `evt/quest/progress` | `{ quest: QuestState }` | прогресс цели |
 | `evt/quest/updated` | `{ quest: QuestState }` | смена состояния (взят/сдан/доступен) |
 

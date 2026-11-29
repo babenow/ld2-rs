@@ -271,7 +271,9 @@ pub(crate) fn tab_for_type(item_type: &str) -> BackpackTab {
         | domain::ITEM_AMMO
         | domain::ITEM_KEY
         | "leather"
-        | "leather_pad" => BackpackTab::Material,
+        | "leather_pad"
+        // M43e: сюжетные предметы поручений (замки и т.п.).
+        | "quest" => BackpackTab::Material,
         // M20/F20b: инструменты добычи (топор/кирка/серп) — к инструментам.
         domain::ITEM_FLASK
         | domain::ITEM_CHISEL

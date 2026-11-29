@@ -171,9 +171,9 @@ async fn seed_content(
         sqlx::query(
             "INSERT INTO recipes (id, name, profession, rank, station, tool_type, requires, \
                inputs, time_s, xp_profession, output_type, output_qty, station_label, \
-               crit_output, quality_target, destroy_on_fail) \
+               crit_output, quality_target, destroy_on_fail, learned_by_default) \
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, \
-                     $14, $15, $16) \
+                     $14, $15, $16, $17) \
              ON CONFLICT (id) DO UPDATE SET \
                name = EXCLUDED.name, profession = EXCLUDED.profession, rank = EXCLUDED.rank, \
                station = EXCLUDED.station, tool_type = EXCLUDED.tool_type, \
@@ -182,7 +182,8 @@ async fn seed_content(
                output_type = EXCLUDED.output_type, output_qty = EXCLUDED.output_qty, \
                station_label = EXCLUDED.station_label, \
                crit_output = EXCLUDED.crit_output, quality_target = EXCLUDED.quality_target, \
-               destroy_on_fail = EXCLUDED.destroy_on_fail",
+               destroy_on_fail = EXCLUDED.destroy_on_fail, \
+               learned_by_default = EXCLUDED.learned_by_default",
         )
         .bind(&recipe.id)
         .bind(&recipe.name)
@@ -200,6 +201,7 @@ async fn seed_content(
         .bind(&recipe.crit_output)
         .bind(recipe.quality_target.map(i16::from))
         .bind(recipe.destroy_on_fail)
+        .bind(recipe.learned_by_default)
         .execute(&mut *tx)
         .await?;
     }
@@ -207,11 +209,12 @@ async fn seed_content(
         let goals = serde_json::to_value(&quest.goals).unwrap_or_default();
         let reward = serde_json::to_value(&quest.reward).unwrap_or_default();
         sqlx::query(
-            "INSERT INTO quests (id, title, giver, goals, reward, reward_label) \
-             VALUES ($1, $2, $3, $4, $5, $6) \
+            "INSERT INTO quests (id, title, giver, goals, reward, reward_label, shared, cooldown_s, requires_quest) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) \
              ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, giver = EXCLUDED.giver, \
                goals = EXCLUDED.goals, reward = EXCLUDED.reward, \
-               reward_label = EXCLUDED.reward_label",
+               reward_label = EXCLUDED.reward_label, shared = EXCLUDED.shared, \
+               cooldown_s = EXCLUDED.cooldown_s, requires_quest = EXCLUDED.requires_quest",
         )
         .bind(&quest.id)
         .bind(&quest.title)
@@ -219,6 +222,9 @@ async fn seed_content(
         .bind(goals)
         .bind(reward)
         .bind(&quest.reward_label)
+        .bind(quest.shared)
+        .bind(quest.cooldown_s)
+        .bind(&quest.requires_quest)
         .execute(&mut *tx)
         .await?;
     }

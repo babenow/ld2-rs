@@ -319,6 +319,7 @@ impl Session {
             names::CMD_CRAFT_LIST => self.craft_list(seq).await,
             names::CMD_CRAFT_RECIPES => self.craft_recipes(env, seq).await,
             names::CMD_CRAFT_LEARN => self.craft_learn(env, seq).await,
+            names::CMD_CRAFT_LEARN_RECIPE => self.craft_learn_recipe(env, seq).await,
             names::CMD_CRAFT_RESET => self.craft_reset(env, seq).await,
             names::CMD_CRAFT_RANK_UP => self.craft_rank_up(env, seq).await,
             names::CMD_CRAFT_START => self.craft_start(env, seq).await,

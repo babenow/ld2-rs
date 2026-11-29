@@ -534,6 +534,7 @@ mod tests {
             crit_output: None,
             quality_target: None,
             destroy_on_fail: false,
+            learned_by_default: true,
         };
         let payload = recipe_payload(&row);
         assert_eq!(payload["id"], "r_1");

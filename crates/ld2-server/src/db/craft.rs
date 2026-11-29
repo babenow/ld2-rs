@@ -25,6 +25,8 @@ pub struct RecipeRow {
     pub quality_target: Option<i16>,
     /// M42: провал уничтожает входы.
     pub destroy_on_fail: bool,
+    /// M43e: рецепт известен всем с начала.
+    pub learned_by_default: bool,
 }
 
 /// Все рецепты (или одной профессии).
@@ -37,7 +39,7 @@ pub async fn recipes(
             sqlx::query_as::<_, RecipeRow>(
                 "SELECT id, name, profession, rank, station, tool_type, requires, inputs, \
                  time_s, xp_profession, output_type, output_qty, station_label, \
-                 crit_output, quality_target, destroy_on_fail \
+                 crit_output, quality_target, destroy_on_fail, learned_by_default \
                  FROM recipes WHERE profession = $1 ORDER BY rank, id",
             )
             .bind(p)
@@ -48,7 +50,7 @@ pub async fn recipes(
             sqlx::query_as::<_, RecipeRow>(
                 "SELECT id, name, profession, rank, station, tool_type, requires, inputs, \
                  time_s, xp_profession, output_type, output_qty, station_label, \
-                 crit_output, quality_target, destroy_on_fail \
+                 crit_output, quality_target, destroy_on_fail, learned_by_default \
                  FROM recipes ORDER BY profession, rank, id",
             )
             .fetch_all(pool)
@@ -62,12 +64,56 @@ pub async fn recipe(pool: &PgPool, recipe_id: &str) -> Result<Option<RecipeRow>,
     sqlx::query_as::<_, RecipeRow>(
         "SELECT id, name, profession, rank, station, tool_type, requires, inputs, \
          time_s, xp_profession, output_type, output_qty, station_label, \
-         crit_output, quality_target, destroy_on_fail \
+         crit_output, quality_target, destroy_on_fail, learned_by_default \
          FROM recipes WHERE id = $1",
     )
     .bind(recipe_id)
     .fetch_optional(pool)
     .await
+}
+
+/// M43e: рецепты, выученные персонажем (тренер/свитки).
+pub async fn learned_recipes(pool: &PgPool, char_id: &str) -> Result<Vec<String>, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT recipe_id FROM character_recipes WHERE character_id = $1 ORDER BY recipe_id",
+    )
+    .bind(char_id)
+    .fetch_all(pool)
+    .await
+}
+
+/// M43e: выучить рецепт; `false` — уже известен.
+pub async fn learn_recipe<'e, E: sqlx::Executor<'e, Database = sqlx::Postgres>>(
+    exec: E,
+    char_id: &str,
+    recipe_id: &str,
+) -> Result<bool, sqlx::Error> {
+    let result = sqlx::query(
+        "INSERT INTO character_recipes (character_id, recipe_id) \
+         VALUES ($1, $2) ON CONFLICT DO NOTHING",
+    )
+    .bind(char_id)
+    .bind(recipe_id)
+    .execute(exec)
+    .await?;
+    Ok(result.rows_affected() == 1)
+}
+
+/// M43e: сброс профессии — забыть её рецепты (базовые остаются видны).
+pub async fn forget_recipes(
+    pool: &PgPool,
+    char_id: &str,
+    profession: &str,
+) -> Result<u64, sqlx::Error> {
+    let result = sqlx::query(
+        "DELETE FROM character_recipes cr USING recipes r \
+         WHERE cr.recipe_id = r.id AND cr.character_id = $1 AND r.profession = $2",
+    )
+    .bind(char_id)
+    .bind(profession)
+    .execute(pool)
+    .await?;
+    Ok(result.rows_affected())
 }
 
 /// Активные джобы персонажа (для UI/проверки).

@@ -234,6 +234,10 @@ fn item_stats_block(
             if key == "glyph" {
                 continue;
             }
+            // M43e: служебный id рецепта у свитка — не стат для карточки.
+            if key == "recipe_id" {
+                continue;
+            }
             if key == "chance" {
                 let pct = (value.as_f64().unwrap_or(0.0) * 100.0).round() as i64;
                 col = col.child(kv(

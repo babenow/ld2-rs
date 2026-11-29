@@ -697,6 +697,13 @@ pub enum Key {
     SkillReady,
     TrainingPoints,
     TrainingGold,
+    /// M43e: рецепты у тренера и статус изучения.
+    TrainerRecipesTitle,
+    LearnedLabel,
+    RecipeLearnedLog,
+    ScrollCasting,
+    /// M43e: прогресс заказа-ремонта в диалоге.
+    OrderProgressLabel,
     // M23: окно подятия предмета (лут трупа + рюкзак)
     PickupTitle,
     PickupEmpty,
@@ -1359,6 +1366,11 @@ mod tests {
         Key::SkillReady,
         Key::TrainingPoints,
         Key::TrainingGold,
+        Key::TrainerRecipesTitle,
+        Key::LearnedLabel,
+        Key::RecipeLearnedLog,
+        Key::ScrollCasting,
+        Key::OrderProgressLabel,
         Key::PickupTitle,
         Key::PickupEmpty,
         Key::TakeAllBtn,

@@ -286,7 +286,12 @@ impl Root {
         // отдельный ack (Act::Sharpen) + открытие окна заточки.
         let uid = item.uid.clone();
         let is_stone = item.item_type == "upgrade_stone";
-        menu = menu.item(menu_item(cx, t(lang, Key::MenuUse), move |this, _cx| {
+        menu = menu.item(menu_item(cx, t(lang, Key::MenuUse), move |this, cx| {
+            // M43e: свиток рецепта — сначала 3-секундное изучение.
+            if this.start_recipe_scroll(&uid) {
+                let _ = cx;
+                return;
+            }
             let cmd = ItemUse {
                 item_uid: uid.clone(),
                 target_id: None,

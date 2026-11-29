@@ -98,6 +98,8 @@ pub const EVT_UPGRADE_RESULT: &str = <super::evt::UpgradeResult as Event>::TYPE;
 pub const EVT_CRAFT_RESULT: &str = <super::evt::CraftResult as Event>::TYPE;
 /// `evt/craft/profession`
 pub const EVT_CRAFT_PROFESSION: &str = <super::evt::CraftProfession as Event>::TYPE;
+/// M43e: `evt/craft/recipe_learned` — редкий рецепт выучен.
+pub const EVT_CRAFT_RECIPE_LEARNED: &str = <super::evt::CraftRecipeLearned as Event>::TYPE;
 /// `evt/quest/progress`
 pub const EVT_QUEST_PROGRESS: &str = <super::evt::QuestProgress as Event>::TYPE;
 /// `evt/quest/updated`
@@ -229,6 +231,8 @@ pub const CMD_CRAFT_LIST: &str = <super::cmd::CraftList as Command>::TYPE;
 pub const CMD_CRAFT_RECIPES: &str = <super::cmd::CraftRecipes as Command>::TYPE;
 /// `cmd/craft.learn`
 pub const CMD_CRAFT_LEARN: &str = <super::cmd::CraftLearn as Command>::TYPE;
+/// M43e: `cmd/craft.learn_recipe` — редкий рецепт у тренера.
+pub const CMD_CRAFT_LEARN_RECIPE: &str = <super::cmd::CraftLearnRecipe as Command>::TYPE;
 /// `cmd/craft.reset`
 pub const CMD_CRAFT_RESET: &str = <super::cmd::CraftReset as Command>::TYPE;
 /// `cmd/craft.rank_up`

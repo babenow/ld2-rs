@@ -259,9 +259,12 @@ pub(crate) enum ProgressSource {
     Inscribe,
     /// Прогресс заточки — `upgrade_progress` (`duration_s`).
     Sharpen,
+    /// M43e: изучение рецепта свитком — 3 с.
+    ScrollRecipe,
 }
 
 pub(crate) const INSCRIBE_MS: i64 = 3_000;
+pub(crate) const SCROLL_RECIPE_MS: i64 = 3_000;
 
 /// Инициализация корневого view (всё, что создаётся вне gpui-контекста).
 pub struct Shell {
@@ -293,6 +296,8 @@ pub struct Root {
     /// M17/F30a: активный каст инкрустации (uid руны, uid оружия,
     /// epoch-мс завершения); без отмены — идёт до конца.
     cast_inscribe: Option<(String, String, i64)>,
+    /// M43e: активное изучение рецепта свитком (uid, epoch-мс).
+    scroll_recipe_cast: Option<(String, i64)>,
     /// M16/F29j: пароль последней отправки входа/регистрации — живёт
     /// до успешного `PersistSession` и там же уходит в keyring
     /// (или стирается, если галочка выключена).
@@ -562,6 +567,7 @@ impl Root {
             login_input: None,
             password_input: None,
             cast_inscribe: None,
+            scroll_recipe_cast: None,
             pending_password: None,
             prefill_password: shell.prefill_password,
             register_open: false,

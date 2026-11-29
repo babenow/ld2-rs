@@ -278,6 +278,22 @@ pub async fn count_by_def(pool: &PgPool, char_id: &str, def_id: &str) -> Result<
     .await
 }
 
+/// M43e: остатки инвентаря по `(def_id, item_type)` — прогресс целей
+/// `collect` (один запрос на все цели).
+pub async fn inventory_counts(
+    pool: &PgPool,
+    char_id: &str,
+) -> Result<Vec<(String, String, i64)>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT d.id, d.item_type, COALESCE(SUM(i.qty), 0)::BIGINT \
+         FROM items i JOIN item_defs d ON d.id = i.def_id \
+         WHERE i.character_id = $1 GROUP BY d.id, d.item_type",
+    )
+    .bind(char_id)
+    .fetch_all(pool)
+    .await
+}
+
 /// Сколько штук (сумма стаков) предметов данного `item_type`.
 pub async fn count_by_type(
     pool: &PgPool,

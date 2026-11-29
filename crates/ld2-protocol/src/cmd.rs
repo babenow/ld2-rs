@@ -330,6 +330,12 @@ pub struct CraftLearn {
     pub profession_id: String,
 }
 
+/// M43e: выучить редкий рецепт у тренера (за золото).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct CraftLearnRecipe {
+    pub recipe_id: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct CraftStart {
     pub recipe_id: String,
@@ -633,6 +639,7 @@ impl_commands!(
     (CraftList, "cmd/craft.list", true),
     (CraftRecipes, "cmd/craft.recipes", true),
     (CraftLearn, "cmd/craft.learn", false),
+    (CraftLearnRecipe, "cmd/craft.learn_recipe", false),
     (CraftReset, "cmd/craft.reset", false),
     (CraftRankUp, "cmd/craft.rank_up", false),
     (CraftStart, "cmd/craft.start", false),

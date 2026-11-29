@@ -61,6 +61,8 @@ pub enum Act {
     CrimeLog,
     /// `craft.learn` → ack {profession} обновляет снапшот (ФР-08).
     Learn,
+    /// M43e: `craft.learn_recipe` — редкий рецепт у тренера.
+    LearnRecipe,
     /// `chat.send` — ack несёт только ошибки (лимиты §5), события — отдельно.
     Chat,
     /// `chat.delete` (M14/F19) — ошибки прав/лимиты → notice.

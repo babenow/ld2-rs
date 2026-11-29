@@ -57,6 +57,30 @@ impl Root {
         });
     }
 
+    /// M43e: свиток рецепта — 3 с, затем обычный `item.use` (сервер
+    /// проверяет профессию/ранг и учит рецепт). `true` — это свиток.
+    pub(super) fn start_recipe_scroll(&mut self, uid: &str) -> bool {
+        let Some(item) = self.store.snapshot.as_ref().and_then(|snap| {
+            snap.char
+                .inventory
+                .iter()
+                .find(|item| item.uid == uid)
+                .cloned()
+        }) else {
+            return false;
+        };
+        if item.stats.get("recipe_id").is_none() {
+            return false;
+        }
+        if self.scroll_recipe_cast.is_some() {
+            return true;
+        }
+        let label = format!("{} · {}", t(self.lang, Key::ScrollCasting), item.name);
+        self.scroll_recipe_cast = Some((uid.to_string(), self.now_ms() + SCROLL_RECIPE_MS));
+        self.start_progress(ProgressSource::ScrollRecipe, label, SCROLL_RECIPE_MS);
+        true
+    }
+
     /// M17/F30a: начало каста инкрустации — окно закрывается, полоса
     /// идёт 3 с без отмены; повторный каст во время активного не стартует.
     pub(super) fn start_inscribe(&mut self, rune_uid: String, target_uid: String) {

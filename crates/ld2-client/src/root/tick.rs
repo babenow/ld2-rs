@@ -8,6 +8,8 @@ use super::*;
 struct TickActive {
     exit: bool,
     inscribe: bool,
+    /// M43e: 3-секундное изучение рецепта свитком.
+    scroll: bool,
     upgrade: bool,
     harvest: bool,
     rune_bar: bool,
@@ -36,6 +38,7 @@ impl Root {
         self.tick_drag(cx);
         self.tick_pumps(cx);
         self.tick_craft_refresh();
+        self.tick_craft_recipes();
         // Результат фоновой проверки обновлений (§12).
         while let Ok(version) = self.update_rx.try_recv() {
             if ld2_core::update_check::is_newer(&version, env!("CARGO_PKG_VERSION")) {
@@ -86,6 +89,11 @@ impl Root {
             })
             // M18/F53: прогресс улучшения в диалоге.
             || self.upgrade_progress.is_some()
+            || self.scroll_recipe_cast.is_some()
+            // M43e: прогресс заказа-ремонта в диалоге.
+            || self.store.npc_dialog.as_ref().is_some_and(|dialog| {
+                dialog.orders.iter().any(|order| order.until_ms > now_ms)
+            })
             // M36: обратный отсчёт AFK-предупреждения.
             || self.store.afk_until_ms.is_some();
 
@@ -93,6 +101,7 @@ impl Root {
             || cd_active
             || t.exit
             || t.inscribe
+            || t.scroll
             || t.upgrade
             || t.harvest
             || t.rune_bar
@@ -109,6 +118,7 @@ impl Root {
                 || cd_active
                 || t.exit
                 || t.inscribe
+                || t.scroll
                 || t.upgrade
                 || t.harvest
                 || t.rune_bar
@@ -253,6 +263,7 @@ impl Root {
         // M17/F30a: каст-бар инкрустации (3 с, без отмены) — по
         // завершении отправляем socket.insert в первый свободный сокет.
         a.inscribe = self.cast_inscribe.is_some();
+        a.scroll = self.scroll_recipe_cast.is_some();
         if let Some((rune_uid, target_uid, ends)) = self.cast_inscribe.clone() {
             if self.now_ms() >= ends {
                 self.cast_inscribe = None;
@@ -315,6 +326,21 @@ impl Root {
             self.upgrade_progress = None;
         }
 
+        // M43e: свиток рецепта — по окончании 3 с отправляем item.use
+        // (сервер учит рецепт и расходует свиток).
+        if let Some((uid, finish)) = self.scroll_recipe_cast.clone() {
+            if self.now_ms() >= finish && self.store.pending.is_none() {
+                self.scroll_recipe_cast = None;
+                let cmd = ld2_protocol::cmd::ItemUse {
+                    item_uid: uid,
+                    target_id: None,
+                };
+                if self.send_or_notice(&cmd, SendSlot::World) {
+                    self.store.on_world_sent(Act::Drop);
+                }
+            }
+        }
+
         // M24: единый прогресс-бар левой колонки — гаснет по
         // исчезновению своего источника (результат/отказ/закрытие).
         if let Some(p) = self.cast_progress.as_ref() {
@@ -322,6 +348,7 @@ impl Root {
                 ProgressSource::Harvest => self.store.harvest.is_none(),
                 ProgressSource::Inscribe => self.cast_inscribe.is_none(),
                 ProgressSource::Sharpen => self.upgrade_progress.is_none(),
+                ProgressSource::ScrollRecipe => self.scroll_recipe_cast.is_none(),
             };
             if gone {
                 self.cast_progress = None;

@@ -6,7 +6,9 @@
 //! приватны для модуля сессии.
 use ld2_protocol::cmd::{ItemDrop, ItemEquip, ItemMove, ItemUnequip, ItemUse};
 use ld2_protocol::envelope::Envelope;
-use ld2_protocol::evt::{CharStats, ItemAdded, ItemRemovalReason, ItemRemoved, ItemState};
+use ld2_protocol::evt::{
+    CharStats, CraftRecipeLearned, ItemAdded, ItemRemovalReason, ItemRemoved, ItemState,
+};
 use ld2_protocol::names;
 use ld2_protocol::types::{Entity, Requires};
 use ld2_protocol::ErrorCode;
@@ -185,6 +187,12 @@ impl Session {
                 &serde_json::to_value(selected).expect("StoneSelected сериализуется"),
             )];
         }
+        // M43e: свиток рецепта — `stats.recipe_id`; учит редкий рецепт.
+        if let Some(recipe_id) = def.stats.get("recipe_id").and_then(|v| v.as_str()) {
+            return self
+                .learn_recipe_from_scroll(seq, &char_id, &item, recipe_id)
+                .await;
+        }
         // M17/F30g: кулдаун предмета (cooldown_s, дефолт 1 с).
         if let Some(err) = self.item_cd_gate(seq, &char_id, &def).await {
             return vec![err];
@@ -257,6 +265,97 @@ impl Session {
             ErrorCode::ItemGone,
             "предмет нельзя применить",
         )]
+    }
+
+    /// M43e: свиток рецепта — проверки (профессия/ранг/не изучен),
+    /// атомарно: выучить рецепт + списать один свиток; ack + событие.
+    async fn learn_recipe_from_scroll(
+        &mut self,
+        seq: u32,
+        char_id: &str,
+        item: &db::items::ItemRow,
+        recipe_id: &str,
+    ) -> Vec<Out> {
+        let pool = &self.state.pool;
+        let recipe = match db::craft::recipe(pool, recipe_id).await {
+            Ok(Some(recipe)) => recipe,
+            Ok(None) => return vec![Self::err(seq, ErrorCode::ItemGone, "рецепта нет")],
+            Err(e) => {
+                warn!("свиток (рецепт): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+        };
+        let known = match db::craft::learned_recipes(pool, char_id).await {
+            Ok(ids) => ids,
+            Err(e) => {
+                warn!("свиток (изученные): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+        };
+        if recipe.learned_by_default || known.contains(&recipe.id) {
+            return vec![Self::err(seq, ErrorCode::Profession, "рецепт уже известен")];
+        }
+        let learned = match db::professions::learned(pool, char_id).await {
+            Ok(rows) => rows,
+            Err(e) => {
+                warn!("свиток (профессии): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+        };
+        let Some((_, _, rank, _)) = learned
+            .into_iter()
+            .find(|(id, _, _, _)| id == &recipe.profession)
+        else {
+            return vec![Self::err(
+                seq,
+                ErrorCode::Profession,
+                "профессия не изучена",
+            )];
+        };
+        if rank < recipe.rank {
+            return vec![Self::err(
+                seq,
+                ErrorCode::RankCap,
+                format!("нужен ранг {} профессии", recipe.rank),
+            )];
+        }
+        let mut tx = match pool.begin().await {
+            Ok(tx) => tx,
+            Err(e) => {
+                warn!("свиток (tx): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+        };
+        if let Err(e) = db::craft::learn_recipe(&mut *tx, char_id, &recipe.id).await {
+            warn!("свиток (запись): {e}");
+            return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+        }
+        let changes = match db::items::consume_by_def_tx(&mut tx, char_id, &item.def_id, 1).await {
+            Ok(Some(changes)) => changes,
+            _ => {
+                return vec![Self::err(seq, ErrorCode::ItemGone, "свиток пропал")];
+            }
+        };
+        if let Err(e) = tx.commit().await {
+            warn!("свиток (commit): {e}");
+            return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+        }
+        let mut outs = vec![Self::ack_payload(
+            seq,
+            &serde_json::json!({ "recipe_id": recipe.id, "name": recipe.name }),
+        )];
+        outs.extend(Self::money_events(changes));
+        outs.push(out_event(
+            names::EVT_CRAFT_RECIPE_LEARNED,
+            None,
+            serde_json::to_value(CraftRecipeLearned {
+                recipe_id: recipe.id,
+                name: recipe.name,
+                profession: recipe.profession,
+            })
+            .unwrap_or_default(),
+        ));
+        outs
     }
 
     /// Взятие лута сущности: `loot:<сущность>:<idx>` — однократно

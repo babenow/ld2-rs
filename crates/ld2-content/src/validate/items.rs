@@ -64,9 +64,28 @@ pub const SPELL_SCHOOLS: [&str; 3] = ["fire", "frost", "storm"];
 pub const EFFECT_KINDS: [&str; 4] = ["stun", "root", "bleed", "burn"];
 /// Известные ключи `stats` — редактор показывает их формами; незнакомые
 /// ключи сохраняются как есть (открытая схема) и дают предупреждение.
-pub const ITEM_STAT_KEYS: [&str; 20] = [
-    "dmg", "param", "armor", "magic", "attr", "value", "heal", "spell", "damage", "school",
-    "charges", "max", "glyph", "class", "cost", "chance", "quality", "buff", "buff2", "effect",
+pub const ITEM_STAT_KEYS: [&str; 21] = [
+    "dmg",
+    "param",
+    "armor",
+    "magic",
+    "attr",
+    "value",
+    "heal",
+    "spell",
+    "damage",
+    "school",
+    "charges",
+    "max",
+    "glyph",
+    "class",
+    "cost",
+    "chance",
+    "quality",
+    "buff",
+    "buff2",
+    "effect",
+    "recipe_id",
 ];
 
 /// Значение `stats`-поля как число (с учётом `{value: N}`-обёртки).

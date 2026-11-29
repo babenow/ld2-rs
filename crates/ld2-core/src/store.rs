@@ -3793,6 +3793,22 @@ mod tests {
     }
 
     #[test]
+    fn recipe_learned_event_logs_and_refreshes_recipes() {
+        let mut store = in_game();
+        store.recipes_loaded = true;
+        store.apply(evt(
+            "evt/craft/recipe_learned",
+            serde_json::json!({ "recipe_id": "rec_a", "name": "Клинок" }),
+        ));
+        assert!(!store.recipes_loaded, "список рецептов перезапросится");
+        assert!(
+            store.log.iter().any(|e| e.text.contains("Клинок")),
+            "журнал: {:?}",
+            store.log.back()
+        );
+    }
+
+    #[test]
     fn log_ring_buffer_capped() {
         let mut store = in_game();
         for i in 0..1005 {

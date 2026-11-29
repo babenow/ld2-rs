@@ -570,6 +570,11 @@ pub(super) fn t(key: Key) -> &'static str {
         SkillReady => "rank-up available",
         TrainingPoints => "{n} XP points",
         TrainingGold => "{n} gold",
+        TrainerRecipesTitle => "Trainer recipes",
+        LearnedLabel => "Learned",
+        RecipeLearnedLog => "Recipe learned: {name}",
+        ScrollCasting => "Learning recipe",
+        OrderProgressLabel => "Order: {title} · {time} left",
         // M23: окно подятия предмета
         PickupTitle => "Pick Up",
         PickupEmpty => "Nothing to take",

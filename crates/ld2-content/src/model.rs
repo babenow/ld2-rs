@@ -221,6 +221,10 @@ pub struct ContentRecipe {
     /// M42: при провале входы (вещь и ресурсы) уничтожаются.
     #[serde(default)]
     pub destroy_on_fail: bool,
+    /// M43e: рецепт известен всем с начала (FALSE — учится у тренера
+    /// или свитком; сбрасывается вместе с профессией).
+    #[serde(default = "default_true", skip_serializing_if = "is_true")]
+    pub learned_by_default: bool,
     #[serde(default)]
     pub station_label: Option<String>,
     /// Неизвестные поля схемы (открытый контент, §6/§11): сохраняются
@@ -231,6 +235,18 @@ pub struct ContentRecipe {
 
 fn one() -> i32 {
     1
+}
+
+fn default_true() -> bool {
+    true
+}
+
+fn is_zero(value: &i64) -> bool {
+    *value == 0
+}
+
+fn is_true(value: &bool) -> bool {
+    *value
 }
 
 /// Ингредиент: `qty` штук с `item_type` в инвентаре.
@@ -289,6 +305,15 @@ pub struct ContentQuest {
     pub reward: ContentReward,
     #[serde(default)]
     pub reward_label: Option<String>,
+    /// M43e: общее поручение — после взятия уходит на серверный
+    /// кулдаун (доступно всем); `cooldown_s` — длительность.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub shared: bool,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub cooldown_s: i64,
+    /// M43e: цепочка — предыдущий квест должен быть сдан.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub requires_quest: Option<String>,
     /// Неизвестные поля схемы (открытый контент, §6/§11): сохраняются
     /// при пересохранении — редактор не теряет данные сервера.
     #[serde(flatten)]
@@ -388,6 +413,9 @@ pub struct ContentDialogReply {
     pub when: Option<ContentDialogWhen>,
     #[serde(default)]
     pub action: Option<String>,
+    /// M43e: реплика сразу берёт квест (после неё начинается поручение).
+    #[serde(default)]
+    pub accept_quest: Option<String>,
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
@@ -407,6 +435,13 @@ pub struct ContentDialogWhen {
     pub profession: Option<ContentRankMin>,
     #[serde(default)]
     pub item: Option<ContentItemQty>,
+    /// M43e: у персонажа это поручение активно (взято/к сдаче).
+    #[serde(default)]
+    pub quest_active: Option<String>,
+    /// M43e: общее поручение на серверном кулдауне (и не взято этим
+    /// персонажем) — отдельная реплика «сейчас ничего нет».
+    #[serde(default)]
+    pub errand_cooldown: Option<String>,
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
 }

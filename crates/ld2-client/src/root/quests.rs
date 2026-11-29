@@ -279,6 +279,10 @@ impl Root {
         let mut done = 0usize;
         let mut items: Vec<&QuestState> = Vec::new();
         for quest in &snap.char.quests {
+            // M43e: общие поручения не попадают в «Выполненные».
+            if quest.shared && quest.state == QuestPhase::Done {
+                continue;
+            }
             match quest_tab_of(quest.state) {
                 Some(QuestsTab::Current) => {
                     cur += 1;

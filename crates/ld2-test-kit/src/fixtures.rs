@@ -565,6 +565,7 @@ pub fn quest_wolves() -> QuestState {
             items: vec![],
         }),
         reward_label: Some("450 XP в пул".into()),
+        shared: false,
         extra: Default::default(),
     }
 }

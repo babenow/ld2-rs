@@ -23,6 +23,244 @@
         "rank_up": "skinning"
       },
       "reward_label": "100 XP в пул + Зелье лечения +1 ранг Снятия шкур"
+    },
+    {
+      "id": "q_rax_ore",
+      "title": "Руда для Ракса",
+      "giver": "npc_rax",
+      "shared": true,
+      "cooldown_s": 600,
+      "goals": [
+        {
+          "type": "collect",
+          "target": "ore_copper",
+          "need": 20,
+          "text": "Принести 20 медной руды"
+        }
+      ],
+      "reward": {
+        "profession_xp": {
+          "profession": "blacksmith",
+          "amount": 80
+        }
+      },
+      "reward_label": "80 опыта кузнеца"
+    },
+    {
+      "id": "q_rax_deliver",
+      "title": "Слитки оружейнику",
+      "giver": "npc_rax",
+      "shared": true,
+      "cooldown_s": 900,
+      "goals": [
+        {
+          "type": "deliver",
+          "target": "l_city_center",
+          "item": "ingot_copper",
+          "need": 5,
+          "text": "Отнести 5 медных слитков оружейнику на Центральной улице"
+        }
+      ],
+      "reward": {
+        "xp": 60
+      },
+      "reward_label": "60 XP в пул"
+    },
+    {
+      "id": "q_blacksmith_rank_2",
+      "title": "Испытание кузнеца: ранг 2",
+      "giver": "npc_rax",
+      "goals": [
+        {
+          "type": "craft",
+          "target": "rec_smelt_copper",
+          "need": 20,
+          "text": "Выплавить 20 медных слитков"
+        }
+      ],
+      "reward": {
+        "profession_xp": {
+          "profession": "blacksmith",
+          "amount": 100
+        },
+        "rank_unlock": {
+          "profession": "blacksmith",
+          "rank": 2
+        }
+      },
+      "reward_label": "100 опыта кузнеца + допуск к рангу 2"
+    },
+    {
+      "id": "q_blacksmith_rank_3",
+      "title": "Испытание кузнеца: ранг 3",
+      "giver": "npc_rax",
+      "goals": [
+        {
+          "type": "craft",
+          "target": "rec_forge_sword_copper",
+          "need": 3,
+          "text": "Выковать 3 медных меча"
+        },
+        {
+          "type": "collect",
+          "target": "ingot_bronze",
+          "need": 10,
+          "text": "Принести 10 бронзовых слитков"
+        }
+      ],
+      "reward": {
+        "profession_xp": {
+          "profession": "blacksmith",
+          "amount": 100
+        },
+        "rank_unlock": {
+          "profession": "blacksmith",
+          "rank": 3
+        }
+      },
+      "reward_label": "100 опыта кузнеца + допуск к рангу 3"
+    },
+    {
+      "id": "q_blacksmith_rank_4",
+      "title": "Испытание кузнеца: ранг 4",
+      "giver": "npc_rax",
+      "goals": [
+        {
+          "type": "craft",
+          "target": "rec_forge_armor_bronze_forged",
+          "need": 3,
+          "text": "Выковать 3 бронзовых доспеха"
+        },
+        {
+          "type": "collect",
+          "target": "ingot_steel",
+          "need": 5,
+          "text": "Принести 5 стальных слитков"
+        }
+      ],
+      "reward": {
+        "profession_xp": {
+          "profession": "blacksmith",
+          "amount": 100
+        },
+        "rank_unlock": {
+          "profession": "blacksmith",
+          "rank": 4
+        }
+      },
+      "reward_label": "100 опыта кузнеца + допуск к рангу 4"
+    },
+    {
+      "id": "q_blacksmith_rank_5",
+      "title": "Испытание кузнеца: ранг 5",
+      "giver": "npc_rax",
+      "goals": [
+        {
+          "type": "craft",
+          "target": "rec_forge_shield_iron_forged_q1",
+          "need": 2,
+          "text": "Перековать 2 железных щита до улучшенного качества"
+        },
+        {
+          "type": "collect",
+          "target": "ingot_platinum",
+          "need": 5,
+          "text": "Принести 5 платиновых слитков"
+        }
+      ],
+      "reward": {
+        "profession_xp": {
+          "profession": "blacksmith",
+          "amount": 100
+        },
+        "rank_unlock": {
+          "profession": "blacksmith",
+          "rank": 5
+        }
+      },
+      "reward_label": "100 опыта кузнеца + допуск к рангу 5"
+    },
+    {
+      "id": "q_lock_give",
+      "title": "Сломанный замок",
+      "giver": "npc_sloven",
+      "shared": true,
+      "cooldown_s": 3600,
+      "goals": [
+        {
+          "type": "deliver",
+          "target": "l_forge",
+          "item": "broken_lock",
+          "need": 1,
+          "text": "Отнести сломанный замок Раксу в кузницу"
+        }
+      ],
+      "reward": {
+        "xp": 50,
+        "accept_items": [
+          {
+            "type": "broken_lock",
+            "qty": 1
+          }
+        ],
+        "unlocks": [
+          {
+            "quest": "q_lock_return",
+            "after_s": 1800
+          }
+        ]
+      },
+      "reward_label": "50 XP в пул"
+    },
+    {
+      "id": "q_lock_return",
+      "title": "Починенный замок",
+      "giver": "npc_rax",
+      "shared": true,
+      "cooldown_s": 0,
+      "goals": [
+        {
+          "type": "deliver",
+          "target": "l_city_center",
+          "item": "repaired_lock",
+          "need": 1,
+          "text": "Отнести починенный замок Словену на Центральной улице"
+        }
+      ],
+      "reward": {
+        "xp": 80,
+        "accept_items": [
+          {
+            "type": "repaired_lock",
+            "qty": 1
+          }
+        ],
+        "one_shot": true,
+        "order_label": "Починка замка"
+      },
+      "reward_label": "80 XP в пул"
+    },
+    {
+      "id": "q_rax_forge",
+      "title": "Заказ на мечи",
+      "giver": "npc_rax",
+      "shared": true,
+      "cooldown_s": 900,
+      "goals": [
+        {
+          "type": "craft",
+          "target": "rec_forge_sword_copper",
+          "need": 3,
+          "text": "Выковать 3 медных меча"
+        }
+      ],
+      "reward": {
+        "profession_xp": {
+          "profession": "blacksmith",
+          "amount": 70
+        }
+      },
+      "reward_label": "70 опыта кузнеца"
     }
   ]
 }
