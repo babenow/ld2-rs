@@ -67,6 +67,16 @@ pub async fn give_events(
     Ok(Some((row, def, vec![text])))
 }
 
+/// M43e: имя предмета по id/типу (для журнальных строк крафта).
+pub async fn item_name(state: &SharedState, item_ref: &str) -> Result<Option<String>, sqlx::Error> {
+    let Some(def_id) = db::items::resolve_def_id(&state.pool, item_ref).await? else {
+        return Ok(None);
+    };
+    Ok(db::items::def(&state.pool, &def_id)
+        .await?
+        .map(|def| def.name))
+}
+
 /// Выдать предмет и сразу отправить событие владельцу.
 pub async fn give(
     state: &SharedState,

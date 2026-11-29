@@ -43,7 +43,7 @@ crates/ld2-server/src/session/quests.rs 738 412
 crates/ld2-server/src/session/socketing.rs 516 312
 crates/ld2-server/src/session/upgrade.rs 479 345
 crates/ld2-server/src/tick/combat.rs 1184 167
-crates/ld2-server/src/tick/jobs.rs 1038 159
+crates/ld2-server/src/tick/jobs.rs 1048 169
 crates/ld2-server/src/world/entities.rs 611 150
 crates/ld2-server/src/world/mobs.rs 666 150
 crates/ld2-test-kit/src/fixtures.rs 659 150

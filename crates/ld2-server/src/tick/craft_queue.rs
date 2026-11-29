@@ -295,6 +295,13 @@ async fn finish_one(state: &SharedState, char_id: &str, queue: CraftQueue) {
     );
     if let Some(name) = made_name {
         announce_craft(state, char_id, &recipe, &name).await;
+    } else {
+        let name = crate::inventory::item_name(state, &output_type)
+            .await
+            .ok()
+            .flatten()
+            .unwrap_or_else(|| output_type.clone());
+        announce_craft_failure(state, char_id, &recipe, &name).await;
     }
     // M43e: провал даёт часть опыта (`fail_xp_ratio`), успех — полный.
     let xp_gain = if success {
@@ -407,6 +414,22 @@ fn send(state: &SharedState, char_id: &str, text: String) {
 
 /// M43e: громкая строка «[имя] выковал медный меч» — всем онлайн.
 /// Глагол зависит от станции, окончание — от пола персонажа.
+fn craft_verb(recipe: &db::craft::RecipeRow) -> (&'static str, &'static str) {
+    match recipe.station.as_deref() {
+        Some("smelter") => ("выплавил", "выплавили"),
+        Some("anvil") => ("выковал", "выковали"),
+        _ => ("создал", "создали"),
+    }
+}
+
+fn craft_verb_inf(recipe: &db::craft::RecipeRow) -> &'static str {
+    match recipe.station.as_deref() {
+        Some("smelter") => "выплавить",
+        Some("anvil") => "выковать",
+        _ => "создать",
+    }
+}
+
 pub(crate) async fn announce_craft(
     state: &SharedState,
     char_id: &str,
@@ -421,11 +444,7 @@ pub(crate) async fn announce_craft(
             return;
         }
     };
-    let (verb, self_verb) = match recipe.station.as_deref() {
-        Some("smelter") => ("выплавил", "выплавили"),
-        Some("anvil") => ("выковал", "выковали"),
-        _ => ("создал", "создали"),
-    };
+    let (verb, self_verb) = craft_verb(recipe);
     let item_name = item_name.to_lowercase();
     let world = state.world.lock().expect("мир");
     // Себе — «Вы выковали …», остальным — «[имя] выковал …».
@@ -437,4 +456,37 @@ pub(crate) async fn announce_craft(
     };
     let text = format!("{name} {verb} {item_name}");
     crate::journal::broadcast(&world, char_id, text, false, &[char_id]);
+}
+
+/// M43e: провал крафта — себе «Вам не удалось выковать …», остальным
+/// «У [имя] не получилось выковать …».
+pub(crate) async fn announce_craft_failure(
+    state: &SharedState,
+    char_id: &str,
+    recipe: &db::craft::RecipeRow,
+    item_name: &str,
+) {
+    let name = match db::characters::get(&state.pool, char_id).await {
+        Ok(Some(row)) => row.name,
+        Ok(None) => return,
+        Err(e) => {
+            warn!("крафт (имя для провала {char_id}): {e}");
+            return;
+        }
+    };
+    let verb = craft_verb_inf(recipe);
+    let item_name = item_name.to_lowercase();
+    let world = state.world.lock().expect("мир");
+    crate::journal::to_char(
+        &world,
+        char_id,
+        format!("Вам не удалось {verb} {item_name}"),
+    );
+    crate::journal::broadcast(
+        &world,
+        char_id,
+        format!("У {name} не получилось {verb} {item_name}"),
+        false,
+        &[char_id],
+    );
 }

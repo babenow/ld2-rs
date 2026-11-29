@@ -98,21 +98,14 @@ impl AppStore {
                 vec![]
             }
             names::EVT_CRAFT_RESULT => {
-                let Ok(result) = serde_json::from_value::<ld2_protocol::evt::CraftResult>(payload)
-                else {
+                if serde_json::from_value::<ld2_protocol::evt::CraftResult>(payload).is_err() {
                     return vec![];
-                };
-                self.craft_progress = None;
-                // M43e: строку «Вы получили …» даёт `evt/item/added`,
-                // громкое «[имя] выковал …» — `evt/journal/message`.
-                // Отдельная строка «Крафт готов» с id рецепта не нужна;
-                // провал перекрафта остаётся заметным событием.
-                if !result.ok {
-                    self.push_log(
-                        LogKind::Loot,
-                        format!("Крафт провален: {}", result.recipe_id),
-                    );
                 }
+                self.craft_progress = None;
+                // M43e: итоговые строки даёт сервер через
+                // `evt/journal/message` («Вы получили …», «Вы выковали …»,
+                // «Вам не удалось выковать …»); id рецепта в журнал не
+                // попадает.
                 vec![]
             }
             names::EVT_CRAFT_RECIPE_LEARNED => {

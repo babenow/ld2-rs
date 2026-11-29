@@ -1809,9 +1809,19 @@ mod tests {
                 "made": [{ "uid": "u1", "qty": 1 }]
             })),
         );
+        store.apply_event(
+            "evt/craft/result",
+            Some(serde_json::json!({
+                "recipe_id": "rec_forge_sword_copper",
+                "ok": false,
+                "made": []
+            })),
+        );
         assert!(
-            !store.log.iter().any(|e| e.text.contains("Крафт готов")),
-            "нет строки с id рецепта: {:?}",
+            !store.log.iter().any(|e| {
+                e.text.contains("Крафт готов") || e.text.contains("Крафт провален")
+            }),
+            "нет строк с id рецепта: {:?}",
             store.log.back()
         );
     }

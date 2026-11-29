@@ -242,6 +242,17 @@ async fn craft_queue_can_fail_without_item() {
         "предмета нет: {result}"
     );
 
+    let journal = wait_event(&mut c, "evt/journal/message").await;
+    let text = journal["payload"]["text"].as_str().unwrap_or_default();
+    assert!(
+        text.contains("Вам не удалось выковать") && text.contains("медный меч"),
+        "личная строка провала: {journal}"
+    );
+
+    let prof = wait_event(&mut c, "evt/craft/profession").await;
+    let gain = prof["payload"]["gain"].as_i64().unwrap_or(0);
+    assert!(gain > 0, "частичный опыт за провал: {prof}");
+
     let inv = inventory(&mut c).await;
     let ingots: i64 = inv
         .iter()
@@ -253,10 +264,6 @@ async fn craft_queue_can_fail_without_item() {
         !inv.iter().any(|item| item["def_id"] == "sword_copper"),
         "меча нет: {inv:?}"
     );
-
-    let prof = wait_event(&mut c, "evt/craft/profession").await;
-    let gain = prof["payload"]["gain"].as_i64().unwrap_or(0);
-    assert!(gain > 0, "частичный опыт за провал: {prof}");
 }
 
 /// M43e: материалы списываются с событиями рюкзака (реальное время),

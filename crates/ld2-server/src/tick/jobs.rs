@@ -826,11 +826,21 @@ pub(super) async fn craft_finish_step(state: &SharedState) {
         if let Some(name) = made_name {
             super::craft_queue::announce_craft(state, &char_id, &recipe, &name).await;
         }
-        let world = state.world.lock().expect("мир");
-        for (addr, text) in events {
-            if !text.is_empty() {
-                world.send_to_char(&addr, text);
+        {
+            let world = state.world.lock().expect("мир");
+            for (addr, text) in events {
+                if !text.is_empty() {
+                    world.send_to_char(&addr, text);
+                }
             }
+        }
+        if !success {
+            let name = crate::inventory::item_name(state, &output_type)
+                .await
+                .ok()
+                .flatten()
+                .unwrap_or_else(|| output_type.clone());
+            super::craft_queue::announce_craft_failure(state, &char_id, &recipe, &name).await;
         }
     }
 }
