@@ -371,6 +371,9 @@ pub struct CraftingSection {
     pub quality_chance_min: f64,
     #[serde(default = "default_quality_chance_max")]
     pub quality_chance_max: f64,
+    /// M42/M43: множитель времени крафта (тесты/ускоренные серверы).
+    #[serde(default = "default_craft_time_scale")]
+    pub time_scale: f64,
 }
 
 impl Default for CraftingSection {
@@ -381,6 +384,7 @@ impl Default for CraftingSection {
             quality_artifact_mult: default_quality_artifact_mult(),
             quality_chance_min: default_quality_chance_min(),
             quality_chance_max: default_quality_chance_max(),
+            time_scale: default_craft_time_scale(),
         }
     }
 }
@@ -403,6 +407,10 @@ fn default_quality_chance_min() -> f64 {
 
 fn default_quality_chance_max() -> f64 {
     0.60
+}
+
+fn default_craft_time_scale() -> f64 {
+    1.0
 }
 
 /// Баланс профессий (skills.md §8 `[professions]`, D25 — из конфига).

@@ -230,6 +230,87 @@ mod tests {
         assert!(legacy.inputs[0].def_id.is_none());
     }
 
+    /// M42b: у кузнечных изделий есть q0–q4, уникальные имена, базовый
+    /// крит и рецепты перекрафта с камнями/боссовым материалом.
+    #[test]
+    fn blacksmith_quality_tree_is_consistent() {
+        let content = repo_content();
+        for base in ["sword_copper", "armor_bronze_forged", "shield_iron_forged"] {
+            let mut names = std::collections::HashSet::new();
+            for quality in 0..=4u8 {
+                let id = if quality == 0 {
+                    base.to_string()
+                } else {
+                    format!("{base}_q{quality}")
+                };
+                let item = content
+                    .items
+                    .iter()
+                    .find(|item| item.id == id)
+                    .unwrap_or_else(|| panic!("нет {id}"));
+                assert_eq!(item.quality, quality, "{id}: quality");
+                assert!(names.insert(item.name.clone()), "{id}: имя не уникально");
+            }
+            let base_recipe = content
+                .recipes
+                .iter()
+                .find(|recipe| recipe.id == format!("rec_forge_{base}"))
+                .unwrap_or_else(|| panic!("нет базового рецепта {base}"));
+            assert_eq!(
+                base_recipe.crit_output.as_deref(),
+                Some(format!("{base}_q1").as_str()),
+                "{base}: crit_output"
+            );
+            assert!(!base_recipe.destroy_on_fail, "{base}: база не уничтожает");
+            for quality in 1..=4u8 {
+                let recipe_id = format!("rec_forge_{base}_q{quality}");
+                let recipe = content
+                    .recipes
+                    .iter()
+                    .find(|recipe| recipe.id == recipe_id)
+                    .unwrap_or_else(|| panic!("нет {recipe_id}"));
+                assert_eq!(recipe.quality_target, Some(quality), "{recipe_id}");
+                assert!(recipe.destroy_on_fail, "{recipe_id}: провал уничтожает");
+                let previous = if quality == 1 {
+                    base.to_string()
+                } else {
+                    format!("{base}_q{}", quality - 1)
+                };
+                assert!(
+                    recipe
+                        .inputs
+                        .iter()
+                        .any(|input| input.def_id.as_deref() == Some(previous.as_str())),
+                    "{recipe_id}: нет входа {previous}"
+                );
+            }
+        }
+        let q4 = content
+            .recipes
+            .iter()
+            .find(|recipe| recipe.id == "rec_forge_sword_copper_q4")
+            .expect("q4 меча");
+        assert!(
+            q4.inputs
+                .iter()
+                .any(|input| input.def_id.as_deref() == Some("gem_stone_damage_3")),
+            "нет камня v3"
+        );
+        assert!(
+            q4.inputs
+                .iter()
+                .any(|input| input.def_id.as_deref() == Some("boss_core_copper")),
+            "нет боссового материала"
+        );
+        assert!(
+            content
+                .recipes
+                .iter()
+                .any(|recipe| recipe.id == "rec_leather_pad"),
+            "нет рецепта накладок"
+        );
+    }
+
     /// M42: неизвестный `id` входа — предупреждение ссылочной проверки.
     #[test]
     fn unknown_input_id_is_warning() {

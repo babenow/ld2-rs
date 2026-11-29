@@ -1,0 +1,197 @@
+//! M42b: кузнечный вертикальный срез — крит q0→q1 и перекрафт q1→q2.
+
+mod common;
+
+use common::in_world;
+use serde_json::json;
+
+async fn give_gold(c: &mut ld2_test_kit::WsClient, amount: i64) {
+    let seq = c
+        .send(
+            "cmd/chat.send",
+            json!({ "channel": "system", "text": format!("/scenario gold {amount}") }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok");
+}
+
+/// Выдать предмет напрямую в БД (обходим 45+ команд `/scenario give`).
+async fn grant(db_url: &str, char_id: &str, def_id: &str, qty: i64) {
+    let cfg = common::test_config(db_url, |_| {});
+    let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    ld2_server::db::items::insert_by_type(&pool, char_id, def_id, qty)
+        .await
+        .expect("grant")
+        .unwrap_or_else(|| panic!("нет предмета {def_id}"));
+    pool.close().await;
+}
+
+async fn wait_craft(c: &mut ld2_test_kit::WsClient) -> serde_json::Value {
+    tokio::time::timeout(std::time::Duration::from_secs(10), async {
+        loop {
+            let v = c.recv_json().await;
+            if v["type"] == "evt/craft/result" {
+                return v;
+            }
+        }
+    })
+    .await
+    .expect("evt/craft/result")
+}
+
+async fn move_to_forge(c: &mut ld2_test_kit::WsClient) {
+    for exit in ["e_city", "e_east"] {
+        let seq = c
+            .send("cmd/location.move", json!({ "exit_id": exit }))
+            .await;
+        let ack = c.ack(seq).await;
+        assert_eq!(ack["result"], "ok", "{exit}: {ack}");
+    }
+}
+
+async fn inventory(c: &mut ld2_test_kit::WsClient) -> Vec<serde_json::Value> {
+    let seq = c
+        .send("cmd/state.resync", json!({ "last_state_version": 1 }))
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok");
+    let snap = c.wait_event("evt/state/snapshot").await;
+    snap["payload"]["char"]["inventory"]
+        .as_array()
+        .cloned()
+        .expect("inventory")
+}
+
+async fn learn_blacksmith(c: &mut ld2_test_kit::WsClient) {
+    give_gold(c, 1000).await;
+    let seq = c
+        .send("cmd/craft.learn", json!({ "profession_id": "blacksmith" }))
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "learn blacksmith");
+    c.wait_event("evt/craft/profession").await;
+}
+
+/// Успешный крит: базовый меч сразу q1, затем перекрафт q1→q2.
+#[tokio::test]
+async fn blacksmith_crits_and_recrafts_to_q2() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.quality_chances = vec![1.0, 1.0, 1.0, 1.0];
+        cfg.gameplay.crafting.quality_chance_max = 1.0;
+        cfg.gameplay.crafting.time_scale = 0.01;
+    })
+    .await;
+    let (mut c, _login, char_id) = in_world(&server.ws).await;
+    learn_blacksmith(&mut c).await;
+    move_to_forge(&mut c).await;
+
+    grant(&db_url, &char_id, "ingot_copper", 200).await;
+    grant(&db_url, &char_id, "wood_oak", 10).await;
+    grant(&db_url, &char_id, "leather_pad", 10).await;
+    grant(&db_url, &char_id, "hammer", 1).await;
+    grant(&db_url, &char_id, "gem_stone_damage_1", 1).await;
+    grant(&db_url, &char_id, "gem_stone_damage_2", 1).await;
+
+    let seq = c
+        .send(
+            "cmd/craft.start",
+            json!({ "recipe_id": "rec_forge_sword_copper", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "старт базового меча");
+    let result = wait_craft(&mut c).await;
+    assert_eq!(result["payload"]["ok"], true, "{result}");
+    let q1_uid = result["payload"]["made"][0]["uid"]
+        .as_str()
+        .expect("q1 uid")
+        .to_string();
+    let inv = inventory(&mut c).await;
+    let q1 = inv
+        .iter()
+        .find(|item| item["uid"] == q1_uid)
+        .expect("q1 в инвентаре");
+    assert_eq!(q1["def_id"], "sword_copper_q1", "крит q0→q1: {q1}");
+    assert_eq!(q1["quality"], 1, "quality q1: {q1}");
+
+    let seq = c
+        .send(
+            "cmd/craft.start",
+            json!({ "recipe_id": "rec_forge_sword_copper_q2", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "старт перекрафта");
+    let result = wait_craft(&mut c).await;
+    assert_eq!(result["payload"]["ok"], true, "перекрафт: {result}");
+    let q2_uid = result["payload"]["made"][0]["uid"]
+        .as_str()
+        .expect("q2 uid")
+        .to_string();
+    let inv = inventory(&mut c).await;
+    let q2 = inv
+        .iter()
+        .find(|item| item["uid"] == q2_uid)
+        .expect("q2 в инвентаре");
+    assert_eq!(q2["def_id"], "sword_copper_q2", "q1→q2: {q2}");
+    assert_eq!(q2["quality"], 2, "quality q2: {q2}");
+    assert!(
+        !inv.iter().any(|item| item["uid"] == q1_uid),
+        "q1 израсходован: {inv:?}"
+    );
+}
+
+/// Провал перекрафта уничтожает вещь и ресурсы.
+#[tokio::test]
+async fn blacksmith_recraft_failure_destroys_item() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.quality_chances = vec![0.0, 0.0, 0.0, 0.0];
+        cfg.gameplay.crafting.quality_chance_min = 0.0;
+        cfg.gameplay.crafting.quality_chance_max = 1.0;
+        cfg.gameplay.crafting.time_scale = 0.01;
+    })
+    .await;
+    let (mut c, _login, char_id) = in_world(&server.ws).await;
+    learn_blacksmith(&mut c).await;
+    move_to_forge(&mut c).await;
+
+    grant(&db_url, &char_id, "sword_copper_q1", 1).await;
+    grant(&db_url, &char_id, "ingot_copper", 45).await;
+    grant(&db_url, &char_id, "wood_oak", 1).await;
+    grant(&db_url, &char_id, "leather_pad", 1).await;
+    grant(&db_url, &char_id, "hammer", 1).await;
+    grant(&db_url, &char_id, "gem_stone_damage_2", 1).await;
+
+    let seq = c
+        .send(
+            "cmd/craft.start",
+            json!({ "recipe_id": "rec_forge_sword_copper_q2", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "старт провала");
+    let result = wait_craft(&mut c).await;
+    assert_eq!(result["payload"]["ok"], false, "провал: {result}");
+    assert!(result["payload"]["made"]
+        .as_array()
+        .is_some_and(Vec::is_empty));
+
+    let inv = inventory(&mut c).await;
+    assert!(
+        !inv.iter().any(|item| item["def_id"] == "sword_copper_q1"),
+        "q1 уничтожен: {inv:?}"
+    );
+    assert!(
+        !inv.iter().any(|item| item["def_id"] == "sword_copper_q2"),
+        "q2 не создан: {inv:?}"
+    );
+    let ingots: i64 = inv
+        .iter()
+        .filter(|item| item["def_id"] == "ingot_copper")
+        .filter_map(|item| item["qty"].as_i64())
+        .sum();
+    assert_eq!(ingots, 0, "слитки уничтожены: {inv:?}");
+}

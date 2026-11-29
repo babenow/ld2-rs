@@ -2577,6 +2577,1035 @@
         "qty": 1
       },
       "station_label": "Ювелирный стол"
+    },
+    {
+      "id": "rec_smelt_copper",
+      "name": "Выплавка: медный слиток",
+      "profession": "blacksmith",
+      "rank": 1,
+      "station": "forge",
+      "tool": {
+        "type": "tongs"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "ore_copper",
+          "qty": 4
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 65
+      },
+      "output": {
+        "type": "ingot_copper",
+        "qty": 1
+      },
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_smelt_tin",
+      "name": "Выплавка: оловянный слиток",
+      "profession": "blacksmith",
+      "rank": 1,
+      "station": "forge",
+      "tool": {
+        "type": "tongs"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "ore_tin",
+          "qty": 4
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 65
+      },
+      "output": {
+        "type": "ingot_tin",
+        "qty": 1
+      },
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_smelt_bronze",
+      "name": "Выплавка: бронзовый слиток",
+      "profession": "blacksmith",
+      "rank": 2,
+      "station": "forge",
+      "tool": {
+        "type": "tongs"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "ore_bronze",
+          "qty": 4
+        }
+      ],
+      "time_s": 4,
+      "xp": {
+        "profession": 90
+      },
+      "output": {
+        "type": "ingot_bronze",
+        "qty": 1
+      },
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_smelt_iron",
+      "name": "Выплавка: железный слиток",
+      "profession": "blacksmith",
+      "rank": 2,
+      "station": "forge",
+      "tool": {
+        "type": "tongs"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "ore_iron",
+          "qty": 4
+        }
+      ],
+      "time_s": 4,
+      "xp": {
+        "profession": 90
+      },
+      "output": {
+        "type": "ingot_iron",
+        "qty": 1
+      },
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_smelt_silver",
+      "name": "Выплавка: серебряный слиток",
+      "profession": "blacksmith",
+      "rank": 3,
+      "station": "forge",
+      "tool": {
+        "type": "tongs"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "ore_silver",
+          "qty": 4
+        }
+      ],
+      "time_s": 5,
+      "xp": {
+        "profession": 115
+      },
+      "output": {
+        "type": "ingot_silver",
+        "qty": 1
+      },
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_smelt_gold",
+      "name": "Выплавка: золотой слиток",
+      "profession": "blacksmith",
+      "rank": 3,
+      "station": "forge",
+      "tool": {
+        "type": "tongs"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "ore_gold",
+          "qty": 4
+        }
+      ],
+      "time_s": 5,
+      "xp": {
+        "profession": 115
+      },
+      "output": {
+        "type": "ingot_gold",
+        "qty": 1
+      },
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_smelt_platinum",
+      "name": "Выплавка: платиновый слиток",
+      "profession": "blacksmith",
+      "rank": 4,
+      "station": "forge",
+      "tool": {
+        "type": "tongs"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "ore_platinum",
+          "qty": 4
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 140
+      },
+      "output": {
+        "type": "ingot_platinum",
+        "qty": 1
+      },
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_smelt_adamantite",
+      "name": "Выплавка: адамантитовый слиток",
+      "profession": "blacksmith",
+      "rank": 4,
+      "station": "forge",
+      "tool": {
+        "type": "tongs"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "ore_adamantite",
+          "qty": 4
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 140
+      },
+      "output": {
+        "type": "ingot_adamantite",
+        "qty": 1
+      },
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_smelt_mithril",
+      "name": "Выплавка: мифриловый слиток",
+      "profession": "blacksmith",
+      "rank": 5,
+      "station": "forge",
+      "tool": {
+        "type": "tongs"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "ore_mithril",
+          "qty": 4
+        }
+      ],
+      "time_s": 7,
+      "xp": {
+        "profession": 165
+      },
+      "output": {
+        "type": "ingot_mithril",
+        "qty": 1
+      },
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_smelt_steel",
+      "name": "Выплавка: стальной слиток",
+      "profession": "blacksmith",
+      "rank": 3,
+      "station": "forge",
+      "tool": {
+        "type": "tongs"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "ingot_iron",
+          "qty": 2
+        },
+        {
+          "type": "ingot_tin",
+          "qty": 1
+        }
+      ],
+      "time_s": 5,
+      "xp": {
+        "profession": 115
+      },
+      "output": {
+        "type": "ingot_steel",
+        "qty": 1
+      },
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_forge_tongs",
+      "name": "Кузнечные клещи",
+      "profession": "blacksmith",
+      "rank": 1,
+      "station": "forge",
+      "requires": {},
+      "inputs": [
+        {
+          "type": "ingot_copper",
+          "qty": 1
+        }
+      ],
+      "time_s": 4,
+      "xp": {
+        "profession": 65
+      },
+      "output": {
+        "type": "tongs",
+        "qty": 1
+      },
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_forge_hammer",
+      "name": "Кузнечный молот",
+      "profession": "blacksmith",
+      "rank": 1,
+      "station": "forge",
+      "tool": {
+        "type": "tongs"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "ingot_copper",
+          "qty": 2
+        },
+        {
+          "type": "wood_oak",
+          "qty": 1
+        },
+        {
+          "type": "leather_pad",
+          "qty": 1
+        }
+      ],
+      "time_s": 4,
+      "xp": {
+        "profession": 65
+      },
+      "output": {
+        "type": "hammer",
+        "qty": 1
+      },
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_leather_tan",
+      "name": "Выделка кожи",
+      "profession": "leatherworking",
+      "rank": 1,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "hide",
+          "qty": 2
+        }
+      ],
+      "time_s": 5,
+      "xp": {
+        "profession": 65
+      },
+      "output": {
+        "type": "leather",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)"
+    },
+    {
+      "id": "rec_leather_pad",
+      "name": "Кожаные накладки",
+      "profession": "leatherworking",
+      "rank": 2,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "leather",
+          "qty": 2
+        },
+        {
+          "type": "hide_scraps",
+          "qty": 1
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 90
+      },
+      "output": {
+        "type": "leather_pad",
+        "qty": 2
+      },
+      "station_label": "Верстак (деревня)"
+    },
+    {
+      "id": "rec_forge_sword_copper",
+      "name": "Медный меч",
+      "profession": "blacksmith",
+      "rank": 1,
+      "station": "forge",
+      "tool": {
+        "type": "hammer"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "ingot_copper",
+          "qty": 45
+        },
+        {
+          "type": "wood_oak",
+          "qty": 1
+        },
+        {
+          "type": "leather_pad",
+          "qty": 1
+        }
+      ],
+      "time_s": 30,
+      "xp": {
+        "profession": 65
+      },
+      "output": {
+        "type": "sword_copper",
+        "qty": 1
+      },
+      "crit_output": "sword_copper_q1",
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_forge_sword_copper_q1",
+      "name": "Перекрафт: клинок медной закалки",
+      "profession": "blacksmith",
+      "rank": 1,
+      "station": "forge",
+      "tool": {
+        "type": "hammer"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "weapon",
+          "id": "sword_copper",
+          "qty": 1
+        },
+        {
+          "type": "ingot_copper",
+          "qty": 45
+        },
+        {
+          "type": "wood_oak",
+          "qty": 1
+        },
+        {
+          "type": "leather_pad",
+          "qty": 1
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_damage_1",
+          "qty": 1
+        }
+      ],
+      "time_s": 30,
+      "xp": {
+        "profession": 65
+      },
+      "output": {
+        "type": "sword_copper_q1",
+        "qty": 1
+      },
+      "quality_target": 1,
+      "destroy_on_fail": true,
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_forge_sword_copper_q2",
+      "name": "Перекрафт: медный клинок бури",
+      "profession": "blacksmith",
+      "rank": 1,
+      "station": "forge",
+      "tool": {
+        "type": "hammer"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "weapon",
+          "id": "sword_copper_q1",
+          "qty": 1
+        },
+        {
+          "type": "ingot_copper",
+          "qty": 45
+        },
+        {
+          "type": "wood_oak",
+          "qty": 1
+        },
+        {
+          "type": "leather_pad",
+          "qty": 1
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_damage_2",
+          "qty": 1
+        }
+      ],
+      "time_s": 30,
+      "xp": {
+        "profession": 65
+      },
+      "output": {
+        "type": "sword_copper_q2",
+        "qty": 1
+      },
+      "quality_target": 2,
+      "destroy_on_fail": true,
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_forge_sword_copper_q3",
+      "name": "Перекрафт: безупречный медный клинок",
+      "profession": "blacksmith",
+      "rank": 1,
+      "station": "forge",
+      "tool": {
+        "type": "hammer"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "weapon",
+          "id": "sword_copper_q2",
+          "qty": 1
+        },
+        {
+          "type": "ingot_copper",
+          "qty": 45
+        },
+        {
+          "type": "wood_oak",
+          "qty": 1
+        },
+        {
+          "type": "leather_pad",
+          "qty": 1
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_damage_3",
+          "qty": 1
+        }
+      ],
+      "time_s": 30,
+      "xp": {
+        "profession": 65
+      },
+      "output": {
+        "type": "sword_copper_q3",
+        "qty": 1
+      },
+      "quality_target": 3,
+      "destroy_on_fail": true,
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_forge_sword_copper_q4",
+      "name": "Перекрафт: клинок алого пламени",
+      "profession": "blacksmith",
+      "rank": 1,
+      "station": "forge",
+      "tool": {
+        "type": "hammer"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "weapon",
+          "id": "sword_copper_q3",
+          "qty": 1
+        },
+        {
+          "type": "ingot_copper",
+          "qty": 45
+        },
+        {
+          "type": "wood_oak",
+          "qty": 1
+        },
+        {
+          "type": "leather_pad",
+          "qty": 1
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_damage_3",
+          "qty": 1
+        },
+        {
+          "type": "boss_material",
+          "id": "boss_core_copper",
+          "qty": 1
+        }
+      ],
+      "time_s": 30,
+      "xp": {
+        "profession": 65
+      },
+      "output": {
+        "type": "sword_copper_q4",
+        "qty": 1
+      },
+      "quality_target": 4,
+      "destroy_on_fail": true,
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_forge_armor_bronze_forged",
+      "name": "Бронзовый доспех ковки",
+      "profession": "blacksmith",
+      "rank": 2,
+      "station": "forge",
+      "tool": {
+        "type": "hammer"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "ingot_bronze",
+          "qty": 30
+        },
+        {
+          "type": "leather_pad",
+          "qty": 2
+        }
+      ],
+      "time_s": 30,
+      "xp": {
+        "profession": 90
+      },
+      "output": {
+        "type": "armor_bronze_forged",
+        "qty": 1
+      },
+      "crit_output": "armor_bronze_forged_q1",
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_forge_armor_bronze_forged_q1",
+      "name": "Перекрафт: бронзовый доспех с заклёпками",
+      "profession": "blacksmith",
+      "rank": 2,
+      "station": "forge",
+      "tool": {
+        "type": "hammer"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "armor_bronze_forged",
+          "qty": 1
+        },
+        {
+          "type": "ingot_bronze",
+          "qty": 30
+        },
+        {
+          "type": "leather_pad",
+          "qty": 2
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_armor_1",
+          "qty": 1
+        }
+      ],
+      "time_s": 30,
+      "xp": {
+        "profession": 90
+      },
+      "output": {
+        "type": "armor_bronze_forged_q1",
+        "qty": 1
+      },
+      "quality_target": 1,
+      "destroy_on_fail": true,
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_forge_armor_bronze_forged_q2",
+      "name": "Перекрафт: доспех бронзовой волны",
+      "profession": "blacksmith",
+      "rank": 2,
+      "station": "forge",
+      "tool": {
+        "type": "hammer"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "armor_bronze_forged_q1",
+          "qty": 1
+        },
+        {
+          "type": "ingot_bronze",
+          "qty": 30
+        },
+        {
+          "type": "leather_pad",
+          "qty": 2
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_armor_2",
+          "qty": 1
+        }
+      ],
+      "time_s": 30,
+      "xp": {
+        "profession": 90
+      },
+      "output": {
+        "type": "armor_bronze_forged_q2",
+        "qty": 1
+      },
+      "quality_target": 2,
+      "destroy_on_fail": true,
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_forge_armor_bronze_forged_q3",
+      "name": "Перекрафт: безупречный бронзовый доспех",
+      "profession": "blacksmith",
+      "rank": 2,
+      "station": "forge",
+      "tool": {
+        "type": "hammer"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "armor_bronze_forged_q2",
+          "qty": 1
+        },
+        {
+          "type": "ingot_bronze",
+          "qty": 30
+        },
+        {
+          "type": "leather_pad",
+          "qty": 2
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_armor_3",
+          "qty": 1
+        }
+      ],
+      "time_s": 30,
+      "xp": {
+        "profession": 90
+      },
+      "output": {
+        "type": "armor_bronze_forged_q3",
+        "qty": 1
+      },
+      "quality_target": 3,
+      "destroy_on_fail": true,
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_forge_armor_bronze_forged_q4",
+      "name": "Перекрафт: доспех медного владыки",
+      "profession": "blacksmith",
+      "rank": 2,
+      "station": "forge",
+      "tool": {
+        "type": "hammer"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "armor_bronze_forged_q3",
+          "qty": 1
+        },
+        {
+          "type": "ingot_bronze",
+          "qty": 30
+        },
+        {
+          "type": "leather_pad",
+          "qty": 2
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_armor_3",
+          "qty": 1
+        },
+        {
+          "type": "boss_material",
+          "id": "boss_obsidian_scale",
+          "qty": 1
+        }
+      ],
+      "time_s": 30,
+      "xp": {
+        "profession": 90
+      },
+      "output": {
+        "type": "armor_bronze_forged_q4",
+        "qty": 1
+      },
+      "quality_target": 4,
+      "destroy_on_fail": true,
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_forge_shield_iron_forged",
+      "name": "Железный щит ковки",
+      "profession": "blacksmith",
+      "rank": 2,
+      "station": "forge",
+      "tool": {
+        "type": "hammer"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "ingot_iron",
+          "qty": 45
+        },
+        {
+          "type": "wood_oak",
+          "qty": 1
+        },
+        {
+          "type": "leather_pad",
+          "qty": 1
+        }
+      ],
+      "time_s": 30,
+      "xp": {
+        "profession": 90
+      },
+      "output": {
+        "type": "shield_iron_forged",
+        "qty": 1
+      },
+      "crit_output": "shield_iron_forged_q1",
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_forge_shield_iron_forged_q1",
+      "name": "Перекрафт: железный щит с умбоном",
+      "profession": "blacksmith",
+      "rank": 2,
+      "station": "forge",
+      "tool": {
+        "type": "hammer"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "shield",
+          "id": "shield_iron_forged",
+          "qty": 1
+        },
+        {
+          "type": "ingot_iron",
+          "qty": 45
+        },
+        {
+          "type": "wood_oak",
+          "qty": 1
+        },
+        {
+          "type": "leather_pad",
+          "qty": 1
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_block_1",
+          "qty": 1
+        }
+      ],
+      "time_s": 30,
+      "xp": {
+        "profession": 90
+      },
+      "output": {
+        "type": "shield_iron_forged_q1",
+        "qty": 1
+      },
+      "quality_target": 1,
+      "destroy_on_fail": true,
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_forge_shield_iron_forged_q2",
+      "name": "Перекрафт: щит железной стены",
+      "profession": "blacksmith",
+      "rank": 2,
+      "station": "forge",
+      "tool": {
+        "type": "hammer"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "shield",
+          "id": "shield_iron_forged_q1",
+          "qty": 1
+        },
+        {
+          "type": "ingot_iron",
+          "qty": 45
+        },
+        {
+          "type": "wood_oak",
+          "qty": 1
+        },
+        {
+          "type": "leather_pad",
+          "qty": 1
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_block_2",
+          "qty": 1
+        }
+      ],
+      "time_s": 30,
+      "xp": {
+        "profession": 90
+      },
+      "output": {
+        "type": "shield_iron_forged_q2",
+        "qty": 1
+      },
+      "quality_target": 2,
+      "destroy_on_fail": true,
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_forge_shield_iron_forged_q3",
+      "name": "Перекрафт: безупречный железный щит",
+      "profession": "blacksmith",
+      "rank": 2,
+      "station": "forge",
+      "tool": {
+        "type": "hammer"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "shield",
+          "id": "shield_iron_forged_q2",
+          "qty": 1
+        },
+        {
+          "type": "ingot_iron",
+          "qty": 45
+        },
+        {
+          "type": "wood_oak",
+          "qty": 1
+        },
+        {
+          "type": "leather_pad",
+          "qty": 1
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_block_3",
+          "qty": 1
+        }
+      ],
+      "time_s": 30,
+      "xp": {
+        "profession": 90
+      },
+      "output": {
+        "type": "shield_iron_forged_q3",
+        "qty": 1
+      },
+      "quality_target": 3,
+      "destroy_on_fail": true,
+      "station_label": "Кузница (город)"
+    },
+    {
+      "id": "rec_forge_shield_iron_forged_q4",
+      "name": "Перекрафт: щит последнего рубежа",
+      "profession": "blacksmith",
+      "rank": 2,
+      "station": "forge",
+      "tool": {
+        "type": "hammer"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "shield",
+          "id": "shield_iron_forged_q3",
+          "qty": 1
+        },
+        {
+          "type": "ingot_iron",
+          "qty": 45
+        },
+        {
+          "type": "wood_oak",
+          "qty": 1
+        },
+        {
+          "type": "leather_pad",
+          "qty": 1
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_block_3",
+          "qty": 1
+        },
+        {
+          "type": "boss_material",
+          "id": "boss_deep_tear",
+          "qty": 1
+        }
+      ],
+      "time_s": 30,
+      "xp": {
+        "profession": 90
+      },
+      "output": {
+        "type": "shield_iron_forged_q4",
+        "qty": 1
+      },
+      "quality_target": 4,
+      "destroy_on_fail": true,
+      "station_label": "Кузница (город)"
     }
   ]
 }
