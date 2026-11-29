@@ -86,6 +86,10 @@ pub struct ContentItemDef {
     #[serde(default)]
     pub personal: bool,
     pub rarity: String,
+    /// M42: ступень качества crafted-предмета (0 — обычный, 1–4 —
+    /// Улучшенный…Легендарный). У некрофтовых предметов 0.
+    #[serde(default)]
+    pub quality: u8,
     #[serde(default)]
     pub upgrade: i32,
     #[serde(default)]
@@ -206,6 +210,17 @@ pub struct ContentRecipe {
     #[serde(default)]
     pub xp: ContentRecipeXp,
     pub output: ContentOutput,
+    /// M42: id предмета, который выдаётся при крите базового рецепта
+    /// (q0 → q1). `None` — рецепт не критует.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub crit_output: Option<String>,
+    /// M42: целевая ступень качества (1–4) для рецептов перекрафта.
+    /// Определяет базу шанса и `destroy_on_fail`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quality_target: Option<u8>,
+    /// M42: при провале входы (вещь и ресурсы) уничтожаются.
+    #[serde(default)]
+    pub destroy_on_fail: bool,
     #[serde(default)]
     pub station_label: Option<String>,
     /// Неизвестные поля схемы (открытый контент, §6/§11): сохраняются
@@ -223,6 +238,10 @@ fn one() -> i32 {
 pub struct ContentInput {
     #[serde(rename = "type")]
     pub item_type: String,
+    /// M42: точный id определения (камни/ступени качества). Если задан,
+    /// матчинг и списание идут по `item_defs.id`, иначе по `item_type`.
+    #[serde(default, rename = "id", skip_serializing_if = "Option::is_none")]
+    pub def_id: Option<String>,
     #[serde(default = "one_i64")]
     pub qty: i64,
     /// Неизвестные поля схемы (открытый контент, §6/§11): сохраняются

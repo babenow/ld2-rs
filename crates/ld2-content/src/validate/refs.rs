@@ -84,7 +84,14 @@ pub fn validate_references(content: &GameContent) -> Vec<String> {
             }
         }
         for (index, input) in recipe.inputs.iter().enumerate() {
-            if !known_item(input.item_type.as_str()) {
+            if let Some(def_id) = &input.def_id {
+                if !item_ids.contains(def_id.as_str()) {
+                    warnings.push(format!(
+                        "рецепт {}: ингредиент #{index} — неизвестный id {}",
+                        recipe.id, def_id
+                    ));
+                }
+            } else if !known_item(input.item_type.as_str()) {
                 warnings.push(format!(
                     "рецепт {}: ингредиент #{index} — неизвестный предмет {}",
                     recipe.id, input.item_type

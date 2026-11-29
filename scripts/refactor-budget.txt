@@ -25,8 +25,8 @@ crates/ld2-editor/src/app.rs 8369 653
 crates/ld2-editor/src/project.rs 1982 150
 crates/ld2-protocol/src/cmd.rs 671 150
 crates/ld2-protocol/src/evt.rs 710 150
-crates/ld2-protocol/src/types.rs 638 150
-crates/ld2-server/src/config/validate.rs 612 150
+crates/ld2-protocol/src/types.rs 642 150
+crates/ld2-server/src/config/validate.rs 635 150
 crates/ld2-server/src/session/chars.rs 763 235
 crates/ld2-server/src/session/combat.rs 825 316
 crates/ld2-server/src/session/dev.rs 661 294
@@ -38,16 +38,16 @@ crates/ld2-server/src/session/quests.rs 322 253
 crates/ld2-server/src/session/socketing.rs 516 312
 crates/ld2-server/src/session/upgrade.rs 479 345
 crates/ld2-server/src/tick/combat.rs 1176 167
-crates/ld2-server/src/tick/jobs.rs 895 156
+crates/ld2-server/src/tick/jobs.rs 935 156
 crates/ld2-server/src/world/entities.rs 611 150
 crates/ld2-server/src/world/mobs.rs 666 150
-crates/ld2-test-kit/src/fixtures.rs 654 150
+crates/ld2-test-kit/src/fixtures.rs 658 150
 
 # --- минимум тестов по крейтам ---
 tests ld2-client 57
-tests ld2-content 17
+tests ld2-content 19
 tests ld2-core 127
 tests ld2-editor 28
 tests ld2-protocol 20
-tests ld2-server 108
+tests ld2-server 112
 tests ld2-test-kit 0

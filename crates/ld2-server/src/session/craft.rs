@@ -460,7 +460,18 @@ impl Session {
             serde_json::from_value(recipe.inputs.clone()).unwrap_or_default();
         for input in &inputs {
             let need = input.qty * cmd.qty;
-            let have = match db::items::count_by_type(&pool, &char_id, &input.item_type).await {
+            let (have, label) = if let Some(def_id) = input.def_id.as_deref() {
+                (
+                    db::items::count_by_def(&pool, &char_id, def_id).await,
+                    def_id,
+                )
+            } else {
+                (
+                    db::items::count_by_type(&pool, &char_id, &input.item_type).await,
+                    input.item_type.as_str(),
+                )
+            };
+            let have = match have {
                 Ok(have) => have,
                 Err(e) => {
                     warn!("craft.start (ингредиенты): {e}");
@@ -471,17 +482,35 @@ impl Session {
                 return vec![Self::err(
                     seq,
                     ErrorCode::Ingredients,
-                    format!("не хватает {}: {have}/{need}", input.item_type),
+                    format!("не хватает {label}: {have}/{need}"),
                 )];
             }
         }
         for input in &inputs {
             let need = input.qty * cmd.qty;
-            if let Err(e) =
+            let consumed = if let Some(def_id) = input.def_id.as_deref() {
+                db::items::consume_by_def(&pool, &char_id, def_id, need)
+                    .await
+                    .map(|changes| changes.is_some())
+            } else {
                 db::items::consume_by_type(&pool, &char_id, &input.item_type, need).await
-            {
-                warn!("craft.start (списание): {e}");
-                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            };
+            match consumed {
+                Ok(true) => {}
+                Ok(false) => {
+                    return vec![Self::err(
+                        seq,
+                        ErrorCode::Ingredients,
+                        format!(
+                            "не хватает {}",
+                            input.def_id.as_deref().unwrap_or(&input.item_type)
+                        ),
+                    )];
+                }
+                Err(e) => {
+                    warn!("craft.start (списание): {e}");
+                    return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+                }
             }
         }
 

@@ -154,6 +154,13 @@ rank_span = 50          # уровней в ранге (границы: 50/100/1
 rank_up_gold_base = 200 # ранг у тренера: round(base × growth^ранг)
 rank_up_gold_growth = 1.5
 
+[gameplay.crafting]      # M42: качество крафта/перекрафта
+quality_chances = [0.25, 0.12, 0.05, 0.02] # база q1..q4 (Улучшенный…Легендарный)
+quality_rank_penalty = 0.02  # −2 п.п. за ранг рецепта выше 1
+quality_artifact_mult = 2.0  # «Молот Палента» (надетый) ×2
+quality_chance_min = 0.01
+quality_chance_max = 0.60
+
 [gameplay.magic]
 rune_recharge = "time"         # M18/F58c (ADR-012 §4): тикер зарядов; "item" — только извлечением
 rune_recharge_s = 30.0         # сек на восстановление одного заряда руны

@@ -152,6 +152,29 @@ impl Config {
         if self.gameplay.raid_max_members < self.gameplay.party_max_members {
             out.push("gameplay.raid_max_members: должен быть ≥ party_max_members".into());
         }
+        let crafting = &self.gameplay.crafting;
+        if crafting.quality_chances.len() != 4 {
+            out.push("gameplay.crafting.quality_chances: нужно ровно 4 значения (q1..q4)".into());
+        }
+        if crafting
+            .quality_chances
+            .iter()
+            .any(|chance| !(0.0..=1.0).contains(chance))
+        {
+            out.push("gameplay.crafting.quality_chances: шансы должны быть 0..1".into());
+        }
+        if crafting.quality_rank_penalty < 0.0 {
+            out.push("gameplay.crafting.quality_rank_penalty: должен быть ≥ 0".into());
+        }
+        if crafting.quality_artifact_mult < 1.0 {
+            out.push("gameplay.crafting.quality_artifact_mult: должен быть ≥ 1".into());
+        }
+        if crafting.quality_chance_min < 0.0
+            || crafting.quality_chance_max > 1.0
+            || crafting.quality_chance_min > crafting.quality_chance_max
+        {
+            out.push("gameplay.crafting.quality_chance_min/max: нужен 0 ≤ min ≤ max ≤ 1".into());
+        }
     }
 
     fn check_quests(&self, out: &mut Vec<String>) {

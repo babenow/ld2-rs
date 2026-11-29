@@ -19,6 +19,12 @@ pub struct RecipeRow {
     pub output_type: String,
     pub output_qty: i32,
     pub station_label: Option<String>,
+    /// M42: q1-выход при крите базового рецепта.
+    pub crit_output: Option<String>,
+    /// M42: целевая ступень качества (1–4) для перекрафта.
+    pub quality_target: Option<i16>,
+    /// M42: провал уничтожает входы.
+    pub destroy_on_fail: bool,
 }
 
 /// Все рецепты (или одной профессии).
@@ -30,7 +36,8 @@ pub async fn recipes(
         Some(p) => {
             sqlx::query_as::<_, RecipeRow>(
                 "SELECT id, name, profession, rank, station, tool_type, requires, inputs, \
-                 time_s, xp_profession, output_type, output_qty, station_label \
+                 time_s, xp_profession, output_type, output_qty, station_label, \
+                 crit_output, quality_target, destroy_on_fail \
                  FROM recipes WHERE profession = $1 ORDER BY rank, id",
             )
             .bind(p)
@@ -40,7 +47,8 @@ pub async fn recipes(
         None => {
             sqlx::query_as::<_, RecipeRow>(
                 "SELECT id, name, profession, rank, station, tool_type, requires, inputs, \
-                 time_s, xp_profession, output_type, output_qty, station_label \
+                 time_s, xp_profession, output_type, output_qty, station_label, \
+                 crit_output, quality_target, destroy_on_fail \
                  FROM recipes ORDER BY profession, rank, id",
             )
             .fetch_all(pool)
@@ -53,7 +61,8 @@ pub async fn recipes(
 pub async fn recipe(pool: &PgPool, recipe_id: &str) -> Result<Option<RecipeRow>, sqlx::Error> {
     sqlx::query_as::<_, RecipeRow>(
         "SELECT id, name, profession, rank, station, tool_type, requires, inputs, \
-         time_s, xp_profession, output_type, output_qty, station_label \
+         time_s, xp_profession, output_type, output_qty, station_label, \
+         crit_output, quality_target, destroy_on_fail \
          FROM recipes WHERE id = $1",
     )
     .bind(recipe_id)

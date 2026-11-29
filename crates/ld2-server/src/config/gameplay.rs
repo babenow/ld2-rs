@@ -42,6 +42,9 @@ pub struct GameplaySection {
     pub magic: MagicSection,
     /// Профессии и крафт (skills.md §8, M12.6).
     pub professions: ProfessionsSection,
+    /// M42: шансы качества крафта/перекрафта; секция опциональна.
+    #[serde(default)]
+    pub crafting: CraftingSection,
     /// M15/F24: уровень персонажа (окно персонажа).
     pub level: LevelSection,
     /// Максимум участников группы (ФР-14, M12.7b).
@@ -348,6 +351,58 @@ impl Default for ResourceSection {
             energy_regen_s: 20.0,
         }
     }
+}
+
+/// M42: качество крафта — база шанса по целевой ступени, штраф за
+/// ранг рецепта и множитель артефакта «Молот Палента».
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CraftingSection {
+    /// База q1..q4: 0.25 / 0.12 / 0.05 / 0.02.
+    #[serde(default = "default_quality_chances")]
+    pub quality_chances: Vec<f64>,
+    /// Штраф за каждый ранг рецепта выше 1 (0.02 = −2 п.п.).
+    #[serde(default = "default_quality_rank_penalty")]
+    pub quality_rank_penalty: f64,
+    /// Множитель шанса при надетом «Молоте Палента» (2.0).
+    #[serde(default = "default_quality_artifact_mult")]
+    pub quality_artifact_mult: f64,
+    #[serde(default = "default_quality_chance_min")]
+    pub quality_chance_min: f64,
+    #[serde(default = "default_quality_chance_max")]
+    pub quality_chance_max: f64,
+}
+
+impl Default for CraftingSection {
+    fn default() -> Self {
+        Self {
+            quality_chances: default_quality_chances(),
+            quality_rank_penalty: default_quality_rank_penalty(),
+            quality_artifact_mult: default_quality_artifact_mult(),
+            quality_chance_min: default_quality_chance_min(),
+            quality_chance_max: default_quality_chance_max(),
+        }
+    }
+}
+
+fn default_quality_chances() -> Vec<f64> {
+    vec![0.25, 0.12, 0.05, 0.02]
+}
+
+fn default_quality_rank_penalty() -> f64 {
+    0.02
+}
+
+fn default_quality_artifact_mult() -> f64 {
+    2.0
+}
+
+fn default_quality_chance_min() -> f64 {
+    0.01
+}
+
+fn default_quality_chance_max() -> f64 {
+    0.60
 }
 
 /// Баланс профессий (skills.md §8 `[professions]`, D25 — из конфига).
