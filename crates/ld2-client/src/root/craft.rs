@@ -170,6 +170,74 @@ impl Root {
             .sum()
     }
 
+    /// Точная причина, почему выбранный рецепт недоступен (для низа окна):
+    /// `(красным?, текст)`. Без рецепта — подсказка «выберите рецепт».
+    fn craft_block_reason(&self) -> Option<(bool, String)> {
+        let lang = self.lang;
+        let Some(recipe) = self.selected_recipe() else {
+            return Some((false, t(lang, Key::CraftSelectHint).to_string()));
+        };
+        let Some(snap) = self.store.snapshot.as_ref() else {
+            return Some((true, t(lang, Key::CraftNoMaterials).to_string()));
+        };
+        let prof_rank = snap
+            .char
+            .professions
+            .iter()
+            .find(|p| Some(&p.id) == self.craft_profession.as_ref())
+            .map(|p| i64::from(p.rank))
+            .unwrap_or(0);
+        let rank = recipe["rank"].as_i64().unwrap_or(1);
+        if rank > prof_rank {
+            return Some((
+                true,
+                tf(lang, Key::CraftNeedRank, &[("{n}", &rank.to_string())]),
+            ));
+        }
+        if let Some(station) = recipe["station"].as_str() {
+            if self.craft_station.as_deref() != Some(station) {
+                return Some((true, t(lang, Key::CraftWrongStation).to_string()));
+            }
+        }
+        if let Some(tool) = recipe["tool"]["type"].as_str() {
+            if self.inv_have(None, tool) == 0 {
+                let name = recipe["tool"]["name"].as_str().unwrap_or(tool);
+                return Some((true, tf(lang, Key::CraftNeedTool, &[("{tool}", name)])));
+            }
+        }
+        if let Some(inputs) = recipe["inputs"].as_array() {
+            for input in inputs {
+                let need = input["qty"].as_i64().unwrap_or(1);
+                if need <= 0 {
+                    continue;
+                }
+                let have = self.inv_have(
+                    input["id"].as_str(),
+                    input["type"].as_str().unwrap_or_default(),
+                );
+                if have < need {
+                    let name = input["name"]
+                        .as_str()
+                        .or_else(|| input["type"].as_str())
+                        .unwrap_or_default();
+                    return Some((
+                        true,
+                        tf(
+                            lang,
+                            Key::CraftMissingItem,
+                            &[
+                                ("{name}", name),
+                                ("{have}", &have.to_string()),
+                                ("{need}", &need.to_string()),
+                            ],
+                        ),
+                    ));
+                }
+            }
+        }
+        None
+    }
+
     /// Сколько изделий можно создать по текущим материалам (0 — нельзя).
     fn craft_max(&self) -> i64 {
         let Some(recipe) = self.selected_recipe() else {
@@ -563,10 +631,13 @@ impl Root {
                 },
             ));
         } else {
+            let (danger, reason) = self
+                .craft_block_reason()
+                .unwrap_or_else(|| (true, t(lang, Key::CraftNoMaterials).to_string()));
             bottom = bottom.child(
                 div()
-                    .text_color(rgb(pal.danger))
-                    .child(t(lang, Key::CraftNoMaterials)),
+                    .text_color(rgb(if danger { pal.danger } else { pal.muted }))
+                    .child(reason),
             );
         }
         bottom

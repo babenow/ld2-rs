@@ -7,6 +7,7 @@
 # --- прод-лимиты (файлы > 600 строк и целевые модули) ---
 crates/ld2-client/src/root/admin.rs 726 167
 crates/ld2-client/src/root/backpack.rs 1119 150
+crates/ld2-client/src/root/craft.rs 652 150
 crates/ld2-client/src/root/game/dialog.rs 912 225
 crates/ld2-client/src/root/game/entities.rs 723 211
 crates/ld2-client/src/root/game.rs 755 150
@@ -17,9 +18,9 @@ crates/ld2-client/src/root/sheet/widgets.rs 628 150
 crates/ld2-client/src/root/social.rs 629 153
 crates/ld2-client/src/root.rs 942 183
 crates/ld2-client/src/text_input.rs 699 150
-crates/ld2-core/src/l10n/en.rs 594 590
-crates/ld2-core/src/l10n/mod.rs 809 150
-crates/ld2-core/src/l10n/ru.rs 594 590
+crates/ld2-core/src/l10n/en.rs 598 594
+crates/ld2-core/src/l10n/mod.rs 814 150
+crates/ld2-core/src/l10n/ru.rs 598 594
 crates/ld2-core/src/store.rs 870 150
 crates/ld2-editor/src/app.rs 8369 653
 crates/ld2-editor/src/project.rs 1982 150
@@ -29,7 +30,7 @@ crates/ld2-protocol/src/types.rs 646 150
 crates/ld2-server/src/config/validate.rs 635 150
 crates/ld2-server/src/session/chars.rs 763 235
 crates/ld2-server/src/session/combat.rs 825 316
-crates/ld2-server/src/session/craft.rs 759 175
+crates/ld2-server/src/session/craft.rs 766 175
 crates/ld2-server/src/session/dev.rs 661 294
 crates/ld2-server/src/session/entity.rs 452 238
 crates/ld2-server/src/session/items.rs 1080 250

@@ -142,6 +142,13 @@ impl Session {
                             }
                         }
                     }
+                    // M43e: имя инструмента — для точной подсказки
+                    // «Нужен инструмент: Кузнечные клещи».
+                    if let Some(tool) = payload.get_mut("tool") {
+                        if let Some(item_type) = tool.get("type").and_then(|v| v.as_str()) {
+                            tool["name"] = serde_json::json!(name_of(item_type));
+                        }
+                    }
                     let target = recipe
                         .quality_target
                         .and_then(|q| u8::try_from(q).ok())

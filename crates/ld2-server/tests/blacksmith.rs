@@ -246,10 +246,11 @@ async fn smelting_and_forging_use_separate_stations() {
         .await;
     let ack = c.ack(seq).await;
     let smelter = ack["payload"]["recipes"].as_array().expect("recipes");
-    assert!(
-        smelter.iter().any(|r| r["id"] == "rec_smelt_copper"),
-        "плавка у Горна: {smelter:?}"
-    );
+    let smelt = smelter
+        .iter()
+        .find(|r| r["id"] == "rec_smelt_copper")
+        .expect("плавка у Горна");
+    assert_eq!(smelt["tool"]["name"], "Кузнечные клещи", "{smelt}");
     assert!(
         !smelter.iter().any(|r| r["id"] == "rec_forge_sword_copper"),
         "ковка не в Горне"
@@ -263,10 +264,11 @@ async fn smelting_and_forging_use_separate_stations() {
         .await;
     let ack = c.ack(seq).await;
     let anvil = ack["payload"]["recipes"].as_array().expect("recipes");
-    assert!(
-        anvil.iter().any(|r| r["id"] == "rec_forge_sword_copper"),
-        "ковка у Наковальни: {anvil:?}"
-    );
+    let sword = anvil
+        .iter()
+        .find(|r| r["id"] == "rec_forge_sword_copper")
+        .expect("ковка у Наковальни");
+    assert_eq!(sword["tool"]["name"], "Кузнечный молот", "{sword}");
     assert!(
         !anvil.iter().any(|r| r["id"] == "rec_smelt_copper"),
         "плавка не у Наковальни"
