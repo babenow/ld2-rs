@@ -195,6 +195,8 @@ pub(crate) enum Click {
     CraftStart,
     /// M43: «Создать все» — максимум и запуск.
     CraftAll,
+    /// M43: очистить очередь и вернуть материалы.
+    CraftCancel,
     PartyInvite(String),
     TradeOpen(String),
     RuneCast {

@@ -1,0 +1,202 @@
+//! M43: серверная очередь крафта — прогресс, крит, отмена с возвратом.
+
+mod common;
+
+use common::in_world;
+use serde_json::json;
+
+async fn give_gold(c: &mut ld2_test_kit::WsClient, amount: i64) {
+    let seq = c
+        .send(
+            "cmd/chat.send",
+            json!({ "channel": "system", "text": format!("/scenario gold {amount}") }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok");
+}
+
+async fn grant(db_url: &str, char_id: &str, def_id: &str, qty: i64) {
+    let cfg = common::test_config(db_url, |_| {});
+    let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    ld2_server::db::items::insert_by_type(&pool, char_id, def_id, qty)
+        .await
+        .expect("grant")
+        .unwrap_or_else(|| panic!("нет предмета {def_id}"));
+    pool.close().await;
+}
+
+async fn wait_event(c: &mut ld2_test_kit::WsClient, name: &str) -> serde_json::Value {
+    tokio::time::timeout(std::time::Duration::from_secs(10), async {
+        loop {
+            let v = c.recv_json().await;
+            if v["type"] == name {
+                return v;
+            }
+        }
+    })
+    .await
+    .unwrap_or_else(|_| panic!("нет {name}"))
+}
+
+async fn move_to_forge(c: &mut ld2_test_kit::WsClient) {
+    for exit in ["e_city", "e_east"] {
+        let seq = c
+            .send("cmd/location.move", json!({ "exit_id": exit }))
+            .await;
+        assert_eq!(c.ack(seq).await["result"], "ok");
+    }
+}
+
+async fn learn_blacksmith(c: &mut ld2_test_kit::WsClient) {
+    give_gold(c, 1000).await;
+    let seq = c
+        .send("cmd/craft.learn", json!({ "profession_id": "blacksmith" }))
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok");
+    c.wait_event("evt/craft/profession").await;
+}
+
+async fn inventory(c: &mut ld2_test_kit::WsClient) -> Vec<serde_json::Value> {
+    let seq = c
+        .send("cmd/state.resync", json!({ "last_state_version": 1 }))
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok");
+    let snap = c.wait_event("evt/state/snapshot").await;
+    snap["payload"]["char"]["inventory"]
+        .as_array()
+        .cloned()
+        .expect("inventory")
+}
+
+/// Два предмета подряд, без крита: started 1/2 → result → started 2/2 → result.
+#[tokio::test]
+async fn craft_queue_runs_two_items() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.quality_chances = vec![0.0, 0.0, 0.0, 0.0];
+        cfg.gameplay.crafting.quality_chance_min = 0.0;
+        cfg.gameplay.crafting.quality_chance_max = 1.0;
+        cfg.gameplay.crafting.time_scale = 0.01;
+    })
+    .await;
+    let (mut c, _login, char_id) = in_world(&server.ws).await;
+    learn_blacksmith(&mut c).await;
+    move_to_forge(&mut c).await;
+    grant(&db_url, &char_id, "ingot_copper", 200).await;
+    grant(&db_url, &char_id, "wood_oak", 10).await;
+    grant(&db_url, &char_id, "leather_pad", 10).await;
+    grant(&db_url, &char_id, "hammer", 1).await;
+
+    let seq = c
+        .send(
+            "cmd/craft.queue",
+            json!({ "recipe_id": "rec_forge_sword_copper", "qty": 2 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "старт очереди");
+    let started = wait_event(&mut c, "evt/craft/started").await;
+    assert_eq!(started["payload"]["index"], 1);
+    assert_eq!(started["payload"]["total"], 2);
+    let result = wait_event(&mut c, "evt/craft/result").await;
+    assert_eq!(result["payload"]["ok"], true, "{result}");
+    let started2 = wait_event(&mut c, "evt/craft/started").await;
+    assert_eq!(started2["payload"]["index"], 2);
+    let result2 = wait_event(&mut c, "evt/craft/result").await;
+    assert_eq!(result2["payload"]["ok"], true, "{result2}");
+
+    let inv = inventory(&mut c).await;
+    let swords: i64 = inv
+        .iter()
+        .filter(|item| item["def_id"] == "sword_copper")
+        .filter_map(|item| item["qty"].as_i64())
+        .sum();
+    assert_eq!(swords, 2, "два меча: {inv:?}");
+}
+
+/// Крит в процессе: сначала started, затем crit (q1), затем result q1.
+#[tokio::test]
+async fn craft_queue_crits_to_q1() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.quality_chances = vec![1.0, 1.0, 1.0, 1.0];
+        cfg.gameplay.crafting.quality_chance_max = 1.0;
+        cfg.gameplay.crafting.time_scale = 0.01;
+    })
+    .await;
+    let (mut c, _login, char_id) = in_world(&server.ws).await;
+    learn_blacksmith(&mut c).await;
+    move_to_forge(&mut c).await;
+    grant(&db_url, &char_id, "ingot_copper", 45).await;
+    grant(&db_url, &char_id, "wood_oak", 1).await;
+    grant(&db_url, &char_id, "leather_pad", 1).await;
+    grant(&db_url, &char_id, "hammer", 1).await;
+
+    let seq = c
+        .send(
+            "cmd/craft.queue",
+            json!({ "recipe_id": "rec_forge_sword_copper", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok");
+    wait_event(&mut c, "evt/craft/started").await;
+    let crit = wait_event(&mut c, "evt/craft/crit").await;
+    assert_eq!(crit["payload"]["quality"], 1, "{crit}");
+    let result = wait_event(&mut c, "evt/craft/result").await;
+    assert_eq!(result["payload"]["ok"], true);
+    let uid = result["payload"]["made"][0]["uid"]
+        .as_str()
+        .expect("uid")
+        .to_string();
+    let inv = inventory(&mut c).await;
+    let sword = inv.iter().find(|item| item["uid"] == uid).expect("меч");
+    assert_eq!(sword["def_id"], "sword_copper_q1", "{sword}");
+}
+
+/// Отмена очереди возвращает материалы и чистит прогресс.
+#[tokio::test]
+async fn craft_cancel_refunds_inputs() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.quality_chances = vec![0.0, 0.0, 0.0, 0.0];
+        cfg.gameplay.crafting.quality_chance_min = 0.0;
+        cfg.gameplay.crafting.time_scale = 1.0;
+    })
+    .await;
+    let (mut c, _login, char_id) = in_world(&server.ws).await;
+    learn_blacksmith(&mut c).await;
+    move_to_forge(&mut c).await;
+    grant(&db_url, &char_id, "ingot_copper", 45).await;
+    grant(&db_url, &char_id, "wood_oak", 1).await;
+    grant(&db_url, &char_id, "leather_pad", 1).await;
+    grant(&db_url, &char_id, "hammer", 1).await;
+
+    let seq = c
+        .send(
+            "cmd/craft.queue",
+            json!({ "recipe_id": "rec_forge_sword_copper", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok");
+    wait_event(&mut c, "evt/craft/started").await;
+    let seq = c.send("cmd/craft.cancel", json!({})).await;
+    assert_eq!(c.ack(seq).await["result"], "ok");
+    let cleared = wait_event(&mut c, "evt/craft/queue_cleared").await;
+    assert_eq!(cleared["payload"]["reason"], "cancelled");
+
+    let inv = inventory(&mut c).await;
+    let ingots: i64 = inv
+        .iter()
+        .filter(|item| item["def_id"] == "ingot_copper")
+        .filter_map(|item| item["qty"].as_i64())
+        .sum();
+    assert_eq!(ingots, 45, "слитки возвращены: {inv:?}");
+}

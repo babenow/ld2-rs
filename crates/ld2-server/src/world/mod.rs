@@ -5,6 +5,7 @@
 //! сида (D26) — их hp не переживает перезапуск (отклонение M12.5).
 //! Персонажи, инвентарь и лут статических трупов — в БД (D27).
 
+pub use craft::CraftQueue;
 use std::collections::{HashMap, HashSet};
 // R15: bounded Sender<String> (канал 256 — см. transport.rs).
 type OutSender = tokio::sync::mpsc::Sender<String>;
@@ -12,6 +13,7 @@ type OutSender = tokio::sync::mpsc::Sender<String>;
 use ld2_protocol::types::{Entity, EntityKind, Hp};
 
 mod chars;
+mod craft;
 mod entities;
 mod loot;
 mod mobs;
@@ -137,6 +139,8 @@ pub struct World {
     /// M20: шаблоны мобов из сида — источник данных для возврата
     /// (живой моб удаляется при смерти).
     mob_seed: HashMap<String, LiveMob>,
+    /// M43: активные очереди крафта (char_id → текущий крафт).
+    pub(crate) craft_queues: HashMap<String, CraftQueue>,
     /// M20: респавн-диапазоны сущностей контента (для лута —
     /// сброс `loot:<entity>:%` по расписанию).
     entity_respawn: HashMap<String, (i64, i64)>,
@@ -166,6 +170,23 @@ impl World {
     // ─── M20: очередь возрождений ──────────────────────────────────────────
 
     // ─── M20/F20b: объекты-ресурсы ────────────────────────────────────────
+
+    // ─── M43: очередь крафта ─────────────────────────────────────────────
+    pub fn craft_queue_of(&self, char_id: &str) -> Option<&CraftQueue> {
+        self.craft_queues.get(char_id)
+    }
+
+    pub fn craft_queue_mut(&mut self, char_id: &str) -> Option<&mut CraftQueue> {
+        self.craft_queues.get_mut(char_id)
+    }
+
+    pub fn set_craft_queue(&mut self, char_id: &str, queue: CraftQueue) {
+        self.craft_queues.insert(char_id.to_string(), queue);
+    }
+
+    pub fn take_craft_queue(&mut self, char_id: &str) -> Option<CraftQueue> {
+        self.craft_queues.remove(char_id)
+    }
 }
 
 #[cfg(test)]

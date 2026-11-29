@@ -61,3 +61,28 @@ mod tests {
         assert!((quality_chance(&cfg(), 4, 5, true) - 0.02).abs() < 1e-9);
     }
 }
+
+/// M43: длительность крафта, мс — от базового времени, ранга рецепта и
+/// уровня профессии. `time_scale` — тестовый/серверный множитель.
+pub fn craft_time_ms(base_s: i32, recipe_rank: i32, prof_level: u32, time_scale: f64) -> i64 {
+    let base = f64::from(base_s.max(1));
+    let rank_factor = 1.0 + 0.08 * f64::from(recipe_rank.max(1) - 1);
+    let level_factor = 1.0 + 0.004 * f64::from(prof_level);
+    let seconds = (base * rank_factor / level_factor).clamp(base * 0.5, base * 2.0);
+    (seconds * time_scale.max(0.01) * 1000.0).max(100.0) as i64
+}
+
+#[cfg(test)]
+mod time_tests {
+    use super::*;
+
+    #[test]
+    fn time_grows_with_rank_and_falls_with_level() {
+        let base = craft_time_ms(30, 1, 0, 1.0);
+        let rank5 = craft_time_ms(30, 5, 0, 1.0);
+        let level250 = craft_time_ms(30, 1, 250, 1.0);
+        assert!(rank5 > base, "ранг замедляет: {rank5} > {base}");
+        assert!(level250 < base, "уровень ускоряет: {level250} < {base}");
+        assert!(level250 >= 15_000, "кламп 0.5× base: {level250}");
+    }
+}

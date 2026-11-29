@@ -336,6 +336,8 @@ pub struct AppStore {
     pub recipes: Vec<serde_json::Value>,
     /// Рецепты уже запрошены (вкладка грузит один раз).
     pub recipes_loaded: bool,
+    /// M43: текущий крафт очереди (полоса в окне и HUD).
+    pub craft_progress: Option<CraftProgress>,
     /// Нейтральное сообщение (создан/удалён/транспорт).
     pub notice: Option<String>,
     /// R3: min_client с последнего session.start (для подписи) и
@@ -446,4 +448,16 @@ pub enum Gender {
     #[default]
     Male,
     Female,
+}
+
+/// M43: текущий крафт очереди для полосы прогресса (окно и HUD).
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct CraftProgress {
+    pub recipe_id: String,
+    pub started_ms: i64,
+    pub finishes_ms: i64,
+    pub index: u32,
+    pub total: u32,
+    pub quality: u8,
+    pub gold: bool,
 }
