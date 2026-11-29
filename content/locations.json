@@ -522,10 +522,6 @@
             },
             "recipes": [
               {
-                "id": "rec_forge_tongs",
-                "gold": 100
-              },
-              {
                 "id": "rec_forge_hammer",
                 "gold": 100
               }

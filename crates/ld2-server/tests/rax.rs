@@ -169,25 +169,25 @@ async fn rax_teaches_recipe_and_scroll_learns_q4() {
     let ack = c.ack(seq).await;
     let recipes = ack["payload"]["recipes"].as_array().expect("recipes");
     assert!(
-        !recipes.iter().any(|r| r["id"] == "rec_forge_tongs"),
-        "клещи скрыты до обучения"
+        !recipes.iter().any(|r| r["id"] == "rec_forge_hammer"),
+        "молот скрыт до обучения"
     );
 
     // Ракс показывает рецепт в панели тренера.
     let payload = talk(&mut c, "npc_rax").await;
     let offers = payload["recipes"].as_array().expect("trainer recipes");
-    let tongs = offers
+    let hammer = offers
         .iter()
-        .find(|r| r["id"] == "rec_forge_tongs")
-        .expect("рекорд клещей");
-    assert_eq!(tongs["learned"], false, "ещё не изучен");
-    assert_eq!(tongs["gold"], 100, "цена Ракса");
+        .find(|r| r["id"] == "rec_forge_hammer")
+        .expect("рецепт молота");
+    assert_eq!(hammer["learned"], false, "ещё не изучен");
+    assert_eq!(hammer["gold"], 100, "цена Ракса");
 
     // Покупка рецепта.
     let seq = c
         .send(
             "cmd/craft.learn_recipe",
-            json!({ "recipe_id": "rec_forge_tongs" }),
+            json!({ "recipe_id": "rec_forge_hammer" }),
         )
         .await;
     let ack = c.ack(seq).await;
@@ -202,7 +202,7 @@ async fn rax_teaches_recipe_and_scroll_learns_q4() {
             .as_array()
             .expect("recipes")
             .iter()
-            .any(|r| r["id"] == "rec_forge_tongs"),
+            .any(|r| r["id"] == "rec_forge_hammer"),
         "рецепт появился после обучения"
     );
 

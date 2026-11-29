@@ -2851,8 +2851,8 @@
       "requires": {},
       "inputs": [
         {
-          "type": "ingot_copper",
-          "qty": 1
+          "type": "ore_copper",
+          "qty": 2
         }
       ],
       "time_s": 4,
@@ -2863,8 +2863,7 @@
         "type": "tongs",
         "qty": 1
       },
-      "station_label": "Наковальня (город)",
-      "learned_by_default": false
+      "station_label": "Наковальня (город)"
     },
     {
       "id": "rec_forge_hammer",

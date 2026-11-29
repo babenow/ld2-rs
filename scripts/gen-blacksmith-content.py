@@ -23,8 +23,10 @@ from typing import Any
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "content")
-FORGE_STATION = "forge"
-FORGE_LABEL = "Кузница (город)"
+SMELTER_STATION = "smelter"
+SMELTER_LABEL = "Горн (город)"
+ANVIL_STATION = "anvil"
+ANVIL_LABEL = "Наковальня (город)"
 WORKBENCH_STATION = "workbench"
 WORKBENCH_LABEL = "Верстак (деревня)"
 
@@ -267,14 +269,14 @@ def generated_recipes() -> list[dict]:
                 "name": f"Выплавка: {_name.lower()}",
                 "profession": "blacksmith",
                 "rank": rank,
-                "station": FORGE_STATION,
+                "station": SMELTER_STATION,
                 "tool": {"type": "tongs"},
                 "requires": {},
                 "inputs": [{"type": ore, "qty": 4}],
                 "time_s": time_s,
                 "xp": {"profession": xp_for(rank)},
                 "output": {"type": f"ingot_{key}", "qty": 1},
-                "station_label": FORGE_LABEL,
+                "station_label": SMELTER_LABEL,
             }
         )
     recipes.append(
@@ -283,7 +285,7 @@ def generated_recipes() -> list[dict]:
             "name": "Выплавка: стальной слиток",
             "profession": "blacksmith",
             "rank": 3,
-            "station": FORGE_STATION,
+            "station": SMELTER_STATION,
             "tool": {"type": "tongs"},
             "requires": {},
             "inputs": [
@@ -293,7 +295,7 @@ def generated_recipes() -> list[dict]:
             "time_s": 5,
             "xp": {"profession": xp_for(3)},
             "output": {"type": "ingot_steel", "qty": 1},
-            "station_label": FORGE_LABEL,
+            "station_label": SMELTER_LABEL,
         }
     )
     recipes.append(
@@ -302,13 +304,13 @@ def generated_recipes() -> list[dict]:
             "name": "Кузнечные клещи",
             "profession": "blacksmith",
             "rank": 1,
-            "station": FORGE_STATION,
+            "station": ANVIL_STATION,
             "requires": {},
-            "inputs": [{"type": "ingot_copper", "qty": 1}],
+            "inputs": [{"type": "ore_copper", "qty": 2}],
             "time_s": 4,
             "xp": {"profession": xp_for(1)},
             "output": {"type": "tongs", "qty": 1},
-            "station_label": FORGE_LABEL,
+            "station_label": ANVIL_LABEL,
         }
     )
     recipes.append(
@@ -317,7 +319,7 @@ def generated_recipes() -> list[dict]:
             "name": "Кузнечный молот",
             "profession": "blacksmith",
             "rank": 1,
-            "station": FORGE_STATION,
+            "station": ANVIL_STATION,
             "tool": {"type": "tongs"},
             "requires": {},
             "inputs": [
@@ -328,7 +330,8 @@ def generated_recipes() -> list[dict]:
             "time_s": 4,
             "xp": {"profession": xp_for(1)},
             "output": {"type": "hammer", "qty": 1},
-            "station_label": FORGE_LABEL,
+            "learned_by_default": False,
+            "station_label": ANVIL_LABEL,
         }
     )
     # Кожевник: только минимум для накладок.
@@ -393,7 +396,7 @@ def generated_recipes() -> list[dict]:
                 "name": names[0],
                 "profession": "blacksmith",
                 "rank": rank,
-                "station": FORGE_STATION,
+                "station": ANVIL_STATION,
                 "tool": {"type": "hammer"},
                 "requires": {},
                 "inputs": base_inputs,
@@ -401,7 +404,7 @@ def generated_recipes() -> list[dict]:
                 "xp": {"profession": xp_for(rank)},
                 "output": {"type": key, "qty": 1},
                 "crit_output": f"{key}_q1",
-                "station_label": FORGE_LABEL,
+                "station_label": ANVIL_LABEL,
             }
         )
         for quality in range(1, 5):
@@ -424,7 +427,7 @@ def generated_recipes() -> list[dict]:
                     "name": f"Перекрафт: {names[quality].lower()}",
                     "profession": "blacksmith",
                     "rank": rank,
-                    "station": FORGE_STATION,
+                    "station": ANVIL_STATION,
                     "tool": {"type": "hammer"},
                     "requires": {},
                     "inputs": inputs,
@@ -433,7 +436,8 @@ def generated_recipes() -> list[dict]:
                     "output": {"type": f"{key}_q{quality}", "qty": 1},
                     "quality_target": quality,
                     "destroy_on_fail": True,
-                    "station_label": FORGE_LABEL,
+                    **({"learned_by_default": False} if quality == 4 else {}),
+                    "station_label": ANVIL_LABEL,
                 }
             )
     return recipes

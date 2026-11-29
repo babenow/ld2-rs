@@ -294,3 +294,56 @@ async fn smelting_and_forging_use_separate_stations() {
         .sum();
     assert_eq!(ingots, 1, "медный слиток выплавлен: {inv:?}");
 }
+
+/// M43e: клещи можно выковать из руды до первого слитка — нет
+/// замкнутого круга «клещи → слиток → клещи».
+#[tokio::test]
+async fn tongs_are_forged_from_ore_before_first_ingot() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.time_scale = 0.01;
+    })
+    .await;
+    let (mut c, _login, char_id) = in_world(&server.ws).await;
+    learn_blacksmith(&mut c).await;
+    move_to_forge(&mut c).await;
+
+    // Молот — стартовый инструмент (продаётся у оружейника).
+    grant(&db_url, &char_id, "hammer", 1).await;
+    grant(&db_url, &char_id, "ore_copper", 2).await;
+    let seq = c
+        .send(
+            "cmd/craft.start",
+            json!({ "recipe_id": "rec_forge_tongs", "qty": 1 }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "ковка клещей: {ack}");
+    let result = wait_craft(&mut c).await;
+    assert_eq!(result["payload"]["ok"], true, "{result}");
+    let inv = inventory(&mut c).await;
+    assert!(
+        inv.iter().any(|item| item["def_id"] == "tongs"),
+        "клещи выкованы из руды: {inv:?}"
+    );
+
+    // Теперь клещи есть — плавим первый слиток.
+    grant(&db_url, &char_id, "ore_copper", 4).await;
+    let seq = c
+        .send(
+            "cmd/craft.start",
+            json!({ "recipe_id": "rec_smelt_copper", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "плавка с клещами");
+    let result = wait_craft(&mut c).await;
+    assert_eq!(result["payload"]["ok"], true, "{result}");
+    let inv = inventory(&mut c).await;
+    assert!(
+        inv.iter().any(|item| item["def_id"] == "ingot_copper"),
+        "слиток выплавлен: {inv:?}"
+    );
+}
