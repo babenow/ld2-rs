@@ -87,6 +87,31 @@ async fn blacksmith_crits_and_recrafts_to_q2() {
     learn_blacksmith(&mut c).await;
     move_to_forge(&mut c).await;
 
+    // M43: payload рецептов обогащён именами и шансом качества.
+    let seq = c
+        .send("cmd/craft.recipes", json!({ "profession": "blacksmith" }))
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "recipes: {ack}");
+    let recipes = ack["payload"]["recipes"].as_array().expect("recipes");
+    let sword = recipes
+        .iter()
+        .find(|recipe| recipe["id"] == "rec_forge_sword_copper")
+        .expect("рецепт медного меча");
+    assert_eq!(sword["output"]["name"], "Медный меч", "{sword}");
+    assert!(
+        sword["inputs"]
+            .as_array()
+            .is_some_and(|inputs| inputs.iter().any(|input| input["name"] == "Медный слиток")),
+        "имя ингредиента: {sword}"
+    );
+    assert!(
+        sword["quality_chance"]
+            .as_f64()
+            .is_some_and(|chance| chance > 0.0),
+        "шанс качества: {sword}"
+    );
+
     grant(&db_url, &char_id, "ingot_copper", 200).await;
     grant(&db_url, &char_id, "wood_oak", 10).await;
     grant(&db_url, &char_id, "leather_pad", 10).await;

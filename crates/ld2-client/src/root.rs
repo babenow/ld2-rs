@@ -32,6 +32,7 @@ mod chars;
 mod chat;
 mod chrome;
 mod clicks;
+mod craft;
 mod dialog;
 mod drag;
 mod helpers;
@@ -181,6 +182,19 @@ pub(crate) enum Click {
     InspectPlayer(String),
     /// M18/F35: диалог NPC (поговорить/квесты).
     NpcTalk(String),
+    /// M43: использовать станцию (наковальня/стол) — открыть крафт.
+    UseStation {
+        profession: String,
+        station: String,
+    },
+    /// M43: выбрать рецепт в окне крафта.
+    CraftSelect(String),
+    /// M43: изменить количество крафта на ±1.
+    CraftQty(i64),
+    /// M43: запустить выбранное количество.
+    CraftStart,
+    /// M43: «Создать все» — максимум и запуск.
+    CraftAll,
     PartyInvite(String),
     TradeOpen(String),
     RuneCast {
@@ -332,6 +346,14 @@ pub struct Root {
     dialog_seen: Option<String>,
     /// M21: окно профессий — popup (отдельное, как квесты).
     professions_popup: PopupState,
+    /// M43: открытая станция крафта (None — окно P показывает карточки).
+    craft_profession: Option<String>,
+    craft_station: Option<String>,
+    craft_selected: Option<String>,
+    craft_qty: i64,
+    craft_scroll: ScrollHandle,
+    /// M43: после craft.start запросить полный снапшот (списанные материалы).
+    craft_refresh: bool,
     /// M23: окно подятия предмета — popup (лут слева, рюкзак справа);
     /// гейт рендера — флаг open + данные `store.pickup`.
     pickup_popup: PopupState,
@@ -596,6 +618,12 @@ impl Root {
                 delta: (0.0, -30.0),
                 ..PopupState::new((880.0, 620.0))
             },
+            craft_profession: None,
+            craft_station: None,
+            craft_selected: None,
+            craft_qty: 1,
+            craft_scroll: ScrollHandle::new(),
+            craft_refresh: false,
             // M23: окно подятия — два столбца (лут | рюкзак);
             // правая колонка шире — под вкладки-фильтры рюкзака.
             pickup_popup: PopupState {

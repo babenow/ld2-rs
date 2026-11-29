@@ -171,6 +171,7 @@ impl Root {
             tracing::debug!("закрытие окна профессий: Esc");
             self.professions_popup.open = false;
             self.prof_reset_armed = None;
+            self.close_craft();
             cx.notify();
             return true;
         }
@@ -252,6 +253,7 @@ impl Root {
             if self.professions_popup.open {
                 self.professions_popup.open = false;
             } else {
+                self.close_craft();
                 self.open_popup(PopupKind::Professions);
             }
             self.prof_reset_armed = None;

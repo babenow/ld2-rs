@@ -314,6 +314,24 @@ impl Root {
             );
         };
 
+        // M43: режим станции — две колонки рецептов/материалов.
+        if self.craft_profession.is_some() {
+            let title = self
+                .craft_title(lang)
+                .unwrap_or_else(|| t(lang, Key::ProfessionsTab).to_string());
+            let body = self.craft_body(cx, pal, lang);
+            return Some(self.popup_window(
+                window,
+                cx,
+                pal,
+                PopupKind::Professions,
+                title,
+                None,
+                body,
+                None,
+            ));
+        }
+
         // Основные — два слота (лимит primary): изученные карточками,
         // нет — пустые «Первая/Вторая профессия» (указание заказчика).
         let reset_armed = self.prof_reset_armed.clone();

@@ -35,6 +35,7 @@ impl Root {
         }
         self.tick_drag(cx);
         self.tick_pumps(cx);
+        self.tick_craft_refresh();
         // Результат фоновой проверки обновлений (§12).
         while let Ok(version) = self.update_rx.try_recv() {
             if ld2_core::update_check::is_newer(&version, env!("CARGO_PKG_VERSION")) {
