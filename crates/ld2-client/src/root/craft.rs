@@ -530,19 +530,7 @@ impl Root {
             ))
             .child(self.craft_recipe_list(cx, pal, lang, &recipes));
         let right = match self.selected_recipe() {
-            Some(recipe) => {
-                let details = self.craft_details(cx, pal, lang, &recipe);
-                // M43e: кнопки «Создать все» / «Создать» — внизу правой
-                // колонки, под выбранным рецептом, а не окна целиком.
-                div()
-                    .flex()
-                    .flex_col()
-                    .flex_grow_1()
-                    .min_w_0()
-                    .min_h_0()
-                    .child(details)
-                    .child(self.craft_bottom(cx, pal, lang))
-            }
+            Some(recipe) => self.craft_details(cx, pal, lang, &recipe),
             None => div()
                 .flex()
                 .flex_col()
@@ -677,10 +665,11 @@ impl Root {
             ))
     }
 
-    /// Правая колонка: выбранный рецепт.
+    /// Правая колонка: карточка выбранного рецепта; кнопки количества —
+    /// в самом низу карточки.
     fn craft_details(
-        &self,
-        _cx: &mut Context<'_, Self>,
+        &mut self,
+        cx: &mut Context<'_, Self>,
         pal: &Palette,
         lang: Lang,
         recipe: &Value,
@@ -841,6 +830,9 @@ impl Root {
                     .child(t(lang, Key::CraftDestroy)),
             );
         }
+        // «Создать все» / количество / «Создать» — внизу карточки.
+        right = right.child(div().flex_grow_1().min_h_0());
+        right = right.child(self.craft_bottom(cx, pal, lang));
         right
     }
 
