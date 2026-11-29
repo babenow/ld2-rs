@@ -588,6 +588,21 @@ impl Root {
                 Click::UseItem(id.clone()),
             ));
         }
+        // M43: станция крафта (наковальня/стол) — «Использовать».
+        if entity.kind == EntityKind::Object {
+            if let (Some(station), Some(profession)) = (
+                entity.extra.get("station").and_then(|v| v.as_str()),
+                entity.extra.get("profession").and_then(|v| v.as_str()),
+            ) {
+                menu = menu.item(mk(
+                    t(lang, Key::MenuUse).to_string(),
+                    Click::UseStation {
+                        profession: profession.to_string(),
+                        station: station.to_string(),
+                    },
+                ));
+            }
+        }
         // Снятие шкур (M22): пункты — при изученной профессии, ноже
         // и флагах трупа; сделанные действия скрываются (флаги
         // skin_done/gut_done приходят в extra трупа). Иконка пункта

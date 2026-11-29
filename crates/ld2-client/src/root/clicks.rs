@@ -20,6 +20,9 @@ impl Root {
         if self.click_loot(click.clone(), cx) {
             return;
         }
+        if self.click_craft(click.clone(), cx) {
+            return;
+        }
         if self.click_social(click.clone(), cx) {
             return;
         }
@@ -88,6 +91,7 @@ impl Root {
                 if self.professions_popup.open {
                     self.professions_popup.open = false;
                 } else {
+                    self.close_craft();
                     self.open_popup(PopupKind::Professions);
                 }
                 self.prof_reset_armed = None;

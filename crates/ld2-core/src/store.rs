@@ -315,6 +315,11 @@ impl AppStore {
 
     // ── журнал и история (ФР-17, ФР-03) ────────────────────────────────────
 
+    /// Системная строка журнала (клиентские сообщения станций/эффектов).
+    pub fn journal_system(&mut self, text: impl Into<String>) {
+        self.push_log(LogKind::System, text);
+    }
+
     fn push_log(&mut self, kind: LogKind, text: impl Into<String>) {
         if self.log.len() >= LOG_LIMIT {
             self.log.pop_front();

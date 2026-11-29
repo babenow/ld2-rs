@@ -247,6 +247,7 @@ impl Root {
                                         tracing::debug!("закрытие окна профессий: скрим");
                                         root.professions_popup.open = false;
                                         root.prof_reset_armed = None;
+                                        root.close_craft();
                                     } else if root.admin_popup.open {
                                         tracing::debug!("закрытие админ-панели: скрим");
                                         root.close_admin();

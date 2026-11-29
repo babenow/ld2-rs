@@ -490,7 +490,8 @@
           "id": "st_forge",
           "kind": "object",
           "name": "Наковальня",
-          "station": "forge"
+          "station": "forge",
+          "profession": "blacksmith"
         }
       ],
       "flags": []

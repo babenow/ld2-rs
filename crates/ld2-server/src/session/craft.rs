@@ -73,6 +73,13 @@ impl Session {
         let Ok(cmd) = Self::payload_of::<CraftRecipes>(env, seq) else {
             return vec![Self::err(seq, ErrorCode::Internal, "некорректный payload")];
         };
+        let char_id = match self.require_char_id(seq) {
+            Ok(id) => id,
+            Err(out) => return vec![out],
+        };
+        let palenta = db::items::has_equipped_def(&self.state.pool, &char_id, "artifact_palenta")
+            .await
+            .unwrap_or(false);
         let rows = match db::craft::recipes(&self.state.pool, cmd.profession.as_deref()).await {
             Ok(rows) => rows,
             Err(e) => {
@@ -80,7 +87,55 @@ impl Session {
                 return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
             }
         };
-        let recipes: Vec<serde_json::Value> = rows.iter().map(recipe_payload).collect();
+        let defs = match db::items::defs_all(&self.state.pool).await {
+            Ok(defs) => defs,
+            Err(e) => {
+                warn!("craft.recipes (имена предметов): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+        };
+        let cfg = &self.state.config.gameplay.crafting;
+        let name_of = |key: &str| {
+            defs.iter()
+                .find(|item| item.id == key || item.item_type == key)
+                .map(|item| item.name.clone())
+                .unwrap_or_else(|| key.to_string())
+        };
+        let recipes: Vec<serde_json::Value> =
+            rows.iter()
+                .map(|recipe| {
+                    let mut payload = recipe_payload(recipe);
+                    if let Some(output) = payload.get_mut("output") {
+                        if let Some(item_type) = output.get("type").and_then(|v| v.as_str()) {
+                            output["name"] = serde_json::json!(name_of(item_type));
+                        }
+                    }
+                    if let Some(inputs) = payload.get_mut("inputs").and_then(|v| v.as_array_mut()) {
+                        for input in inputs {
+                            let key = input
+                                .get("id")
+                                .and_then(|v| v.as_str())
+                                .or_else(|| input.get("type").and_then(|v| v.as_str()))
+                                .unwrap_or_default();
+                            if !key.is_empty() {
+                                input["name"] = serde_json::json!(name_of(key));
+                            }
+                        }
+                    }
+                    let target = recipe
+                        .quality_target
+                        .and_then(|q| u8::try_from(q).ok())
+                        .filter(|q| *q > 0)
+                        .or_else(|| recipe.crit_output.as_ref().map(|_| 1))
+                        .unwrap_or(0);
+                    if target > 0 {
+                        payload["quality_chance"] = serde_json::json!(
+                            crate::systems::quality_chance(cfg, target, recipe.rank, palenta)
+                        );
+                    }
+                    payload
+                })
+                .collect();
         vec![Self::ack_payload(
             seq,
             &serde_json::json!({ "recipes": recipes }),

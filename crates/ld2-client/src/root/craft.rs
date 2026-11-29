@@ -1,0 +1,558 @@
+//! M43: станции и окно крафта (первый срез — кузнец).
+//!
+//! Открытие: ПКМ по объекту с `extra.station` → «Использовать». Клиент
+//! проверяет изученную профессию и инструмент, затем открывает окно
+//! `P`-попапа в режиме крафта и запрашивает `craft.recipes`. Сервер
+//! остаётся источником истины для `craft.start`.
+
+use ely::forms::NumberInput;
+use gpui::{div, prelude::*, px, rgb, Context, Div};
+use ld2_core::l10n::{t, tf, Key, Lang};
+use ld2_core::store::{Act, Screen};
+use ld2_protocol::cmd::{CraftRecipes, CraftStart, StateResync};
+use serde_json::Value;
+
+use crate::palette::Palette;
+
+use super::{act_btn, scrollable_tab, Click, Root, SendSlot};
+
+impl Root {
+    /// Открыть/закрыть станционный режим окна `P`.
+    pub(super) fn open_station(
+        &mut self,
+        profession: String,
+        station: String,
+        cx: &mut Context<'_, Self>,
+    ) {
+        let lang = self.lang;
+        let (learned, has_tool) = {
+            let Some(snap) = self.store.snapshot.as_ref() else {
+                return;
+            };
+            let learned = snap.char.professions.iter().any(|p| p.id == profession);
+            let has_tool = if profession == "blacksmith" {
+                snap.char.inventory.iter().any(|item| {
+                    item.item_type == "hammer" || item.def_id.as_deref() == Some("hammer")
+                })
+            } else {
+                true
+            };
+            (learned, has_tool)
+        };
+        if !learned {
+            self.store.journal_system(t(lang, Key::StationNoProfession));
+            cx.notify();
+            return;
+        }
+        if !has_tool {
+            self.store.journal_system(t(lang, Key::StationNoTool));
+            cx.notify();
+            return;
+        }
+        self.craft_profession = Some(profession.clone());
+        self.craft_station = Some(station);
+        self.craft_selected = None;
+        self.craft_qty = 1;
+        self.store.recipes.clear();
+        self.store.recipes_loaded = false;
+        self.professions_popup.open = true;
+        self.professions_popup.size = (980.0, 660.0);
+        self.professions_popup.delta = (0.0, -30.0);
+        let cmd = CraftRecipes {
+            profession: Some(profession),
+        };
+        if self.send_or_notice(&cmd, SendSlot::Notice) {
+            self.store.on_sheet_sent(Act::Craft);
+            self.craft_refresh = true;
+        }
+        cx.notify();
+    }
+
+    /// M43: обновить инвентарь после списания материалов, когда ack свободен.
+    pub(super) fn tick_craft_refresh(&mut self) {
+        if !self.craft_refresh || self.store.pending.is_some() {
+            return;
+        }
+        self.craft_refresh = false;
+        let version = self
+            .store
+            .snapshot
+            .as_ref()
+            .map(|snap| snap.state_version)
+            .unwrap_or(0);
+        let _ = self.try_send(&StateResync {
+            last_state_version: version,
+        });
+    }
+
+    /// Выход из режима станции в карточки профессий.
+    pub(super) fn close_craft(&mut self) {
+        self.craft_profession = None;
+        self.craft_station = None;
+        self.craft_selected = None;
+        self.craft_qty = 1;
+    }
+
+    /// Клики окна крафта.
+    pub(super) fn click_craft(&mut self, click: Click, cx: &mut Context<'_, Self>) -> bool {
+        match click {
+            Click::UseStation {
+                profession,
+                station,
+            } => self.open_station(profession, station, cx),
+            Click::CraftSelect(id) => {
+                self.craft_selected = Some(id);
+                self.craft_qty = 1;
+                cx.notify();
+            }
+            Click::CraftQty(delta) => {
+                let max = self.craft_max();
+                self.craft_qty = (self.craft_qty + delta).clamp(1, max.max(1));
+                cx.notify();
+            }
+            Click::CraftStart => self.send_craft(cx),
+            Click::CraftAll => {
+                let max = self.craft_max();
+                if max > 0 {
+                    self.craft_qty = max;
+                    self.send_craft(cx);
+                }
+            }
+            _ => return false,
+        }
+        true
+    }
+
+    fn selected_recipe(&self) -> Option<Value> {
+        let id = self.craft_selected.as_deref()?;
+        self.store
+            .recipes
+            .iter()
+            .find(|recipe| recipe["id"].as_str() == Some(id))
+            .cloned()
+    }
+
+    fn inv_have(&self, def_id: Option<&str>, item_type: &str) -> i64 {
+        let Some(snap) = self.store.snapshot.as_ref() else {
+            return 0;
+        };
+        snap.char
+            .inventory
+            .iter()
+            .filter(|item| match def_id {
+                Some(id) => item.def_id.as_deref() == Some(id),
+                None => item.item_type == item_type,
+            })
+            .map(|item| item.qty.unwrap_or(1))
+            .sum()
+    }
+
+    /// Сколько изделий можно создать по текущим материалам (0 — нельзя).
+    fn craft_max(&self) -> i64 {
+        let Some(recipe) = self.selected_recipe() else {
+            return 0;
+        };
+        let Some(snap) = self.store.snapshot.as_ref() else {
+            return 0;
+        };
+        let prof_rank = snap
+            .char
+            .professions
+            .iter()
+            .find(|p| Some(&p.id) == self.craft_profession.as_ref())
+            .map(|p| i64::from(p.rank))
+            .unwrap_or(0);
+        if recipe["rank"].as_i64().unwrap_or(1) > prof_rank {
+            return 0;
+        }
+        if let Some(station) = recipe["station"].as_str() {
+            if self.craft_station.as_deref() != Some(station) {
+                return 0;
+            }
+        }
+        if let Some(tool) = recipe["tool"]["type"].as_str() {
+            if self.inv_have(None, tool) == 0 {
+                return 0;
+            }
+        }
+        let mut max = 99i64;
+        if let Some(inputs) = recipe["inputs"].as_array() {
+            for input in inputs {
+                let need = input["qty"].as_i64().unwrap_or(1);
+                if need <= 0 {
+                    continue;
+                }
+                let def_id = input["id"].as_str();
+                let item_type = input["type"].as_str().unwrap_or_default();
+                let have = self.inv_have(def_id, item_type);
+                max = max.min(have / need);
+            }
+        }
+        max.clamp(0, 99)
+    }
+
+    fn send_craft(&mut self, cx: &mut Context<'_, Self>) {
+        let Some(recipe_id) = self.craft_selected.clone() else {
+            return;
+        };
+        let qty = self.craft_qty.clamp(1, 99);
+        let cmd = CraftStart { recipe_id, qty };
+        if self.send_or_notice(&cmd, SendSlot::Notice) {
+            self.store.on_sheet_sent(Act::Craft);
+        }
+        cx.notify();
+    }
+
+    /// Тело окна крафта: две колонки + нижний блок количества.
+    pub(super) fn craft_body(
+        &mut self,
+        cx: &mut Context<'_, Self>,
+        pal: &Palette,
+        lang: Lang,
+    ) -> Div {
+        if self.store.screen != Screen::Game {
+            return div();
+        }
+        let Some(profession) = self.craft_profession.clone() else {
+            return div();
+        };
+        let mut recipes: Vec<Value> = self
+            .store
+            .recipes
+            .iter()
+            .filter(|recipe| recipe["profession"].as_str() == Some(profession.as_str()))
+            .cloned()
+            .collect();
+        recipes.sort_by_key(|recipe| {
+            (
+                recipe["rank"].as_i64().unwrap_or(1),
+                recipe["name"].as_str().unwrap_or_default().to_string(),
+            )
+        });
+        if self
+            .craft_selected
+            .as_deref()
+            .is_none_or(|id| !recipes.iter().any(|r| r["id"].as_str() == Some(id)))
+        {
+            self.craft_selected = recipes
+                .first()
+                .and_then(|recipe| recipe["id"].as_str().map(str::to_string));
+        }
+
+        let left = self.craft_recipe_list(cx, pal, lang, &recipes);
+        let right = match self.selected_recipe() {
+            Some(recipe) => {
+                let mut right = self.craft_details(cx, pal, lang, &recipe);
+                right = right.child(self.craft_bottom(cx, pal, lang));
+                right
+            }
+            None => div()
+                .flex()
+                .flex_col()
+                .flex_grow_1()
+                .p_2()
+                .text_color(rgb(pal.muted))
+                .child(t(lang, Key::CraftSelectHint)),
+        };
+
+        div()
+            .flex()
+            .flex_row()
+            .gap_2()
+            .h_full()
+            .min_h_0()
+            .child(left)
+            .child(right)
+    }
+
+    /// Левая колонка: группы по рангу + список рецептов.
+    fn craft_recipe_list(
+        &self,
+        cx: &mut Context<'_, Self>,
+        pal: &Palette,
+        lang: Lang,
+        recipes: &[Value],
+    ) -> Div {
+        let mut list = div().flex().flex_col().gap_1();
+        let mut last_rank = None;
+        for recipe in recipes {
+            let rank = recipe["rank"].as_i64().unwrap_or(1);
+            if last_rank != Some(rank) {
+                last_rank = Some(rank);
+                list = list.child(
+                    div()
+                        .pt_1()
+                        .text_size(px(crate::ui_tokens::FONT_SM))
+                        .text_color(rgb(pal.muted))
+                        .child(tf(lang, Key::CraftRank, &[("{n}", &rank.to_string())])),
+                );
+            }
+            let id = recipe["id"].as_str().unwrap_or_default().to_string();
+            let selected = self.craft_selected.as_deref() == Some(id.as_str());
+            let name = recipe["name"].as_str().unwrap_or(&id).to_string();
+            let row = div()
+                .id(format!("ld2-craft-recipe-{id}"))
+                .flex()
+                .flex_row()
+                .justify_between()
+                .gap_2()
+                .px_2()
+                .py_1()
+                .rounded_md()
+                .cursor_pointer()
+                .bg(rgb(if selected { pal.selection } else { pal.panel }))
+                .text_color(rgb(if selected { pal.accent } else { pal.text }))
+                .hover(move |s| s.bg(rgb(pal.selection)))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.on_click(Click::CraftSelect(id.clone()), cx);
+                }))
+                .child(div().child(name))
+                .child(
+                    div()
+                        .text_size(px(crate::ui_tokens::FONT_XS))
+                        .text_color(rgb(pal.muted))
+                        .child(tf(
+                            lang,
+                            Key::CraftTime,
+                            &[("{n}", &recipe["time_s"].as_i64().unwrap_or(1).to_string())],
+                        )),
+                );
+            list = list.child(row);
+        }
+        if recipes.is_empty() {
+            list = list.child(
+                div()
+                    .text_color(rgb(pal.muted))
+                    .child(t(lang, Key::NoRecipes)),
+            );
+        }
+        div()
+            .w(px(380.0))
+            .flex()
+            .flex_col()
+            .gap_1()
+            .min_h_0()
+            .child(
+                div()
+                    .font_weight(gpui::FontWeight::BOLD)
+                    .child(t(lang, Key::RecipesLabel)),
+            )
+            .child(scrollable_tab(
+                "ld2-craft-recipes",
+                &self.craft_scroll,
+                list,
+            ))
+    }
+
+    /// Правая колонка: выбранный рецепт.
+    fn craft_details(
+        &self,
+        _cx: &mut Context<'_, Self>,
+        pal: &Palette,
+        lang: Lang,
+        recipe: &Value,
+    ) -> Div {
+        let mut right = div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .flex_grow_1()
+            .min_w(px(0.0))
+            .min_h_0()
+            .p_2()
+            .rounded_md()
+            .bg(rgb(pal.panel))
+            .border_1()
+            .border_color(rgb(pal.border));
+        let name = recipe["name"].as_str().unwrap_or_default().to_string();
+        let rank = recipe["rank"].as_i64().unwrap_or(1);
+        let time = recipe["time_s"].as_i64().unwrap_or(1);
+        let xp = recipe["xp"]["profession"].as_i64().unwrap_or(0);
+        right = right
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .justify_between()
+                    .items_center()
+                    .child(
+                        div()
+                            .font_weight(gpui::FontWeight::BOLD)
+                            .child(name.clone()),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(crate::ui_tokens::FONT_SM))
+                            .text_color(rgb(pal.muted))
+                            .child(format!("{} · {} · {} XP", rank, time, xp)),
+                    ),
+            )
+            .child(
+                div()
+                    .text_size(px(crate::ui_tokens::FONT_SM))
+                    .text_color(rgb(pal.accent))
+                    .child(
+                        recipe["output"]["name"]
+                            .as_str()
+                            .unwrap_or(&name)
+                            .to_string(),
+                    ),
+            );
+        if let Some(chance) = recipe["quality_chance"].as_f64() {
+            right = right.child(
+                div()
+                    .text_size(px(crate::ui_tokens::FONT_SM))
+                    .text_color(rgb(pal.success))
+                    .child(tf(
+                        lang,
+                        Key::CraftChance,
+                        &[("{pct}", &format!("{:.0}", chance * 100.0))],
+                    )),
+            );
+        }
+        right = right.child(
+            div()
+                .font_weight(gpui::FontWeight::BOLD)
+                .child(t(lang, Key::CraftMaterials)),
+        );
+        if let Some(inputs) = recipe["inputs"].as_array() {
+            for input in inputs {
+                let need = input["qty"].as_i64().unwrap_or(1);
+                let def_id = input["id"].as_str();
+                let item_type = input["type"].as_str().unwrap_or_default();
+                let have = self.inv_have(def_id, item_type);
+                let name = input["name"].as_str().unwrap_or(item_type).to_string();
+                right = right.child(
+                    div()
+                        .flex()
+                        .flex_row()
+                        .justify_between()
+                        .text_size(px(crate::ui_tokens::FONT_SM))
+                        .text_color(rgb(if have >= need { pal.text } else { pal.danger }))
+                        .child(name)
+                        .child(format!("{have}/{need}")),
+                );
+            }
+        }
+        let station_ok = recipe["station"]
+            .as_str()
+            .is_none_or(|station| self.craft_station.as_deref() == Some(station));
+        let tool = recipe["tool"]["type"].as_str().unwrap_or_default();
+        let tool_ok = tool.is_empty() || self.inv_have(None, tool) > 0;
+        right = right
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .gap_2()
+                    .text_size(px(crate::ui_tokens::FONT_SM))
+                    .text_color(rgb(pal.muted))
+                    .child(format!(
+                        "{}: {}",
+                        t(lang, Key::CraftStation),
+                        if station_ok {
+                            recipe["station_label"].as_str().unwrap_or("—")
+                        } else {
+                            "—"
+                        }
+                    ))
+                    .child(format!(
+                        "{}: {}",
+                        t(lang, Key::CraftTool),
+                        if tool_ok {
+                            tool
+                        } else {
+                            t(lang, Key::CraftNoTool)
+                        }
+                    )),
+            )
+            .child(
+                div()
+                    .text_size(px(crate::ui_tokens::FONT_SM))
+                    .text_color(rgb(pal.muted))
+                    .child(tf(lang, Key::CraftTime, &[("{n}", &time.to_string())])),
+            );
+        if recipe["destroy_on_fail"].as_bool() == Some(true) {
+            right = right.child(
+                div()
+                    .text_size(px(crate::ui_tokens::FONT_SM))
+                    .text_color(rgb(pal.danger))
+                    .child(t(lang, Key::CraftDestroy)),
+            );
+        }
+        right
+    }
+
+    /// Нижний блок: «Создать все» + счётчик + «Создать».
+    fn craft_bottom(&mut self, cx: &mut Context<'_, Self>, pal: &Palette, lang: Lang) -> Div {
+        let max = self.craft_max();
+        self.craft_qty = self.craft_qty.clamp(1, max.max(1));
+        let can = max > 0;
+        let mut bottom = div()
+            .flex()
+            .flex_row()
+            .gap_2()
+            .items_center()
+            .pt_2()
+            .border_t_1()
+            .border_color(rgb(pal.border));
+        if can {
+            bottom = bottom.child(act_btn(
+                cx,
+                t(lang, Key::CraftCreateAll),
+                pal.accent,
+                pal.accent_text,
+                |this, cx| {
+                    this.on_click(Click::CraftAll, cx);
+                },
+            ));
+        }
+        bottom = bottom.child(act_btn(cx, "−", pal.panel, pal.text, |this, cx| {
+            this.on_click(Click::CraftQty(-1), cx);
+        }));
+        let this = cx.entity();
+        let qty = self.craft_qty;
+        bottom = bottom.child(
+            div().w(px(70.0)).child(
+                NumberInput::new("ld2-craft-qty", qty as f64)
+                    .precision(0)
+                    .step(1.0)
+                    .on_change(move |value, _window, acx| {
+                        this.update(acx, |root, cx| {
+                            let max = root.craft_max();
+                            root.craft_qty = (value.round() as i64).clamp(1, max.max(1));
+                            cx.notify();
+                        });
+                    }),
+            ),
+        );
+        bottom = bottom.child(act_btn(cx, "+", pal.panel, pal.text, |this, cx| {
+            this.on_click(Click::CraftQty(1), cx);
+        }));
+        if can {
+            bottom = bottom.child(act_btn(
+                cx,
+                t(lang, Key::CraftCreate),
+                pal.success,
+                pal.accent_text,
+                |this, cx| {
+                    this.on_click(Click::CraftStart, cx);
+                },
+            ));
+        } else {
+            bottom = bottom.child(
+                div()
+                    .text_color(rgb(pal.danger))
+                    .child(t(lang, Key::CraftNoMaterials)),
+            );
+        }
+        bottom
+    }
+
+    /// Заголовок окна станции (профессия) или карточек.
+    pub(super) fn craft_title(&self, lang: Lang) -> Option<String> {
+        self.craft_profession
+            .as_deref()
+            .map(|prof| super::professions::prof_label(lang, prof))
+    }
+}
