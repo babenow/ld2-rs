@@ -37,7 +37,6 @@ __pycache__/
 
 # Сгенерированные отчёты бенчмарков (локальные артефакты)
 docs/benchmarks/ore-gems.md
-docs/benchmarks/top-sword.md
 
 # Рабочий контекст сессии (статус/ветки/шаги) — не коммитится
 PLAN-CONTEXT.md
