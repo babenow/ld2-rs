@@ -733,8 +733,10 @@ async fn palent_chain_grants_artifact_and_doubles_chance() {
         )
         .await;
     let after = chance(&c.ack(seq).await);
+    // q1 теперь 40 %, ×2 упирается в кап 60 %.
+    let expected = (before * 2.0).min(0.60);
     assert!(
-        (after - before * 2.0).abs() < 1e-9,
-        "Палента ×2: {before} → {after}"
+        (after - expected).abs() < 1e-9,
+        "Палента ×2 с капом 60 %: {before} → {after}"
     );
 }

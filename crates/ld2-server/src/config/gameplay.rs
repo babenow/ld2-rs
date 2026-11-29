@@ -358,7 +358,7 @@ impl Default for ResourceSection {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CraftingSection {
-    /// База q1..q4: 0.25 / 0.12 / 0.05 / 0.02.
+    /// База q1..q4: 0.40 / 0.25 / 0.12 / 0.06.
     #[serde(default = "default_quality_chances")]
     pub quality_chances: Vec<f64>,
     /// Штраф за каждый ранг рецепта выше 1 (0.02 = −2 п.п.).
@@ -403,7 +403,7 @@ impl Default for CraftingSection {
 }
 
 fn default_quality_chances() -> Vec<f64> {
-    vec![0.25, 0.12, 0.05, 0.02]
+    vec![0.40, 0.25, 0.12, 0.06]
 }
 
 fn default_quality_rank_penalty() -> f64 {

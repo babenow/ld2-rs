@@ -8,9 +8,10 @@
   * боссовые материалы для легендарной ступени (заготовки);
   * рецепты: плавка, инструменты, базовый крафт + 4 перекрафта.
 
-Числа — по M42: 20+ респавнов на предмет и на каждую ступень
-(4 руды → 1 слиток), камни ювелира по id, провал перекрафта
-уничтожает входы. Остальные профессии не наполняются.
+Числа — по M42: 20+ респавнов на базовый предмет (4 руды → 1 слиток),
+перекрафт дешевле (q1/q2 — 2/3, q3 — 4/9, q4 — 2/9 слитков базы),
+камни ювелира по id, провал перекрафта уничтожает входы. Остальные
+профессии не наполняются.
 
 Запуск: python3 scripts/gen-blacksmith-content.py
 """
@@ -289,6 +290,15 @@ def forge_inputs(
     return inputs
 
 
+def recraft_ingots(ingots: int, quality: int) -> int:
+    """Слитки на перекрафт: q1/q2 = 2/3, q3 = 4/9, q4 = 2/9 базы.
+
+    Для медного меча (45) это 30/30/20/10; базовая ковка остаётся 45.
+    """
+    factors = {1: 2 / 3, 2: 2 / 3, 3: 4 / 9, 4: 2 / 9}
+    return max(1, round_half_up(ingots * factors[quality]))
+
+
 def generated_recipes() -> list[dict]:
     recipes: list[dict] = []
     for key, _name, _rarity, _gold, rank, ore, time_s in INGOTS:
@@ -446,7 +456,9 @@ def generated_recipes() -> list[dict]:
         for quality in range(1, 5):
             previous = key if quality == 1 else f"{key}_q{quality - 1}"
             inputs = [{"type": "weapon" if _kind == "weapon" else _kind, "id": previous, "qty": 1}]
-            inputs.extend(forge_inputs(ingot, ingots, extra))
+            inputs.extend(
+                forge_inputs(ingot, recraft_ingots(ingots, quality), extra)
+            )
             gem_tier = min(quality, 3)
             inputs.append(
                 {

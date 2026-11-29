@@ -248,7 +248,8 @@ async fn blacksmith_recraft_failure_destroys_item() {
         .filter(|item| item["def_id"] == "ingot_copper")
         .filter_map(|item| item["qty"].as_i64())
         .sum();
-    assert_eq!(ingots, 0, "слитки уничтожены: {inv:?}");
+    // q2-перекрафт теперь стоит 30 слитков, не 45: остаток 15.
+    assert_eq!(ingots, 15, "слитки уничтожены: {inv:?}");
 }
 
 /// M43e: плавка и ковка — разные верстаки (Горн/Наковальня); плавке

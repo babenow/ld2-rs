@@ -3033,7 +3033,7 @@
         },
         {
           "type": "ingot_copper",
-          "qty": 45
+          "qty": 30
         },
         {
           "type": "wood_oak",
@@ -3081,7 +3081,7 @@
         },
         {
           "type": "ingot_copper",
-          "qty": 45
+          "qty": 30
         },
         {
           "type": "wood_oak",
@@ -3129,7 +3129,7 @@
         },
         {
           "type": "ingot_copper",
-          "qty": 45
+          "qty": 20
         },
         {
           "type": "wood_oak",
@@ -3177,7 +3177,7 @@
         },
         {
           "type": "ingot_copper",
-          "qty": 45
+          "qty": 10
         },
         {
           "type": "wood_oak",
@@ -3263,7 +3263,7 @@
         },
         {
           "type": "ingot_bronze",
-          "qty": 30
+          "qty": 20
         },
         {
           "type": "leather_pad",
@@ -3307,7 +3307,7 @@
         },
         {
           "type": "ingot_bronze",
-          "qty": 30
+          "qty": 20
         },
         {
           "type": "leather_pad",
@@ -3351,7 +3351,7 @@
         },
         {
           "type": "ingot_bronze",
-          "qty": 30
+          "qty": 13
         },
         {
           "type": "leather_pad",
@@ -3395,7 +3395,7 @@
         },
         {
           "type": "ingot_bronze",
-          "qty": 30
+          "qty": 7
         },
         {
           "type": "leather_pad",
@@ -3481,7 +3481,7 @@
         },
         {
           "type": "ingot_iron",
-          "qty": 45
+          "qty": 30
         },
         {
           "type": "wood_oak",
@@ -3529,7 +3529,7 @@
         },
         {
           "type": "ingot_iron",
-          "qty": 45
+          "qty": 30
         },
         {
           "type": "wood_oak",
@@ -3577,7 +3577,7 @@
         },
         {
           "type": "ingot_iron",
-          "qty": 45
+          "qty": 20
         },
         {
           "type": "wood_oak",
@@ -3625,7 +3625,7 @@
         },
         {
           "type": "ingot_iron",
-          "qty": 45
+          "qty": 10
         },
         {
           "type": "wood_oak",

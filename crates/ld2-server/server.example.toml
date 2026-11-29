@@ -156,7 +156,7 @@ rank_up_gold_base = 200 # ранг у тренера: round(base × growth^ра�
 rank_up_gold_growth = 1.5
 
 [gameplay.crafting]      # M42: качество крафта/перекрафта
-quality_chances = [0.25, 0.12, 0.05, 0.02] # база q1..q4 (Улучшенный…Легендарный)
+quality_chances = [0.40, 0.25, 0.12, 0.06] # база q1..q4 (Улучшенный…Легендарный)
 quality_rank_penalty = 0.02  # −2 п.п. за ранг рецепта выше 1
 quality_artifact_mult = 2.0  # «Молот Палента» (надетый) ×2
 quality_chance_min = 0.01
