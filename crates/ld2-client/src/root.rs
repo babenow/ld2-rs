@@ -52,6 +52,7 @@ mod screens;
 mod settings;
 mod sheet;
 mod social;
+mod social_party;
 mod tick;
 mod typing;
 mod view;

@@ -149,7 +149,8 @@ impl Session {
             Err(out) => return vec![out],
         };
         let name = self.current_name();
-        let max = self.state.config.gameplay.party_max_members;
+        let party_max = self.state.config.gameplay.party_max_members;
+        let raid_max = self.state.config.gameplay.raid_max_members;
         let mut social = self.state.social.lock().expect("соц");
         if !accept {
             if social.decline_invite(&char_id, &cmd.invite_id) {
@@ -161,7 +162,7 @@ impl Session {
                 "приглашение не найдено",
             )];
         }
-        match social.accept_invite(&char_id, &name, &cmd.invite_id, max) {
+        match social.accept_invite(&char_id, &name, &cmd.invite_id, party_max, raid_max) {
             Ok((party, members)) => {
                 let payload = Self::party_payload(Some(party.clone()), None);
                 drop(social);
@@ -176,6 +177,7 @@ impl Session {
                 drop(social);
                 let code = match e {
                     crate::social::InviteError::Full => ErrorCode::PartyFull,
+                    crate::social::InviteError::RaidFull => ErrorCode::RaidFull,
                     _ => ErrorCode::TargetGone,
                 };
                 vec![Self::err(seq, code, e.message())]
@@ -213,6 +215,58 @@ impl Session {
             None => {
                 drop(social);
                 vec![Self::err(seq, ErrorCode::TargetGone, "вы не в группе")]
+            }
+        }
+    }
+
+    /// `cmd/party.convert_raid` (M40/F40a): лидер превращает группу в рейд.
+    pub(super) async fn party_convert_raid(&mut self, seq: u32) -> Vec<Out> {
+        self.party_convert(seq, true).await
+    }
+
+    /// `cmd/party.convert_party` (M40/F40a): лидер возвращает рейд в группу.
+    pub(super) async fn party_convert_party(&mut self, seq: u32) -> Vec<Out> {
+        self.party_convert(seq, false).await
+    }
+
+    async fn party_convert(&mut self, seq: u32, to_raid: bool) -> Vec<Out> {
+        if let Some(err) = self.require_auth(seq) {
+            return vec![err];
+        }
+        let char_id = match self.require_char_id(seq) {
+            Ok(id) => id,
+            Err(out) => return vec![out],
+        };
+        let (party_max, raid_max) = (
+            self.state.config.gameplay.party_max_members,
+            self.state.config.gameplay.raid_max_members,
+        );
+        let mut social = self.state.social.lock().expect("соц");
+        let result = if to_raid {
+            social.convert_raid(&char_id, raid_max)
+        } else {
+            social.convert_party(&char_id, party_max)
+        };
+        match result {
+            Ok((party, members)) => {
+                let payload = Self::party_payload(Some(party.clone()), None);
+                drop(social);
+                let mut outs = vec![Self::ack_payload(
+                    seq,
+                    &serde_json::json!({ "party": party }),
+                )];
+                self.party_broadcast(&members, &payload, &mut outs, &char_id);
+                outs
+            }
+            Err(e) => {
+                drop(social);
+                let code = match e {
+                    crate::social::InviteError::NotLeader => ErrorCode::NotLeader,
+                    crate::social::InviteError::RaidFull => ErrorCode::RaidFull,
+                    crate::social::InviteError::Full => ErrorCode::PartyFull,
+                    _ => ErrorCode::TargetGone,
+                };
+                vec![Self::err(seq, code, e.message())]
             }
         }
     }

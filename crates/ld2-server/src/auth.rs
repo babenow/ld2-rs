@@ -168,6 +168,8 @@ pub fn session_config(
         },
         char_slot_limit: g.char_slot_limit,
         profession_limit: g.profession_limit,
+        party_max_members: g.party_max_members,
+        raid_max_members: g.raid_max_members,
         role,
         premium_until,
         features: g

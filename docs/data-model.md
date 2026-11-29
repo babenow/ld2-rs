@@ -686,7 +686,8 @@ CharacterState {
 - `CharacterSummary {id, name, profile?, location, summary?, crime: [String],
   online, extra}` — строка списка персонажей.
 - `CrimeLogEntry {kind, at, delta_s, total_s}` — запись журнала нарушений.
-- `PartyState`/`GuildState` — партия и гильдия; в снапшоте лежат рядом с
+- `PartyState`/`GuildState` — партия/рейд и гильдия (`PartyState.kind`:
+  `party`/`raid`); в снапшоте лежат рядом с
   `char` и `location`.
 
 ### 4.2 Предметы

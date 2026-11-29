@@ -54,6 +54,7 @@ impl AppStore {
                 let (kind, label) = match msg.channel.as_str() {
                     "global" => (LogKind::ChatGlobal, t(self.lang, Key::ChGlobal)),
                     "party" => (LogKind::ChatParty, t(self.lang, Key::ChParty)),
+                    "raid" => (LogKind::ChatRaid, t(self.lang, Key::ChRaid)),
                     "guild" => (LogKind::ChatGuild, t(self.lang, Key::ChGuild)),
                     "whisper" => (LogKind::ChatWhisper, t(self.lang, Key::ChWhisper)),
                     "system" => (LogKind::ChatSystem, t(self.lang, Key::ChSystem)),

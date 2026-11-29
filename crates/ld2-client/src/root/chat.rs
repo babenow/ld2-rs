@@ -1,6 +1,6 @@
 //! Тело чата gpui (M10.5, M14/F7 — вкладка «Чат» блока журнала) — порт
 //! `ui/chat_panel.rs` egui-клиента:
-//! вкладки шести каналов (§5), история с фильтром, ввод со слэш-командами
+//! вкладки семи каналов (§5), история с фильтром, ввод со слэш-командами
 //! (ФР-13), «ответить» последнему адресату whisper.
 
 use gpui::{div, prelude::*, px, rgb, Context, Div};
@@ -77,6 +77,8 @@ impl Root {
             .map(|channel| {
                 let count = self.store.chat.get(*channel).map(|h| h.len()).unwrap_or(0);
                 let locked = (*channel == domain::CHANNEL_PARTY && self.store.party.is_none())
+                    || (*channel == domain::CHANNEL_RAID
+                        && self.store.party.as_ref().is_none_or(|p| !p.is_raid()))
                     || (*channel == domain::CHANNEL_GUILD && self.store.guild.is_none());
                 let lock = if locked { " 🔒" } else { "" };
                 Choice::new(
@@ -94,15 +96,21 @@ impl Root {
                     this.update(acx, |root, cx| {
                         let locked = match value.as_str() {
                             domain::CHANNEL_PARTY => root.store.party.is_none(),
+                            domain::CHANNEL_RAID => {
+                                root.store.party.as_ref().is_none_or(|p| !p.is_raid())
+                            }
                             domain::CHANNEL_GUILD => root.store.guild.is_none(),
                             _ => false,
                         };
                         if locked {
-                            root.store.notice = Some(if value == domain::CHANNEL_PARTY {
-                                t(root.lang, Key::ChNeedParty).to_string()
-                            } else {
-                                t(root.lang, Key::ChNeedGuild).to_string()
-                            });
+                            root.store.notice = Some(
+                                match value.as_str() {
+                                    domain::CHANNEL_PARTY => t(root.lang, Key::ChNeedParty),
+                                    domain::CHANNEL_RAID => t(root.lang, Key::ChNeedRaid),
+                                    _ => t(root.lang, Key::ChNeedGuild),
+                                }
+                                .to_string(),
+                            );
                             cx.notify();
                             return;
                         }
@@ -332,6 +340,11 @@ impl Root {
             self.store.notice = Some(t(self.lang, Key::ChNeedParty).to_string());
             return;
         }
+        if channel == domain::CHANNEL_RAID && self.store.party.as_ref().is_none_or(|p| !p.is_raid())
+        {
+            self.store.notice = Some(t(self.lang, Key::ChNeedRaid).to_string());
+            return;
+        }
         if channel == domain::CHANNEL_GUILD && self.store.guild.is_none() {
             self.store.notice = Some(t(self.lang, Key::ChNeedGuild).to_string());
             return;
@@ -420,6 +433,7 @@ fn channel_key(channel: &str) -> Key {
         domain::CHANNEL_SYSTEM => Key::ChSystem,
         domain::CHANNEL_GLOBAL => Key::ChGlobal,
         domain::CHANNEL_PARTY => Key::ChParty,
+        domain::CHANNEL_RAID => Key::ChRaid,
         domain::CHANNEL_GUILD => Key::ChGuild,
         domain::CHANNEL_WHISPER => Key::ChWhisper,
         _ => Key::ChLocation,
@@ -439,6 +453,7 @@ fn channel_color(channel: &str, dark: bool) -> u32 {
         domain::CHANNEL_SYSTEM => 0x7f_84_8e,
         domain::CHANNEL_GLOBAL => 0x61_af_ef,
         domain::CHANNEL_PARTY => 0x98_c3_79,
+        domain::CHANNEL_RAID => 0xe5_a0_50,
         domain::CHANNEL_GUILD => 0xc6_78_dd,
         domain::CHANNEL_WHISPER => 0xe0_6c_75,
         _ => 0xab_b2_bf, // location

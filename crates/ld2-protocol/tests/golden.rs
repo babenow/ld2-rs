@@ -41,7 +41,7 @@ const SESSION_START_JSON: &str = r#"{
     ]
   },
   "chat": { "server_history": 200,
-            "channels": ["system","location","global","party","guild","whisper"],
+            "channels": ["system","location","global","party","raid","guild","whisper"],
             "max_len": 500, "cooldown_s": 1.5 },
   "inventory": { "slots": 40, "equip_slots": ["head","shoulders","bracers","gloves","body","legs","feet","cloak","ring1","ring2","amulet","main_hand","off_hand","artifact1","artifact2"] },
   "upgrade": { "max_level": 9, "preview": true, "shows_chance": true, "duration_s": 3.0 },
@@ -80,7 +80,7 @@ fn session_start_matches_doc_example() {
     assert_eq!(cfg.crime.kinds.len(), 3, "D5: Убийца + Мародёр + Вор");
     assert_eq!(cfg.crime.kinds[2].kind, "thief");
     assert_eq!(cfg.crime.kinds[0].severity, Severity::High);
-    assert_eq!(cfg.chat.channels.len(), 6);
+    assert_eq!(cfg.chat.channels.len(), 7);
     assert!((cfg.chat.cooldown_s - 1.5).abs() < f64::EPSILON);
     assert_eq!(cfg.magic.mana.regen_out_s, 45, "D4: конфиг маны");
     assert_eq!(
@@ -676,4 +676,19 @@ fn gender_defaults_when_absent() {
     assert_eq!(state.gender, "male", "фолбэк старого сервера");
     let encoded = serde_json::to_value(&state).expect("сериализация");
     assert_eq!(encoded["gender"], "male", "поле в JSON");
+}
+
+#[test]
+fn party_kind_defaults_to_party_for_old_server() {
+    // §11: старый сервер без `kind` — это обычная группа.
+    let json = r#"{ "id": "pt_1", "leader": "c1", "members": [] }"#;
+    let party: ld2_protocol::types::PartyState =
+        serde_json::from_str(json).expect("снапшот без kind парсится");
+    assert_eq!(party.kind, "party");
+    assert!(!party.is_raid());
+
+    let raid: ld2_protocol::types::PartyState =
+        serde_json::from_str(r#"{ "id": "pt_1", "leader": "c1", "kind": "raid" }"#)
+            .expect("raid парсится");
+    assert!(raid.is_raid());
 }

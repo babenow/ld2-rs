@@ -350,3 +350,12 @@ fn hunter_loot_bonus_is_capped_at_two_points() {
         "gameplay.professions.skinning_hunter_loot_bonus",
     );
 }
+
+/// M40/F40a: рейд не может быть меньше обычной группы.
+#[test]
+fn raid_max_members_must_cover_party() {
+    assert_problem(
+        &edited("raid_max_members = 8", "raid_max_members = 2"),
+        "gameplay.raid_max_members",
+    );
+}

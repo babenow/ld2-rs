@@ -308,3 +308,68 @@ async fn party_invite_autocreates_party_for_inviter() {
         "A видит двоих"
     );
 }
+
+/// M40/F40a: лидер превращает группу в рейд и обратно; не-лидер — отказ.
+#[tokio::test]
+async fn party_converts_to_raid_and_back() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let ws = common::start_ws_server(&db_url).await;
+    let (mut a, _, char_a) = in_world(&ws).await;
+    let (mut b, _, char_b) = in_world(&ws).await;
+
+    let seq = a.send("cmd/party.create", json!({})).await;
+    assert_eq!(a.ack(seq).await["result"], "ok");
+    let seq = a
+        .send("cmd/party.invite", json!({ "player_id": char_b }))
+        .await;
+    assert_eq!(a.ack(seq).await["result"], "ok");
+    let invite = b.wait_event("evt/party/updated").await;
+    let invite_id = invite["payload"]["invite"]["invite_id"]
+        .as_str()
+        .expect("invite_id")
+        .to_string();
+    let seq = b
+        .send("cmd/party.accept", json!({ "invite_id": invite_id }))
+        .await;
+    assert_eq!(b.ack(seq).await["result"], "ok");
+    a.wait_event("evt/party/updated").await;
+    b.wait_event("evt/party/updated").await;
+
+    // Не-лидер не может конвертировать.
+    let seq = b.send("cmd/party.convert_raid", json!({})).await;
+    let ack = b.ack(seq).await;
+    assert_eq!(ack["error"]["code"], "E_NOT_LEADER", "не-лидер: {ack}");
+
+    // Лидер → рейд.
+    let seq = a.send("cmd/party.convert_raid", json!({})).await;
+    let ack = a.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "в рейд: {ack}");
+    assert_eq!(ack["payload"]["party"]["kind"], "raid");
+    assert_eq!(ack["payload"]["party"]["leader"], char_a);
+    let upd = b.wait_event("evt/party/updated").await;
+    assert_eq!(upd["payload"]["party"]["kind"], "raid");
+    a.wait_event("evt/party/updated").await;
+
+    // Рейд-чат доступен участникам рейда.
+    let seq = a
+        .send(
+            "cmd/chat.send",
+            json!({ "channel": "raid", "text": "в рейд" }),
+        )
+        .await;
+    assert_eq!(a.ack(seq).await["result"], "ok", "raid chat");
+    let chat_b = b.wait_event("evt/chat/message").await;
+    assert_eq!(chat_b["payload"]["channel"], "raid");
+    a.wait_event("evt/chat/message").await;
+
+    // Обратно в группу (участников 2 ≤ party_max).
+    let seq = a.send("cmd/party.convert_party", json!({})).await;
+    let ack = a.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "в группу: {ack}");
+    assert_eq!(ack["payload"]["party"]["kind"], "party");
+    b.wait_event("evt/party/updated").await;
+    a.wait_event("evt/party/updated").await;
+}

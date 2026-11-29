@@ -147,6 +147,7 @@ pub enum LogKind {
     /// цветом; Chat — канал локации (по умолчанию/старый сервер).
     ChatGlobal,
     ChatParty,
+    ChatRaid,
     ChatGuild,
     ChatWhisper,
     ChatSystem,

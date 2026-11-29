@@ -16,6 +16,12 @@ pub struct SessionConfig {
     pub char_slot_limit: u32,
     #[serde(default)]
     pub profession_limit: u32,
+    /// M40/F40a: лимит обычной группы; старый сервер → 4.
+    #[serde(default = "default_party_max_members")]
+    pub party_max_members: u32,
+    /// M40/F40a: лимит рейда; старый сервер → 8.
+    #[serde(default = "default_raid_max_members")]
+    pub raid_max_members: u32,
     /// M14/F19: роль аккаунта — `player` | `admin` | `moderator`
     /// (модерация чата); старый сервер без поля → `player`.
     #[serde(default = "default_account_role")]
@@ -47,6 +53,14 @@ pub struct SessionConfig {
 }
 
 /// Роль по умолчанию для серверов без поля (§11 обратная совместимость).
+fn default_party_max_members() -> u32 {
+    4
+}
+
+fn default_raid_max_members() -> u32 {
+    8
+}
+
 fn default_account_role() -> String {
     "player".to_string()
 }

@@ -4,6 +4,11 @@ use super::world::default_cmd_rate_per_min;
 use super::*;
 use crate::consts::SKILL_HAGGLE;
 
+/// M40/F40a: без конфига рейд — до 8.
+const fn default_raid_max_members() -> u32 {
+    8
+}
+
 /// M36: бездействие по умолчанию — 5 минут.
 const fn default_afk_timeout_s() -> u64 {
     300
@@ -41,6 +46,9 @@ pub struct GameplaySection {
     pub level: LevelSection,
     /// Максимум участников группы (ФР-14, M12.7b).
     pub party_max_members: u32,
+    /// M40/F40a: максимум участников рейда (после конвертации лидером).
+    #[serde(default = "default_raid_max_members")]
+    pub raid_max_members: u32,
     /// M17/F30e: ресурсы по классам (WoW); секция опциональна —
     /// без неё действуют дефолты (обратная совместимость конфигов).
     #[serde(default)]

@@ -288,6 +288,8 @@ pub enum Key {
     SettingsShowAllBags,
     /// R-чат (заказчик 2026-11-20): канал группы без группы.
     ChNeedParty,
+    /// M40/F40a: рейд-канал недоступен без рейда.
+    ChNeedRaid,
     /// R-чат (заказчик 2026-11-20): канал гильдии без гильдии.
     ChNeedGuild,
     /// R-контент: эффект «горение» (burn) — метка в описании руны.
@@ -343,10 +345,15 @@ pub enum Key {
     ChLocation,
     ChGlobal,
     ChParty,
+    /// M40/F40a: вкладка рейд-чата.
+    ChRaid,
     ChGuild,
     ChWhisper,
     // M8: группа, сделка, гильдия (ФР-14…16)
     PartyLabel,
+    /// M40/F40a: кнопки превращения группы в рейд и обратно.
+    PartyConvertRaidBtn,
+    PartyConvertPartyBtn,
     PartyCreateBtn,
     PartyInviteBtn,
     PartyKickBtn,
@@ -991,6 +998,7 @@ mod tests {
         Key::MuteFilterLabel,
         Key::SettingsShowAllBags,
         Key::ChNeedParty,
+        Key::ChNeedRaid,
         Key::ChNeedGuild,
         Key::EffectBurn,
         Key::PerTick,
@@ -1035,9 +1043,12 @@ mod tests {
         Key::ChLocation,
         Key::ChGlobal,
         Key::ChParty,
+        Key::ChRaid,
         Key::ChGuild,
         Key::ChWhisper,
         Key::PartyLabel,
+        Key::PartyConvertRaidBtn,
+        Key::PartyConvertPartyBtn,
         Key::PartyCreateBtn,
         Key::PartyInviteBtn,
         Key::PartyKickBtn,
