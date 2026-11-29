@@ -21,6 +21,9 @@ use crate::content::ContentInput;
 use crate::db;
 use crate::trainers;
 
+/// M43e: как у жилы — рецепт выше уровня профессии максимум на 24.
+const CRAFT_LEVEL_GAP_MAX: i32 = 25;
+
 impl Session {
     /// Профессия персонажа → снапшот §6 (`xp_to_next` из конфига, D25).
     pub(super) fn profession_snapshot(
@@ -82,6 +85,13 @@ impl Session {
         let palenta = db::items::has_equipped_def(&self.state.pool, &char_id, "artifact_palenta")
             .await
             .unwrap_or(false);
+        let prof_levels = match db::professions::learned(&self.state.pool, &char_id).await {
+            Ok(rows) => rows,
+            Err(e) => {
+                warn!("craft.recipes (уровни профессий): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+        };
         let rows = match db::craft::recipes(&self.state.pool, cmd.profession.as_deref()).await {
             Ok(rows) => rows,
             Err(e) => {
@@ -121,48 +131,63 @@ impl Session {
                 .map(|item| item.name.clone())
                 .unwrap_or_else(|| key.to_string())
         };
-        let recipes: Vec<serde_json::Value> =
-            rows.iter()
-                .map(|recipe| {
-                    let mut payload = recipe_payload(recipe);
-                    if let Some(output) = payload.get_mut("output") {
-                        if let Some(item_type) = output.get("type").and_then(|v| v.as_str()) {
-                            output["name"] = serde_json::json!(name_of(item_type));
+        let recipes: Vec<serde_json::Value> = rows
+            .iter()
+            .map(|recipe| {
+                let mut payload = recipe_payload(recipe);
+                if let Some(output) = payload.get_mut("output") {
+                    if let Some(item_type) = output.get("type").and_then(|v| v.as_str()) {
+                        output["name"] = serde_json::json!(name_of(item_type));
+                    }
+                }
+                if let Some(inputs) = payload.get_mut("inputs").and_then(|v| v.as_array_mut()) {
+                    for input in inputs {
+                        let key = input
+                            .get("id")
+                            .and_then(|v| v.as_str())
+                            .or_else(|| input.get("type").and_then(|v| v.as_str()))
+                            .unwrap_or_default();
+                        if !key.is_empty() {
+                            input["name"] = serde_json::json!(name_of(key));
                         }
                     }
-                    if let Some(inputs) = payload.get_mut("inputs").and_then(|v| v.as_array_mut()) {
-                        for input in inputs {
-                            let key = input
-                                .get("id")
-                                .and_then(|v| v.as_str())
-                                .or_else(|| input.get("type").and_then(|v| v.as_str()))
-                                .unwrap_or_default();
-                            if !key.is_empty() {
-                                input["name"] = serde_json::json!(name_of(key));
-                            }
-                        }
+                }
+                // M43e: имя инструмента — для точной подсказки
+                // «Нужен инструмент: Кузнечные клещи».
+                if let Some(tool) = payload.get_mut("tool") {
+                    if let Some(item_type) = tool.get("type").and_then(|v| v.as_str()) {
+                        tool["name"] = serde_json::json!(name_of(item_type));
                     }
-                    // M43e: имя инструмента — для точной подсказки
-                    // «Нужен инструмент: Кузнечные клещи».
-                    if let Some(tool) = payload.get_mut("tool") {
-                        if let Some(item_type) = tool.get("type").and_then(|v| v.as_str()) {
-                            tool["name"] = serde_json::json!(name_of(item_type));
-                        }
-                    }
-                    let target = recipe
-                        .quality_target
-                        .and_then(|q| u8::try_from(q).ok())
-                        .filter(|q| *q > 0)
-                        .or_else(|| recipe.crit_output.as_ref().map(|_| 1))
-                        .unwrap_or(0);
-                    if target > 0 {
-                        payload["quality_chance"] = serde_json::json!(
-                            crate::systems::quality_chance(cfg, target, recipe.rank, palenta)
-                        );
-                    }
-                    payload
-                })
-                .collect();
+                }
+                // M43e: шанс успеха зависит от уровня рецепта и профессии.
+                let prof_level = prof_levels
+                    .iter()
+                    .find(|(id, _, _, _)| *id == recipe.profession)
+                    .map(|(_, _, _, level)| (*level).max(0) as u32)
+                    .unwrap_or(0);
+                payload["success_chance"] =
+                    serde_json::json!(crate::systems::craft_success_chance(
+                        cfg,
+                        recipe.required_level.max(1) as u32,
+                        prof_level,
+                    ));
+                let target = recipe
+                    .quality_target
+                    .and_then(|q| u8::try_from(q).ok())
+                    .filter(|q| *q > 0)
+                    .or_else(|| recipe.crit_output.as_ref().map(|_| 1))
+                    .unwrap_or(0);
+                if target > 0 {
+                    payload["quality_chance"] = serde_json::json!(crate::systems::quality_chance(
+                        cfg,
+                        target,
+                        recipe.rank,
+                        palenta && recipe.profession == "blacksmith",
+                    ));
+                }
+                payload
+            })
+            .collect();
         vec![Self::ack_payload(
             seq,
             &serde_json::json!({ "recipes": recipes }),
@@ -640,16 +665,28 @@ impl Session {
                 return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
             }
         };
-        let prof_rank = learned
+        let (prof_rank, prof_level) = learned
             .iter()
             .find(|(id, _, _, _)| *id == recipe.profession)
-            .map(|(_, _, rank, _)| *rank)
-            .unwrap_or(0);
+            .map(|(_, _, rank, level)| (*rank, *level))
+            .unwrap_or((0, 0));
         if prof_rank < recipe.rank {
             return vec![Self::err(
                 seq,
                 ErrorCode::RankCap,
                 format!("нужен ранг {} профессии {}", recipe.rank, recipe.profession),
+            )];
+        }
+        // Уровень 0 — стартовый; рецепт выше уровня допускается с
+        // падением шанса, но не более чем на 24 уровня (как жила).
+        if recipe.required_level.saturating_sub(prof_level.max(1)) >= CRAFT_LEVEL_GAP_MAX {
+            return vec![Self::err(
+                seq,
+                ErrorCode::LevelRequired,
+                format!(
+                    "нужен уровень {} профессии {}",
+                    recipe.required_level, recipe.profession
+                ),
             )];
         }
 
@@ -724,25 +761,25 @@ impl Session {
                 )];
             }
         }
+        let mut item_events = Vec::new();
         for input in &inputs {
             let need = input.qty * cmd.qty;
-            let consumed = if let Some(def_id) = input.def_id.as_deref() {
-                db::items::consume_by_def(&pool, &char_id, def_id, need)
-                    .await
-                    .map(|changes| changes.is_some())
-            } else {
-                db::items::consume_by_type(&pool, &char_id, &input.item_type, need).await
-            };
-            match consumed {
-                Ok(true) => {}
-                Ok(false) => {
+            let key = input.def_id.as_deref().unwrap_or(input.item_type.as_str());
+            match crate::inventory::take_events(
+                &self.state,
+                &char_id,
+                key,
+                need,
+                ld2_protocol::evt::ItemRemovalReason::Consumed,
+            )
+            .await
+            {
+                Ok(Some(events)) => item_events.extend(events),
+                Ok(None) => {
                     return vec![Self::err(
                         seq,
                         ErrorCode::Ingredients,
-                        format!(
-                            "не хватает {}",
-                            input.def_id.as_deref().unwrap_or(&input.item_type)
-                        ),
+                        format!("не хватает {key}"),
                     )];
                 }
                 Err(e) => {
@@ -761,7 +798,9 @@ impl Session {
             warn!("craft.start (джоб): {e}");
             return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
         }
-        vec![Self::ack_payload(seq, &serde_json::json!({}))]
+        let mut outs = vec![Self::ack_payload(seq, &serde_json::json!({}))];
+        outs.extend(item_events.into_iter().map(Out::Text));
+        outs
     }
 
     /// M43: очередь крафта — N предметов одного рецепта.
@@ -818,16 +857,28 @@ impl Session {
                 return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
             }
         };
-        let prof_rank = learned
+        let (prof_rank, prof_level) = learned
             .iter()
             .find(|(id, _, _, _)| *id == recipe.profession)
-            .map(|(_, _, rank, _)| *rank)
-            .unwrap_or(0);
+            .map(|(_, _, rank, level)| (*rank, *level))
+            .unwrap_or((0, 0));
         if prof_rank < recipe.rank {
             return vec![Self::err(
                 seq,
                 ErrorCode::RankCap,
                 format!("нужен ранг {} профессии {}", recipe.rank, recipe.profession),
+            )];
+        }
+        // Уровень 0 — стартовый; рецепт выше уровня допускается с
+        // падением шанса, но не более чем на 24 уровня (как жила).
+        if recipe.required_level.saturating_sub(prof_level.max(1)) >= CRAFT_LEVEL_GAP_MAX {
+            return vec![Self::err(
+                seq,
+                ErrorCode::LevelRequired,
+                format!(
+                    "нужен уровень {} профессии {}",
+                    recipe.required_level, recipe.profession
+                ),
             )];
         }
         let location = self.current_location(&char_id).await;
@@ -862,25 +913,23 @@ impl Session {
                 )];
             }
         }
-        let text = match crate::tick::begin_queue(&self.state, &char_id, &recipe, cmd.qty as u32, 0)
-            .await
-        {
-            Ok(text) => text,
-            Err(reason) if reason == "ingredients" => {
-                return vec![Self::err(
-                    seq,
-                    ErrorCode::Ingredients,
-                    "не хватает материалов",
-                )];
-            }
-            Err(_) => {
-                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
-            }
-        };
+        let events =
+            match crate::tick::begin_queue(&self.state, &char_id, &recipe, cmd.qty as u32, 0).await
+            {
+                Ok(events) => events,
+                Err(reason) if reason == "ingredients" => {
+                    return vec![Self::err(
+                        seq,
+                        ErrorCode::Ingredients,
+                        "не хватает материалов",
+                    )];
+                }
+                Err(_) => {
+                    return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+                }
+            };
         let mut outs = vec![Self::ack_payload(seq, &serde_json::json!({}))];
-        if !text.is_empty() {
-            outs.push(Out::Text(text));
-        }
+        outs.extend(events.into_iter().map(Out::Text));
         outs
     }
 
@@ -894,8 +943,8 @@ impl Session {
             Err(out) => return vec![out],
         };
         let mut outs = vec![Self::ack_payload(seq, &serde_json::json!({}))];
-        if let Some(text) = crate::tick::cancel_queue(&self.state, &char_id, "cancelled").await {
-            outs.push(Out::Text(text));
+        if let Some(events) = crate::tick::cancel_queue(&self.state, &char_id, "cancelled").await {
+            outs.extend(events.into_iter().map(Out::Text));
         }
         outs
     }

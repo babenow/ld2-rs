@@ -399,11 +399,27 @@ impl Session {
                         return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
                     }
                 };
+                let prof_ranks = match db::professions::learned(pool, &char_id).await {
+                    Ok(rows) => rows,
+                    Err(e) => {
+                        warn!("npc.talk (ранги профессий): {e}");
+                        return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+                    }
+                };
                 offers
                     .iter()
                     .filter_map(|offer| {
                         let id = offer.get("id")?.as_str()?;
                         let recipe = all.iter().find(|r| r.id == id)?;
+                        // Тренер не продаёт рецепты выше текущего ранга.
+                        let rank = prof_ranks
+                            .iter()
+                            .find(|(p, _, _, _)| p == &recipe.profession)
+                            .map(|(_, _, rank, _)| *rank)
+                            .unwrap_or(0);
+                        if recipe.rank > rank {
+                            return None;
+                        }
                         Some(serde_json::json!({
                             "id": recipe.id,
                             "name": recipe.name,

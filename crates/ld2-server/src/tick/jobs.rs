@@ -714,30 +714,45 @@ pub(super) async fn craft_finish_step(state: &SharedState) {
             .filter(|q| *q > 0)
             .or_else(|| recipe.crit_output.as_ref().map(|_| 1))
             .unwrap_or(0);
-        let crafted = if target > 0 {
-            let palenta =
-                crate::db::items::has_equipped_def(&state.pool, &char_id, "artifact_palenta")
-                    .await
-                    .unwrap_or(false);
-            let chance = crate::systems::quality_chance(
-                &state.config.gameplay.crafting,
-                target,
-                recipe.rank,
-                palenta,
-            );
-            let roll = {
-                let mut world = state.world.lock().expect("мир");
-                world.roll01()
+        // M43e: любой крафт может провалиться, как добыча руды.
+        let prof_level = crate::db::professions::learned(&state.pool, &char_id)
+            .await
+            .ok()
+            .and_then(|rows| {
+                rows.into_iter()
+                    .find(|(id, _, _, _)| id == &recipe.profession)
+                    .map(|(_, _, _, level)| level.max(0) as u32)
+            })
+            .unwrap_or(0);
+        let success_chance = crate::systems::craft_success_chance(
+            &state.config.gameplay.crafting,
+            recipe.required_level.max(1) as u32,
+            prof_level,
+        );
+        let palenta = if target > 0 {
+            crate::db::items::has_equipped_def(&state.pool, &char_id, "artifact_palenta")
+                .await
+                .unwrap_or(false)
+        } else {
+            false
+        };
+        let (skill_ok, crafted) = {
+            let mut world = state.world.lock().expect("мир");
+            let skill_ok = world.roll01() < success_chance;
+            let crafted = if skill_ok && target > 0 {
+                let chance = crate::systems::quality_chance(
+                    &state.config.gameplay.crafting,
+                    target,
+                    recipe.rank,
+                    palenta && recipe.profession == "blacksmith",
+                );
+                world.roll01() < chance
+            } else {
+                skill_ok
             };
-            roll < chance
-        } else {
-            true
+            (skill_ok, crafted)
         };
-        let success = if recipe.destroy_on_fail {
-            crafted
-        } else {
-            true
-        };
+        let success = skill_ok && (!recipe.destroy_on_fail || crafted);
         let output_type = if crafted && recipe.crit_output.is_some() {
             recipe
                 .crit_output
@@ -746,11 +761,13 @@ pub(super) async fn craft_finish_step(state: &SharedState) {
         } else {
             recipe.output_type.clone()
         };
+        let mut made_name = None;
         let made = if success {
-            match crate::db::items::insert_by_type(&state.pool, &char_id, &output_type, total_qty)
-                .await
-            {
-                Ok(Some(row)) => vec![serde_json::json!({ "uid": row.uid, "qty": total_qty })],
+            match crate::inventory::give(state, &char_id, &output_type, total_qty).await {
+                Ok(Some((row, def))) => {
+                    made_name = Some(def.name);
+                    vec![serde_json::json!({ "uid": row.uid, "qty": total_qty })]
+                }
                 Ok(None) => {
                     warn!("крафт: нет предмета типа {output_type} (рецепт {recipe_id})");
                     Vec::new()
@@ -792,13 +809,22 @@ pub(super) async fn craft_finish_step(state: &SharedState) {
         ));
         // XP профессии (skills.md §5.1: 40 + 25×ранг — уже в xp рецепта).
         // Провал перекрафта опыта не даёт.
-        if success && xp > 0 {
-            if let Some(text) = profession_xp_step(state, &char_id, &recipe_id, xp).await {
+        // M43e: провал даёт часть опыта (`fail_xp_ratio`), успех — полный.
+        let xp_gain = if success {
+            xp
+        } else {
+            (xp as f64 * state.config.gameplay.professions.fail_xp_ratio).round() as i64
+        };
+        if xp_gain > 0 {
+            if let Some(text) = profession_xp_step(state, &char_id, &recipe_id, xp_gain).await {
                 events.push((char_id.clone(), text));
             }
         }
         if success {
             events.extend(quest_craft_progress(state, &char_id, &recipe_id, total_qty).await);
+        }
+        if let Some(name) = made_name {
+            super::craft_queue::announce_craft(state, &char_id, &recipe, &name).await;
         }
         let world = state.world.lock().expect("мир");
         for (addr, text) in events {

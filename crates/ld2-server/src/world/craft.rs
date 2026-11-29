@@ -19,6 +19,8 @@ pub struct CraftQueue {
     pub quality: u8,
     /// Крит уже случился — золотая фаза.
     pub gold: bool,
+    /// M43e: бросок успеха крафта (материалы уже списаны).
+    pub success: bool,
     /// Входы текущего крафта для возврата (JSON-массив ContentInput).
     pub refund: serde_json::Value,
 }

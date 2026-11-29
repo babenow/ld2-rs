@@ -885,8 +885,8 @@ pub(super) async fn apply_mob_hit(state: &SharedState, hit: &MobHit) -> Vec<(Str
         if let Some(text) = harvest_evt {
             events.push((hit.char_id.clone(), text));
         }
-        if let Some(text) = queue_evt {
-            events.push((hit.char_id.clone(), text));
+        if let Some(evs) = queue_evt {
+            events.extend(evs.into_iter().map(|text| (hit.char_id.clone(), text)));
         }
         return events;
     }
@@ -917,8 +917,8 @@ pub(super) async fn apply_mob_hit(state: &SharedState, hit: &MobHit) -> Vec<(Str
     if let Some(text) = harvest_evt {
         out.push((hit.char_id.clone(), text));
     }
-    if let Some(text) = queue_evt {
-        out.push((hit.char_id.clone(), text));
+    if let Some(evs) = queue_evt {
+        out.extend(evs.into_iter().map(|text| (hit.char_id.clone(), text)));
     }
     out
 }

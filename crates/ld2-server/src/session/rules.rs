@@ -221,6 +221,7 @@ pub(super) fn recipe_payload(r: &db::craft::RecipeRow) -> serde_json::Value {
         "name": r.name,
         "profession": r.profession,
         "rank": r.rank,
+        "required_level": r.required_level,
         "station": r.station,
         "tool": r.tool_type.as_ref().map(|t| serde_json::json!({ "type": t })),
         "requires": r.requires,
@@ -522,6 +523,7 @@ mod tests {
             name: "Клинок".into(),
             profession: "blacksmith".into(),
             rank: 2,
+            required_level: 50,
             station: Some("forge".into()),
             tool_type: Some("hammer".into()),
             requires: json!({ "blacksmith": 2 }),
@@ -538,6 +540,7 @@ mod tests {
         };
         let payload = recipe_payload(&row);
         assert_eq!(payload["id"], "r_1");
+        assert_eq!(payload["required_level"], 50);
         assert_eq!(payload["tool"], json!({ "type": "hammer" }));
         assert_eq!(payload["inputs"][0]["qty"], 3);
         assert_eq!(payload["xp"]["profession"], 5);

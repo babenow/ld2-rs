@@ -43,6 +43,25 @@ INGOTS = [
     ("mithril", "Мифриловый слиток", "epic", 700, 5, "ore_mithril", 7),
 ]
 
+# M43e: минимальный уровень профессии у рецепта — как required_level
+# у рудной жилы (тир руды/изделия).
+INGOT_LEVEL = {
+    "copper": 1,
+    "tin": 35,
+    "bronze": 75,
+    "iron": 50,
+    "silver": 100,
+    "gold": 126,
+    "platinum": 150,
+    "adamantite": 176,
+    "mithril": 200,
+}
+EQUIPMENT_LEVEL = {
+    "sword_copper": 1,
+    "armor_bronze_forged": 75,
+    "shield_iron_forged": 50,
+}
+
 TOOLS = [
     ("tongs", "Кузнечные клещи", "common", 40),
     ("hammer", "Кузнечный молот", "common", 60),
@@ -160,6 +179,16 @@ def scale_value(value: Any, mult: float) -> Any:
 
 
 def xp_for(rank: int) -> int:
+    """M43e: кузнечные рецепты дают заметно меньше опыта профессии.
+
+    Прежние 65/90/115/140/165 закрывали уровень за 1–2 крафта; теперь
+    15/20/25/30/35 — уровень требует нескольких действий.
+    """
+    return 10 + 5 * rank
+
+
+def other_xp_for(rank: int) -> int:
+    """Прочие профессии в этом генераторе — прежняя шкала (не трогаем)."""
     return 40 + 25 * rank
 
 
@@ -269,6 +298,7 @@ def generated_recipes() -> list[dict]:
                 "name": f"Выплавка: {_name.lower()}",
                 "profession": "blacksmith",
                 "rank": rank,
+                "required_level": INGOT_LEVEL[key],
                 "station": SMELTER_STATION,
                 "tool": {"type": "tongs"},
                 "requires": {},
@@ -285,6 +315,7 @@ def generated_recipes() -> list[dict]:
             "name": "Выплавка: стальной слиток",
             "profession": "blacksmith",
             "rank": 3,
+            "required_level": 100,
             "station": SMELTER_STATION,
             "tool": {"type": "tongs"},
             "requires": {},
@@ -304,6 +335,7 @@ def generated_recipes() -> list[dict]:
             "name": "Кузнечные клещи",
             "profession": "blacksmith",
             "rank": 1,
+            "required_level": 1,
             "station": ANVIL_STATION,
             "requires": {},
             "inputs": [{"type": "ore_copper", "qty": 2}],
@@ -319,6 +351,7 @@ def generated_recipes() -> list[dict]:
             "name": "Кузнечный молот",
             "profession": "blacksmith",
             "rank": 1,
+            "required_level": 1,
             "station": ANVIL_STATION,
             "tool": {"type": "tongs"},
             "requires": {},
@@ -341,12 +374,13 @@ def generated_recipes() -> list[dict]:
             "name": "Выделка кожи",
             "profession": "leatherworking",
             "rank": 1,
+            "required_level": 1,
             "station": WORKBENCH_STATION,
             "tool": {"type": "skinning_knife"},
             "requires": {},
             "inputs": [{"type": "hide", "qty": 2}],
             "time_s": 5,
-            "xp": {"profession": xp_for(1)},
+            "xp": {"profession": other_xp_for(1)},
             "output": {"type": "leather", "qty": 1},
             "station_label": WORKBENCH_LABEL,
         }
@@ -357,6 +391,7 @@ def generated_recipes() -> list[dict]:
             "name": "Кожаные накладки",
             "profession": "leatherworking",
             "rank": 2,
+            "required_level": 1,
             "station": WORKBENCH_STATION,
             "tool": {"type": "skinning_knife"},
             "requires": {},
@@ -365,7 +400,7 @@ def generated_recipes() -> list[dict]:
                 {"type": "hide_scraps", "qty": 1},
             ],
             "time_s": 6,
-            "xp": {"profession": xp_for(2)},
+            "xp": {"profession": other_xp_for(2)},
             "output": {"type": "leather_pad", "qty": 2},
             "station_label": WORKBENCH_LABEL,
         }
@@ -396,6 +431,7 @@ def generated_recipes() -> list[dict]:
                 "name": names[0],
                 "profession": "blacksmith",
                 "rank": rank,
+                "required_level": EQUIPMENT_LEVEL[key],
                 "station": ANVIL_STATION,
                 "tool": {"type": "hammer"},
                 "requires": {},
@@ -427,6 +463,7 @@ def generated_recipes() -> list[dict]:
                     "name": f"Перекрафт: {names[quality].lower()}",
                     "profession": "blacksmith",
                     "rank": rank,
+                    "required_level": EQUIPMENT_LEVEL[key],
                     "station": ANVIL_STATION,
                     "tool": {"type": "hammer"},
                     "requires": {},
@@ -440,6 +477,16 @@ def generated_recipes() -> list[dict]:
                     "station_label": ANVIL_LABEL,
                 }
             )
+    # Стартовый набор кузнеца — три рецепта; остальные (кроме q4,
+    # которые учатся свитками) продаёт тренер.
+    starters = {
+        "rec_smelt_copper",
+        "rec_forge_tongs",
+        "rec_forge_sword_copper",
+    }
+    for recipe in recipes:
+        if recipe["profession"] == "blacksmith" and recipe["id"] not in starters:
+            recipe["learned_by_default"] = False
     return recipes
 
 

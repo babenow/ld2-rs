@@ -162,6 +162,10 @@ quality_artifact_mult = 2.0  # «Молот Палента» (надетый) ×
 quality_chance_min = 0.01
 quality_chance_max = 0.60
 time_scale = 1.0          # множитель времени крафта (тесты/ускорение)
+# M43e: любой крафт может провалиться (как добыча руды).
+success_chance_base = 0.95       # уровень профессии не ниже рецепта
+success_chance_per_level = 0.035 # −3.5 п.п. за уровень рецепта выше
+success_chance_min = 0.15
 
 [gameplay.magic]
 rune_recharge = "time"         # M18/F58c (ADR-012 §4): тикер зарядов; "item" — только извлечением

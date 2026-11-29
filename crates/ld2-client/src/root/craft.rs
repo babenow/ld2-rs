@@ -5,7 +5,8 @@
 //! `P`-попапа в режиме крафта и запрашивает `craft.recipes`. Сервер
 //! остаётся источником истины для `craft.start`.
 
-use ely::forms::NumberInput;
+use ely::forms::{Choice, NumberInput, SearchInput};
+use ely::navigation::Tabs;
 use gpui::{div, prelude::*, px, rgb, Context, Div};
 use ld2_core::l10n::{t, tf, Key, Lang};
 use ld2_core::store::{Act, Screen};
@@ -53,6 +54,12 @@ impl Root {
         self.craft_station = Some(station.clone());
         self.craft_selected = None;
         self.craft_qty = 1;
+        self.craft_only_available = false;
+        self.craft_collapsed_ranks.clear();
+        self.craft_rank_filter = 0;
+        if let Some(input) = self.craft_search.as_ref() {
+            input.update(cx, |input, cx| input.set_text(String::new(), cx));
+        }
         self.store.recipes.clear();
         self.store.recipes_loaded = false;
         self.professions_popup.open = true;
@@ -124,17 +131,40 @@ impl Root {
                 tool,
             } => self.open_station(profession, station, tool, cx),
             Click::CraftSelect(id) => {
+                if self.store.craft_progress.is_some() {
+                    return true;
+                }
                 self.craft_selected = Some(id);
                 self.craft_qty = 1;
                 cx.notify();
             }
             Click::CraftQty(delta) => {
+                if self.store.craft_progress.is_some() {
+                    return true;
+                }
                 let max = self.craft_max();
                 self.craft_qty = (self.craft_qty + delta).clamp(1, max.max(1));
                 cx.notify();
             }
-            Click::CraftStart => self.send_craft(cx),
+            Click::CraftStart => {
+                if self.store.craft_progress.is_none() {
+                    self.send_craft(cx);
+                }
+            }
+            Click::CraftFilter => {
+                self.craft_only_available = !self.craft_only_available;
+                cx.notify();
+            }
+            Click::CraftToggleRank(rank) => {
+                if !self.craft_collapsed_ranks.remove(&rank) {
+                    self.craft_collapsed_ranks.insert(rank);
+                }
+                cx.notify();
+            }
             Click::CraftAll => {
+                if self.store.craft_progress.is_some() {
+                    return true;
+                }
                 let max = self.craft_max();
                 if max > 0 {
                     self.craft_qty = max;
@@ -187,18 +217,31 @@ impl Root {
         let Some(snap) = self.store.snapshot.as_ref() else {
             return Some((true, t(lang, Key::CraftNoMaterials).to_string()));
         };
-        let prof_rank = snap
+        let (prof_rank, prof_level) = snap
             .char
             .professions
             .iter()
             .find(|p| Some(&p.id) == self.craft_profession.as_ref())
-            .map(|p| i64::from(p.rank))
-            .unwrap_or(0);
+            .map(|p| (i64::from(p.rank), i64::from(p.level)))
+            .unwrap_or((0, 0));
         let rank = recipe["rank"].as_i64().unwrap_or(1);
         if rank > prof_rank {
             return Some((
                 true,
                 tf(lang, Key::CraftNeedRank, &[("{n}", &rank.to_string())]),
+            ));
+        }
+        // M43e: уровень рецепта — как `required_level` у руды.
+        // Как у жилы: рецепт выше уровня допустим, но не на 25+.
+        let need_level = recipe["required_level"].as_i64().unwrap_or(1);
+        if need_level.saturating_sub(prof_level.max(1)) >= 25 {
+            return Some((
+                true,
+                tf(
+                    lang,
+                    Key::CraftNeedLevel,
+                    &[("{n}", &need_level.to_string())],
+                ),
             ));
         }
         if let Some(station) = recipe["station"].as_str() {
@@ -243,6 +286,60 @@ impl Root {
             }
         }
         None
+    }
+
+    /// M43e: доступен ли рецепт сейчас (для фильтра «только доступные»).
+    fn recipe_available(&self, recipe: &Value) -> bool {
+        if self.store.craft_progress.is_some() {
+            return false;
+        }
+        let Some(snap) = self.store.snapshot.as_ref() else {
+            return false;
+        };
+        let (prof_rank, prof_level) = snap
+            .char
+            .professions
+            .iter()
+            .find(|p| Some(&p.id) == self.craft_profession.as_ref())
+            .map(|p| (i64::from(p.rank), i64::from(p.level)))
+            .unwrap_or((0, 0));
+        if recipe["rank"].as_i64().unwrap_or(1) > prof_rank {
+            return false;
+        }
+        if recipe["required_level"]
+            .as_i64()
+            .unwrap_or(1)
+            .saturating_sub(prof_level.max(1))
+            >= 25
+        {
+            return false;
+        }
+        if let Some(station) = recipe["station"].as_str() {
+            if self.craft_station.as_deref() != Some(station) {
+                return false;
+            }
+        }
+        if let Some(tool) = recipe["tool"]["type"].as_str() {
+            if self.inv_have(None, tool) == 0 {
+                return false;
+            }
+        }
+        if let Some(inputs) = recipe["inputs"].as_array() {
+            for input in inputs {
+                let need = input["qty"].as_i64().unwrap_or(1);
+                if need <= 0 {
+                    continue;
+                }
+                let have = self.inv_have(
+                    input["id"].as_str(),
+                    input["type"].as_str().unwrap_or_default(),
+                );
+                if have < need {
+                    return false;
+                }
+            }
+        }
+        true
     }
 
     /// Сколько изделий можно создать по текущим материалам (0 — нельзя).
@@ -290,6 +387,9 @@ impl Root {
     }
 
     fn send_craft(&mut self, cx: &mut Context<'_, Self>) {
+        if self.store.craft_progress.is_some() {
+            return;
+        }
         let Some(recipe_id) = self.craft_selected.clone() else {
             return;
         };
@@ -314,11 +414,40 @@ impl Root {
         let Some(profession) = self.craft_profession.clone() else {
             return div();
         };
+        let query = self.ti(&self.craft_search).read(cx).text().to_lowercase();
+        let rank_filter = self.craft_rank_filter;
+        let ranks: Vec<i64> = {
+            let set: std::collections::BTreeSet<i64> = self
+                .store
+                .recipes
+                .iter()
+                .filter(|recipe| recipe["profession"].as_str() == Some(profession.as_str()))
+                .map(|recipe| recipe["rank"].as_i64().unwrap_or(1))
+                .collect();
+            set.into_iter().collect()
+        };
         let mut recipes: Vec<Value> = self
             .store
             .recipes
             .iter()
             .filter(|recipe| recipe["profession"].as_str() == Some(profession.as_str()))
+            .filter(|recipe| {
+                // Пока идёт крафт, поиск/фильтр не должны прятать
+                // выбранный рецепт — иначе пропадёт полоса прогресса.
+                if self.store.craft_progress.is_some() {
+                    return true;
+                }
+                if rank_filter > 0 && recipe["rank"].as_i64().unwrap_or(1) != rank_filter {
+                    return false;
+                }
+                let name = recipe["name"].as_str().unwrap_or_default().to_lowercase();
+                let output = recipe["output"]["name"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_lowercase();
+                (query.is_empty() || name.contains(&query) || output.contains(&query))
+                    && (!self.craft_only_available || self.recipe_available(recipe))
+            })
             .cloned()
             .collect();
         recipes.sort_by_key(|recipe| {
@@ -337,13 +466,58 @@ impl Root {
                 .and_then(|recipe| recipe["id"].as_str().map(str::to_string));
         }
 
-        let left = self.craft_recipe_list(cx, pal, lang, &recipes);
+        let mut rank_choices = vec![Choice::new("0", t(lang, Key::QtyAll))];
+        rank_choices.extend(
+            ranks
+                .iter()
+                .map(|rank| Choice::new(rank.to_string(), rank.to_string())),
+        );
+        let this = cx.entity();
+        let rank_tabs = Tabs::new(
+            "ld2-craft-rank-filter",
+            rank_choices,
+            self.craft_rank_filter.to_string(),
+        )
+        .on_change(move |value, _window, acx| {
+            let rank = value.parse::<i64>().unwrap_or(0);
+            this.update(acx, |root, cx| {
+                root.craft_rank_filter = rank;
+                cx.notify();
+            });
+        });
+
+        let left = div()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .flex_grow_1()
+            .min_w_0()
+            .min_h_0()
+            .child(SearchInput::new(
+                "ld2-craft-search",
+                self.ti(&self.craft_search),
+            ))
+            .child(rank_tabs)
+            .child(act_btn(
+                cx,
+                t(lang, Key::CraftOnlyAvailable),
+                if self.craft_only_available {
+                    pal.accent
+                } else {
+                    pal.panel
+                },
+                if self.craft_only_available {
+                    pal.accent_text
+                } else {
+                    pal.text
+                },
+                |this, cx| {
+                    this.on_click(Click::CraftFilter, cx);
+                },
+            ))
+            .child(self.craft_recipe_list(cx, pal, lang, &recipes));
         let right = match self.selected_recipe() {
-            Some(recipe) => {
-                let mut right = self.craft_details(cx, pal, lang, &recipe);
-                right = right.child(self.craft_bottom(cx, pal, lang));
-                right
-            }
+            Some(recipe) => self.craft_details(cx, pal, lang, &recipe),
             None => div()
                 .flex()
                 .flex_col()
@@ -353,14 +527,25 @@ impl Root {
                 .child(t(lang, Key::CraftSelectHint)),
         };
 
+        // M43e: кнопки «Создать все» / «Создать» — в самом низу окна,
+        // на всю ширину; поле количества по центру между ними.
         div()
             .flex()
-            .flex_row()
+            .flex_col()
             .gap_2()
             .h_full()
             .min_h_0()
-            .child(left)
-            .child(right)
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .flex_grow_1()
+                    .gap_2()
+                    .min_h_0()
+                    .child(left)
+                    .child(right),
+            )
+            .child(self.craft_bottom(cx, pal, lang))
     }
 
     /// Левая колонка: группы по рангу + список рецептов.
@@ -377,17 +562,45 @@ impl Root {
             let rank = recipe["rank"].as_i64().unwrap_or(1);
             if last_rank != Some(rank) {
                 last_rank = Some(rank);
+                let collapsed = self.craft_collapsed_ranks.contains(&rank);
+                let count = recipes
+                    .iter()
+                    .filter(|r| r["rank"].as_i64().unwrap_or(1) == rank)
+                    .count();
+                let arrow = if collapsed { "▸" } else { "▾" };
                 list = list.child(
                     div()
+                        .id(format!("ld2-craft-rank-{rank}"))
+                        .flex()
+                        .flex_row()
+                        .gap_2()
                         .pt_1()
+                        .cursor_pointer()
                         .text_size(px(crate::ui_tokens::FONT_SM))
                         .text_color(rgb(pal.muted))
-                        .child(tf(lang, Key::CraftRank, &[("{n}", &rank.to_string())])),
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            this.on_click(Click::CraftToggleRank(rank), cx);
+                        }))
+                        .child(format!(
+                            "{arrow} {}",
+                            tf(lang, Key::CraftRank, &[("{n}", &rank.to_string())])
+                        ))
+                        .child(format!("({count})")),
                 );
+                if collapsed {
+                    continue;
+                }
             }
             let id = recipe["id"].as_str().unwrap_or_default().to_string();
             let selected = self.craft_selected.as_deref() == Some(id.as_str());
             let name = recipe["name"].as_str().unwrap_or(&id).to_string();
+            let level = recipe["required_level"].as_i64().unwrap_or(1);
+            let time = recipe["time_s"].as_i64().unwrap_or(1);
+            let meta = format!(
+                "{} · {}",
+                tf(lang, Key::CraftLevelShort, &[("{n}", &level.to_string())]),
+                tf(lang, Key::CraftTime, &[("{n}", &time.to_string())])
+            );
             let row = div()
                 .id(format!("ld2-craft-recipe-{id}"))
                 .flex()
@@ -409,11 +622,7 @@ impl Root {
                     div()
                         .text_size(px(crate::ui_tokens::FONT_XS))
                         .text_color(rgb(pal.muted))
-                        .child(tf(
-                            lang,
-                            Key::CraftTime,
-                            &[("{n}", &recipe["time_s"].as_i64().unwrap_or(1).to_string())],
-                        )),
+                        .child(meta),
                 );
             list = list.child(row);
         }
@@ -464,8 +673,12 @@ impl Root {
             .border_color(rgb(pal.border));
         let name = recipe["name"].as_str().unwrap_or_default().to_string();
         let rank = recipe["rank"].as_i64().unwrap_or(1);
+        let level = recipe["required_level"].as_i64().unwrap_or(1);
         let time = recipe["time_s"].as_i64().unwrap_or(1);
         let xp = recipe["xp"]["profession"].as_i64().unwrap_or(0);
+        let rank_label = tf(lang, Key::CraftRank, &[("{n}", &rank.to_string())]);
+        let level_label = tf(lang, Key::CraftLevelShort, &[("{n}", &level.to_string())]);
+        let time_label = tf(lang, Key::CraftTime, &[("{n}", &time.to_string())]);
         right = right
             .child(
                 div()
@@ -482,7 +695,9 @@ impl Root {
                         div()
                             .text_size(px(crate::ui_tokens::FONT_SM))
                             .text_color(rgb(pal.muted))
-                            .child(format!("{} · {} · {} XP", rank, time, xp)),
+                            .child(format!(
+                                "{rank_label} · {level_label} · {time_label} · {xp} XP"
+                            )),
                     ),
             )
             .child(
@@ -496,6 +711,22 @@ impl Root {
                             .to_string(),
                     ),
             );
+        if let Some(chance) = recipe["success_chance"].as_f64() {
+            right = right.child(
+                div()
+                    .text_size(px(crate::ui_tokens::FONT_SM))
+                    .text_color(rgb(if chance >= 0.95 {
+                        pal.muted
+                    } else {
+                        pal.danger
+                    }))
+                    .child(tf(
+                        lang,
+                        Key::CraftSuccessChance,
+                        &[("{pct}", &format!("{:.0}", chance * 100.0))],
+                    )),
+            );
+        }
         if let Some(chance) = recipe["quality_chance"].as_f64() {
             right = right.child(
                 div()
@@ -537,6 +768,9 @@ impl Root {
             .is_none_or(|station| self.craft_station.as_deref() == Some(station));
         let tool = recipe["tool"]["type"].as_str().unwrap_or_default();
         let tool_ok = tool.is_empty() || self.inv_have(None, tool) > 0;
+        // M43e: показываем имя инструмента из контента, а не `item_type`
+        // (`hammer` → «Кузнечный молот»).
+        let tool_label = recipe["tool"]["name"].as_str().unwrap_or(tool);
         right = right
             .child(
                 div()
@@ -558,7 +792,7 @@ impl Root {
                         "{}: {}",
                         t(lang, Key::CraftTool),
                         if tool_ok {
-                            tool
+                            tool_label
                         } else {
                             t(lang, Key::CraftNoTool)
                         }
@@ -623,7 +857,8 @@ impl Root {
         )
     }
 
-    /// Нижний блок: «Создать все» + счётчик + «Создать».
+    /// Нижний блок на всю ширину окна: «Создать все» слева, поле
+    /// количества по центру, «Создать» справа.
     fn craft_bottom(&mut self, cx: &mut Context<'_, Self>, pal: &Palette, lang: Lang) -> Div {
         if let Some(bar) = self.craft_progress_bar(pal, lang) {
             return div()
@@ -634,7 +869,7 @@ impl Root {
                 .border_t_1()
                 .border_color(rgb(pal.border))
                 .child(bar)
-                .child(act_btn(
+                .child(div().flex().justify_center().child(act_btn(
                     cx,
                     t(lang, Key::CraftClearQueue),
                     pal.panel,
@@ -642,7 +877,7 @@ impl Root {
                     |this, cx| {
                         this.on_click(Click::CraftCancel, cx);
                     },
-                ));
+                )));
         }
         let max = self.craft_max();
         self.craft_qty = self.craft_qty.clamp(1, max.max(1));
@@ -650,13 +885,16 @@ impl Root {
         let mut bottom = div()
             .flex()
             .flex_row()
-            .gap_2()
+            .gap_3()
             .items_center()
             .pt_2()
             .border_t_1()
             .border_color(rgb(pal.border));
+
+        // Левая сторона: «Создать все».
+        let mut left = div().flex_grow_1().flex().justify_start();
         if can {
-            bottom = bottom.child(act_btn(
+            left = left.child(act_btn(
                 cx,
                 t(lang, Key::CraftCreateAll),
                 pal.accent,
@@ -666,30 +904,42 @@ impl Root {
                 },
             ));
         }
-        bottom = bottom.child(act_btn(cx, "−", pal.panel, pal.text, |this, cx| {
-            this.on_click(Click::CraftQty(-1), cx);
-        }));
+        bottom = bottom.child(left);
+
+        // Центр: − [поле количества] +.
         let this = cx.entity();
         let qty = self.craft_qty;
-        bottom = bottom.child(
-            div().w(px(70.0)).child(
-                NumberInput::new("ld2-craft-qty", qty as f64)
-                    .precision(0)
-                    .step(1.0)
-                    .on_change(move |value, _window, acx| {
-                        this.update(acx, |root, cx| {
-                            let max = root.craft_max();
-                            root.craft_qty = (value.round() as i64).clamp(1, max.max(1));
-                            cx.notify();
-                        });
-                    }),
-            ),
-        );
-        bottom = bottom.child(act_btn(cx, "+", pal.panel, pal.text, |this, cx| {
-            this.on_click(Click::CraftQty(1), cx);
-        }));
+        let qty_box = div()
+            .flex()
+            .flex_row()
+            .items_center()
+            .gap_2()
+            .child(act_btn(cx, "−", pal.panel, pal.text, |this, cx| {
+                this.on_click(Click::CraftQty(-1), cx);
+            }))
+            .child(
+                div().w(px(140.0)).child(
+                    NumberInput::new("ld2-craft-qty", qty as f64)
+                        .precision(0)
+                        .step(1.0)
+                        .on_change(move |value, _window, acx| {
+                            this.update(acx, |root, cx| {
+                                let max = root.craft_max();
+                                root.craft_qty = (value.round() as i64).clamp(1, max.max(1));
+                                cx.notify();
+                            });
+                        }),
+                ),
+            )
+            .child(act_btn(cx, "+", pal.panel, pal.text, |this, cx| {
+                this.on_click(Click::CraftQty(1), cx);
+            }));
+        bottom = bottom.child(qty_box);
+
+        // Правая сторона: «Создать» или точная причина недоступности.
+        let mut right = div().flex_grow_1().flex().justify_end();
         if can {
-            bottom = bottom.child(act_btn(
+            right = right.child(act_btn(
                 cx,
                 t(lang, Key::CraftCreate),
                 pal.success,
@@ -702,13 +952,13 @@ impl Root {
             let (danger, reason) = self
                 .craft_block_reason()
                 .unwrap_or_else(|| (true, t(lang, Key::CraftNoMaterials).to_string()));
-            bottom = bottom.child(
+            right = right.child(
                 div()
                     .text_color(rgb(if danger { pal.danger } else { pal.muted }))
                     .child(reason),
             );
         }
-        bottom
+        bottom.child(right)
     }
 
     /// Заголовок окна станции (профессия) или карточек.

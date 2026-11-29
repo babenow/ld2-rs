@@ -85,6 +85,8 @@ pub const EVT_ITEM_DROPPED: &str = <super::evt::ItemDropped as Event>::TYPE;
 pub const EVT_ITEM_EXPIRED: &str = <super::evt::ItemExpired as Event>::TYPE;
 /// `evt/resource/gathered`
 pub const EVT_RESOURCE_GATHERED: &str = <super::evt::ResourceGathered as Event>::TYPE;
+/// M43e: `evt/journal/message` — готовая строка журнала.
+pub const EVT_JOURNAL_MESSAGE: &str = <super::evt::JournalMessage as Event>::TYPE;
 
 /// `evt/harvest/result`
 pub const EVT_HARVEST_RESULT: &str = <super::evt::HarvestResult as Event>::TYPE;

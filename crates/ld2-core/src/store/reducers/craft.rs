@@ -103,17 +103,11 @@ impl AppStore {
                     return vec![];
                 };
                 self.craft_progress = None;
-                if result.ok {
-                    let made: Vec<String> = result
-                        .made
-                        .iter()
-                        .map(|m| format!("{}×{}", m.uid, m.qty))
-                        .collect();
-                    self.push_log(
-                        LogKind::Loot,
-                        format!("Крафт готов: {} → {}", result.recipe_id, made.join(", ")),
-                    );
-                } else {
+                // M43e: строку «Вы получили …» даёт `evt/item/added`,
+                // громкое «[имя] выковал …» — `evt/journal/message`.
+                // Отдельная строка «Крафт готов» с id рецепта не нужна;
+                // провал перекрафта остаётся заметным событием.
+                if !result.ok {
                     self.push_log(
                         LogKind::Loot,
                         format!("Крафт провален: {}", result.recipe_id),

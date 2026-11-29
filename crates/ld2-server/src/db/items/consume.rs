@@ -91,6 +91,70 @@ pub async fn consume_by_def(
     Ok(Some(changes))
 }
 
+/// M43e: списать `need` по id определения **или** типу предмета —
+/// общая точка для журнала. `None` — не хватает (ничего не списано);
+/// `(uid, новое qty | None = стак удалён)` для событий.
+pub async fn consume_by_ref(
+    pool: &PgPool,
+    char_id: &str,
+    item_ref: &str,
+    need: i64,
+) -> Result<Option<Vec<(String, Option<i64>)>>, sqlx::Error> {
+    if need <= 0 {
+        return Ok(Some(Vec::new()));
+    }
+    let by_id: Option<String> = sqlx::query_scalar("SELECT id FROM item_defs WHERE id = $1")
+        .bind(item_ref)
+        .fetch_optional(pool)
+        .await?;
+    if by_id.is_some() {
+        return consume_by_def(pool, char_id, item_ref, need).await;
+    }
+    let have: i64 = sqlx::query_scalar(
+        "SELECT COALESCE(SUM(i.qty), 0) FROM items i \
+         JOIN item_defs d ON d.id = i.def_id \
+         WHERE i.character_id = $1 AND d.item_type = $2",
+    )
+    .bind(char_id)
+    .bind(item_ref)
+    .fetch_one(pool)
+    .await?;
+    if have < need {
+        return Ok(None);
+    }
+    let rows: Vec<(String, i32)> = sqlx::query_as(
+        "SELECT i.uid, i.qty FROM items i \
+         JOIN item_defs d ON d.id = i.def_id \
+         WHERE i.character_id = $1 AND d.item_type = $2 \
+         ORDER BY i.created_at, i.uid",
+    )
+    .bind(char_id)
+    .bind(item_ref)
+    .fetch_all(pool)
+    .await?;
+    let mut left = need;
+    let mut changes = Vec::new();
+    for (uid, qty) in rows {
+        if left <= 0 {
+            break;
+        }
+        let take = i64::from(qty).min(left);
+        left -= take;
+        let rest = qty - take as i32;
+        if rest <= 0 {
+            sqlx::query("DELETE FROM items WHERE uid = $1")
+                .bind(&uid)
+                .execute(pool)
+                .await?;
+            changes.push((uid, None));
+        } else {
+            set_qty(pool, &uid, i64::from(rest)).await?;
+            changes.push((uid, Some(i64::from(rest))));
+        }
+    }
+    Ok(Some(changes))
+}
+
 /// F29a: списать `need` монет со счётом стаков (пустые удаляются) —
 /// `(uid, новое qty | None = стак удалён)` для `evt/item/state`/
 /// `evt/item/removed`. `None` — не хватает (ничего не списано);

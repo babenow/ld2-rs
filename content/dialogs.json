@@ -1338,6 +1338,226 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc_palent",
+      "root": "l_hello",
+      "lines": [
+        {
+          "id": "l_hello",
+          "text": "Я Палент. Горн и наковальня помнят мои руки. Что тебе, {name}?",
+          "replies": [
+            {
+              "id": "r_work",
+              "text": "Есть работа для меня?",
+              "next": "l_work"
+            },
+            {
+              "id": "r_bye",
+              "text": "До встречи.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_work",
+          "text": "Работа есть. Что тебе по силам?",
+          "replies": [
+            {
+              "id": "r_quest1",
+              "text": "Что нужно для первого урока?",
+              "next": "l_palent_1_ask"
+            },
+            {
+              "id": "r_quest2",
+              "text": "Что дальше?",
+              "next": "l_palent_2_ask"
+            },
+            {
+              "id": "r_quest3",
+              "text": "Испытание ковки.",
+              "next": "l_palent_3_ask"
+            },
+            {
+              "id": "r_quest4",
+              "text": "Последнее испытание.",
+              "next": "l_palent_4_ask"
+            },
+            {
+              "id": "r_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye2",
+              "text": "Позже.",
+              "next": null
+            }
+          ],
+          "when": {
+            "profession": {
+              "id": "blacksmith",
+              "min_rank": 1
+            }
+          }
+        },
+        {
+          "id": "l_palent_1_ask",
+          "text": "Принеси 20 медной руды — покажу, как держать молот.",
+          "quest": "q_palent_ore",
+          "replies": [
+            {
+              "id": "r_palent_1_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_palent_ore",
+              "next": "l_palent_1_taken"
+            },
+            {
+              "id": "r_palent_1_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_palent_1_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_1_taken",
+          "text": "Вот и славно. Когда выполнишь — возвращайся.",
+          "replies": [
+            {
+              "id": "r_palent_1_taken_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_palent_1_taken_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_2_ask",
+          "text": "Теперь 10 медных слитков. Горн должен дышать ровно.",
+          "quest": "q_palent_ingots",
+          "replies": [
+            {
+              "id": "r_palent_2_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_palent_ingots",
+              "next": "l_palent_2_taken"
+            },
+            {
+              "id": "r_palent_2_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_palent_2_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_2_taken",
+          "text": "Вот и славно. Когда выполнишь — возвращайся.",
+          "replies": [
+            {
+              "id": "r_palent_2_taken_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_palent_2_taken_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_3_ask",
+          "text": "Выкуй медный меч. Хочу увидеть твою руку.",
+          "quest": "q_palent_first_forge",
+          "replies": [
+            {
+              "id": "r_palent_3_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_palent_first_forge",
+              "next": "l_palent_3_taken"
+            },
+            {
+              "id": "r_palent_3_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_palent_3_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_3_taken",
+          "text": "Вот и славно. Когда выполнишь — возвращайся.",
+          "replies": [
+            {
+              "id": "r_palent_3_taken_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_palent_3_taken_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_4_ask",
+          "text": "Последнее испытание: победи Белого волка в Чёрном лесу. Тогда получишь мой молот.",
+          "quest": "q_palent_white_wolf",
+          "replies": [
+            {
+              "id": "r_palent_4_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_palent_white_wolf",
+              "next": "l_palent_4_taken"
+            },
+            {
+              "id": "r_palent_4_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_palent_4_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_4_taken",
+          "text": "Вот и славно. Когда выполнишь — возвращайся.",
+          "replies": [
+            {
+              "id": "r_palent_4_taken_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_palent_4_taken_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        }
+      ]
     }
   ]
 }

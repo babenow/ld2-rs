@@ -503,11 +503,10 @@ async fn craft_job_finishes_and_survives_restart() {
     let level = prof["payload"]["profession"]["level"].as_i64().unwrap_or(0);
     let xp = prof["payload"]["profession"]["xp"].as_i64().unwrap_or(0);
     assert_eq!(rank, 1, "ранг без тренера не растёт: {prof}");
-    // M22: не больше1 уровня за начисление; излишек XP переносится.
-    assert_eq!(
-        level, 1,
-        "ровно1 уровень за крафт (level={level}, xp={xp}): {prof}"
-    );
+    // M43e: крупное начисление закрывает столько уровней, сколько
+    // помещается; шкала остаётся меньше порога.
+    assert_eq!(level, 3, "130 XP → уровни 1–3 (xp={xp}): {prof}");
+    assert!(xp < 100, "остаток меньше следующего порога: {xp}");
 
     let seq = c2
         .send("cmd/state.resync", json!({ "last_state_version": 1 }))

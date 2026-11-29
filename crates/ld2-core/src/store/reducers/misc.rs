@@ -185,6 +185,17 @@ impl AppStore {
                     }
                 }
             }
+            names::EVT_JOURNAL_MESSAGE => {
+                // M43e: сервер прислал готовую строку журнала.
+                let Ok(msg) = serde_json::from_value::<ld2_protocol::evt::JournalMessage>(payload)
+                else {
+                    return vec![];
+                };
+                if !msg.text.trim().is_empty() {
+                    self.push_log(LogKind::System, msg.text);
+                }
+                vec![]
+            }
             names::EVT_ERROR => {
                 // R11 (§8): не-фатальные ошибки сервера — notice;
                 // фатальная — notice + resync (восстановление состояния).

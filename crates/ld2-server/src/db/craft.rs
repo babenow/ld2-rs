@@ -10,6 +10,9 @@ pub struct RecipeRow {
     pub name: String,
     pub profession: String,
     pub rank: i32,
+    /// M43e: минимальный уровень профессии (аналог `required_level`
+    /// ресурсной жилы).
+    pub required_level: i32,
     pub station: Option<String>,
     pub tool_type: Option<String>,
     pub requires: serde_json::Value,
@@ -37,7 +40,7 @@ pub async fn recipes(
     match profession {
         Some(p) => {
             sqlx::query_as::<_, RecipeRow>(
-                "SELECT id, name, profession, rank, station, tool_type, requires, inputs, \
+                "SELECT id, name, profession, rank, required_level, station, tool_type, requires, inputs, \
                  time_s, xp_profession, output_type, output_qty, station_label, \
                  crit_output, quality_target, destroy_on_fail, learned_by_default \
                  FROM recipes WHERE profession = $1 ORDER BY rank, id",
@@ -48,7 +51,7 @@ pub async fn recipes(
         }
         None => {
             sqlx::query_as::<_, RecipeRow>(
-                "SELECT id, name, profession, rank, station, tool_type, requires, inputs, \
+                "SELECT id, name, profession, rank, required_level, station, tool_type, requires, inputs, \
                  time_s, xp_profession, output_type, output_qty, station_label, \
                  crit_output, quality_target, destroy_on_fail, learned_by_default \
                  FROM recipes ORDER BY profession, rank, id",
@@ -62,7 +65,7 @@ pub async fn recipes(
 /// Один рецепт; `None` — неизвестный id.
 pub async fn recipe(pool: &PgPool, recipe_id: &str) -> Result<Option<RecipeRow>, sqlx::Error> {
     sqlx::query_as::<_, RecipeRow>(
-        "SELECT id, name, profession, rank, station, tool_type, requires, inputs, \
+        "SELECT id, name, profession, rank, required_level, station, tool_type, requires, inputs, \
          time_s, xp_profession, output_type, output_qty, station_label, \
          crit_output, quality_target, destroy_on_fail, learned_by_default \
          FROM recipes WHERE id = $1",

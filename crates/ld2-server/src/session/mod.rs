@@ -642,9 +642,11 @@ pub(crate) fn event_text(ty: &str, state_version: Option<u64>, payload: Value) -
 /// вытеснении аккаунта вторым входом.
 pub(crate) async fn close_char_session(state: &SharedState, char_id: &str, owner: &str) {
     // M43: выход очищает очередь и возвращает входы текущего крафта.
-    if let Some(text) = crate::tick::cancel_queue(state, char_id, "logout").await {
+    if let Some(events) = crate::tick::cancel_queue(state, char_id, "logout").await {
         let world = state.world.lock().expect("мир");
-        world.send_to_char(char_id, text);
+        for text in events {
+            world.send_to_char(char_id, text);
+        }
     }
     let gone = {
         let world = state.world.lock().expect("мир");

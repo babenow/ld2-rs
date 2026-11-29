@@ -301,6 +301,7 @@ impl AppStore {
                 || m == names::EVT_STATE_SNAPSHOT
                 || m == names::EVT_STATE_DELTA
                 || m == names::EVT_DIALOG_OPEN
+                || m == names::EVT_JOURNAL_MESSAGE
                 || m == names::EVT_ERROR =>
             {
                 self.reduce_misc(m, payload)
@@ -1787,6 +1788,32 @@ mod tests {
             Some(serde_json::json!({ "reason": "cancelled" })),
         );
         assert!(store.craft_progress.is_none());
+    }
+
+    #[test]
+    fn journal_message_and_craft_result_do_not_log_recipe_id() {
+        let mut store = store_with_session();
+        store.apply_event(
+            "evt/journal/message",
+            Some(serde_json::json!({ "text": "Ваня выковал медный меч" })),
+        );
+        assert_eq!(
+            store.log.back().map(|e| e.text.as_str()),
+            Some("Ваня выковал медный меч")
+        );
+        store.apply_event(
+            "evt/craft/result",
+            Some(serde_json::json!({
+                "recipe_id": "rec_forge_sword_copper",
+                "ok": true,
+                "made": [{ "uid": "u1", "qty": 1 }]
+            })),
+        );
+        assert!(
+            !store.log.iter().any(|e| e.text.contains("Крафт готов")),
+            "нет строки с id рецепта: {:?}",
+            store.log.back()
+        );
     }
 
     #[test]

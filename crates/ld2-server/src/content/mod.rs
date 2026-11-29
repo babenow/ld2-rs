@@ -169,13 +169,14 @@ async fn seed_content(
         let requires = serde_json::to_value(&recipe.requires).unwrap_or_default();
         let inputs = serde_json::to_value(&recipe.inputs).unwrap_or_default();
         sqlx::query(
-            "INSERT INTO recipes (id, name, profession, rank, station, tool_type, requires, \
+            "INSERT INTO recipes (id, name, profession, rank, required_level, station, tool_type, requires, \
                inputs, time_s, xp_profession, output_type, output_qty, station_label, \
                crit_output, quality_target, destroy_on_fail, learned_by_default) \
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, \
-                     $14, $15, $16, $17) \
+                     $14, $15, $16, $17, $18) \
              ON CONFLICT (id) DO UPDATE SET \
                name = EXCLUDED.name, profession = EXCLUDED.profession, rank = EXCLUDED.rank, \
+               required_level = EXCLUDED.required_level, \
                station = EXCLUDED.station, tool_type = EXCLUDED.tool_type, \
                requires = EXCLUDED.requires, inputs = EXCLUDED.inputs, \
                time_s = EXCLUDED.time_s, xp_profession = EXCLUDED.xp_profession, \
@@ -189,6 +190,7 @@ async fn seed_content(
         .bind(&recipe.name)
         .bind(&recipe.profession)
         .bind(recipe.rank)
+        .bind(recipe.required_level as i32)
         .bind(&recipe.station)
         .bind(recipe.tool.as_ref().map(|t| t.item_type.as_str()))
         .bind(requires)

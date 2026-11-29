@@ -61,6 +61,16 @@ async fn inventory(c: &mut ld2_test_kit::WsClient) -> Vec<serde_json::Value> {
         .expect("inventory")
 }
 
+/// Выдать редкий рецепт напрямую (обходим покупку у Ракса).
+async fn learn_recipe(db_url: &str, char_id: &str, recipe_id: &str) {
+    let cfg = common::test_config(db_url, |_| {});
+    let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    ld2_server::db::craft::learn_recipe(&pool, char_id, recipe_id)
+        .await
+        .expect("recipe");
+    pool.close().await;
+}
+
 async fn learn_blacksmith(c: &mut ld2_test_kit::WsClient) {
     give_gold(c, 1000).await;
     let seq = c
@@ -85,6 +95,7 @@ async fn blacksmith_crits_and_recrafts_to_q2() {
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
     learn_blacksmith(&mut c).await;
+    learn_recipe(&db_url, &char_id, "rec_forge_sword_copper_q2").await;
     move_to_forge(&mut c).await;
 
     // M43: payload рецептов обогащён именами и шансом качества.
@@ -182,6 +193,7 @@ async fn blacksmith_recraft_failure_destroys_item() {
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
     learn_blacksmith(&mut c).await;
+    learn_recipe(&db_url, &char_id, "rec_forge_sword_copper_q2").await;
     move_to_forge(&mut c).await;
 
     grant(&db_url, &char_id, "sword_copper_q1", 1).await;

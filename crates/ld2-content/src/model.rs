@@ -196,6 +196,10 @@ pub struct ContentRecipe {
     pub profession: String,
     #[serde(default = "one")]
     pub rank: i32,
+    /// M43e: минимальный уровень профессии (аналог `required_level`
+    /// у ресурсной жилы). `1` — доступен сразу на ранге 1.
+    #[serde(default = "one_u32")]
+    pub required_level: u32,
     /// Станок, который должен быть в локации; `None` — без станка.
     #[serde(default)]
     pub station: Option<String>,
@@ -234,6 +238,10 @@ pub struct ContentRecipe {
 }
 
 fn one() -> i32 {
+    1
+}
+
+fn one_u32() -> u32 {
     1
 }
 

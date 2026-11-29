@@ -700,6 +700,7 @@ impl_events!(
     (ItemExpired, "evt/item/expired"),
     (HarvestResult, "evt/harvest/result"),
     (ResourceGathered, "evt/resource/gathered"),
+    (JournalMessage, "evt/journal/message"),
     (CharLevelUp, "evt/char/level_up"),
     (DialogOpen, "evt/dialog/open"),
     (UpgradeResult, "evt/upgrade/result"),

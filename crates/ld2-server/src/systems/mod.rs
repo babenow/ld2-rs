@@ -178,6 +178,17 @@ mod tests {
         assert!((action_chance(&cfg, 80, 80) - 0.95).abs() < 1e-9, "не 100%");
     }
 
+    /// M43e: шанс успеха крафта — та же шкала, что у добычи; даже
+    /// на своём уровне не 100 %.
+    #[test]
+    fn craft_success_chance_falls_with_level_gap() {
+        let cfg = crate::config::CraftingSection::default();
+        assert!((craft_success_chance(&cfg, 1, 0) - 0.95).abs() < 1e-9);
+        assert!((craft_success_chance(&cfg, 50, 50) - 0.95).abs() < 1e-9);
+        assert!((craft_success_chance(&cfg, 60, 50) - 0.60).abs() < 1e-9);
+        assert!((craft_success_chance(&cfg, 75, 50) - 0.15).abs() < 1e-9);
+    }
+
     /// M39: время добычи руды — 2..6 с по разнице уровней; выше
     /// жила — дольше, разница 25+ зажата в 6 с.
     #[test]
@@ -277,21 +288,39 @@ mod tests {
         }
     }
 
-    /// M21/M22: не больше **одного уровня** за одно начисление, но
-    /// **избыточный опыт переносится** на следующий уровень; на
-    /// max_level опыт не копится.
+    /// M21/M22: опыт закрывает максимум уровней, сколько помещается;
+    /// шкала всегда меньше порога, остаток переносится; на max_level
+    /// опыт не копится.
     #[test]
-    fn profession_level_up_one_level_and_carry() {
+    fn profession_level_up_keeps_bar_below_threshold() {
         let cfg = prof_cfg();
-        // 100 XP при пороге40 → ровно +1 уровень, остаток60 — в шкале.
-        assert_eq!(profession_level_up(&cfg, 0, 0, 100), (60, 1));
+        // 100 XP: −40 (L1) −41 (L2) → остаток19.
+        assert_eq!(profession_level_up(&cfg, 0, 0, 100), (19, 2));
         // Без заполнения шкалы — только опыт.
         assert_eq!(profession_level_up(&cfg, 10, 0, 20), (30, 0));
-        // Излишек (641 −41 =600) целиком переносится, но уровней
-        // за начисление всё равно один.
-        assert_eq!(profession_level_up(&cfg, 41, 1, 600), (600, 2));
-        // Следующее начисление: шкала была полной → снова +1.
-        assert_eq!(profession_level_up(&cfg, 600, 2, 10), (600 - 42 + 10, 3));
+        // Крупная награда не оставляет «хвост» больше порога.
+        let (xp, level) = profession_level_up(&cfg, 0, 0, 4171);
+        assert!(level > 30, "крупная награда даёт много уровней: {level}");
+        assert!(
+            xp < profession_level_xp(&cfg, level),
+            "шкала {xp} < порога {}",
+            profession_level_xp(&cfg, level)
+        );
+        // Нормализация старых «раздутых» записей — без потери опыта.
+        let (xp, level) = normalize_profession_progress(&cfg, 4171, 31);
+        assert_eq!(
+            level,
+            31 + {
+                let mut extra = 0;
+                let mut rest = 4171;
+                while rest >= profession_level_xp(&cfg, 31 + extra) {
+                    rest -= profession_level_xp(&cfg, 31 + extra);
+                    extra += 1;
+                }
+                extra
+            }
+        );
+        assert!(xp < profession_level_xp(&cfg, level));
         // Потолок: на L250 опыт не копится (порог L249 — 11 634).
         assert_eq!(profession_level_up(&cfg, 40, 249, 20_000), (0, 250));
         assert_eq!(profession_level_up(&cfg, 7, 250, 100), (0, 250));

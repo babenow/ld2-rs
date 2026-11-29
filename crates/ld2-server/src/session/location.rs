@@ -245,8 +245,8 @@ impl Session {
             serde_json::to_value(LocationChanged { location }).unwrap_or_default(),
         );
         let mut outs = vec![ack];
-        if let Some(text) = queue_evt {
-            outs.push(Out::Text(text));
+        if let Some(events) = queue_evt {
+            outs.extend(events.into_iter().map(Out::Text));
         }
         outs.push(changed);
         outs

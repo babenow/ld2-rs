@@ -26,11 +26,10 @@ pub fn profession_level_xp(cfg: &crate::config::ProfessionsSection, level: u32) 
     ((cfg.level_xp_base as f64) * cfg.level_xp_growth.powi(level as i32) * mult).round() as i64
 }
 
-/// M21/M22: начислить XP профессии → **не больше одного уровня за
-/// одно начисление** (указание заказчика), но **избыточный опыт
-/// переносится на следующий уровень** (шкала может быть «полной» —
-/// уровень даст следующее начисление; потери остатка нет). На
-/// `max_level` опыт перестаёт копиться (→0). Ранг не меняется (его
+/// M21/M22: начислить XP профессии → шкала **никогда не превышает
+/// порог**: опыт последовательно закрывает уровни (крупная награда
+/// может дать сразу несколько), остаток переносится на следующий.
+/// На `max_level` опыт перестаёт копиться (→0). Ранг не меняется (его
 /// даёт тренер или награда квеста). → `(xp, level)`.
 pub fn profession_level_up(
     cfg: &crate::config::ProfessionsSection,
@@ -43,17 +42,29 @@ pub fn profession_level_up(
     }
     let mut xp = (xp + gain).max(0);
     let mut level = level;
-    let need = profession_level_xp(cfg, level);
-    if xp >= need {
+    while level < cfg.max_level {
+        let need = profession_level_xp(cfg, level);
+        if xp < need {
+            break;
+        }
         xp -= need;
         level += 1;
-        // Излишек остаётся в шкале (переносится), но второй уровень
-        // за одно начисление не выдаётся.
     }
     if level >= cfg.max_level {
         xp = 0; // потолок: опыт не копится
     }
     (xp, level)
+}
+
+/// M43e: привести сохранённый прогресс к инварианту
+/// `xp < xp_to_next` (старые записи с перенесённым «хвостом» после
+/// смены правила). Опыт не теряется — он превращается в уровни.
+pub fn normalize_profession_progress(
+    cfg: &crate::config::ProfessionsSection,
+    xp: i64,
+    level: u32,
+) -> (i64, u32) {
+    profession_level_up(cfg, xp, level, 0)
 }
 
 /// Снятие шкур: шанс **шкуры** (редкий дроп) растёт с уровнем
@@ -89,6 +100,21 @@ pub fn action_chance(
     let min = cfg.mining_chance_min.clamp(0.0, base);
     let diff = f64::from(required.saturating_sub(prof_level));
     (base - diff * cfg.mining_chance_per_level.max(0.0)).clamp(min, base)
+}
+
+/// M43e: шанс успеха крафта — та же шкала, что у горного дела:
+/// база при уровне профессии не ниже рецепта, −`per_level` за каждый
+/// уровень рецепта выше, не ниже `min`. Даже на своём уровне крафт
+/// может провалиться (база < 1).
+pub fn craft_success_chance(
+    cfg: &crate::config::CraftingSection,
+    required_level: u32,
+    prof_level: u32,
+) -> f64 {
+    let base = cfg.success_chance_base.clamp(0.0, 1.0);
+    let min = cfg.success_chance_min.clamp(0.0, base);
+    let diff = f64::from(required_level.saturating_sub(prof_level.max(1)));
+    (base - diff * cfg.success_chance_per_level.max(0.0)).clamp(min, base)
 }
 
 /// M39: время добычи руды — 2..6 с по разнице уровней жилы и

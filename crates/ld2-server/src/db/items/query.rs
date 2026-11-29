@@ -82,6 +82,22 @@ pub async fn with_sockets(
 }
 
 /// Определение предмета; `None` — нет в сиде.
+/// M43e: ссылка на предмет из контента — точный `def_id` или первый
+/// `item_type` (для наград/крафта/журнала). `None` — такого нет.
+pub async fn resolve_def_id(pool: &PgPool, item_ref: &str) -> Result<Option<String>, sqlx::Error> {
+    let by_id: Option<String> = sqlx::query_scalar("SELECT id FROM item_defs WHERE id = $1")
+        .bind(item_ref)
+        .fetch_optional(pool)
+        .await?;
+    if by_id.is_some() {
+        return Ok(by_id);
+    }
+    sqlx::query_scalar("SELECT id FROM item_defs WHERE item_type = $1 ORDER BY id LIMIT 1")
+        .bind(item_ref)
+        .fetch_optional(pool)
+        .await
+}
+
 pub async fn def(pool: &PgPool, def_id: &str) -> Result<Option<ItemDefRow>, sqlx::Error> {
     sqlx::query_as::<_, ItemDefRow>(
         "SELECT id, item_type, name, description, personal, rarity, quality, upgrade, stats, \

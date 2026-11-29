@@ -112,6 +112,13 @@ impl Root {
             false,
             None,
         ));
+        self.craft_search = Some(mk(
+            window,
+            cx,
+            t(lang, Key::CraftSearch).to_string(),
+            false,
+            None,
+        ));
         self.admin_player = Some(mk(
             window,
             cx,

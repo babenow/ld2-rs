@@ -175,6 +175,17 @@ impl Config {
         {
             out.push("gameplay.crafting.quality_chance_min/max: нужен 0 ≤ min ≤ max ≤ 1".into());
         }
+        if crafting.success_chance_base < 0.0
+            || crafting.success_chance_base > 1.0
+            || crafting.success_chance_min < 0.0
+            || crafting.success_chance_min > crafting.success_chance_base
+            || crafting.success_chance_per_level < 0.0
+        {
+            out.push(
+                "gameplay.crafting.success_chance_*: нужен 0 ≤ min ≤ base ≤ 1, per_level ≥ 0"
+                    .into(),
+            );
+        }
     }
 
     fn check_quests(&self, out: &mut Vec<String>) {

@@ -522,7 +522,87 @@
             },
             "recipes": [
               {
+                "id": "rec_forge_armor_bronze_forged",
+                "gold": 250
+              },
+              {
+                "id": "rec_forge_armor_bronze_forged_q1",
+                "gold": 250
+              },
+              {
+                "id": "rec_forge_armor_bronze_forged_q2",
+                "gold": 250
+              },
+              {
+                "id": "rec_forge_armor_bronze_forged_q3",
+                "gold": 250
+              },
+              {
                 "id": "rec_forge_hammer",
+                "gold": 100
+              },
+              {
+                "id": "rec_forge_shield_iron_forged",
+                "gold": 250
+              },
+              {
+                "id": "rec_forge_shield_iron_forged_q1",
+                "gold": 250
+              },
+              {
+                "id": "rec_forge_shield_iron_forged_q2",
+                "gold": 250
+              },
+              {
+                "id": "rec_forge_shield_iron_forged_q3",
+                "gold": 250
+              },
+              {
+                "id": "rec_forge_sword_copper_q1",
+                "gold": 100
+              },
+              {
+                "id": "rec_forge_sword_copper_q2",
+                "gold": 100
+              },
+              {
+                "id": "rec_forge_sword_copper_q3",
+                "gold": 100
+              },
+              {
+                "id": "rec_smelt_adamantite",
+                "gold": 900
+              },
+              {
+                "id": "rec_smelt_bronze",
+                "gold": 250
+              },
+              {
+                "id": "rec_smelt_gold",
+                "gold": 500
+              },
+              {
+                "id": "rec_smelt_iron",
+                "gold": 250
+              },
+              {
+                "id": "rec_smelt_mithril",
+                "gold": 1500
+              },
+              {
+                "id": "rec_smelt_platinum",
+                "gold": 900
+              },
+              {
+                "id": "rec_smelt_silver",
+                "gold": 500
+              },
+              {
+                "id": "rec_smelt_steel",
+                "gold": 500
+              },
+              {
+                "id": "rec_smelt_tin",
                 "gold": 100
               }
             ]
@@ -542,6 +622,14 @@
           "station": "anvil",
           "profession": "blacksmith",
           "tool": "hammer"
+        },
+        {
+          "id": "npc_palent",
+          "kind": "npc",
+          "name": "Палент",
+          "tags": [
+            "Мастер-кузнец"
+          ]
         }
       ],
       "flags": []

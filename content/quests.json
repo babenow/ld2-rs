@@ -261,6 +261,99 @@
         }
       },
       "reward_label": "70 опыта кузнеца"
+    },
+    {
+      "id": "q_palent_ore",
+      "title": "Руда для горна",
+      "giver": "npc_palent",
+      "goals": [
+        {
+          "type": "collect",
+          "target": "ore_copper",
+          "need": 20,
+          "text": "Принести 20 медной руды"
+        }
+      ],
+      "reward": {
+        "xp": 100,
+        "profession_xp": {
+          "profession": "blacksmith",
+          "amount": 100
+        }
+      },
+      "reward_label": "100 XP + 100 опыта кузнеца"
+    },
+    {
+      "id": "q_palent_ingots",
+      "title": "Слитки для мастера",
+      "giver": "npc_palent",
+      "requires_quest": "q_palent_ore",
+      "goals": [
+        {
+          "type": "collect",
+          "target": "ingot_copper",
+          "need": 10,
+          "text": "Принести 10 медных слитков"
+        }
+      ],
+      "reward": {
+        "xp": 150,
+        "profession_xp": {
+          "profession": "blacksmith",
+          "amount": 150
+        }
+      },
+      "reward_label": "150 XP + 150 опыта кузнеца"
+    },
+    {
+      "id": "q_palent_first_forge",
+      "title": "Первая ковка",
+      "giver": "npc_palent",
+      "requires_quest": "q_palent_ingots",
+      "goals": [
+        {
+          "type": "craft",
+          "target": "rec_forge_sword_copper",
+          "need": 1,
+          "text": "Выковать медный меч"
+        }
+      ],
+      "reward": {
+        "xp": 200,
+        "profession_xp": {
+          "profession": "blacksmith",
+          "amount": 200
+        }
+      },
+      "reward_label": "200 XP + 200 опыта кузнеца"
+    },
+    {
+      "id": "q_palent_white_wolf",
+      "title": "Сердце глубин",
+      "giver": "npc_palent",
+      "requires_quest": "q_palent_first_forge",
+      "goals": [
+        {
+          "type": "kill",
+          "target": "m_white_wolf",
+          "need": 1,
+          "text": "Победить Белого волка в Чёрном лесу"
+        }
+      ],
+      "reward": {
+        "xp": 500,
+        "items": [
+          {
+            "type": "artifact_palenta",
+            "qty": 1
+          }
+        ],
+        "profession_xp": {
+          "profession": "blacksmith",
+          "amount": 250
+        }
+      },
+      "reward_label": "Молот Палента + 250 опыта кузнеца"
     }
   ]
 }

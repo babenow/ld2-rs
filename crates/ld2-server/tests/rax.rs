@@ -101,6 +101,22 @@ async fn set_quest_done(db_url: &str, char_id: &str, quest: &str) {
     pool.close().await;
 }
 
+async fn set_quest_turn_in(db_url: &str, char_id: &str, quest: &str) {
+    let cfg = common::test_config(db_url, |_| {});
+    let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    sqlx::query(
+        "INSERT INTO character_quests (character_id, quest_id, state, progress) \
+         VALUES ($1, $2, 'turn_in', '[]') \
+         ON CONFLICT (character_id, quest_id) DO UPDATE SET state = 'turn_in'",
+    )
+    .bind(char_id)
+    .bind(quest)
+    .execute(&pool)
+    .await
+    .expect("квест к сдаче");
+    pool.close().await;
+}
+
 async fn learn_blacksmith(c: &mut ld2_test_kit::WsClient) {
     give_gold(c, 1000).await;
     let seq = c
@@ -182,6 +198,10 @@ async fn rax_teaches_recipe_and_scroll_learns_q4() {
         .expect("рецепт молота");
     assert_eq!(hammer["learned"], false, "ещё не изучен");
     assert_eq!(hammer["gold"], 100, "цена Ракса");
+    assert!(
+        !offers.iter().any(|r| r["id"] == "rec_smelt_bronze"),
+        "рецепты выше ранга тренер не продаёт"
+    );
 
     // Покупка рецепта.
     let seq = c
@@ -510,4 +530,164 @@ async fn rank_quests_accept_by_dialog_reply() {
         .find(|q| q["id"] == "q_blacksmith_rank_2")
         .expect("rank quest");
     assert_eq!(quest["state"], "active");
+}
+
+#[tokio::test]
+async fn palent_chain_grants_artifact_and_doubles_chance() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let _guard = ERRANDS.lock().await;
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.time_scale = 0.01;
+    })
+    .await;
+    let (mut c, _login, char_id) = in_world(&server.ws).await;
+    move_to_forge(&mut c).await;
+    learn_blacksmith(&mut c).await;
+
+    // Первый квест Палента — через реплику.
+    let payload = talk(&mut c, "npc_palent").await;
+    assert_eq!(payload["node"]["id"], "l_hello");
+    let payload = reply(&mut c, "npc_palent", "l_hello", "r_work").await;
+    assert_eq!(payload["node"]["id"], "l_work");
+    let payload = reply(&mut c, "npc_palent", "l_work", "r_quest1").await;
+    assert_eq!(payload["node"]["id"], "l_palent_1_ask");
+    let payload = reply(&mut c, "npc_palent", "l_palent_1_ask", "r_palent_1_accept").await;
+    assert_eq!(payload["node"]["id"], "l_palent_1_taken");
+
+    grant(&db_url, &char_id, "ore_copper", 20).await;
+    let seq = c.send("cmd/quest.list", json!({})).await;
+    let ack = c.ack(seq).await;
+    assert_eq!(
+        ack["payload"]["quests"]
+            .as_array()
+            .expect("quests")
+            .iter()
+            .find(|q| q["id"] == "q_palent_ore")
+            .expect("ore quest")["state"],
+        "turn_in"
+    );
+    let seq = c
+        .send("cmd/quest.turn_in", json!({ "quest_id": "q_palent_ore" }))
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "сдача руды");
+
+    // Слитки.
+    let seq = c
+        .send("cmd/quest.accept", json!({ "quest_id": "q_palent_ingots" }))
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "приём слитков");
+    grant(&db_url, &char_id, "ingot_copper", 10).await;
+    let seq = c.send("cmd/quest.list", json!({})).await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "журнал после слитков");
+    let seq = c
+        .send(
+            "cmd/quest.turn_in",
+            json!({ "quest_id": "q_palent_ingots" }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "сдача слитков");
+
+    // Первая ковка — через очередь.
+    let seq = c
+        .send(
+            "cmd/quest.accept",
+            json!({ "quest_id": "q_palent_first_forge" }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "приём ковки");
+    grant(&db_url, &char_id, "ingot_copper", 45).await;
+    grant(&db_url, &char_id, "wood_oak", 1).await;
+    grant(&db_url, &char_id, "leather_pad", 1).await;
+    grant(&db_url, &char_id, "hammer", 1).await;
+    let seq = c
+        .send(
+            "cmd/craft.queue",
+            json!({ "recipe_id": "rec_forge_sword_copper", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "очередь ковки");
+    c.wait_event("evt/craft/result").await;
+    // Очередь обновляет цель craft уже после result — ждём событие квеста.
+    c.wait_event("evt/quest/updated").await;
+    let seq = c.send("cmd/quest.list", json!({})).await;
+    let ack = c.ack(seq).await;
+    assert_eq!(
+        ack["payload"]["quests"]
+            .as_array()
+            .expect("quests")
+            .iter()
+            .find(|q| q["id"] == "q_palent_first_forge")
+            .expect("forge quest")["state"],
+        "turn_in"
+    );
+    let seq = c
+        .send(
+            "cmd/quest.turn_in",
+            json!({ "quest_id": "q_palent_first_forge" }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "сдача ковки");
+
+    // Финал: Белый волк (для теста — сразу «к сдаче»), награда-артефакт.
+    let seq = c
+        .send(
+            "cmd/quest.accept",
+            json!({ "quest_id": "q_palent_white_wolf" }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "приём финала");
+    set_quest_turn_in(&db_url, &char_id, "q_palent_white_wolf").await;
+    let seq = c
+        .send(
+            "cmd/quest.turn_in",
+            json!({ "quest_id": "q_palent_white_wolf" }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "сдача финала");
+    let inv = inventory(&mut c).await;
+    let artifact = inv
+        .iter()
+        .find(|item| item["def_id"] == "artifact_palenta")
+        .expect("Молот Палента выдан");
+    let uid = artifact["uid"].as_str().expect("uid").to_string();
+    assert_eq!(artifact["slot"], "artifact", "слот артефакта");
+
+    // До надевания шанс базовый, после — ×2.
+    let chance = |ack: &serde_json::Value| {
+        ack["payload"]["recipes"]
+            .as_array()
+            .expect("recipes")
+            .iter()
+            .find(|r| r["id"] == "rec_forge_sword_copper")
+            .and_then(|r| r["quality_chance"].as_f64())
+            .expect("шанс")
+    };
+    let seq = c
+        .send(
+            "cmd/craft.recipes",
+            json!({ "profession": "blacksmith", "station": "anvil" }),
+        )
+        .await;
+    let before = chance(&c.ack(seq).await);
+    let seq = c
+        .send(
+            "cmd/item.equip",
+            json!({ "item_uid": uid, "slot": "artifact1" }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "надеть артефакт");
+    let seq = c
+        .send(
+            "cmd/craft.recipes",
+            json!({ "profession": "blacksmith", "station": "anvil" }),
+        )
+        .await;
+    let after = chance(&c.ack(seq).await);
+    assert!(
+        (after - before * 2.0).abs() < 1e-9,
+        "Палента ×2: {before} → {after}"
+    );
 }
