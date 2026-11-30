@@ -348,6 +348,82 @@ async fn rax_ore_errand_turns_in_by_dialog_reply() {
     assert_eq!(ore, 0, "руда списана: {inv:?}");
 }
 
+/// M43e: общее поручение можно взять заново после кулдауна —
+/// запись «done» не блокирует его навсегда.
+#[tokio::test]
+async fn shared_errand_repeats_after_cooldown() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let _guard = ERRANDS.lock().await;
+    clear_cooldowns(&db_url).await;
+    let ws = common::start_ws_server(&db_url).await;
+    let (mut c, _login, char_id) = in_world(&ws).await;
+    move_to_forge(&mut c).await;
+    learn_blacksmith(&mut c).await;
+
+    let seq = c
+        .send("cmd/quest.accept", json!({ "quest_id": "q_rax_ore" }))
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "первый раз");
+    grant(&db_url, &char_id, "ore_copper", 20).await;
+    let payload = reply(&mut c, "npc_rax", "l_hello", "r_ore_done").await;
+    assert_eq!(payload["node"]["id"], "l_ore_done");
+    c.wait_event("evt/craft/profession").await;
+
+    // Кулдаун общего поручения истёк — оно снова доступно, хотя
+    // character_quests всё ещё хранит state=done.
+    expire_quest(&db_url, "q_rax_ore").await;
+    let _ = talk(&mut c, "npc_rax").await;
+    let payload = reply(&mut c, "npc_rax", "l_hello", "r_work").await;
+    assert_eq!(payload["node"]["id"], "l_work");
+    assert!(
+        payload["node"]["replies"]
+            .as_array()
+            .expect("replies")
+            .iter()
+            .any(|r| r["id"] == "r_ore"),
+        "поручение снова доступно: {payload}"
+    );
+    let payload = reply(&mut c, "npc_rax", "l_work", "r_ore").await;
+    assert_eq!(payload["node"]["id"], "l_ore_ask");
+    let payload = reply(&mut c, "npc_rax", "l_ore_ask", "r_ore_accept").await;
+    assert_eq!(payload["node"]["id"], "l_ore_taken", "взято повторно");
+}
+
+/// Повторный цикл замка: прошлая сдача q_lock_return (state=done) не
+/// мешает забрать починенный замок в новом цикле.
+#[tokio::test]
+async fn lock_return_can_be_taken_again_after_done() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let _guard = ERRANDS.lock().await;
+    clear_cooldowns(&db_url).await;
+    let ws = common::start_ws_server(&db_url).await;
+    let (mut c, _login, char_id) = in_world(&ws).await;
+    move_to_forge(&mut c).await;
+    set_quest_done(&db_url, &char_id, "q_lock_return").await;
+
+    let payload = talk(&mut c, "npc_rax").await;
+    assert!(
+        payload["node"]["replies"]
+            .as_array()
+            .expect("replies")
+            .iter()
+            .any(|r| r["id"] == "r_lock_ready"),
+        "замок снова доступен: {payload}"
+    );
+    let payload = reply(&mut c, "npc_rax", "l_hello", "r_lock_ready").await;
+    assert_eq!(payload["node"]["id"], "l_lock_ready");
+    let payload = reply(&mut c, "npc_rax", "l_lock_ready", "r_lock_take").await;
+    assert_eq!(payload["node"]["id"], "l_lock_taken");
+    let inv = inventory(&mut c).await;
+    assert!(has_item(&inv, "repaired_lock"), "замок выдан повторно");
+}
+
 #[tokio::test]
 async fn lock_chain_repairs_and_returns() {
     let Some(db_url) = common::test_url() else {

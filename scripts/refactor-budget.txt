@@ -38,8 +38,8 @@ crates/ld2-server/src/session/entity.rs 452 238
 crates/ld2-server/src/session/items.rs 1080 250
 crates/ld2-server/src/session/magic.rs 608 331
 crates/ld2-server/src/session/mod.rs 693 194
-crates/ld2-server/src/session/npc.rs 622 187
-crates/ld2-server/src/session/quests.rs 738 412
+crates/ld2-server/src/session/npc.rs 626 187
+crates/ld2-server/src/session/quests.rs 747 412
 crates/ld2-server/src/session/socketing.rs 516 312
 crates/ld2-server/src/session/upgrade.rs 479 345
 crates/ld2-server/src/tick/combat.rs 1184 167

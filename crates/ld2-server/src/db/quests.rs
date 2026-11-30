@@ -119,11 +119,15 @@ pub async fn accept(
     }
     let result = sqlx::query(
         "INSERT INTO character_quests (character_id, quest_id, state, progress) \
-         VALUES ($1, $2, 'active', $3) ON CONFLICT DO NOTHING",
+         VALUES ($1, $2, 'active', $3) \
+         ON CONFLICT (character_id, quest_id) DO UPDATE \
+         SET state = 'active', progress = EXCLUDED.progress \
+         WHERE $4 AND character_quests.state = 'done'",
     )
     .bind(char_id)
     .bind(quest_id)
     .bind(serde_json::Value::Array(zero))
+    .bind(shared)
     .execute(&mut *tx)
     .await?;
     if result.rows_affected() != 1 {

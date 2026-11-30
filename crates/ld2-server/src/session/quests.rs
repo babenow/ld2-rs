@@ -53,6 +53,11 @@ impl Session {
             .iter()
             .filter_map(|def| {
                 let row = progress.iter().find(|(id, _, _)| id == &def.0);
+                // Общие поручения после сдачи не висят в «Выполненных»:
+                // они снова доступны, когда кончится кулдаун.
+                if def.6 && row.is_some_and(|(_, state, _)| state == "done") {
+                    return None;
+                }
                 if row.is_none() {
                     // M43e: поручение на кулдауне/ремонте — не показываем.
                     if cooldowns.contains(&def.0) {
@@ -529,8 +534,12 @@ impl Session {
                 "лимит текущих квестов достигнут",
             ));
         }
-        if progress.iter().any(|(id, _, _)| id == quest_id) {
-            return Err(Self::err(seq, ErrorCode::Internal, "квест уже взят"));
+        if let Some((_, state, _)) = progress.iter().find(|(id, _, _)| id == quest_id) {
+            // Общие поручения можно брать заново после кулдауна: запись
+            // «done» переоткрывается в accept; личные — нет.
+            if state != "done" || !def.6 {
+                return Err(Self::err(seq, ErrorCode::Internal, "квест уже взят"));
+            }
         }
         // M43e: цепочка — предыдущий квест должен быть сдан.
         if let Some(required) = &def.8 {

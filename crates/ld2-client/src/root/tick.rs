@@ -2,6 +2,7 @@
 //! запросов (карта, лут, админ-окно). Вынесено из `root.rs` (RF3c).
 
 use super::*;
+use ld2_protocol::cmd::NpcTalk;
 
 /// Флаги активности таймеров клиента (RF3c).
 #[derive(Default)]
@@ -39,6 +40,7 @@ impl Root {
         self.tick_pumps(cx);
         self.tick_craft_refresh();
         self.tick_craft_recipes();
+        self.tick_npc_orders();
         // Результат фоновой проверки обновлений (§12).
         while let Ok(version) = self.update_rx.try_recv() {
             if ld2_core::update_check::is_newer(&version, env!("CARGO_PKG_VERSION")) {
@@ -229,6 +231,26 @@ impl Root {
         }
         if self.admin_target_request {
             self.pump_admin_target(cx);
+        }
+    }
+
+    /// M43e: заказ-ремонт завершился — перезапросить диалог, чтобы у NPC
+    /// сразу появилась реплика «замок готов» без закрытия окна.
+    fn tick_npc_orders(&mut self) {
+        if self.store.pending.is_some() {
+            return;
+        }
+        let Some(dialog) = self.store.npc_dialog.as_ref() else {
+            return;
+        };
+        let now = self.now_ms();
+        if !dialog.orders.iter().any(|order| order.until_ms <= now) {
+            return;
+        }
+        let entity_id = dialog.id.clone();
+        let cmd = NpcTalk { entity_id };
+        if self.send_or_notice(&cmd, SendSlot::Notice) {
+            self.store.on_world_sent(Act::NpcTalk);
         }
     }
 

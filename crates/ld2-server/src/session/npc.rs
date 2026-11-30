@@ -244,7 +244,11 @@ impl Session {
                 continue;
             }
             gate.gives_quests = true;
-            let progress_row = progress.iter().find(|(id, _, _)| id == &def.0);
+            let mut progress_row = progress.iter().find(|(id, _, _)| id == &def.0);
+            // Общее поручение после сдачи снова доступно после кулдауна.
+            if def.6 && progress_row.is_some_and(|(_, state, _)| state == "done") {
+                progress_row = None;
+            }
             // M43e: цепочка — пока предыдущий квест не сдан, не показываем.
             if progress_row.is_none() {
                 if let Some(required) = &def.8 {
