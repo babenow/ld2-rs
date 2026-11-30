@@ -34,31 +34,39 @@ mod tests {
     }
 
     #[test]
-    fn base_chances_follow_target_tier() {
-        assert!((quality_chance(&cfg(), 1, 1, false) - 0.40).abs() < 1e-9);
-        assert!((quality_chance(&cfg(), 2, 1, false) - 0.25).abs() < 1e-9);
-        assert!((quality_chance(&cfg(), 3, 1, false) - 0.12).abs() < 1e-9);
-        assert!((quality_chance(&cfg(), 4, 1, false) - 0.06).abs() < 1e-9);
+    fn base_chances_are_static_twenty_five() {
+        for target in 1..=4 {
+            assert!(
+                (quality_chance(&cfg(), target, 1, false) - 0.25).abs() < 1e-9,
+                "q{target}"
+            );
+        }
     }
 
     #[test]
     fn rank_penalty_and_artifact() {
-        // Ранг 3: 40% − 4 п.п. = 36%.
-        assert!((quality_chance(&cfg(), 1, 3, false) - 0.36).abs() < 1e-9);
-        // Артефакт ×2 после штрафа, но не выше капа 60%.
-        assert!((quality_chance(&cfg(), 1, 3, true) - 0.60).abs() < 1e-9);
-        // Артефакт и верхний кап: 40% × 2 = 80% → 60%.
+        // Ранг 3: 25% − 4 п.п. = 21%.
+        assert!((quality_chance(&cfg(), 1, 3, false) - 0.21).abs() < 1e-9);
+        // Артефакт ×1.5 после штрафа: 21% × 1.5 = 31.5%.
+        assert!((quality_chance(&cfg(), 1, 3, true) - 0.315).abs() < 1e-9);
+        // Без штрафа: 25% × 1.5 = 37.5%.
         let high = quality_chance(&cfg(), 1, 1, true);
-        assert!((high - 0.60).abs() < 1e-9, "артефакт ×2: {high}");
-        assert!(high <= 0.60 + 1e-9, "кап 60%: {high}");
+        assert!((high - 0.375).abs() < 1e-9, "артефакт ×1.5: {high}");
+        // Кап всё ещё работает при большом множителе.
+        let mut cap_cfg = cfg();
+        cap_cfg.quality_artifact_mult = 3.0;
+        assert!((quality_chance(&cap_cfg, 1, 1, true) - 0.60).abs() < 1e-9);
     }
 
     #[test]
     fn clamps_and_zero_target() {
         assert_eq!(quality_chance(&cfg(), 0, 1, true), 0.0);
-        // Ранг 5, q4: 2% − 8 п.п. → минимум 1%.
-        assert!((quality_chance(&cfg(), 4, 5, false) - 0.01).abs() < 1e-9);
-        assert!((quality_chance(&cfg(), 4, 5, true) - 0.02).abs() < 1e-9);
+        // Большой штраф ранга упирается в минимум 1%; артефакт ×1.5
+        // от минимума — 1.5% (ниже капа).
+        let mut low = cfg();
+        low.quality_rank_penalty = 0.10;
+        assert!((quality_chance(&low, 4, 4, false) - 0.01).abs() < 1e-9);
+        assert!((quality_chance(&low, 4, 4, true) - 0.015).abs() < 1e-9);
     }
 }
 

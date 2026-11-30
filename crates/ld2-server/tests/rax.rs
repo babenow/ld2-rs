@@ -702,7 +702,7 @@ async fn palent_chain_grants_artifact_and_doubles_chance() {
     let uid = artifact["uid"].as_str().expect("uid").to_string();
     assert_eq!(artifact["slot"], "artifact", "слот артефакта");
 
-    // До надевания шанс базовый, после — ×2.
+    // До надевания шанс базовый 25%, после — ×1.5.
     let chance = |ack: &serde_json::Value| {
         ack["payload"]["recipes"]
             .as_array()
@@ -733,10 +733,10 @@ async fn palent_chain_grants_artifact_and_doubles_chance() {
         )
         .await;
     let after = chance(&c.ack(seq).await);
-    // q1 теперь 40 %, ×2 упирается в кап 60 %.
-    let expected = (before * 2.0).min(0.60);
+    // Статичные 25 %; Палента ×1.5 даёт 37.5 %.
+    let expected = before * 1.5;
     assert!(
         (after - expected).abs() < 1e-9,
-        "Палента ×2 с капом 60 %: {before} → {after}"
+        "Палента ×1.5: {before} → {after}"
     );
 }

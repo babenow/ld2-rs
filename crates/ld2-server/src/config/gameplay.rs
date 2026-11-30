@@ -358,13 +358,13 @@ impl Default for ResourceSection {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CraftingSection {
-    /// База q1..q4: 0.40 / 0.25 / 0.12 / 0.06.
+    /// База q1..q4: 0.25 / 0.25 / 0.25 / 0.25 (статично).
     #[serde(default = "default_quality_chances")]
     pub quality_chances: Vec<f64>,
     /// Штраф за каждый ранг рецепта выше 1 (0.02 = −2 п.п.).
     #[serde(default = "default_quality_rank_penalty")]
     pub quality_rank_penalty: f64,
-    /// Множитель шанса при надетом «Молоте Палента» (2.0).
+    /// Множитель шанса при надетом «Молоте Палента» (1.5).
     #[serde(default = "default_quality_artifact_mult")]
     pub quality_artifact_mult: f64,
     #[serde(default = "default_quality_chance_min")]
@@ -403,7 +403,7 @@ impl Default for CraftingSection {
 }
 
 fn default_quality_chances() -> Vec<f64> {
-    vec![0.40, 0.25, 0.12, 0.06]
+    vec![0.25, 0.25, 0.25, 0.25]
 }
 
 fn default_quality_rank_penalty() -> f64 {
@@ -411,7 +411,7 @@ fn default_quality_rank_penalty() -> f64 {
 }
 
 fn default_quality_artifact_mult() -> f64 {
-    2.0
+    1.5
 }
 
 fn default_quality_chance_min() -> f64 {
