@@ -11,7 +11,7 @@ use ld2_protocol::types::Entity;
 use ld2_protocol::ErrorCode;
 use tracing::warn;
 
-use super::quests::refresh_errand_progress;
+use super::quests::errand::refresh_errand_progress;
 use super::{Out, Session};
 use crate::db;
 

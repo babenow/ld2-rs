@@ -3,8 +3,6 @@
 //! Методы `impl Session` переехали как есть; поля `Session` по-прежнему
 //! приватны для модуля сессии.
 
-use std::collections::HashMap;
-
 use ld2_protocol::names;
 
 use ld2_protocol::envelope::Envelope;
@@ -16,6 +14,8 @@ use tracing::warn;
 
 use super::{out_event, Out, Session};
 use crate::db;
+
+pub(crate) mod errand;
 
 impl Session {
     /// Журнал квестов: все контент-квесты + прогресс персонажа (§7).
@@ -39,9 +39,14 @@ impl Session {
             }
         };
         // M43e: цели collect/deliver пересчитываются по рюкзаку/локации.
-        if let Err(e) =
-            refresh_errand_progress(&self.state.pool, &char_id, &location, &defs, &mut progress)
-                .await
+        if let Err(e) = errand::refresh_errand_progress(
+            &self.state.pool,
+            &char_id,
+            &location,
+            &defs,
+            &mut progress,
+        )
+        .await
         {
             warn!("quest.list (прогресс поручений): {e}");
             return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
@@ -140,11 +145,11 @@ impl Session {
                 return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
             }
         };
-        // M43e: перед сдачей пересчитываем collect/deliver — иначе
-        // команда видит устаревшее `active`, хотя предметы уже в рюкзаке.
+        // M43e: перед сдачей пересчитываем collect/deliver — `active` устарело.
         if op == "turn_in" {
             if let Err(e) =
-                refresh_errand_progress(pool, &char_id, &location, &defs, &mut progress).await
+                errand::refresh_errand_progress(pool, &char_id, &location, &defs, &mut progress)
+                    .await
             {
                 warn!("quest (прогресс поручения): {e}");
             }
@@ -213,7 +218,7 @@ impl Session {
                     }
                 }
                 if !take_items.is_empty() {
-                    let counts = match target_counts(pool, &char_id).await {
+                    let counts = match errand::target_counts(pool, &char_id).await {
                         Ok(counts) => counts,
                         Err(e) => {
                             warn!("quest (предметы поручения): {e}");
@@ -666,82 +671,4 @@ fn accept_items_of(def: &db::quests::QuestDefRow) -> Vec<(String, i64)> {
                 .collect()
         })
         .unwrap_or_default()
-}
-
-/// M43e: количество предметов в рюкзаке по id и типу (ключи слиты;
-/// при совпадении id/type не удваиваем).
-pub(super) async fn target_counts(
-    pool: &sqlx::PgPool,
-    char_id: &str,
-) -> Result<HashMap<String, i64>, sqlx::Error> {
-    let rows = db::items::inventory_counts(pool, char_id).await?;
-    let mut counts = HashMap::new();
-    for (def_id, item_type, qty) in rows {
-        *counts.entry(def_id.clone()).or_insert(0) += qty;
-        if item_type != def_id {
-            *counts.entry(item_type).or_insert(0) += qty;
-        }
-    }
-    Ok(counts)
-}
-
-/// M43e: обновить цели `collect`/`deliver` активных квестов по
-/// текущему инвентарю и локации; выполненные → state `turn_in`.
-pub(super) async fn refresh_errand_progress(
-    pool: &sqlx::PgPool,
-    char_id: &str,
-    location: &str,
-    defs: &[db::quests::QuestDefRow],
-    progress: &mut [db::quests::QuestProgressRow],
-) -> Result<(), sqlx::Error> {
-    let needs_counts = progress.iter().any(|(id, state, _)| {
-        state == "active"
-            && defs
-                .iter()
-                .find(|d| &d.0 == id)
-                .and_then(|d| d.3.as_array())
-                .is_some_and(|goals| {
-                    goals.iter().any(|g| {
-                        matches!(
-                            g.get("type").and_then(|t| t.as_str()),
-                            Some("collect") | Some("deliver")
-                        )
-                    })
-                })
-    });
-    if !needs_counts {
-        return Ok(());
-    }
-    let counts = target_counts(pool, char_id).await?;
-    for row in progress.iter_mut() {
-        if row.1 != "active" {
-            continue;
-        }
-        let Some(def) = defs.iter().find(|d| d.0 == row.0) else {
-            continue;
-        };
-        let has_errand_goal = def.3.as_array().is_some_and(|goals| {
-            goals.iter().any(|g| {
-                matches!(
-                    g.get("type").and_then(|t| t.as_str()),
-                    Some("collect") | Some("deliver")
-                )
-            })
-        });
-        if !has_errand_goal {
-            continue;
-        }
-        let (new_progress, all_done) =
-            db::quests::advance_collect(&def.3, &row.2, &counts, location);
-        if new_progress == row.2 {
-            continue;
-        }
-        db::quests::set_progress(pool, char_id, &row.0, new_progress.clone()).await?;
-        row.2 = new_progress;
-        if all_done {
-            db::quests::set_state(pool, char_id, &row.0, "turn_in").await?;
-            row.1 = "turn_in".into();
-        }
-    }
-    Ok(())
 }
