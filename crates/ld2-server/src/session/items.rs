@@ -17,6 +17,7 @@ use tracing::warn;
 use super::event_payload_text;
 use super::rules::{attr_genitive, entity_loot_defs, item_snapshot};
 use super::{out_event, Out, Session};
+pub(crate) mod fits;
 use crate::consts::{
     ACTION_SKIN, GENDER_MALE, ITEM_TYPE_POTION, ITEM_TYPE_SHIELD, ITEM_TYPE_STAFF,
     ITEM_TYPE_WEAPON, PROFILE_ARCHER, PROFILE_MAGE, PROFILE_WARRIOR, SKILL_BOW, SLOT_ARTIFACT,
@@ -617,12 +618,10 @@ impl Session {
                     )
                 };
                 let mut outs = vec![Self::ack_payload(seq, &serde_json::json!({})), ev];
-                // M20: у сущности указан respawn → лут вернётся через
-                // min..max (очередь мира, сброс `loot_taken` на тике).
+                // M20: respawn у сущности → лут вернётся (min..max, тик).
                 {
                     let mut world = self.state.world.lock().expect("мир");
-                    // M24: надстройка сундука — слот занят (in-memory;
-                    // респавн сундука её не трогает).
+                    // M24: надстройка сундука занята слотом (in-memory).
                     if idx >= base_len {
                         world.container_extra_clear(entity_id, idx - base_len);
                     }
@@ -634,6 +633,8 @@ impl Session {
                         outs.push(Out::Text(text));
                     }
                 }
+                // M43f: поручения (collect/deliver) — прогресс после подбора.
+                outs.extend(Self::quest_errand_outs(self, &pool, char_id).await);
                 outs
             }
             Err(e) => {
@@ -641,23 +642,6 @@ impl Session {
                 vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")]
             }
         }
-    }
-
-    /// M18/F58f: поместится ли подбираемое в рюкзак — **по стакам**:
-    /// «простой» однотипный стак есть → место не нужно (складываем);
-    /// иначе — свободный слот. `false` — инвентарь заполнен (вызывающий
-    /// возвращает `InventoryFull`), `Err` — ошибка БД.
-    pub(super) async fn take_loot_fits(
-        pool: &sqlx::PgPool,
-        char_id: &str,
-        def_id: &str,
-        slots: u32,
-    ) -> Result<bool, sqlx::Error> {
-        if db::items::stackable_exists(pool, char_id, def_id).await? {
-            return Ok(true);
-        }
-        // M28: ёмкость = база + надетые сумки; надетое место не занимает.
-        db::items::has_space(pool, char_id, i64::from(slots)).await
     }
 
     /// `cmd/item.equip` (§7): слот — из конфига (D25), требования — из

@@ -37,7 +37,7 @@ mod magic;
 mod npc;
 mod party;
 pub(crate) mod presence;
-mod quests;
+pub(crate) mod quests;
 mod rules;
 mod socketing;
 mod trade;
