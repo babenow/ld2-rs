@@ -200,3 +200,123 @@ async fn craft_cancel_refunds_inputs() {
         .sum();
     assert_eq!(ingots, 45, "слитки возвращены: {inv:?}");
 }
+
+/// M43e: любой крафт может провалиться — как добыча руды; материалы
+/// списаны, предмета нет, опыт частичный.
+#[tokio::test]
+async fn craft_queue_can_fail_without_item() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.success_chance_base = 0.0;
+        cfg.gameplay.crafting.success_chance_min = 0.0;
+        cfg.gameplay.crafting.quality_chances = vec![0.0, 0.0, 0.0, 0.0];
+        cfg.gameplay.crafting.quality_chance_min = 0.0;
+        cfg.gameplay.crafting.time_scale = 0.01;
+    })
+    .await;
+    let (mut c, _login, char_id) = in_world(&server.ws).await;
+    learn_blacksmith(&mut c).await;
+    move_to_forge(&mut c).await;
+    grant(&db_url, &char_id, "ingot_copper", 45).await;
+    grant(&db_url, &char_id, "wood_oak", 1).await;
+    grant(&db_url, &char_id, "leather_pad", 1).await;
+    grant(&db_url, &char_id, "hammer", 1).await;
+
+    let seq = c
+        .send(
+            "cmd/craft.queue",
+            json!({ "recipe_id": "rec_forge_sword_copper", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "старт очереди");
+    wait_event(&mut c, "evt/craft/started").await;
+    let result = wait_event(&mut c, "evt/craft/result").await;
+    assert_eq!(result["payload"]["ok"], false, "провал: {result}");
+    assert!(
+        result["payload"]["made"]
+            .as_array()
+            .is_some_and(Vec::is_empty),
+        "предмета нет: {result}"
+    );
+
+    let journal = wait_event(&mut c, "evt/journal/message").await;
+    let text = journal["payload"]["text"].as_str().unwrap_or_default();
+    assert!(
+        text.contains("Вам не удалось выковать") && text.contains("медный меч"),
+        "личная строка провала: {journal}"
+    );
+
+    let prof = wait_event(&mut c, "evt/craft/profession").await;
+    let gain = prof["payload"]["gain"].as_i64().unwrap_or(0);
+    assert!(gain > 0, "частичный опыт за провал: {prof}");
+
+    let inv = inventory(&mut c).await;
+    let ingots: i64 = inv
+        .iter()
+        .filter(|item| item["def_id"] == "ingot_copper")
+        .filter_map(|item| item["qty"].as_i64())
+        .sum();
+    assert_eq!(ingots, 0, "материалы списаны: {inv:?}");
+    assert!(
+        !inv.iter().any(|item| item["def_id"] == "sword_copper"),
+        "меча нет: {inv:?}"
+    );
+}
+
+/// M43e: материалы списываются с событиями рюкзака (реальное время),
+/// а успешный крафт даёт громкую строку журнала с названием предмета.
+#[tokio::test]
+async fn craft_reports_materials_and_broadcasts_item() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.quality_chances = vec![0.0, 0.0, 0.0, 0.0];
+        cfg.gameplay.crafting.quality_chance_min = 0.0;
+        cfg.gameplay.crafting.time_scale = 0.01;
+    })
+    .await;
+    let (mut c, _login, char_id) = in_world(&server.ws).await;
+    learn_blacksmith(&mut c).await;
+    move_to_forge(&mut c).await;
+    grant(&db_url, &char_id, "ingot_copper", 45).await;
+    grant(&db_url, &char_id, "wood_oak", 1).await;
+    grant(&db_url, &char_id, "leather_pad", 1).await;
+    grant(&db_url, &char_id, "hammer", 1).await;
+
+    let seq = c
+        .send(
+            "cmd/craft.queue",
+            json!({ "recipe_id": "rec_forge_sword_copper", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok");
+    let mut saw_removed = false;
+    tokio::time::timeout(std::time::Duration::from_secs(10), async {
+        loop {
+            let v = c.recv_json().await;
+            if v["type"] == "evt/item/state" || v["type"] == "evt/item/removed" {
+                saw_removed = true;
+            }
+            if v["type"] == "evt/craft/started" {
+                break;
+            }
+        }
+    })
+    .await
+    .expect("старт очереди");
+    assert!(saw_removed, "списание материалов видно в рюкзаке");
+
+    let result = wait_event(&mut c, "evt/craft/result").await;
+    assert_eq!(result["payload"]["ok"], true, "{result}");
+    let journal = wait_event(&mut c, "evt/journal/message").await;
+    let text = journal["payload"]["text"].as_str().unwrap_or_default();
+    assert!(
+        text.contains("Вы выковали") && text.contains("медный меч"),
+        "личная строка: {journal}"
+    );
+}

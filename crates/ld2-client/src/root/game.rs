@@ -30,9 +30,8 @@ use ely::menus::{ContextMenu, Menu, MenuItem};
 use ely::navigation::Tabs;
 use ely::primitives::{Divider, IconName, Tooltip, TooltipTrigger};
 
-use super::quests::goals_summary;
 use super::{
-    act_btn, act_btn_hover, btn, hex_to_u32, scrollable_tab, status_badge, Click, MapPan,
+    act_btn, act_btn_hover, btn, hex_to_u32, scrollable_tab_bar, status_badge, Click, MapPan,
     PopupKind, Root,
 };
 use super::{sheet::rarity_label, social::show_party};

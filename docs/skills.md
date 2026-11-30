@@ -213,13 +213,16 @@ xp_to_next(rank) = round( BASE_XP × GROWTH^rank )       # BASE_XP=120, GROWTH=1
   "id": "rec_sword_iron",
   "name": "Железный меч",
   "profession": "blacksmith", "rank": 3,
+  "required_level": 100,                 // минимальный уровень профессии (как у жилы)
   "station": "forge",                    // станок, который должен быть в локации
-  "tool": { "item_type": "hammer" },     // инструмент в инвентаре
+  "tool": { "type": "hammer", "name": "Кузнечный молот" }, // инструмент в инвентаре
   "requires": { "attr": { "str": 10 }, "skill": { "armor_heavy": 0 } },
   "inputs": [ { "type": "ingot_iron", "qty": 3 }, { "type": "wood_oak", "qty": 1 } ],
   "time_s": 20,
-  "xp": { "profession": 85 },
-  "output": { "type": "sword_iron", "qty": 1, "quality_by": "rank" },
+  "xp": { "profession": 25, "effective": 25, "multiplier": 1.0 },
+  "output": { "type": "sword_iron", "qty": 1, "name": "Железный меч" },
+  "success_chance": 0.95,                // любой крафт может провалиться
+  "quality_chance": 0.23,                 // шанс крита качества (q1)
   "station_label": "Кузница (город)"     // для UI
 }
 ```

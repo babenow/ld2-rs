@@ -8,14 +8,15 @@ use crate::db;
 use crate::state::SharedState;
 use crate::world::CraftQueue;
 
-use super::jobs::profession_xp_step;
+use super::jobs::{profession_xp_step, quest_craft_progress};
 
 /// Списать входы одного крафта; `Ok(None)` — не хватает материалов.
+/// Второй элемент — события рюкзака для адресной отправки после ack.
 pub(super) async fn consume_inputs(
     state: &SharedState,
     char_id: &str,
     recipe: &db::craft::RecipeRow,
-) -> Result<Option<Value>, sqlx::Error> {
+) -> Result<Option<(Value, Vec<String>)>, sqlx::Error> {
     let inputs = recipe.inputs.clone();
     let list = inputs.as_array().cloned().unwrap_or_default();
     for input in &list {
@@ -34,33 +35,44 @@ pub(super) async fn consume_inputs(
             return Ok(None);
         }
     }
+    let mut events = Vec::new();
     for input in &list {
         let need = input["qty"].as_i64().unwrap_or(1);
         if need <= 0 {
             continue;
         }
-        let def_id = input["id"].as_str();
-        let item_type = input["type"].as_str().unwrap_or_default();
-        let ok = if let Some(id) = def_id {
-            db::items::consume_by_def(&state.pool, char_id, id, need)
-                .await?
-                .is_some()
-        } else {
-            db::items::consume_by_type(&state.pool, char_id, item_type, need).await?
-        };
-        if !ok {
-            return Ok(None);
+        let key = input["id"]
+            .as_str()
+            .or_else(|| input["type"].as_str())
+            .unwrap_or_default();
+        if key.is_empty() {
+            continue;
         }
+        // M43e: списание готовит `evt/item/state|removed`, поэтому
+        // окно крафта видит остаток материалов в реальном времени.
+        let Some(taken) = crate::inventory::take_events(
+            state,
+            char_id,
+            key,
+            need,
+            ld2_protocol::evt::ItemRemovalReason::Consumed,
+        )
+        .await?
+        else {
+            return Ok(None);
+        };
+        events.extend(taken);
     }
-    Ok(Some(inputs))
+    Ok(Some((inputs, events)))
 }
 
-/// Вернуть входы текущего крафта в рюкзак.
+/// Вернуть входы текущего крафта в рюкзак; возвращает события рюкзака.
 pub(super) async fn refund_inputs(
     state: &SharedState,
     char_id: &str,
     inputs: &Value,
-) -> Result<(), sqlx::Error> {
+) -> Result<Vec<String>, sqlx::Error> {
+    let mut events = Vec::new();
     for input in inputs.as_array().into_iter().flatten() {
         let qty = input["qty"].as_i64().unwrap_or(1).max(0);
         if qty == 0 {
@@ -73,9 +85,13 @@ pub(super) async fn refund_inputs(
         if key.is_empty() {
             continue;
         }
-        let _ = db::items::insert_by_type(&state.pool, char_id, key, qty).await?;
+        // M43e: возврат — тоже изменение рюкзака, с журналом.
+        match crate::inventory::give_events(state, char_id, key, qty).await? {
+            Some((_row, _def, evs)) => events.extend(evs),
+            None => warn!("крафт-очередь (возврат): нет предмета {key}"),
+        }
     }
-    Ok(())
+    Ok(events)
 }
 
 fn event<T: Serialize>(ty: &str, payload: &T) -> String {
@@ -83,15 +99,16 @@ fn event<T: Serialize>(ty: &str, payload: &T) -> String {
 }
 
 /// Начать текущий крафт очереди: списать входы, посчитать время/крит,
-/// записать возврат в БД и отдать текст `evt/craft/started`.
+/// записать возврат в БД. Возвращает события: списание материалов и
+/// `evt/craft/started` последним.
 pub(crate) async fn begin_queue(
     state: &SharedState,
     char_id: &str,
     recipe: &db::craft::RecipeRow,
     total: u32,
     done: u32,
-) -> Result<String, String> {
-    let Some(refund) = consume_inputs(state, char_id, recipe)
+) -> Result<Vec<String>, String> {
+    let Some((refund, mut events)) = consume_inputs(state, char_id, recipe)
         .await
         .map_err(|e| e.to_string())?
     else {
@@ -122,12 +139,23 @@ pub(crate) async fn begin_queue(
         cfg.time_scale,
     );
     let now = crate::time::now_ms();
-    let (crit_at_ms, quality) = {
+    let success_chance = crate::systems::craft_success_chance(
+        cfg,
+        recipe.required_level.max(1) as u32,
+        u32::try_from(level.max(0)).unwrap_or(0),
+    );
+    let (success, crit_at_ms, quality) = {
         let mut world = state.world.lock().expect("мир");
-        let chance = crate::systems::quality_chance(cfg, target, recipe.rank, palenta);
-        let crit = target > 0 && world.roll01() < chance;
+        let success = world.roll01() < success_chance;
+        let chance = crate::systems::quality_chance(
+            cfg,
+            target,
+            recipe.rank,
+            palenta && recipe.profession == "blacksmith",
+        );
+        let crit = success && target > 0 && world.roll01() < chance;
         let at = crit.then(|| now + (world.roll01() * duration_ms as f64) as i64);
-        (at, target)
+        (success, at, target)
     };
     let queue = CraftQueue {
         recipe_id: recipe.id.clone(),
@@ -140,6 +168,7 @@ pub(crate) async fn begin_queue(
         crit_at_ms,
         quality,
         gold: false,
+        success,
         refund: refund.clone(),
     };
     if let Err(e) = db::craft::set_active_inputs(&state.pool, char_id, &refund).await {
@@ -150,7 +179,7 @@ pub(crate) async fn begin_queue(
         let mut world = state.world.lock().expect("мир");
         world.set_craft_queue(char_id, queue.clone());
     }
-    Ok(event(
+    events.push(event(
         ld2_protocol::names::EVT_CRAFT_STARTED,
         &ld2_protocol::evt::CraftStarted {
             recipe_id: recipe.id.clone(),
@@ -160,7 +189,8 @@ pub(crate) async fn begin_queue(
             total,
             quality: target,
         },
-    ))
+    ));
+    Ok(events)
 }
 
 /// Шаг очереди: крит/завершение; вызывается каждый тик.
@@ -216,11 +246,9 @@ async fn finish_one(state: &SharedState, char_id: &str, queue: CraftQueue) {
         let _ = db::craft::clear_active(&state.pool, char_id).await;
         return;
     };
-    let success = if recipe.destroy_on_fail {
-        queue.gold
-    } else {
-        true
-    };
+    // M43e: сначала бросок успеха (как добыча), затем качество.
+    // Перекрафту для выхода нужен ещё и крит.
+    let success = queue.success && (!recipe.destroy_on_fail || queue.gold);
     let output_type = if queue.gold {
         recipe
             .crit_output
@@ -230,9 +258,13 @@ async fn finish_one(state: &SharedState, char_id: &str, queue: CraftQueue) {
         recipe.output_type.clone()
     };
     let mut made = Vec::new();
+    let mut made_name = None;
     if success {
-        match db::items::insert_by_type(&state.pool, char_id, &output_type, 1).await {
-            Ok(Some(row)) => made.push(serde_json::json!({ "uid": row.uid, "qty": 1 })),
+        match crate::inventory::give(state, char_id, &output_type, 1).await {
+            Ok(Some((row, def))) => {
+                made.push(serde_json::json!({ "uid": row.uid, "qty": 1 }));
+                made_name = Some(def.name);
+            }
             Ok(None) => warn!("крафт-очередь: нет предмета {output_type}"),
             Err(e) => warn!("крафт-очередь (выдача): {e}"),
         }
@@ -261,18 +293,43 @@ async fn finish_one(state: &SharedState, char_id: &str, queue: CraftQueue) {
         char_id,
         event(ld2_protocol::names::EVT_CRAFT_RESULT, &result),
     );
-    if success && recipe.xp_profession > 0 {
-        if let Some(text) =
-            profession_xp_step(state, char_id, &recipe.id, i64::from(recipe.xp_profession)).await
-        {
+    if let Some(name) = made_name {
+        announce_craft(state, char_id, &recipe, &name).await;
+    } else {
+        let name = crate::inventory::item_name(state, &output_type)
+            .await
+            .ok()
+            .flatten()
+            .unwrap_or_else(|| output_type.clone());
+        announce_craft_failure(state, char_id, &recipe, &name).await;
+    }
+    // M43e: провал даёт часть опыта (`fail_xp_ratio`), успех — полный.
+    let xp_gain = if success {
+        i64::from(recipe.xp_profession)
+    } else {
+        (f64::from(recipe.xp_profession) * state.config.gameplay.professions.fail_xp_ratio).round()
+            as i64
+    };
+    if xp_gain > 0 {
+        if let Some(text) = profession_xp_step(state, char_id, &recipe.id, xp_gain).await {
             send(state, char_id, text);
+        }
+    }
+    // M43e: прогресс целей `craft <recipe>` после успешного предмета.
+    if success {
+        for (addr, text) in quest_craft_progress(state, char_id, &recipe.id, 1).await {
+            send(state, &addr, text);
         }
     }
     let _ = db::craft::clear_active(&state.pool, char_id).await;
     let next = queue.done + 1;
     if next < queue.total {
         match begin_queue(state, char_id, &recipe, queue.total, next).await {
-            Ok(text) => send(state, char_id, text),
+            Ok(events) => {
+                for text in events {
+                    send(state, char_id, text);
+                }
+            }
             Err(reason) => {
                 let _ = db::craft::clear_active(&state.pool, char_id).await;
                 let reason = if reason == "ingredients" {
@@ -294,27 +351,33 @@ async fn finish_one(state: &SharedState, char_id: &str, queue: CraftQueue) {
 }
 
 /// Отменить очередь и вернуть текущие входы (уход/урон/выход/кнопка).
-/// Возвращает текст `evt/craft/queue_cleared`; адресат решает вызывающий.
+/// Возвращает события возврата и `evt/craft/queue_cleared` последним;
+/// адресат решает вызывающий.
 pub(crate) async fn cancel_queue(
     state: &SharedState,
     char_id: &str,
     reason: &str,
-) -> Option<String> {
+) -> Option<Vec<String>> {
     let queue = {
         let mut world = state.world.lock().expect("мир");
         world.take_craft_queue(char_id)
     };
     let queue = queue?;
-    if let Err(e) = refund_inputs(state, char_id, &queue.refund).await {
-        warn!("крафт-очередь (возврат {char_id}): {e}");
-    }
+    let mut events = match refund_inputs(state, char_id, &queue.refund).await {
+        Ok(events) => events,
+        Err(e) => {
+            warn!("крафт-очередь (возврат {char_id}): {e}");
+            Vec::new()
+        }
+    };
     let _ = db::craft::clear_active(&state.pool, char_id).await;
-    Some(event(
+    events.push(event(
         ld2_protocol::names::EVT_CRAFT_QUEUE_CLEARED,
         &ld2_protocol::evt::CraftQueueCleared {
             reason: reason.to_string(),
         },
-    ))
+    ));
+    Some(events)
 }
 
 /// Возврат активных крафтов при старте сервера (рестарт).
@@ -327,8 +390,13 @@ pub(crate) async fn refund_on_start(state: &SharedState) {
         }
     };
     for (char_id, inputs) in rows {
-        if let Err(e) = refund_inputs(state, &char_id, &inputs).await {
-            warn!("крафт-очередь (возврат при старте {char_id}): {e}");
+        match refund_inputs(state, &char_id, &inputs).await {
+            Ok(events) => {
+                for text in events {
+                    send(state, &char_id, text);
+                }
+            }
+            Err(e) => warn!("крафт-очередь (возврат при старте {char_id}): {e}"),
         }
         if let Err(e) = db::craft::clear_active(&state.pool, &char_id).await {
             warn!("крафт-очередь (очистка при старте {char_id}): {e}");
@@ -342,4 +410,83 @@ fn send(state: &SharedState, char_id: &str, text: String) {
     }
     let world = state.world.lock().expect("мир");
     world.send_to_char(char_id, text);
+}
+
+/// M43e: громкая строка «[имя] выковал медный меч» — всем онлайн.
+/// Глагол зависит от станции, окончание — от пола персонажа.
+fn craft_verb(recipe: &db::craft::RecipeRow) -> (&'static str, &'static str) {
+    match recipe.station.as_deref() {
+        Some("smelter") => ("выплавил", "выплавили"),
+        Some("anvil") => ("выковал", "выковали"),
+        _ => ("создал", "создали"),
+    }
+}
+
+fn craft_verb_inf(recipe: &db::craft::RecipeRow) -> &'static str {
+    match recipe.station.as_deref() {
+        Some("smelter") => "выплавить",
+        Some("anvil") => "выковать",
+        _ => "создать",
+    }
+}
+
+pub(crate) async fn announce_craft(
+    state: &SharedState,
+    char_id: &str,
+    recipe: &db::craft::RecipeRow,
+    item_name: &str,
+) {
+    let (name, gender) = match db::characters::get(&state.pool, char_id).await {
+        Ok(Some(row)) => (row.name, row.gender),
+        Ok(None) => return,
+        Err(e) => {
+            warn!("крафт (имя для журнала {char_id}): {e}");
+            return;
+        }
+    };
+    let (verb, self_verb) = craft_verb(recipe);
+    let item_name = item_name.to_lowercase();
+    let world = state.world.lock().expect("мир");
+    // Себе — «Вы выковали …», остальным — «[имя] выковал …».
+    crate::journal::to_char(&world, char_id, format!("Вы {self_verb} {item_name}"));
+    let verb = if gender == "female" {
+        format!("{verb}а")
+    } else {
+        verb.to_string()
+    };
+    let text = format!("{name} {verb} {item_name}");
+    crate::journal::broadcast(&world, char_id, text, false, &[char_id]);
+}
+
+/// M43e: провал крафта — себе «Вам не удалось выковать …», остальным
+/// «У [имя] не получилось выковать …».
+pub(crate) async fn announce_craft_failure(
+    state: &SharedState,
+    char_id: &str,
+    recipe: &db::craft::RecipeRow,
+    item_name: &str,
+) {
+    let name = match db::characters::get(&state.pool, char_id).await {
+        Ok(Some(row)) => row.name,
+        Ok(None) => return,
+        Err(e) => {
+            warn!("крафт (имя для провала {char_id}): {e}");
+            return;
+        }
+    };
+    let verb = craft_verb_inf(recipe);
+    let item_name = item_name.to_lowercase();
+    let world = state.world.lock().expect("мир");
+    crate::journal::to_char(
+        &world,
+        char_id,
+        format!("Вам не удалось {verb} {item_name}"),
+    );
+    crate::journal::broadcast(
+        &world,
+        char_id,
+        format!("У {name} не получилось {verb} {item_name}"),
+        false,
+        &[char_id],
+    );
 }

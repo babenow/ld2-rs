@@ -111,6 +111,39 @@
           ]
         }
       ]
+    },
+    {
+      "id": "npc_rax",
+      "markup": 1.0,
+      "currencies": [
+        {
+          "currency": "gold_coin",
+          "rate": 1.0,
+          "items": [
+            "scroll_forge_sword_q4",
+            "scroll_forge_armor_q4",
+            "scroll_forge_shield_q4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_sloven",
+      "markup": 1.05,
+      "currencies": [
+        {
+          "currency": "gold_coin",
+          "rate": 1.0,
+          "items": [
+            "potion_heal",
+            "old_key",
+            "linen_bag",
+            "tool_chisel",
+            "scroll_frost",
+            "herb"
+          ]
+        }
+      ]
     }
   ]
 }

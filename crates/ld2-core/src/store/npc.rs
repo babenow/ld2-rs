@@ -128,6 +128,12 @@ pub struct NpcDialogView {
     /// M21: профессии этого NPC с ценой (изучение — craft.learn).
     #[serde(default)]
     pub professions: Vec<NpcProfession>,
+    /// M43e: редкие рецепты, которые продаёт тренер.
+    #[serde(default)]
+    pub recipes: Vec<NpcRecipe>,
+    /// M43e: заказы в работе (ремонт) — прогресс-бар внизу диалога.
+    #[serde(default)]
+    pub orders: Vec<NpcOrder>,
     /// M18/F44: открыта ли панель обучения (реплика `action=train`,
     /// паритет магазина); чистится вместе с окном диалога.
     #[serde(default)]
@@ -161,6 +167,34 @@ pub struct NpcProfession {
     /// Цена обучения золотом; старый сервер без поля →0.
     #[serde(default)]
     pub gold: i64,
+}
+
+/// M43e: редкий рецепт у тренера (покупка — `cmd/craft.learn_recipe`).
+#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+pub struct NpcRecipe {
+    pub id: String,
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub rank: i32,
+    #[serde(default)]
+    pub gold: i64,
+    #[serde(default)]
+    pub learned: bool,
+}
+
+/// M43e: заказ в работе у исполнителя (ремонт) — общий прогресс.
+#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+pub struct NpcOrder {
+    pub quest_id: String,
+    #[serde(default)]
+    pub title: String,
+    /// Начало работы, epoch-мс.
+    #[serde(default)]
+    pub started_ms: i64,
+    /// Конец работы, epoch-мс.
+    #[serde(default)]
+    pub until_ms: i64,
 }
 
 /// M18/F44: предмет платы за обучение.
@@ -208,6 +242,10 @@ impl NpcDialogView {
                 payload.get("professions").cloned().unwrap_or_default(),
             )
             .unwrap_or_default(),
+            recipes: serde_json::from_value(payload.get("recipes").cloned().unwrap_or_default())
+                .unwrap_or_default(),
+            orders: serde_json::from_value(payload.get("orders").cloned().unwrap_or_default())
+                .unwrap_or_default(),
             // M18/F44: панель обучения закрыта — открывает реплика.
             training_open: false,
             // M22: история закрыта — открывает кнопка в статусбаре.
@@ -231,4 +269,26 @@ pub enum Dialog {
     Inscribe,
     Create,
     Delete,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_trainer_recipes_and_order_progress() {
+        let payload = serde_json::json!({
+            "dialog": { "id": "npc_rax", "name": "Ракс" },
+            "node": null,
+            "quests": [],
+            "recipes": [{ "id": "rec_forge_tongs", "name": "Клещи", "rank": 1, "gold": 100, "learned": false }],
+            "orders": [{ "quest_id": "q_lock_return", "title": "Замок", "started_ms": 1000, "until_ms": 61000 }]
+        });
+        let view = NpcDialogView::from_payload(&payload).expect("диалог");
+        assert_eq!(view.recipes.len(), 1);
+        assert!(!view.recipes[0].learned);
+        assert_eq!(view.orders.len(), 1);
+        assert_eq!(view.orders[0].quest_id, "q_lock_return");
+        assert_eq!(view.orders[0].until_ms - view.orders[0].started_ms, 60_000);
+    }
 }

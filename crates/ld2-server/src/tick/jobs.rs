@@ -714,30 +714,45 @@ pub(super) async fn craft_finish_step(state: &SharedState) {
             .filter(|q| *q > 0)
             .or_else(|| recipe.crit_output.as_ref().map(|_| 1))
             .unwrap_or(0);
-        let crafted = if target > 0 {
-            let palenta =
-                crate::db::items::has_equipped_def(&state.pool, &char_id, "artifact_palenta")
-                    .await
-                    .unwrap_or(false);
-            let chance = crate::systems::quality_chance(
-                &state.config.gameplay.crafting,
-                target,
-                recipe.rank,
-                palenta,
-            );
-            let roll = {
-                let mut world = state.world.lock().expect("мир");
-                world.roll01()
+        // M43e: любой крафт может провалиться, как добыча руды.
+        let prof_level = crate::db::professions::learned(&state.pool, &char_id)
+            .await
+            .ok()
+            .and_then(|rows| {
+                rows.into_iter()
+                    .find(|(id, _, _, _)| id == &recipe.profession)
+                    .map(|(_, _, _, level)| level.max(0) as u32)
+            })
+            .unwrap_or(0);
+        let success_chance = crate::systems::craft_success_chance(
+            &state.config.gameplay.crafting,
+            recipe.required_level.max(1) as u32,
+            prof_level,
+        );
+        let palenta = if target > 0 {
+            crate::db::items::has_equipped_def(&state.pool, &char_id, "artifact_palenta")
+                .await
+                .unwrap_or(false)
+        } else {
+            false
+        };
+        let (skill_ok, crafted) = {
+            let mut world = state.world.lock().expect("мир");
+            let skill_ok = world.roll01() < success_chance;
+            let crafted = if skill_ok && target > 0 {
+                let chance = crate::systems::quality_chance(
+                    &state.config.gameplay.crafting,
+                    target,
+                    recipe.rank,
+                    palenta && recipe.profession == "blacksmith",
+                );
+                world.roll01() < chance
+            } else {
+                skill_ok
             };
-            roll < chance
-        } else {
-            true
+            (skill_ok, crafted)
         };
-        let success = if recipe.destroy_on_fail {
-            crafted
-        } else {
-            true
-        };
+        let success = skill_ok && (!recipe.destroy_on_fail || crafted);
         let output_type = if crafted && recipe.crit_output.is_some() {
             recipe
                 .crit_output
@@ -746,11 +761,13 @@ pub(super) async fn craft_finish_step(state: &SharedState) {
         } else {
             recipe.output_type.clone()
         };
+        let mut made_name = None;
         let made = if success {
-            match crate::db::items::insert_by_type(&state.pool, &char_id, &output_type, total_qty)
-                .await
-            {
-                Ok(Some(row)) => vec![serde_json::json!({ "uid": row.uid, "qty": total_qty })],
+            match crate::inventory::give(state, &char_id, &output_type, total_qty).await {
+                Ok(Some((row, def))) => {
+                    made_name = Some(def.name);
+                    vec![serde_json::json!({ "uid": row.uid, "qty": total_qty })]
+                }
                 Ok(None) => {
                     warn!("крафт: нет предмета типа {output_type} (рецепт {recipe_id})");
                     Vec::new()
@@ -792,16 +809,38 @@ pub(super) async fn craft_finish_step(state: &SharedState) {
         ));
         // XP профессии (skills.md §5.1: 40 + 25×ранг — уже в xp рецепта).
         // Провал перекрафта опыта не даёт.
-        if success && xp > 0 {
-            if let Some(text) = profession_xp_step(state, &char_id, &recipe_id, xp).await {
+        // M43e: провал даёт часть опыта (`fail_xp_ratio`), успех — полный.
+        let xp_gain = if success {
+            xp
+        } else {
+            (xp as f64 * state.config.gameplay.professions.fail_xp_ratio).round() as i64
+        };
+        if xp_gain > 0 {
+            if let Some(text) = profession_xp_step(state, &char_id, &recipe_id, xp_gain).await {
                 events.push((char_id.clone(), text));
             }
         }
-        let world = state.world.lock().expect("мир");
-        for (addr, text) in events {
-            if !text.is_empty() {
-                world.send_to_char(&addr, text);
+        if success {
+            events.extend(quest_craft_progress(state, &char_id, &recipe_id, total_qty).await);
+        }
+        if let Some(name) = made_name {
+            super::craft_queue::announce_craft(state, &char_id, &recipe, &name).await;
+        }
+        {
+            let world = state.world.lock().expect("мир");
+            for (addr, text) in events {
+                if !text.is_empty() {
+                    world.send_to_char(&addr, text);
+                }
             }
+        }
+        if !success {
+            let name = crate::inventory::item_name(state, &output_type)
+                .await
+                .ok()
+                .flatten()
+                .unwrap_or_else(|| output_type.clone());
+            super::craft_queue::announce_craft_failure(state, &char_id, &recipe, &name).await;
         }
     }
 }
@@ -827,8 +866,22 @@ pub(super) async fn profession_xp_step(
         .map(|(_, x, r, l)| (*x, *r, *l))
         .unwrap_or((0, 1, 0));
     let cfg = &state.config.gameplay.professions;
+    // M43e: сложность рецепта — рецепт выше уровня даёт больше опыта,
+    // сильно ниже — меньше (цвета в окне профессии).
+    let gain = crate::systems::craft_xp_gain(
+        gain,
+        recipe.required_level.max(1) as u32,
+        level.max(0) as u32,
+    );
+    // M43e: рецепт на 25+ уровней ниже — «серая» цель, опыта нет.
+    if gain <= 0 {
+        return None;
+    }
     // M33/M34: премиум и другие множители опыта профессии.
     let gain = crate::progress::profession_xp(state, char_id, gain).await;
+    if gain <= 0 {
+        return None;
+    }
     // M21: опыт растит УРОВЕНЬ (остаток переносится, потолок —
     // max_level); ранг меняет только тренер/награда квеста.
     let (xp, level_new) = crate::systems::profession_level_up(cfg, xp, level.max(0) as u32, gain);
@@ -922,6 +975,73 @@ pub(crate) async fn quest_kill_progress(
         let p = fresh.iter().find(|(id, _, _)| id == &def.0);
         let state_obj = crate::db::quests::build_state(def, p);
         let ty = if new_state == "turn_in" {
+            names::EVT_QUEST_UPDATED
+        } else {
+            names::EVT_QUEST_PROGRESS
+        };
+        let text = crate::session::event_text(ty, None, serde_json::json!({ "quest": state_obj }));
+        if !text.is_empty() {
+            events.push((char_id.to_string(), text));
+        }
+    }
+    events
+}
+
+/// M43e: прогресс целей `craft <recipe>` после успешного крафта:
+/// инкремент на количество изготовленного, выполненные → `turn_in`.
+pub(crate) async fn quest_craft_progress(
+    state: &SharedState,
+    char_id: &str,
+    recipe_id: &str,
+    count: i64,
+) -> Vec<(String, String)> {
+    let defs = match crate::db::quests::defs(&state.pool).await {
+        Ok(defs) => defs,
+        Err(e) => {
+            warn!("квесты (defs): {e}");
+            return Vec::new();
+        }
+    };
+    let progress = match crate::db::quests::progress(&state.pool, char_id).await {
+        Ok(rows) => rows,
+        Err(e) => {
+            warn!("квесты (прогресс {char_id}): {e}");
+            return Vec::new();
+        }
+    };
+    let mut events = Vec::new();
+    for def in &defs {
+        let Some(row) = progress.iter().find(|(id, _, _)| id == &def.0) else {
+            continue;
+        };
+        if row.1 != "active" {
+            continue;
+        }
+        let (new_progress, all_done) =
+            crate::db::quests::advance_craft(&def.3, &row.2, recipe_id, count);
+        if new_progress == row.2 {
+            continue;
+        }
+        if let Err(e) =
+            crate::db::quests::set_progress(&state.pool, char_id, &def.0, new_progress.clone())
+                .await
+        {
+            warn!("квесты (запись {}): {e}", def.0);
+            continue;
+        }
+        if all_done {
+            if let Err(e) =
+                crate::db::quests::set_state(&state.pool, char_id, &def.0, "turn_in").await
+            {
+                warn!("квесты (turn_in {}): {e}", def.0);
+            }
+        }
+        let fresh = crate::db::quests::progress(&state.pool, char_id)
+            .await
+            .unwrap_or_default();
+        let p = fresh.iter().find(|(id, _, _)| id == &def.0);
+        let state_obj = crate::db::quests::build_state(def, p);
+        let ty = if all_done {
             names::EVT_QUEST_UPDATED
         } else {
             names::EVT_QUEST_PROGRESS

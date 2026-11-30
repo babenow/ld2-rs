@@ -365,6 +365,10 @@ pub struct QuestState {
     /// (`reward_label`), аддитивно §6.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reward_label: Option<String>,
+    /// M43e: общее поручение (не попадает во вкладку «Выполненные»;
+    /// берётся из реплики NPC, а не карточкой квеста).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub shared: bool,
     #[serde(flatten, default)]
     pub extra: JsonMap,
 }

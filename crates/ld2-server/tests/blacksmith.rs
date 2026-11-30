@@ -61,6 +61,32 @@ async fn inventory(c: &mut ld2_test_kit::WsClient) -> Vec<serde_json::Value> {
         .expect("inventory")
 }
 
+/// Выдать редкий рецепт напрямую (обходим покупку у Ракса).
+async fn learn_recipe(db_url: &str, char_id: &str, recipe_id: &str) {
+    let cfg = common::test_config(db_url, |_| {});
+    let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    ld2_server::db::craft::learn_recipe(&pool, char_id, recipe_id)
+        .await
+        .expect("recipe");
+    pool.close().await;
+}
+
+async fn set_blacksmith_progress(db_url: &str, char_id: &str, level: i32, rank: i32) {
+    let cfg = common::test_config(db_url, |_| {});
+    let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    sqlx::query(
+        "UPDATE character_professions SET level = $1, rank = $2, xp = 0 \
+         WHERE character_id = $3 AND profession_id = 'blacksmith'",
+    )
+    .bind(level)
+    .bind(rank)
+    .bind(char_id)
+    .execute(&pool)
+    .await
+    .expect("уровень кузнеца");
+    pool.close().await;
+}
+
 async fn learn_blacksmith(c: &mut ld2_test_kit::WsClient) {
     give_gold(c, 1000).await;
     let seq = c
@@ -85,6 +111,7 @@ async fn blacksmith_crits_and_recrafts_to_q2() {
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
     learn_blacksmith(&mut c).await;
+    learn_recipe(&db_url, &char_id, "rec_forge_sword_copper_q2").await;
     move_to_forge(&mut c).await;
 
     // M43: payload рецептов обогащён именами и шансом качества.
@@ -111,8 +138,14 @@ async fn blacksmith_crits_and_recrafts_to_q2() {
             .is_some_and(|chance| chance > 0.0),
         "шанс качества: {sword}"
     );
+    // M43e: цвет/опыт рецепта — на своём уровне 100 % и полный XP.
+    assert_eq!(sword["xp"]["multiplier"], 1.0, "зелёный рецепт: {sword}");
+    assert_eq!(sword["xp"]["effective"], sword["xp"]["profession"]);
 
-    grant(&db_url, &char_id, "ingot_copper", 200).await;
+    // q2-перекрафт: ранг 2 и 75-й уровень; бронза вместо меди.
+    set_blacksmith_progress(&db_url, &char_id, 75, 2).await;
+    grant(&db_url, &char_id, "ingot_copper", 45).await;
+    grant(&db_url, &char_id, "ingot_bronze", 30).await;
     grant(&db_url, &char_id, "wood_oak", 10).await;
     grant(&db_url, &char_id, "leather_pad", 10).await;
     grant(&db_url, &char_id, "hammer", 1).await;
@@ -182,10 +215,12 @@ async fn blacksmith_recraft_failure_destroys_item() {
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
     learn_blacksmith(&mut c).await;
+    set_blacksmith_progress(&db_url, &char_id, 75, 2).await;
+    learn_recipe(&db_url, &char_id, "rec_forge_sword_copper_q2").await;
     move_to_forge(&mut c).await;
 
     grant(&db_url, &char_id, "sword_copper_q1", 1).await;
-    grant(&db_url, &char_id, "ingot_copper", 45).await;
+    grant(&db_url, &char_id, "ingot_bronze", 30).await;
     grant(&db_url, &char_id, "wood_oak", 1).await;
     grant(&db_url, &char_id, "leather_pad", 1).await;
     grant(&db_url, &char_id, "hammer", 1).await;
@@ -215,8 +250,139 @@ async fn blacksmith_recraft_failure_destroys_item() {
     );
     let ingots: i64 = inv
         .iter()
+        .filter(|item| item["def_id"] == "ingot_bronze")
+        .filter_map(|item| item["qty"].as_i64())
+        .sum();
+    assert_eq!(ingots, 0, "бронза уничтожена: {inv:?}");
+}
+
+/// M43e: плавка и ковка — разные верстаки (Горн/Наковальня); плавке
+/// нужны только руда и клещи, молот не требуется.
+#[tokio::test]
+async fn smelting_and_forging_use_separate_stations() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.time_scale = 0.01;
+    })
+    .await;
+    let (mut c, _login, char_id) = in_world(&server.ws).await;
+    learn_blacksmith(&mut c).await;
+    // M43e: на 80-м уровне медный рецепт уже «серый» — опыта 0.
+    set_blacksmith_progress(&db_url, &char_id, 80, 1).await;
+    move_to_forge(&mut c).await;
+
+    // Горн показывает плавку, Наковальня — ковку.
+    let seq = c
+        .send(
+            "cmd/craft.recipes",
+            json!({ "profession": "blacksmith", "station": "smelter" }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    let smelter = ack["payload"]["recipes"].as_array().expect("recipes");
+    let smelt = smelter
+        .iter()
+        .find(|r| r["id"] == "rec_smelt_copper")
+        .expect("плавка у Горна");
+    assert_eq!(smelt["tool"]["name"], "Кузнечные клещи", "{smelt}");
+    assert_eq!(smelt["xp"]["effective"], 0, "на 80-м опыта нет: {smelt}");
+    assert_eq!(smelt["xp"]["multiplier"], 0.0, "серая цель: {smelt}");
+    assert!(
+        !smelter.iter().any(|r| r["id"] == "rec_forge_sword_copper"),
+        "ковка не в Горне"
+    );
+
+    let seq = c
+        .send(
+            "cmd/craft.recipes",
+            json!({ "profession": "blacksmith", "station": "anvil" }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    let anvil = ack["payload"]["recipes"].as_array().expect("recipes");
+    let sword = anvil
+        .iter()
+        .find(|r| r["id"] == "rec_forge_sword_copper")
+        .expect("ковка у Наковальни");
+    assert_eq!(sword["tool"]["name"], "Кузнечный молот", "{sword}");
+    assert!(
+        !anvil.iter().any(|r| r["id"] == "rec_smelt_copper"),
+        "плавка не у Наковальни"
+    );
+
+    // Руда + клещи, без молота: слиток плавится.
+    grant(&db_url, &char_id, "ore_copper", 4).await;
+    grant(&db_url, &char_id, "tongs", 1).await;
+    let seq = c
+        .send(
+            "cmd/craft.start",
+            json!({ "recipe_id": "rec_smelt_copper", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "старт плавки");
+    let result = wait_craft(&mut c).await;
+    assert_eq!(result["payload"]["ok"], true, "{result}");
+    let inv = inventory(&mut c).await;
+    let ingots: i64 = inv
+        .iter()
         .filter(|item| item["def_id"] == "ingot_copper")
         .filter_map(|item| item["qty"].as_i64())
         .sum();
-    assert_eq!(ingots, 0, "слитки уничтожены: {inv:?}");
+    assert_eq!(ingots, 1, "медный слиток выплавлен: {inv:?}");
+}
+
+/// M43e: клещи можно выковать из руды до первого слитка — нет
+/// замкнутого круга «клещи → слиток → клещи».
+#[tokio::test]
+async fn tongs_are_forged_from_ore_before_first_ingot() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.time_scale = 0.01;
+    })
+    .await;
+    let (mut c, _login, char_id) = in_world(&server.ws).await;
+    learn_blacksmith(&mut c).await;
+    move_to_forge(&mut c).await;
+
+    // Молот — стартовый инструмент (продаётся у оружейника).
+    grant(&db_url, &char_id, "hammer", 1).await;
+    grant(&db_url, &char_id, "ore_copper", 2).await;
+    let seq = c
+        .send(
+            "cmd/craft.start",
+            json!({ "recipe_id": "rec_forge_tongs", "qty": 1 }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "ковка клещей: {ack}");
+    let result = wait_craft(&mut c).await;
+    assert_eq!(result["payload"]["ok"], true, "{result}");
+    let inv = inventory(&mut c).await;
+    assert!(
+        inv.iter().any(|item| item["def_id"] == "tongs"),
+        "клещи выкованы из руды: {inv:?}"
+    );
+
+    // Теперь клещи есть — плавим первый слиток.
+    grant(&db_url, &char_id, "ore_copper", 4).await;
+    let seq = c
+        .send(
+            "cmd/craft.start",
+            json!({ "recipe_id": "rec_smelt_copper", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "плавка с клещами");
+    let result = wait_craft(&mut c).await;
+    assert_eq!(result["payload"]["ok"], true, "{result}");
+    let inv = inventory(&mut c).await;
+    assert!(
+        inv.iter().any(|item| item["def_id"] == "ingot_copper"),
+        "слиток выплавлен: {inv:?}"
+    );
 }

@@ -85,6 +85,8 @@ pub const EVT_ITEM_DROPPED: &str = <super::evt::ItemDropped as Event>::TYPE;
 pub const EVT_ITEM_EXPIRED: &str = <super::evt::ItemExpired as Event>::TYPE;
 /// `evt/resource/gathered`
 pub const EVT_RESOURCE_GATHERED: &str = <super::evt::ResourceGathered as Event>::TYPE;
+/// M43e: `evt/journal/message` — готовая строка журнала.
+pub const EVT_JOURNAL_MESSAGE: &str = <super::evt::JournalMessage as Event>::TYPE;
 
 /// `evt/harvest/result`
 pub const EVT_HARVEST_RESULT: &str = <super::evt::HarvestResult as Event>::TYPE;
@@ -104,6 +106,8 @@ pub const EVT_CRAFT_CRIT: &str = <super::evt::CraftCrit as Event>::TYPE;
 pub const EVT_CRAFT_QUEUE_CLEARED: &str = <super::evt::CraftQueueCleared as Event>::TYPE;
 /// `evt/craft/profession`
 pub const EVT_CRAFT_PROFESSION: &str = <super::evt::CraftProfession as Event>::TYPE;
+/// M43e: `evt/craft/recipe_learned` — редкий рецепт выучен.
+pub const EVT_CRAFT_RECIPE_LEARNED: &str = <super::evt::CraftRecipeLearned as Event>::TYPE;
 /// `evt/quest/progress`
 pub const EVT_QUEST_PROGRESS: &str = <super::evt::QuestProgress as Event>::TYPE;
 /// `evt/quest/updated`
@@ -235,6 +239,8 @@ pub const CMD_CRAFT_LIST: &str = <super::cmd::CraftList as Command>::TYPE;
 pub const CMD_CRAFT_RECIPES: &str = <super::cmd::CraftRecipes as Command>::TYPE;
 /// `cmd/craft.learn`
 pub const CMD_CRAFT_LEARN: &str = <super::cmd::CraftLearn as Command>::TYPE;
+/// M43e: `cmd/craft.learn_recipe` — редкий рецепт у тренера.
+pub const CMD_CRAFT_LEARN_RECIPE: &str = <super::cmd::CraftLearnRecipe as Command>::TYPE;
 /// `cmd/craft.reset`
 pub const CMD_CRAFT_RESET: &str = <super::cmd::CraftReset as Command>::TYPE;
 /// `cmd/craft.rank_up`

@@ -358,13 +358,13 @@ impl Default for ResourceSection {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CraftingSection {
-    /// База q1..q4: 0.25 / 0.12 / 0.05 / 0.02.
+    /// База q1..q4: 0.25 / 0.25 / 0.25 / 0.25 (статично).
     #[serde(default = "default_quality_chances")]
     pub quality_chances: Vec<f64>,
     /// Штраф за каждый ранг рецепта выше 1 (0.02 = −2 п.п.).
     #[serde(default = "default_quality_rank_penalty")]
     pub quality_rank_penalty: f64,
-    /// Множитель шанса при надетом «Молоте Палента» (2.0).
+    /// Множитель шанса при надетом «Молоте Палента» (1.5).
     #[serde(default = "default_quality_artifact_mult")]
     pub quality_artifact_mult: f64,
     #[serde(default = "default_quality_chance_min")]
@@ -374,6 +374,16 @@ pub struct CraftingSection {
     /// M42/M43: множитель времени крафта (тесты/ускоренные серверы).
     #[serde(default = "default_craft_time_scale")]
     pub time_scale: f64,
+    /// M43e: базовый шанс успеха крафта, когда уровень профессии не
+    /// ниже уровня рецепта (как у горного дела — не 100 %).
+    #[serde(default = "default_craft_success_base")]
+    pub success_chance_base: f64,
+    /// M43e: снижение шанса за каждый уровень рецепта выше профессии.
+    #[serde(default = "default_craft_success_per_level")]
+    pub success_chance_per_level: f64,
+    /// M43e: минимальный шанс успеха крафта.
+    #[serde(default = "default_craft_success_min")]
+    pub success_chance_min: f64,
 }
 
 impl Default for CraftingSection {
@@ -385,12 +395,15 @@ impl Default for CraftingSection {
             quality_chance_min: default_quality_chance_min(),
             quality_chance_max: default_quality_chance_max(),
             time_scale: default_craft_time_scale(),
+            success_chance_base: default_craft_success_base(),
+            success_chance_per_level: default_craft_success_per_level(),
+            success_chance_min: default_craft_success_min(),
         }
     }
 }
 
 fn default_quality_chances() -> Vec<f64> {
-    vec![0.25, 0.12, 0.05, 0.02]
+    vec![0.25, 0.25, 0.25, 0.25]
 }
 
 fn default_quality_rank_penalty() -> f64 {
@@ -398,7 +411,7 @@ fn default_quality_rank_penalty() -> f64 {
 }
 
 fn default_quality_artifact_mult() -> f64 {
-    2.0
+    1.5
 }
 
 fn default_quality_chance_min() -> f64 {
@@ -411,6 +424,18 @@ fn default_quality_chance_max() -> f64 {
 
 fn default_craft_time_scale() -> f64 {
     1.0
+}
+
+fn default_craft_success_base() -> f64 {
+    0.95
+}
+
+fn default_craft_success_per_level() -> f64 {
+    0.035
+}
+
+fn default_craft_success_min() -> f64 {
+    0.15
 }
 
 /// Баланс профессий (skills.md §8 `[professions]`, D25 — из конфига).

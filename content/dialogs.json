@@ -75,6 +75,12 @@
           "every_s": 1800,
           "replies": [
             {
+              "id": "r_errand_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_wolf_hunt",
+              "next": "l_errand_taken"
+            },
+            {
               "id": "r_errand_bye",
               "text": "Хорошо, позже зайду.",
               "next": null
@@ -145,6 +151,22 @@
               "id": "r_back_l_veteran",
               "text": "К началу разговора.",
               "next": "l_hello"
+            }
+          ]
+        },
+        {
+          "id": "l_errand_taken",
+          "text": "Вот и славно. Волк в Чёрном лесу; будь осторожен.",
+          "replies": [
+            {
+              "id": "r_back_errand_taken",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_errand_taken",
+              "text": "Позже.",
+              "next": null
             }
           ]
         }
@@ -446,7 +468,32 @@
               "action": "shop"
             },
             {
+              "id": "r_ingots_done",
+              "text": "Я принёс слитки от Ракса.",
+              "complete_quest": "q_rax_deliver",
+              "when": {
+                "quest_turn_in": "q_rax_deliver"
+              },
+              "next": "l_ingots_thanks"
+            },
+            {
               "id": "r_bye",
+              "text": "Пока.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_ingots_thanks",
+          "text": "А, медные слитки. Спасибо, Раксу пригодятся.",
+          "replies": [
+            {
+              "id": "r_shop_after_ingots",
+              "text": "Покажи клинки.",
+              "action": "shop"
+            },
+            {
+              "id": "r_bye_after_ingots",
               "text": "Пока.",
               "next": null
             }
@@ -492,6 +539,1170 @@
             {
               "id": "r_bye",
               "text": "Пока.",
+              "next": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_rax",
+      "root": "l_hello",
+      "training": [
+        {
+          "skill": "sword",
+          "points": 10,
+          "gold": 100
+        },
+        {
+          "skill": "axe",
+          "points": 10,
+          "gold": 100
+        },
+        {
+          "skill": "armor_heavy",
+          "points": 10,
+          "gold": 100
+        }
+      ],
+      "lines": [
+        {
+          "id": "l_hello",
+          "text": "Горн горячий, молот на месте. Что тебе, {name}?",
+          "replies": [
+            {
+              "id": "r_lock_give",
+              "text": "Принёс сломанный замок.",
+              "complete_quest": "q_lock_give",
+              "when": {
+                "quest_active": "q_lock_give"
+              },
+              "next": "l_lock_give_thanks"
+            },
+            {
+              "id": "r_lock_ready",
+              "text": "Я пришёл за замком для Словена.",
+              "next": "l_lock_ready"
+            },
+            {
+              "id": "r_lock_wait",
+              "text": "Что с замком?",
+              "next": "l_lock_wait"
+            },
+            {
+              "id": "r_lock_taken",
+              "text": "Я уже забрал замок.",
+              "next": "l_lock_return_active"
+            },
+            {
+              "id": "r_ore_done",
+              "text": "Я принёс 20 медной руды.",
+              "complete_quest": "q_rax_ore",
+              "when": {
+                "quest_turn_in": "q_rax_ore"
+              },
+              "next": "l_ore_done"
+            },
+            {
+              "id": "r_forge_done",
+              "text": "Три медных меча готовы.",
+              "complete_quest": "q_rax_forge",
+              "when": {
+                "quest_turn_in": "q_rax_forge"
+              },
+              "next": "l_forge_done"
+            },
+            {
+              "id": "r_work",
+              "text": "Есть работа?",
+              "next": "l_work"
+            },
+            {
+              "id": "r_shop",
+              "text": "Покажи свитки.",
+              "action": "shop"
+            },
+            {
+              "id": "r_train",
+              "text": "Чему можешь научить?",
+              "action": "train"
+            },
+            {
+              "id": "r_bye",
+              "text": "До встречи.",
+              "next": null
+            },
+            {
+              "id": "r_rank",
+              "text": "Что нужно для повышения ранга?",
+              "next": "l_rank"
+            }
+          ]
+        },
+        {
+          "id": "l_work",
+          "text": "Работы хватает. Что тебе по силам?",
+          "replies": [
+            {
+              "id": "r_ore",
+              "text": "Что по руде?",
+              "next": "l_ore_ask"
+            },
+            {
+              "id": "r_ore_none",
+              "text": "А что по руде?",
+              "next": "l_ore_none"
+            },
+            {
+              "id": "r_ore_active",
+              "text": "Я уже взял поручение по руде.",
+              "next": "l_ore_active"
+            },
+            {
+              "id": "r_forge",
+              "text": "Что по заказу на мечи?",
+              "next": "l_forge_ask"
+            },
+            {
+              "id": "r_forge_none",
+              "text": "А что по мечам?",
+              "next": "l_forge_none"
+            },
+            {
+              "id": "r_forge_active",
+              "text": "Я уже взял заказ на мечи.",
+              "next": "l_forge_active"
+            },
+            {
+              "id": "r_deliver",
+              "text": "Что по доставке?",
+              "next": "l_deliver_ask"
+            },
+            {
+              "id": "r_deliver_none",
+              "text": "А что по доставке?",
+              "next": "l_deliver_none"
+            },
+            {
+              "id": "r_deliver_active",
+              "text": "Я уже взял доставку.",
+              "next": "l_deliver_active"
+            },
+            {
+              "id": "r_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_work",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_ore_ask",
+          "text": "Принеси 20 медной руды. За это — 80 опыта кузнеца.",
+          "quest": "q_rax_ore",
+          "replies": [
+            {
+              "id": "r_ore_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_rax_ore",
+              "next": "l_ore_taken"
+            },
+            {
+              "id": "r_back_l_ore_ask",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_ore_ask",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_ore_taken",
+          "text": "Вот и славно. Жду руду.",
+          "replies": [
+            {
+              "id": "r_back_l_ore_taken",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_ore_taken",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_ore_none",
+          "text": "Сейчас по руде ничего нет. Загляни позже.",
+          "when": {
+            "errand_cooldown": "q_rax_ore"
+          },
+          "replies": [
+            {
+              "id": "r_back_l_ore_none",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_ore_none",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_ore_active",
+          "text": "Ты уже взял поручение по руде. Принеси 20 руды.",
+          "when": {
+            "quest_active": "q_rax_ore"
+          },
+          "replies": [
+            {
+              "id": "r_back_l_ore_active",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_ore_active",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_ore_done",
+          "text": "Хорошая руда. Держи обещанную плату.",
+          "replies": [
+            {
+              "id": "r_back_l_ore_done",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_ore_done",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_deliver_ask",
+          "text": "Отнеси 5 медных слитков оружейнику на Центральной улице. За это — 60 опыта.",
+          "quest": "q_rax_deliver",
+          "replies": [
+            {
+              "id": "r_deliver_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_rax_deliver",
+              "next": "l_deliver_taken"
+            },
+            {
+              "id": "r_back_l_deliver_ask",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_deliver_ask",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_deliver_taken",
+          "text": "Оружейник ждёт. Не задерживайся.",
+          "replies": [
+            {
+              "id": "r_back_l_deliver_taken",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_deliver_taken",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_deliver_none",
+          "text": "По доставке сейчас ничего нет. Загляни позже.",
+          "when": {
+            "errand_cooldown": "q_rax_deliver"
+          },
+          "replies": [
+            {
+              "id": "r_back_l_deliver_none",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_deliver_none",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_deliver_active",
+          "text": "Ты уже взял доставку. Слитки у тебя?",
+          "when": {
+            "quest_active": "q_rax_deliver"
+          },
+          "replies": [
+            {
+              "id": "r_back_l_deliver_active",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_deliver_active",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_lock_give_thanks",
+          "text": "Принял. Замок несложный, но работы на полчаса. Заходи позже.",
+          "replies": [
+            {
+              "id": "r_back_lock1",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_lock1",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_lock_ready",
+          "text": "Готов. Забирай и отнеси Словену в «1000 мелочей».",
+          "quest": "q_lock_return",
+          "replies": [
+            {
+              "id": "r_lock_take",
+              "text": "Забираю.",
+              "accept_quest": "q_lock_return",
+              "next": "l_lock_taken"
+            },
+            {
+              "id": "r_back_lock2",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_lock2",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_lock_taken",
+          "text": "Не задерживайся, Словен ждёт.",
+          "replies": [
+            {
+              "id": "r_back_lock3",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_lock3",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_lock_wait",
+          "text": "Замок ещё в работе или его уже забрали. Загляни позже.",
+          "when": {
+            "errand_cooldown": "q_lock_return"
+          },
+          "replies": [
+            {
+              "id": "r_back_lock4",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_lock4",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_lock_return_active",
+          "text": "Ты уже забрал замок. Отнеси его Словену.",
+          "when": {
+            "quest_active": "q_lock_return"
+          },
+          "replies": [
+            {
+              "id": "r_back_lock5",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_lock5",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_forge_ask",
+          "text": "Выкуй 3 медных меча. За это — 70 опыта кузнеца.",
+          "quest": "q_rax_forge",
+          "replies": [
+            {
+              "id": "r_forge_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_rax_forge",
+              "next": "l_forge_taken"
+            },
+            {
+              "id": "r_back_forge",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_forge",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_forge_taken",
+          "text": "Жду три медных меча.",
+          "replies": [
+            {
+              "id": "r_back_forge2",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_forge2",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_forge_none",
+          "text": "Сейчас по заказу на мечи ничего нет. Загляни позже.",
+          "when": {
+            "errand_cooldown": "q_rax_forge"
+          },
+          "replies": [
+            {
+              "id": "r_back_forge3",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_forge3",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_forge_active",
+          "text": "Ты уже взял заказ на мечи. Нужно 3 медных меча.",
+          "when": {
+            "quest_active": "q_rax_forge"
+          },
+          "replies": [
+            {
+              "id": "r_back_forge4",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_forge4",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_forge_done",
+          "text": "Три меча — в срок. Хорошая работа.",
+          "replies": [
+            {
+              "id": "r_back_l_forge_done",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_forge_done",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_rank",
+          "text": "Для каждого ранга — своё испытание. Что тебя интересует?",
+          "replies": [
+            {
+              "id": "r_rank_2",
+              "text": "Испытание на ранг 2.",
+              "next": "l_rank_2_ask"
+            },
+            {
+              "id": "r_rank_3",
+              "text": "Испытание на ранг 3.",
+              "next": "l_rank_3_ask"
+            },
+            {
+              "id": "r_rank_4",
+              "text": "Испытание на ранг 4.",
+              "next": "l_rank_4_ask"
+            },
+            {
+              "id": "r_rank_5",
+              "text": "Испытание на ранг 5.",
+              "next": "l_rank_5_ask"
+            },
+            {
+              "id": "r_rank_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_rank_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_rank_2_ask",
+          "text": "Выплави 20 медных слитков — и я допущу тебя к рангу 2.",
+          "quest": "q_blacksmith_rank_2",
+          "replies": [
+            {
+              "id": "r_rank_2_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_blacksmith_rank_2",
+              "next": "l_rank_2_taken"
+            },
+            {
+              "id": "r_rank_2_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_rank_2_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_rank_2_taken",
+          "text": "Вот и славно. Когда выполнишь — возвращайся.",
+          "replies": [
+            {
+              "id": "r_rank_2_taken_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_rank_2_taken_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_rank_3_ask",
+          "text": "Выкуй 3 медных меча и принеси 10 бронзовых слитков — это испытание на ранг 3.",
+          "quest": "q_blacksmith_rank_3",
+          "replies": [
+            {
+              "id": "r_rank_3_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_blacksmith_rank_3",
+              "next": "l_rank_3_taken"
+            },
+            {
+              "id": "r_rank_3_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_rank_3_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_rank_3_taken",
+          "text": "Вот и славно. Когда выполнишь — возвращайся.",
+          "replies": [
+            {
+              "id": "r_rank_3_taken_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_rank_3_taken_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_rank_4_ask",
+          "text": "Выкуй 3 бронзовых доспеха и принеси 5 стальных слитков — это испытание на ранг 4.",
+          "quest": "q_blacksmith_rank_4",
+          "replies": [
+            {
+              "id": "r_rank_4_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_blacksmith_rank_4",
+              "next": "l_rank_4_taken"
+            },
+            {
+              "id": "r_rank_4_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_rank_4_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_rank_4_taken",
+          "text": "Вот и славно. Когда выполнишь — возвращайся.",
+          "replies": [
+            {
+              "id": "r_rank_4_taken_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_rank_4_taken_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_rank_5_ask",
+          "text": "Перекуй 2 железных щита до улучшенного качества и принеси 5 платиновых слитков — это испытание на ранг 5.",
+          "quest": "q_blacksmith_rank_5",
+          "replies": [
+            {
+              "id": "r_rank_5_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_blacksmith_rank_5",
+              "next": "l_rank_5_taken"
+            },
+            {
+              "id": "r_rank_5_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_rank_5_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_rank_5_taken",
+          "text": "Вот и славно. Когда выполнишь — возвращайся.",
+          "replies": [
+            {
+              "id": "r_rank_5_taken_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_rank_5_taken_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_sloven",
+      "root": "l_hello",
+      "lines": [
+        {
+          "id": "l_hello",
+          "text": "«1000 мелочей» — всё, что нужно в хозяйстве, {name}.",
+          "replies": [
+            {
+              "id": "r_shop",
+              "text": "Покажи товары.",
+              "action": "shop"
+            },
+            {
+              "id": "r_lock",
+              "text": "Есть работа для меня?",
+              "next": "l_lock_ask"
+            },
+            {
+              "id": "r_lock_none",
+              "text": "Есть работа для меня?",
+              "next": "l_lock_none"
+            },
+            {
+              "id": "r_lock_active",
+              "text": "Я уже взял заказ на замок.",
+              "next": "l_lock_active"
+            },
+            {
+              "id": "r_lock_return",
+              "text": "Я принёс починенный замок.",
+              "complete_quest": "q_lock_return",
+              "when": {
+                "quest_turn_in": "q_lock_return"
+              },
+              "next": "l_lock_thanks"
+            },
+            {
+              "id": "r_bye",
+              "text": "До встречи.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_lock_ask",
+          "text": "Да, отнеси сломанный замок кузнецу Раксу — пусть починит. Заберёшь и принесёшь обратно.",
+          "quest": "q_lock_give",
+          "replies": [
+            {
+              "id": "r_lock_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_lock_give",
+              "next": "l_lock_taken"
+            },
+            {
+              "id": "r_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye2",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_lock_taken",
+          "text": "Отнеси Раксу. Как починит — забери и принеси мне.",
+          "replies": [
+            {
+              "id": "r_back2",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye3",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_lock_none",
+          "text": "Сейчас по этому делу ничего нет. Загляни позже.",
+          "when": {
+            "errand_cooldown": "q_lock_give"
+          },
+          "replies": [
+            {
+              "id": "r_back3",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye4",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_lock_active",
+          "text": "Ты уже взял заказ. Отнеси замок Раксу в кузницу.",
+          "when": {
+            "quest_active": "q_lock_give"
+          },
+          "replies": [
+            {
+              "id": "r_back4",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye5",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_lock_thanks",
+          "text": "Спасибо! Замок как новый. Держи за работу.",
+          "replies": [
+            {
+              "id": "r_shop2",
+              "text": "Покажи товары.",
+              "action": "shop"
+            },
+            {
+              "id": "r_bye6",
+              "text": "До встречи.",
+              "next": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_palent",
+      "root": "l_hello",
+      "lines": [
+        {
+          "id": "l_hello",
+          "text": "Я Палент. Горн и наковальня помнят мои руки. Что тебе, {name}?",
+          "replies": [
+            {
+              "id": "r_palent_1_done",
+              "text": "Я принёс 20 медной руды.",
+              "complete_quest": "q_palent_ore",
+              "when": {
+                "quest_turn_in": "q_palent_ore"
+              },
+              "next": "l_palent_1_done"
+            },
+            {
+              "id": "r_palent_2_done",
+              "text": "Вот десять медных слитков.",
+              "complete_quest": "q_palent_ingots",
+              "when": {
+                "quest_turn_in": "q_palent_ingots"
+              },
+              "next": "l_palent_2_done"
+            },
+            {
+              "id": "r_palent_3_done",
+              "text": "Медный меч готов.",
+              "complete_quest": "q_palent_first_forge",
+              "when": {
+                "quest_turn_in": "q_palent_first_forge"
+              },
+              "next": "l_palent_3_done"
+            },
+            {
+              "id": "r_palent_4_done",
+              "text": "Белый волк побеждён.",
+              "complete_quest": "q_palent_white_wolf",
+              "when": {
+                "quest_turn_in": "q_palent_white_wolf"
+              },
+              "next": "l_palent_4_done"
+            },
+            {
+              "id": "r_work",
+              "text": "Есть работа для меня?",
+              "next": "l_work"
+            },
+            {
+              "id": "r_bye",
+              "text": "До встречи.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_work",
+          "text": "Работа есть. Что тебе по силам?",
+          "replies": [
+            {
+              "id": "r_quest1",
+              "text": "Что нужно для первого урока?",
+              "next": "l_palent_1_ask"
+            },
+            {
+              "id": "r_quest2",
+              "text": "Что дальше?",
+              "next": "l_palent_2_ask"
+            },
+            {
+              "id": "r_quest3",
+              "text": "Испытание ковки.",
+              "next": "l_palent_3_ask"
+            },
+            {
+              "id": "r_quest4",
+              "text": "Последнее испытание.",
+              "next": "l_palent_4_ask"
+            },
+            {
+              "id": "r_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye2",
+              "text": "Позже.",
+              "next": null
+            }
+          ],
+          "when": {
+            "profession": {
+              "id": "blacksmith",
+              "min_rank": 1
+            }
+          }
+        },
+        {
+          "id": "l_palent_1_ask",
+          "text": "Принеси 20 медной руды — покажу, как держать молот.",
+          "quest": "q_palent_ore",
+          "replies": [
+            {
+              "id": "r_palent_1_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_palent_ore",
+              "next": "l_palent_1_taken"
+            },
+            {
+              "id": "r_palent_1_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_palent_1_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_1_taken",
+          "text": "Вот и славно. Когда выполнишь — возвращайся.",
+          "replies": [
+            {
+              "id": "r_palent_1_taken_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_palent_1_taken_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_2_ask",
+          "text": "Теперь 10 медных слитков. Горн должен дышать ровно.",
+          "quest": "q_palent_ingots",
+          "replies": [
+            {
+              "id": "r_palent_2_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_palent_ingots",
+              "next": "l_palent_2_taken"
+            },
+            {
+              "id": "r_palent_2_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_palent_2_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_2_taken",
+          "text": "Вот и славно. Когда выполнишь — возвращайся.",
+          "replies": [
+            {
+              "id": "r_palent_2_taken_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_palent_2_taken_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_3_ask",
+          "text": "Выкуй медный меч. Хочу увидеть твою руку.",
+          "quest": "q_palent_first_forge",
+          "replies": [
+            {
+              "id": "r_palent_3_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_palent_first_forge",
+              "next": "l_palent_3_taken"
+            },
+            {
+              "id": "r_palent_3_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_palent_3_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_3_taken",
+          "text": "Вот и славно. Когда выполнишь — возвращайся.",
+          "replies": [
+            {
+              "id": "r_palent_3_taken_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_palent_3_taken_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_4_ask",
+          "text": "Последнее испытание: победи Белого волка в Чёрном лесу. Тогда получишь мой молот.",
+          "quest": "q_palent_white_wolf",
+          "replies": [
+            {
+              "id": "r_palent_4_accept",
+              "text": "Берусь.",
+              "accept_quest": "q_palent_white_wolf",
+              "next": "l_palent_4_taken"
+            },
+            {
+              "id": "r_palent_4_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_palent_4_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_4_taken",
+          "text": "Вот и славно. Когда выполнишь — возвращайся.",
+          "replies": [
+            {
+              "id": "r_palent_4_taken_back",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_palent_4_taken_bye",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_1_done",
+          "text": "Хорошая руда. Горн тебя ждёт. Держи награду.",
+          "replies": [
+            {
+              "id": "r_back_l_palent_1_done",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_palent_1_done",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_2_done",
+          "text": "Ровные слитки. Рука твёрдая.",
+          "replies": [
+            {
+              "id": "r_back_l_palent_2_done",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_palent_2_done",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_3_done",
+          "text": "Вижу, меч вышел славный.",
+          "replies": [
+            {
+              "id": "r_back_l_palent_3_done",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_palent_3_done",
+              "text": "Позже.",
+              "next": null
+            }
+          ]
+        },
+        {
+          "id": "l_palent_4_done",
+          "text": "Ты победил зверя. Возьми мой молот — он твой.",
+          "replies": [
+            {
+              "id": "r_back_l_palent_4_done",
+              "text": "К началу разговора.",
+              "next": "l_hello"
+            },
+            {
+              "id": "r_bye_l_palent_4_done",
+              "text": "Позже.",
               "next": null
             }
           ]

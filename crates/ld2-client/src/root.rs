@@ -81,7 +81,7 @@ use ely::forms::{
     hex, parse_hex, Checkbox, Choice, ColorPicker, HotkeyInput, Input, InputEvent, NumberInput,
     PasswordInput, Slider, Switch, TextInput,
 };
-use ely::layout::ScrollArea;
+use ely::layout::{ScrollArea, Scrollbar};
 use ely::navigation::Tabs;
 use ely::overlays::Dialog;
 use ely::primitives::{IconName, Tooltip};
@@ -186,6 +186,8 @@ pub(crate) enum Click {
     UseStation {
         profession: String,
         station: String,
+        /// Инструмент станции (Наковальня — hammer; Горн — без него).
+        tool: Option<String>,
     },
     /// M43: выбрать рецепт в окне крафта.
     CraftSelect(String),
@@ -197,6 +199,10 @@ pub(crate) enum Click {
     CraftAll,
     /// M43: очистить очередь и вернуть материалы.
     CraftCancel,
+    /// M43e: фильтр «только доступные» в окне крафта.
+    CraftFilter,
+    /// M43e: свернуть/развернуть группу рецептов ранга.
+    CraftToggleRank(i64),
     PartyInvite(String),
     TradeOpen(String),
     RuneCast {
@@ -261,9 +267,12 @@ pub(crate) enum ProgressSource {
     Inscribe,
     /// Прогресс заточки — `upgrade_progress` (`duration_s`).
     Sharpen,
+    /// M43e: изучение рецепта свитком — 3 с.
+    ScrollRecipe,
 }
 
 pub(crate) const INSCRIBE_MS: i64 = 3_000;
+pub(crate) const SCROLL_RECIPE_MS: i64 = 3_000;
 
 /// Инициализация корневого view (всё, что создаётся вне gpui-контекста).
 pub struct Shell {
@@ -295,6 +304,8 @@ pub struct Root {
     /// M17/F30a: активный каст инкрустации (uid руны, uid оружия,
     /// epoch-мс завершения); без отмены — идёт до конца.
     cast_inscribe: Option<(String, String, i64)>,
+    /// M43e: активное изучение рецепта свитком (uid, epoch-мс).
+    scroll_recipe_cast: Option<(String, i64)>,
     /// M16/F29j: пароль последней отправки входа/регистрации — живёт
     /// до успешного `PersistSession` и там же уходит в keyring
     /// (или стирается, если галочка выключена).
@@ -354,6 +365,12 @@ pub struct Root {
     craft_selected: Option<String>,
     craft_qty: i64,
     craft_scroll: ScrollHandle,
+    /// M43e: поиск рецептов в окне станции.
+    craft_search: Option<Entity<TextInput>>,
+    craft_only_available: bool,
+    /// M43e: свёрнутые группы рецептов и фильтр по рангу (0 — все).
+    craft_collapsed_ranks: std::collections::HashSet<i64>,
+    craft_rank_filter: i64,
     /// M43: после craft.start запросить полный снапшот (списанные материалы).
     craft_refresh: bool,
     /// M23: окно подятия предмета — popup (лут слева, рюкзак справа);
@@ -564,6 +581,7 @@ impl Root {
             login_input: None,
             password_input: None,
             cast_inscribe: None,
+            scroll_recipe_cast: None,
             pending_password: None,
             prefill_password: shell.prefill_password,
             register_open: false,
@@ -625,6 +643,10 @@ impl Root {
             craft_selected: None,
             craft_qty: 1,
             craft_scroll: ScrollHandle::new(),
+            craft_search: None,
+            craft_only_available: false,
+            craft_collapsed_ranks: std::collections::HashSet::new(),
+            craft_rank_filter: 0,
             craft_refresh: false,
             // M23: окно подятия — два столбца (лут | рюкзак);
             // правая колонка шире — под вкладки-фильтры рюкзака.
@@ -791,6 +813,35 @@ fn scrollable_tab(id: &'static str, handle: &ScrollHandle, body: Div) -> Div {
             .min_h_0()
             .child(body),
     )
+}
+
+/// M43e: прокручиваемая область с **постоянно видимым** скроллбаром
+/// (Ely `ScrollArea` показывает свой только во время прокрутки/наведения).
+/// Используется окном обучения, где длинный список навыков/рецептов.
+fn scrollable_tab_bar(
+    id: &'static str,
+    bar_id: &'static str,
+    handle: &ScrollHandle,
+    body: Div,
+) -> Div {
+    div()
+        .relative()
+        .flex()
+        .flex_col()
+        .flex_grow_1()
+        .min_h_0()
+        .child(
+            div()
+                .id(id)
+                .flex_grow_1()
+                .min_h_0()
+                .overflow_y_scroll()
+                .overflow_x_hidden()
+                .track_scroll(handle)
+                .on_scroll(|_, _, cx| cx.stop_propagation())
+                .child(body),
+        )
+        .child(Scrollbar::new(bar_id, handle, gpui::Axis::Vertical))
 }
 
 /// Кнопка: статичные цвета + hover, действие — [`Click`].
@@ -1133,7 +1184,7 @@ mod tests {
     /// Login → Game не блокирует хоткеи.
     #[test]
     fn typing_fields_cover_every_input_and_gate_game() {
-        const ALL: [&str; 16] = [
+        const ALL: [&str; 17] = [
             "login",
             "password",
             "reg_login",
@@ -1150,6 +1201,7 @@ mod tests {
             "admin_search",
             "admin_inv_search",
             "admin_player",
+            "craft_search",
         ];
         for field in TYPING_FIELDS {
             assert!(
@@ -1181,6 +1233,7 @@ mod tests {
                 "admin_search",
                 "admin_inv_search",
                 "admin_player",
+                "craft_search",
             ],
             "игровой экран проверяет только свои поля"
         );

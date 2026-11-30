@@ -29,6 +29,10 @@ pub fn test_config(db_url: &str, tweak: impl FnOnce(&mut Config)) -> Config {
     cfg.world.content_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content");
     // M32: детерминированные боевые броски в e2e (иначе тесты флакают).
     cfg.gameplay.combat.rng_seed = Some(0x5EED_1234);
+    // M43e: крафт по умолчанию может провалиться; e2e без явной проверки
+    // провала должны быть детерминированными.
+    cfg.gameplay.crafting.success_chance_base = 1.0;
+    cfg.gameplay.crafting.success_chance_min = 1.0;
     tweak(&mut cfg);
     cfg
 }

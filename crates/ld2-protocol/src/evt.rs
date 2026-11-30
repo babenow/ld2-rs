@@ -386,6 +386,16 @@ pub struct CraftProfession {
     pub gain: Option<i64>,
 }
 
+/// M43e: редкий рецепт выучен (тренер или свиток) — журнал/обновление
+/// списка рецептов в окне крафта.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CraftRecipeLearned {
+    pub recipe_id: String,
+    pub name: String,
+    #[serde(default)]
+    pub profession: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct QuestProgress {
     pub quest: QuestState,
@@ -690,6 +700,7 @@ impl_events!(
     (ItemExpired, "evt/item/expired"),
     (HarvestResult, "evt/harvest/result"),
     (ResourceGathered, "evt/resource/gathered"),
+    (JournalMessage, "evt/journal/message"),
     (CharLevelUp, "evt/char/level_up"),
     (DialogOpen, "evt/dialog/open"),
     (UpgradeResult, "evt/upgrade/result"),
@@ -698,6 +709,7 @@ impl_events!(
     (CraftCrit, "evt/craft/crit"),
     (CraftQueueCleared, "evt/craft/queue_cleared"),
     (CraftProfession, "evt/craft/profession"),
+    (CraftRecipeLearned, "evt/craft/recipe_learned"),
     (QuestProgress, "evt/quest/progress"),
     (QuestUpdated, "evt/quest/updated"),
     (CharBuffs, "evt/char/buffs"),

@@ -27,6 +27,19 @@ pub async fn learned(pool: &PgPool, char_id: &str) -> Result<Vec<LearnedRow>, sq
     .await
 }
 
+/// M43e: весь прогресс профессий — для нормализации старых записей при
+/// старте (`xp` мог превышать порог после прежнего правила переноса).
+pub async fn all_progress(
+    pool: &PgPool,
+) -> Result<Vec<(String, String, i64, i32, i32)>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT character_id, profession_id, xp, rank, level \
+         FROM character_professions ORDER BY character_id, profession_id",
+    )
+    .fetch_all(pool)
+    .await
+}
+
 /// Сколько **первичных** профессий изучено (лимит `profession_limit`).
 pub async fn primary_count(pool: &PgPool, char_id: &str) -> Result<i64, sqlx::Error> {
     sqlx::query_scalar(

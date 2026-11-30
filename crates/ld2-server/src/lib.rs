@@ -14,6 +14,8 @@ pub mod content;
 pub mod db;
 pub mod death;
 pub mod dialogs;
+pub mod inventory;
+pub mod journal;
 pub mod map;
 pub mod progress;
 pub mod reload;

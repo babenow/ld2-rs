@@ -301,6 +301,7 @@ impl AppStore {
                 || m == names::EVT_STATE_SNAPSHOT
                 || m == names::EVT_STATE_DELTA
                 || m == names::EVT_DIALOG_OPEN
+                || m == names::EVT_JOURNAL_MESSAGE
                 || m == names::EVT_ERROR =>
             {
                 self.reduce_misc(m, payload)
@@ -1787,6 +1788,42 @@ mod tests {
             Some(serde_json::json!({ "reason": "cancelled" })),
         );
         assert!(store.craft_progress.is_none());
+    }
+
+    #[test]
+    fn journal_message_and_craft_result_do_not_log_recipe_id() {
+        let mut store = store_with_session();
+        store.apply_event(
+            "evt/journal/message",
+            Some(serde_json::json!({ "text": "Ваня выковал медный меч" })),
+        );
+        assert_eq!(
+            store.log.back().map(|e| e.text.as_str()),
+            Some("Ваня выковал медный меч")
+        );
+        store.apply_event(
+            "evt/craft/result",
+            Some(serde_json::json!({
+                "recipe_id": "rec_forge_sword_copper",
+                "ok": true,
+                "made": [{ "uid": "u1", "qty": 1 }]
+            })),
+        );
+        store.apply_event(
+            "evt/craft/result",
+            Some(serde_json::json!({
+                "recipe_id": "rec_forge_sword_copper",
+                "ok": false,
+                "made": []
+            })),
+        );
+        assert!(
+            !store.log.iter().any(|e| {
+                e.text.contains("Крафт готов") || e.text.contains("Крафт провален")
+            }),
+            "нет строк с id рецепта: {:?}",
+            store.log.back()
+        );
     }
 
     #[test]
@@ -3818,6 +3855,22 @@ mod tests {
         assert_eq!(
             store.snapshot.as_ref().unwrap().char.quests[0].state,
             ld2_protocol::types::QuestPhase::Done
+        );
+    }
+
+    #[test]
+    fn recipe_learned_event_logs_and_refreshes_recipes() {
+        let mut store = in_game();
+        store.recipes_loaded = true;
+        store.apply(evt(
+            "evt/craft/recipe_learned",
+            serde_json::json!({ "recipe_id": "rec_a", "name": "Клинок" }),
+        ));
+        assert!(!store.recipes_loaded, "список рецептов перезапросится");
+        assert!(
+            store.log.iter().any(|e| e.text.contains("Клинок")),
+            "журнал: {:?}",
+            store.log.back()
         );
     }
 

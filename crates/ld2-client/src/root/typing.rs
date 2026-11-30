@@ -121,4 +121,10 @@ pub(crate) const TYPING_FIELDS: &[TypingField] = &[
         name: "admin_player",
         get: |r| &r.admin_player,
     },
+    // M43e: поиск рецептов в окне станции.
+    TypingField {
+        screen: Screen::Game,
+        name: "craft_search",
+        get: |r| &r.craft_search,
+    },
 ];

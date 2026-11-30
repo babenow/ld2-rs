@@ -82,6 +82,22 @@ pub async fn with_sockets(
 }
 
 /// Определение предмета; `None` — нет в сиде.
+/// M43e: ссылка на предмет из контента — точный `def_id` или первый
+/// `item_type` (для наград/крафта/журнала). `None` — такого нет.
+pub async fn resolve_def_id(pool: &PgPool, item_ref: &str) -> Result<Option<String>, sqlx::Error> {
+    let by_id: Option<String> = sqlx::query_scalar("SELECT id FROM item_defs WHERE id = $1")
+        .bind(item_ref)
+        .fetch_optional(pool)
+        .await?;
+    if by_id.is_some() {
+        return Ok(by_id);
+    }
+    sqlx::query_scalar("SELECT id FROM item_defs WHERE item_type = $1 ORDER BY id LIMIT 1")
+        .bind(item_ref)
+        .fetch_optional(pool)
+        .await
+}
+
 pub async fn def(pool: &PgPool, def_id: &str) -> Result<Option<ItemDefRow>, sqlx::Error> {
     sqlx::query_as::<_, ItemDefRow>(
         "SELECT id, item_type, name, description, personal, rarity, quality, upgrade, stats, \
@@ -275,6 +291,22 @@ pub async fn count_by_def(pool: &PgPool, char_id: &str, def_id: &str) -> Result<
     .bind(char_id)
     .bind(def_id)
     .fetch_one(pool)
+    .await
+}
+
+/// M43e: остатки инвентаря по `(def_id, item_type)` — прогресс целей
+/// `collect` (один запрос на все цели).
+pub async fn inventory_counts(
+    pool: &PgPool,
+    char_id: &str,
+) -> Result<Vec<(String, String, i64)>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT d.id, d.item_type, COALESCE(SUM(i.qty), 0)::BIGINT \
+         FROM items i JOIN item_defs d ON d.id = i.def_id \
+         WHERE i.character_id = $1 GROUP BY d.id, d.item_type",
+    )
+    .bind(char_id)
+    .fetch_all(pool)
     .await
 }
 

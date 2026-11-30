@@ -448,6 +448,14 @@
           "id": "npc_weaponsmith",
           "kind": "npc",
           "name": "Оружейник"
+        },
+        {
+          "id": "npc_sloven",
+          "kind": "npc",
+          "name": "Словен",
+          "tags": [
+            "Торговец"
+          ]
         }
       ],
       "flags": []
@@ -487,11 +495,141 @@
       ],
       "entities": [
         {
+          "id": "npc_rax",
+          "kind": "npc",
+          "name": "Ракс",
+          "tags": [
+            "Кузнец"
+          ],
+          "trainer": {
+            "price_profession": {
+              "gold_base": 500
+            },
+            "professions": [
+              "blacksmith"
+            ],
+            "skills": [
+              "sword",
+              "axe",
+              "armor_heavy",
+              "twohand",
+              "parring"
+            ],
+            "price": {
+              "gold_base": 100,
+              "gold_per_rank": 50,
+              "items": []
+            },
+            "recipes": [
+              {
+                "id": "rec_forge_armor_bronze_forged",
+                "gold": 250
+              },
+              {
+                "id": "rec_forge_armor_bronze_forged_q1",
+                "gold": 250
+              },
+              {
+                "id": "rec_forge_armor_bronze_forged_q2",
+                "gold": 250
+              },
+              {
+                "id": "rec_forge_armor_bronze_forged_q3",
+                "gold": 250
+              },
+              {
+                "id": "rec_forge_hammer",
+                "gold": 100
+              },
+              {
+                "id": "rec_forge_shield_iron_forged",
+                "gold": 250
+              },
+              {
+                "id": "rec_forge_shield_iron_forged_q1",
+                "gold": 250
+              },
+              {
+                "id": "rec_forge_shield_iron_forged_q2",
+                "gold": 250
+              },
+              {
+                "id": "rec_forge_shield_iron_forged_q3",
+                "gold": 250
+              },
+              {
+                "id": "rec_forge_sword_copper_q1",
+                "gold": 100
+              },
+              {
+                "id": "rec_forge_sword_copper_q2",
+                "gold": 250
+              },
+              {
+                "id": "rec_forge_sword_copper_q3",
+                "gold": 500
+              },
+              {
+                "id": "rec_smelt_adamantite",
+                "gold": 900
+              },
+              {
+                "id": "rec_smelt_bronze",
+                "gold": 250
+              },
+              {
+                "id": "rec_smelt_gold",
+                "gold": 500
+              },
+              {
+                "id": "rec_smelt_iron",
+                "gold": 250
+              },
+              {
+                "id": "rec_smelt_mithril",
+                "gold": 1500
+              },
+              {
+                "id": "rec_smelt_platinum",
+                "gold": 900
+              },
+              {
+                "id": "rec_smelt_silver",
+                "gold": 500
+              },
+              {
+                "id": "rec_smelt_steel",
+                "gold": 500
+              },
+              {
+                "id": "rec_smelt_tin",
+                "gold": 100
+              }
+            ]
+          }
+        },
+        {
+          "id": "st_smelter",
+          "kind": "object",
+          "name": "Горн",
+          "station": "smelter",
+          "profession": "blacksmith"
+        },
+        {
           "id": "st_forge",
           "kind": "object",
           "name": "Наковальня",
-          "station": "forge",
-          "profession": "blacksmith"
+          "station": "anvil",
+          "profession": "blacksmith",
+          "tool": "hammer"
+        },
+        {
+          "id": "npc_palent",
+          "kind": "npc",
+          "name": "Палент",
+          "tags": [
+            "Мастер-кузнец"
+          ]
         }
       ],
       "flags": []

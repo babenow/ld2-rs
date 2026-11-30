@@ -4603,6 +4603,83 @@
         "level": 12
       },
       "gold_value": 1120
+    },
+    {
+      "id": "scroll_forge_sword_q4",
+      "type": "scroll",
+      "name": "Свиток: клинок алого пламени",
+      "description": "Учит рецепту «Перекрафт: клинок алого пламени».",
+      "rarity": "epic",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "recipe_id": "rec_forge_sword_copper_q4"
+      },
+      "gold_value": 3500,
+      "qty": 1
+    },
+    {
+      "id": "scroll_forge_armor_q4",
+      "type": "scroll",
+      "name": "Свиток: доспех медного владыки",
+      "description": "Учит рецепту «Перекрафт: доспех медного владыки».",
+      "rarity": "epic",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "recipe_id": "rec_forge_armor_bronze_forged_q4"
+      },
+      "gold_value": 4000,
+      "qty": 1
+    },
+    {
+      "id": "scroll_forge_shield_q4",
+      "type": "scroll",
+      "name": "Свиток: щит последнего рубежа",
+      "description": "Учит рецепту «Перекрафт: щит последнего рубежа».",
+      "rarity": "epic",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "recipe_id": "rec_forge_shield_iron_forged_q4"
+      },
+      "gold_value": 4500,
+      "qty": 1
+    },
+    {
+      "id": "broken_lock",
+      "type": "quest",
+      "name": "Сломанный замок",
+      "description": "Старый замок с обломанной дужкой. Ракс в кузнице может его починить.",
+      "rarity": "common",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 0,
+      "qty": 1
+    },
+    {
+      "id": "repaired_lock",
+      "type": "quest",
+      "name": "Починенный замок",
+      "description": "Замок снова работает. Отнесите его Словену в «1000 мелочей».",
+      "rarity": "common",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 0,
+      "qty": 1
+    },
+    {
+      "id": "artifact_palenta",
+      "type": "artifact",
+      "name": "Молот Палента",
+      "description": "Надетый артефакт: ×1.5 к шансу качества кузнечных рецептов. При первом надевании становится персональным.",
+      "personal": true,
+      "rarity": "rare",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 0,
+      "qty": 1,
+      "slot": "artifact"
     }
   ]
 }

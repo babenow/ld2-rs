@@ -115,6 +115,18 @@ impl Root {
         } else {
             self.npc_dialog_view(cx, pal, &dialog)
         };
+        // M43e: прогресс заказов (ремонт) — внизу окна диалога, в любом
+        // режиме (транскрипт/магазин/обучение/история).
+        let body = div()
+            .flex()
+            .flex_col()
+            .size_full()
+            .child(
+                // Окно обучения/истории внутри — flex-контейнер с
+                // ограниченной высотой, иначе ScrollArea не прокручивается.
+                div().flex().flex_col().flex_grow_1().min_h_0().child(body),
+            )
+            .when_some(self.npc_order_bar(pal), |d, bar| d.child(bar));
 
         // M18/F41: контекстные кнопки диалога — иконки слева в шапке
         // окна (статус-бар убран; «Квесты»/«Обучение» убраны по решению
@@ -219,7 +231,6 @@ impl Root {
         // ── Зона 2: реплики персонажа и предложения NPC (внизу) ──
         let actions = div().flex().flex_col().gap_1();
         let actions = self.npc_reply_buttons(actions, cx, pal, lang, dialog, now_ms);
-        let actions = self.npc_quest_cards(actions, cx, pal, lang, dialog, now_ms);
 
         // M22: две горизонтальные строки —30 % текущая реплика
         // сверху,70 % реплики персонажа/контент внизу; каждая с
@@ -248,6 +259,67 @@ impl Root {
                         .child(actions),
                 ),
             )
+    }
+
+    /// M43e: заказы в работе (ремонт) — полоса внизу диалога, видна
+    /// всем, кто говорит с исполнителем.
+    fn npc_order_bar(&self, pal: &Palette) -> Option<Div> {
+        let dialog = self.store.npc_dialog.as_ref()?;
+        if dialog.orders.is_empty() {
+            return None;
+        }
+        let lang = self.lang;
+        let now = self.now_ms();
+        if !dialog.orders.iter().any(|order| order.until_ms > now) {
+            return None;
+        }
+        let mut col = div()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .pt_1()
+            .border_t_1()
+            .border_color(rgb(pal.border));
+        for order in &dialog.orders {
+            if order.until_ms <= now {
+                continue;
+            }
+            let total = (order.until_ms - order.started_ms).max(1);
+            let frac = ((now - order.started_ms) as f32 / total as f32).clamp(0.0, 1.0);
+            let left = ((order.until_ms - now) / MS_PER_SECOND).max(0);
+            let time = ld2_core::l10n::format_duration(lang, left);
+            col = col.child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .child(
+                        div()
+                            .text_size(px(crate::ui_tokens::FONT_XS))
+                            .text_color(rgb(pal.muted))
+                            .child(tf(
+                                lang,
+                                Key::OrderProgressLabel,
+                                &[("{title}", &order.title), ("{time}", &time)],
+                            )),
+                    )
+                    .child(
+                        div()
+                            .w_full()
+                            .h(px(6.0))
+                            .rounded_md()
+                            .bg(rgb(pal.border))
+                            .child(
+                                div()
+                                    .h_full()
+                                    .w(gpui::relative(frac))
+                                    .rounded_md()
+                                    .bg(rgb(pal.accent)),
+                            ),
+                    ),
+            );
+        }
+        Some(col)
     }
 
     /// M22: история диалога — полная лента (кнопка «История» в
@@ -300,7 +372,7 @@ impl Root {
         dialog: &NpcDialogView,
     ) -> Div {
         let lang = self.lang;
-        let mut col = div().flex().flex_col().gap_1().size_full();
+        let mut col = div().flex().flex_col().gap_1();
         col = col.child(
             div()
                 .text_size(px(crate::ui_tokens::FONT_SM))
@@ -428,31 +500,103 @@ impl Root {
                 );
             }
         }
-        // «К диалогу» — внизу слева (паритет панели магазина F41).
-        col = col.child(div().flex_grow_1().min_h_0());
-        col = col.child(
-            div()
-                .flex()
-                .flex_row()
-                .justify_start()
-                .pt_1()
-                .child(act_btn_hover(
-                    cx,
-                    t(lang, Key::ShopBack),
-                    pal.panel,
-                    pal.selection,
-                    pal.text,
-                    |this, cx| {
-                        if let Some(view) = this.store.npc_dialog.as_mut() {
-                            view.training_open = false;
-                        }
-                        let _ = cx;
-                    },
-                )),
-        );
-        // M22: прокрутка контента панели обучения (навыки +
-        // профессии) — кнопка «К диалогу» остаётся под скроллом.
-        scrollable_tab("ld2-training-scroll", &self.training_scroll, col)
+        // M43e: редкие рецепты у тренера (покупка за золото).
+        if !dialog.recipes.is_empty() {
+            col = col.child(
+                div()
+                    .text_size(px(crate::ui_tokens::FONT_SM))
+                    .text_color(rgb(pal.muted))
+                    .child(t(lang, Key::TrainerRecipesTitle)),
+            );
+            for entry in &dialog.recipes {
+                let name = if entry.name.is_empty() {
+                    entry.id.clone()
+                } else {
+                    entry.name.clone()
+                };
+                let rank = t(lang, Key::RankFmt).replace("{r}", &entry.rank.to_string());
+                let cost = t(lang, Key::TrainingGold).replace("{n}", &entry.gold.to_string());
+                let recipe_id = entry.id.clone();
+                let learned = entry.learned;
+                let mut row = div()
+                    .flex()
+                    .flex_row()
+                    .gap_2()
+                    .items_center()
+                    .px_2()
+                    .py_1()
+                    .rounded_md()
+                    .bg(rgb(pal.panel))
+                    .child(
+                        div()
+                            .flex_grow_1()
+                            .min_w_0()
+                            .child(format!("{name} · {rank}")),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(crate::ui_tokens::FONT_XS))
+                            .text_color(rgb(pal.muted))
+                            .child(cost),
+                    );
+                if learned {
+                    row = row.child(
+                        div()
+                            .text_size(px(crate::ui_tokens::FONT_XS))
+                            .text_color(rgb(pal.muted))
+                            .child(t(lang, Key::LearnedLabel)),
+                    );
+                } else {
+                    row = row.child(act_btn(
+                        cx,
+                        t(lang, Key::LearnLabel),
+                        pal.accent,
+                        pal.accent_text,
+                        move |this, cx| {
+                            let cmd = ld2_protocol::cmd::CraftLearnRecipe {
+                                recipe_id: recipe_id.clone(),
+                            };
+                            this.send_cmd(&cmd, Act::LearnRecipe);
+                            let _ = cx;
+                        },
+                    ));
+                }
+                col = col.child(row);
+            }
+        }
+        // M43e: скролл только у списка, кнопка «К диалогу» — фиксированно
+        // под ним; у области постоянный скроллбар.
+        div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .size_full()
+            .child(scrollable_tab_bar(
+                "ld2-training-scroll",
+                "ld2-training-scrollbar",
+                &self.training_scroll,
+                col,
+            ))
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .justify_start()
+                    .pt_1()
+                    .child(act_btn_hover(
+                        cx,
+                        t(lang, Key::ShopBack),
+                        pal.panel,
+                        pal.selection,
+                        pal.text,
+                        |this, cx| {
+                            if let Some(view) = this.store.npc_dialog.as_mut() {
+                                view.training_open = false;
+                            }
+                            let _ = cx;
+                        },
+                    )),
+            )
     }
 
     // ── модалки (паритет egui-окон) ───────────────────────────────────────
@@ -773,77 +917,6 @@ impl Root {
                         let _ = cx;
                     },
                 ));
-            }
-        }
-        actions
-    }
-
-    /// Карточки квестов NPC в диалоге (RF3m: часть `npc_dialog_view`).
-    fn npc_quest_cards(
-        &mut self,
-        mut actions: gpui::Div,
-        cx: &mut Context<'_, Self>,
-        pal: &Palette,
-        lang: ld2_core::l10n::Lang,
-        dialog: &NpcDialogView,
-        _now_ms: i64,
-    ) -> gpui::Div {
-        if !dialog.quests.is_empty() {
-            actions = actions.child(
-                div()
-                    .text_size(px(crate::ui_tokens::FONT_SM))
-                    .text_color(rgb(pal.muted))
-                    .child(t(lang, Key::QuestsTab)),
-            );
-            for quest in &dialog.quests {
-                let mut card = div()
-                    .flex()
-                    .flex_col()
-                    .gap_1()
-                    .px_2()
-                    .py_1()
-                    .rounded_md()
-                    .bg(rgb(pal.panel))
-                    .border_1()
-                    .border_color(rgb(pal.border))
-                    .child(
-                        div()
-                            .font_weight(gpui::FontWeight::BOLD)
-                            .child(quest.title.clone().unwrap_or_else(|| quest.id.clone())),
-                    );
-                if !quest.goals.is_empty() {
-                    card = card.child(
-                        div()
-                            .text_size(px(crate::ui_tokens::FONT_SM))
-                            .text_color(rgb(pal.muted))
-                            .child(format!("• {}", goals_summary(quest))),
-                    );
-                }
-                if let Some(reward) = &quest.reward_preview {
-                    if let Some(xp) = reward.xp {
-                        card = card.child(
-                            div()
-                                .text_size(px(crate::ui_tokens::FONT_SM))
-                                .text_color(rgb(pal.muted))
-                                .child(format!("{}: {xp} XP", t(lang, Key::RewardLabel))),
-                        );
-                    }
-                }
-                let qid = quest.id.clone();
-                card = card.child(act_btn(
-                    cx,
-                    t(lang, Key::BtnAccept),
-                    pal.accent,
-                    pal.accent_text,
-                    move |this, cx| {
-                        let cmd = ld2_protocol::cmd::QuestAccept {
-                            quest_id: qid.clone(),
-                        };
-                        this.send_cmd(&cmd, Act::Quest);
-                        let _ = cx;
-                    },
-                ));
-                actions = actions.child(card);
             }
         }
         actions

@@ -30,6 +30,9 @@ use super::plan::RuneWork;
 /// Инициализация живого мира: мобы из БД (после content-сида) + запуск
 /// тик-лупа (D31). Общий вход для main и тестового старта.
 pub async fn init(state: &SharedState) -> Result<(), sqlx::Error> {
+    // M43e: старые записи профессий могли держать «хвост» опыта больше
+    // порога — превращаем его в уровни до первого снапшота.
+    normalize_professions(state).await;
     // Запрос без лока мира (clippy: не держим MutexGuard через await).
     let rows: Vec<(String, serde_json::Value)> =
         sqlx::query_as("SELECT id, entities FROM locations")
@@ -49,6 +52,39 @@ pub async fn init(state: &SharedState) -> Result<(), sqlx::Error> {
     }
     tokio::spawn(run(state.clone()));
     Ok(())
+}
+
+/// M43e: нормализовать сохранённый XP профессий: опыт сверх порога
+/// превращается в уровни (крупные награды больше не оставляют
+/// «4171/74»). Ошибки БД — только в лог: это не повод не стартовать.
+async fn normalize_professions(state: &SharedState) {
+    let rows = match crate::db::professions::all_progress(&state.pool).await {
+        Ok(rows) => rows,
+        Err(e) => {
+            warn!("профессии (нормализация на старте): {e}");
+            return;
+        }
+    };
+    let cfg = &state.config.gameplay.professions;
+    for (char_id, profession_id, xp, rank, level) in rows {
+        let (xp_new, level_new) =
+            crate::systems::normalize_profession_progress(cfg, xp, level.max(0) as u32);
+        if xp_new == xp && level_new as i32 == level {
+            continue;
+        }
+        if let Err(e) = crate::db::professions::grant_progress(
+            &state.pool,
+            &char_id,
+            &profession_id,
+            xp_new,
+            rank,
+            level_new as i32,
+        )
+        .await
+        {
+            warn!("профессии (нормализация {char_id}/{profession_id}): {e}");
+        }
+    }
 }
 
 /// Запустить тик-луп (вызывается из [`init`]).

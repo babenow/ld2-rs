@@ -47,6 +47,7 @@ impl AppStore {
             Act::Party | Act::GuildBrowse | Act::Guild | Act::CrimeLog | Act::Craft => {
                 self.ack_social(act, &ack)
             }
+            Act::LearnRecipe => self.ack_learn_recipe(&ack),
             _ => {}
         }
         self.ack_post(act, ack);
@@ -100,6 +101,7 @@ impl AppStore {
             | Act::Socket
             | Act::CrimeLog
             | Act::Learn
+            | Act::LearnRecipe
             | Act::Craft
             | Act::Quest => self.notice = Some(msg),
             Act::Cast => self.world_error = Some(msg),
@@ -469,6 +471,12 @@ impl AppStore {
                         {
                             dialog.quests = quests;
                         }
+                        // M43e: прогресс заказов-ремонтов в диалоге.
+                        if let Ok(orders) =
+                            serde_json::from_value::<Vec<NpcOrder>>(payload["orders"].clone())
+                        {
+                            dialog.orders = orders;
+                        }
                     }
                 }
             }
@@ -507,5 +515,22 @@ impl AppStore {
                 .and_then(|p| p.get("items").cloned())
                 .and_then(|v| v.as_array().cloned());
         }
+    }
+
+    /// M43e: редкий рецепт куплен у тренера — отметить в панели и
+    /// перезапросить список рецептов крафта.
+    fn ack_learn_recipe(&mut self, ack: &ld2_protocol::Ack) {
+        let Some(payload) = ack.payload.as_ref() else {
+            return;
+        };
+        let Some(recipe_id) = payload["recipe_id"].as_str() else {
+            return;
+        };
+        if let Some(dialog) = self.npc_dialog.as_mut() {
+            if let Some(recipe) = dialog.recipes.iter_mut().find(|r| r.id == recipe_id) {
+                recipe.learned = true;
+            }
+        }
+        self.recipes_loaded = false;
     }
 }

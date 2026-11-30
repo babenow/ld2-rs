@@ -98,27 +98,30 @@ impl AppStore {
                 vec![]
             }
             names::EVT_CRAFT_RESULT => {
-                let Ok(result) = serde_json::from_value::<ld2_protocol::evt::CraftResult>(payload)
-                else {
+                if serde_json::from_value::<ld2_protocol::evt::CraftResult>(payload).is_err() {
                     return vec![];
-                };
-                self.craft_progress = None;
-                if result.ok {
-                    let made: Vec<String> = result
-                        .made
-                        .iter()
-                        .map(|m| format!("{}×{}", m.uid, m.qty))
-                        .collect();
-                    self.push_log(
-                        LogKind::Loot,
-                        format!("Крафт готов: {} → {}", result.recipe_id, made.join(", ")),
-                    );
-                } else {
-                    self.push_log(
-                        LogKind::Loot,
-                        format!("Крафт провален: {}", result.recipe_id),
-                    );
                 }
+                self.craft_progress = None;
+                // M43e: итоговые строки даёт сервер через
+                // `evt/journal/message` («Вы получили …», «Вы выковали …»,
+                // «Вам не удалось выковать …»); id рецепта в журнал не
+                // попадает.
+                vec![]
+            }
+            names::EVT_CRAFT_RECIPE_LEARNED => {
+                let recipe_id = payload["recipe_id"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_string();
+                let name = payload["name"]
+                    .as_str()
+                    .map(str::to_string)
+                    .unwrap_or_else(|| recipe_id.clone());
+                self.recipes_loaded = false;
+                self.push_log(
+                    LogKind::Loot,
+                    tf(self.lang, Key::RecipeLearnedLog, &[("{name}", &name)]),
+                );
                 vec![]
             }
             names::EVT_CRAFT_PROFESSION => {

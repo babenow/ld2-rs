@@ -5,6 +5,14 @@
 
 use serde::{Deserialize, Serialize};
 
+/// M43e: готовая строка журнала от сервера. Используется общими
+/// функциями `journal::to_char`/`journal::broadcast` — клиент просто
+/// добавляет текст в журнал (без домысливания).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct JournalMessage {
+    pub text: String,
+}
+
 /// M20: предмет в локации исчез (TTL выброса) — журнал «{name} исчез».
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ItemExpired {

@@ -6,12 +6,47 @@
 
 use ld2_protocol::cmd::{NpcReply, NpcTalk};
 use ld2_protocol::envelope::Envelope;
+use ld2_protocol::names;
 use ld2_protocol::types::Entity;
 use ld2_protocol::ErrorCode;
 use tracing::warn;
 
+use super::quests::refresh_errand_progress;
 use super::{Out, Session};
 use crate::db;
+
+/// M43e: срез квестов NPC для диалога.
+#[derive(Default)]
+pub(super) struct NpcQuestGate {
+    /// Доступные квесты (гейт строк `quest`).
+    pub available: std::collections::HashSet<String>,
+    /// Взятые/к сдаче этим персонажем (условие `quest_active`).
+    pub active: std::collections::HashSet<String>,
+    /// Цели выполнены и ждут сдачи (условие `quest_turn_in`).
+    pub turn_in: std::collections::HashSet<String>,
+    /// Общие поручения на серверном кулдауне (условие `errand_cooldown`).
+    pub cooldowns: std::collections::HashSet<String>,
+    /// Карточки квестов (не общие поручения).
+    pub cards: Vec<serde_json::Value>,
+    pub gives_quests: bool,
+}
+
+/// M43e: заказы в работе у исполнителя — для прогресс-бара в диалоге.
+async fn order_views(pool: &sqlx::PgPool, npc_id: &str) -> Vec<serde_json::Value> {
+    db::quests::active_orders(pool, npc_id)
+        .await
+        .unwrap_or_default()
+        .into_iter()
+        .map(|(quest_id, title, started_ms, until_ms)| {
+            serde_json::json!({
+                "quest_id": quest_id,
+                "title": title,
+                "started_ms": started_ms,
+                "until_ms": until_ms,
+            })
+        })
+        .collect()
+}
 
 impl Session {
     /// NPC из сида текущей локации (паритет с `entity.info`);
@@ -168,16 +203,9 @@ impl Session {
         char_id: &str,
         npc_id: &str,
         seq: u32,
-    ) -> Result<
-        (
-            std::collections::HashSet<String>,
-            Vec<serde_json::Value>,
-            bool,
-        ),
-        Out,
-    > {
+    ) -> Result<NpcQuestGate, Out> {
         let pool = &self.state.pool;
-        let (defs, progress) = match (
+        let (defs, mut progress) = match (
             db::quests::defs(pool).await,
             db::quests::progress(pool, char_id).await,
         ) {
@@ -187,22 +215,63 @@ impl Session {
                 return Err(Self::err(seq, ErrorCode::Internal, "внутренняя ошибка"));
             }
         };
-        let mut quests = Vec::new();
-        let mut available = std::collections::HashSet::new();
-        let mut gives_quests = false;
+        // M43e: цели collect/deliver пересчитываются перед диалогом —
+        // иначе реплика «принёс» не появится до открытия журнала.
+        let location = self.location_id.clone().unwrap_or_default();
+        if let Err(e) =
+            refresh_errand_progress(pool, char_id, &location, &defs, &mut progress).await
+        {
+            warn!("npc (прогресс поручений): {e}");
+        }
+        let cooldowns: std::collections::HashSet<String> = db::quests::active_cooldowns(pool)
+            .await
+            .unwrap_or_default()
+            .into_iter()
+            .collect();
+        let mut gate = NpcQuestGate::default();
+        // M43e: активные квесты — глобально по персонажу (сдача у
+        // получателя ссылается на квест, выданный другим NPC).
+        for (id, state, _) in &progress {
+            if matches!(state.as_str(), "active" | "turn_in") {
+                gate.active.insert(id.clone());
+            }
+            if state == "turn_in" {
+                gate.turn_in.insert(id.clone());
+            }
+        }
         for def in &defs {
             if def.2.as_deref() != Some(npc_id) {
                 continue;
             }
-            gives_quests = true;
+            gate.gives_quests = true;
             let progress_row = progress.iter().find(|(id, _, _)| id == &def.0);
+            // M43e: цепочка — пока предыдущий квест не сдан, не показываем.
+            if progress_row.is_none() {
+                if let Some(required) = &def.8 {
+                    let done = progress
+                        .iter()
+                        .any(|(id, state, _)| id == required && state == "done");
+                    if !done {
+                        continue;
+                    }
+                }
+            }
             let state = db::quests::build_state(def, progress_row);
             if state.state == ld2_protocol::types::QuestPhase::Available {
-                available.insert(state.id.clone());
-                quests.push(serde_json::to_value(&state).unwrap_or_default());
+                if cooldowns.contains(&def.0) {
+                    // Общее поручение занято — отдельная реплика «нет".
+                    gate.cooldowns.insert(def.0.clone());
+                    continue;
+                }
+                gate.available.insert(state.id.clone());
+                // Общие поручения берутся из реплики, без карточки квеста.
+                if !def.6 {
+                    gate.cards
+                        .push(serde_json::to_value(&state).unwrap_or_default());
+                }
             }
         }
-        Ok((available, quests, gives_quests))
+        Ok(gate)
     }
 
     /// `cmd/npc.talk` (M18/F35/F37): NPC текущей локации → **корень
@@ -229,17 +298,16 @@ impl Session {
             Ok(context) => context,
             Err(out) => return vec![out],
         };
-        let (available, quests, gives_quests) =
-            match self.npc_quests(&char_id, &entity.id, seq).await {
-                Ok(triple) => triple,
-                Err(out) => return vec![out],
-            };
+        let gate = match self.npc_quests(&char_id, &entity.id, seq).await {
+            Ok(gate) => gate,
+            Err(out) => return vec![out],
+        };
         // M18/F38: контекстные кнопки статус-бара — только реально
         // существующие системы: «Квесты» (NPC — выдающий) и «Обучение»
         // (trainer в extra сущности); торговля/склад — когда появятся
         // их системы.
         let mut actions: Vec<&str> = Vec::new();
-        if gives_quests {
+        if gate.gives_quests {
             actions.push("quests");
         }
         if entity.extra.contains_key("trainer") {
@@ -257,7 +325,13 @@ impl Session {
             }
         };
         let now = crate::time::now_epoch();
-        let ctx = context.line_ctx(&available);
+        let ctx = context.line_ctx(
+            &gate.available,
+            &gate.active,
+            &gate.turn_in,
+            &gate.cooldowns,
+        );
+        let orders = order_views(pool, &entity.id).await;
         let content = self.state.content();
         let node = match content.dialogs.get(&entity.id) {
             Some(def) => {
@@ -316,6 +390,65 @@ impl Session {
                 .map(|id| serde_json::json!({ "id": id, "gold": gold }))
                 .collect::<Vec<_>>()
         };
+        // M43e: редкие рецепты, которые продаёт тренер
+        // (`trainer.recipes = [{id, gold}]`) — с именами/рангом/статусом.
+        let trainer_recipes = {
+            let offers = entity
+                .extra
+                .get("trainer")
+                .and_then(|m| m.get("recipes"))
+                .and_then(|v| v.as_array())
+                .cloned()
+                .unwrap_or_default();
+            if offers.is_empty() {
+                Vec::new()
+            } else {
+                let all = match db::craft::recipes(pool, None).await {
+                    Ok(rows) => rows,
+                    Err(e) => {
+                        warn!("npc.talk (рецепты тренера): {e}");
+                        return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+                    }
+                };
+                let learned = match db::craft::learned_recipes(pool, &char_id).await {
+                    Ok(ids) => ids,
+                    Err(e) => {
+                        warn!("npc.talk (изученные рецепты): {e}");
+                        return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+                    }
+                };
+                let prof_ranks = match db::professions::learned(pool, &char_id).await {
+                    Ok(rows) => rows,
+                    Err(e) => {
+                        warn!("npc.talk (ранги профессий): {e}");
+                        return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+                    }
+                };
+                offers
+                    .iter()
+                    .filter_map(|offer| {
+                        let id = offer.get("id")?.as_str()?;
+                        let recipe = all.iter().find(|r| r.id == id)?;
+                        // Тренер не продаёт рецепты выше текущего ранга.
+                        let rank = prof_ranks
+                            .iter()
+                            .find(|(p, _, _, _)| p == &recipe.profession)
+                            .map(|(_, _, rank, _)| *rank)
+                            .unwrap_or(0);
+                        if recipe.rank > rank {
+                            return None;
+                        }
+                        Some(serde_json::json!({
+                            "id": recipe.id,
+                            "name": recipe.name,
+                            "rank": recipe.rank,
+                            "gold": offer.get("gold").and_then(|v| v.as_i64()).unwrap_or(0),
+                            "learned": recipe.learned_by_default || learned.contains(&recipe.id),
+                        }))
+                    })
+                    .collect::<Vec<_>>()
+            }
+        };
         vec![Self::ack_payload(
             seq,
             &serde_json::json!({
@@ -324,10 +457,12 @@ impl Session {
                     "name": entity.name,
                 },
                 "node": node,
-                "quests": quests,
+                "quests": gate.cards,
                 "actions": actions,
                 "training": training,
                 "professions": professions,
+                "recipes": trainer_recipes,
+                "orders": orders,
             }),
         )]
     }
@@ -352,19 +487,19 @@ impl Session {
             Err(out) => return vec![out],
         };
         let content = self.state.content();
-        let Some(def) = content.dialogs.get(&entity.id) else {
+        let Some(def) = content.dialogs.get(&entity.id).cloned() else {
             return vec![Self::err(seq, ErrorCode::TargetGone, "диалога нет")];
         };
         let context = match self.dialog_context(&char_id, seq).await {
             Ok(context) => context,
             Err(out) => return vec![out],
         };
-        let (available, quests, _) = match self.npc_quests(&char_id, &entity.id, seq).await {
-            Ok(triple) => triple,
+        let mut gate = match self.npc_quests(&char_id, &entity.id, seq).await {
+            Ok(gate) => gate,
             Err(out) => return vec![out],
         };
-        let pool = &self.state.pool;
-        let shown = match db::dialogs::shown_lines(pool, &char_id, &entity.id).await {
+        let pool = self.state.pool.clone();
+        let shown = match db::dialogs::shown_lines(&pool, &char_id, &entity.id).await {
             Ok(map) => map,
             Err(e) => {
                 warn!("npc.reply (кулдауны строк): {e}");
@@ -372,7 +507,12 @@ impl Session {
             }
         };
         let now = crate::time::now_epoch();
-        let ctx = context.line_ctx(&available);
+        let ctx = context.line_ctx(
+            &gate.available,
+            &gate.active,
+            &gate.turn_in,
+            &gate.cooldowns,
+        );
 
         // Валидация связи (stateless): строка → ответ → цель.
         let Some(node_line) = def.lines.iter().find(|line| line.id == cmd.node_id) else {
@@ -388,18 +528,50 @@ impl Session {
         if !crate::dialogs::reply_allowed(reply, &ctx) {
             return vec![Self::err(seq, ErrorCode::TargetGone, "реплика недоступна")];
         }
-        let node = match &reply.next {
+        let accept_quest = reply.accept_quest.clone();
+        let complete_quest = reply.complete_quest.clone();
+        let next_id = reply.next.clone();
+        let quest_changed = accept_quest.is_some() || complete_quest.is_some();
+
+        // M43e: реплика-взятие поручения / сдача у получателя.
+        let mut extra_outs = Vec::new();
+        if let Some(quest_id) = accept_quest {
+            match self.accept_quest_by_id(seq, &char_id, &quest_id).await {
+                Ok(events) => extra_outs.extend(events),
+                Err(out) => return vec![out],
+            }
+        }
+        if let Some(quest_id) = complete_quest {
+            match self.complete_errand(seq, &char_id, &quest_id).await {
+                Ok(events) => extra_outs.extend(events),
+                Err(out) => return vec![out],
+            }
+        }
+        // Состояние квестов могло измениться — свежий срез для узла/ack.
+        if quest_changed {
+            gate = match self.npc_quests(&char_id, &entity.id, seq).await {
+                Ok(gate) => gate,
+                Err(out) => return vec![out],
+            };
+        }
+        let ctx = context.line_ctx(
+            &gate.available,
+            &gate.active,
+            &gate.turn_in,
+            &gate.cooldowns,
+        );
+        let node = match next_id {
             // Конец диалога — без следующего узла.
             None => serde_json::Value::Null,
             Some(next_id) => {
                 let Some((view, mark)) =
-                    crate::dialogs::enter_node(def, next_id, &ctx, now, &shown)
+                    crate::dialogs::enter_node(&def, &next_id, &ctx, now, &shown)
                 else {
                     return vec![Self::err(seq, ErrorCode::TargetGone, "строка недоступна")];
                 };
                 if mark {
                     if let Err(e) =
-                        db::dialogs::mark_shown(pool, &char_id, &entity.id, next_id, now).await
+                        db::dialogs::mark_shown(&pool, &char_id, &entity.id, &next_id, now).await
                     {
                         warn!("npc.reply (отметка показа {next_id}): {e}");
                     }
@@ -407,9 +579,44 @@ impl Session {
                 serde_json::to_value(&view).unwrap_or_default()
             }
         };
-        vec![Self::ack_payload(
+        let orders = order_views(&pool, &entity.id).await;
+        let mut outs = vec![Self::ack_payload(
             seq,
-            &serde_json::json!({ "node": node, "quests": quests }),
-        )]
+            &serde_json::json!({ "node": node, "quests": gate.cards, "orders": orders }),
+        )];
+        outs.extend(extra_outs);
+        outs
+    }
+
+    /// M43e: сдача любого поручения/квеста в диалоге. Использует общую
+    /// ветку `quest.turn_in`: `collect`/`deliver`/`craft`/`kill`,
+    /// списание предметов, XP-пул, предметы, профессия, ранг и unlocks.
+    /// Ack команды остаётся у `npc.reply`.
+    async fn complete_errand(
+        &mut self,
+        seq: u32,
+        _char_id: &str,
+        quest_id: &str,
+    ) -> Result<Vec<Out>, Out> {
+        let env = Envelope::new(
+            names::CMD_QUEST_TURN_IN,
+            Some(serde_json::json!({ "quest_id": quest_id })),
+        );
+        let mut outs = self.quest_transition(&env, seq, "turn_in").await;
+        let Some(first) = (!outs.is_empty()).then(|| outs.remove(0)) else {
+            return Ok(Vec::new());
+        };
+        // Первый ответ — ack `quest.turn_in`; при ошибке отдаём её
+        // клиенту как ack npc.reply (одна команда — один ack).
+        match first {
+            Out::Text(text) => {
+                let ack: serde_json::Value = serde_json::from_str(&text).unwrap_or_default();
+                if ack.get("result").and_then(|v| v.as_str()) == Some("error") {
+                    return Err(Out::Text(text));
+                }
+            }
+            Out::Close => return Err(Out::Close),
+        }
+        Ok(outs)
     }
 }

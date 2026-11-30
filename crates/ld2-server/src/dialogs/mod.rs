@@ -104,6 +104,12 @@ pub struct DialogReply {
     /// магазин NPC); контент валидируется тестом (у NPC есть магазин).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub action: Option<String>,
+    /// M43e: реплика сразу берёт квест (поручение начинается после неё).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accept_quest: Option<String>,
+    /// M43e: реплика сдаёт поручение у получателя (предмет списывается).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub complete_quest: Option<String>,
 }
 
 /// Условия видимости строки (AND; незаданные ключи не проверяются).
@@ -122,6 +128,15 @@ pub struct DialogWhen {
     pub profession: Option<SkillMin>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub item: Option<ItemQty>,
+    /// M43e: у персонажа поручение активно (взято/к сдаче).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quest_active: Option<String>,
+    /// M43e: цели выполнены, поручение ждёт сдачи.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quest_turn_in: Option<String>,
+    /// M43e: общее поручение на кулдауне и не взято этим персонажем.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub errand_cooldown: Option<String>,
 }
 
 /// Минимальный уровень персонажа.
@@ -169,7 +184,13 @@ pub struct DialogContext {
 
 impl DialogContext {
     /// Borrowed-контекст для чистых функций видимости.
-    pub fn line_ctx<'a>(&'a self, available: &'a HashSet<String>) -> LineCtx<'a> {
+    pub fn line_ctx<'a>(
+        &'a self,
+        available: &'a HashSet<String>,
+        active: &'a HashSet<String>,
+        turn_in: &'a HashSet<String>,
+        cooldowns: &'a HashSet<String>,
+    ) -> LineCtx<'a> {
         LineCtx {
             name: &self.name,
             gender: &self.gender,
@@ -179,6 +200,9 @@ impl DialogContext {
             professions: &self.professions,
             items: &self.items,
             available_quests: available,
+            active_quests: active,
+            turn_in_quests: turn_in,
+            cooldown_quests: cooldowns,
         }
     }
 }
@@ -197,6 +221,12 @@ pub struct LineCtx<'a> {
     pub items: &'a HashMap<String, i64>,
     /// Квесты NPC в фазе available — гейт строк с `quest`.
     pub available_quests: &'a HashSet<String>,
+    /// Взятые/к сдаче квесты персонажа — условие `quest_active`.
+    pub active_quests: &'a HashSet<String>,
+    /// Квесты ровно в фазе `turn_in` — условие `quest_turn_in`.
+    pub turn_in_quests: &'a HashSet<String>,
+    /// Общие поручения на серверном кулдауне — `errand_cooldown`.
+    pub cooldown_quests: &'a HashSet<String>,
 }
 
 /// Видимая строка: готовый текст + признак «отметить показ» (начало окна
@@ -251,7 +281,15 @@ mod tests {
             professions,
             items,
             available_quests: quests,
+            active_quests: empty_quests(),
+            turn_in_quests: empty_quests(),
+            cooldown_quests: empty_quests(),
         }
+    }
+
+    fn empty_quests() -> &'static HashSet<String> {
+        static EMPTY: std::sync::OnceLock<HashSet<String>> = std::sync::OnceLock::new();
+        EMPTY.get_or_init(HashSet::new)
     }
 
     /// Базовый контекст персонажа-мужчины 1-го уровня без всего.
