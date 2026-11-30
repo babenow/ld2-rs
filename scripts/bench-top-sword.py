@@ -180,14 +180,31 @@ class Model:
     def raw_chain(self, result: dict) -> dict:
         """Развернуть промежуточные ресурсы в сырьё и действия."""
         raw = dict(result["resources"])
-        ingots = raw.pop("ingot_copper", 0.0)
-        smelt = self.recipe_for_output("ingot_copper")
-        smelt_s = self.success(int(smelt.get("required_level", 1))) if smelt else 1.0
-        smelt_inputs = self.resources(smelt) if smelt else {}
-        smelt_ore = sum(smelt_inputs.values())
-        smelt_attempts = ingots / smelt_s
-        ore = smelt_attempts * smelt_ore
-        smelt_time = float(smelt.get("time_s", 1)) * smelt_attempts
+        ingots_by_type: dict[str, float] = {}
+        ore_by_type: dict[str, float] = {}
+        smelt_attempts = 0.0
+        smelt_time = 0.0
+        for key in [k for k in raw if k.startswith("ingot_")]:
+            qty = raw.pop(key)
+            if qty <= 0:
+                continue
+            rec = self.recipe_for_output(key)
+            if rec is None:
+                continue
+            chance = self.success(int(rec.get("required_level", 1)))
+            attempts = qty / chance
+            ins = self.resources(rec)
+            ore_key = next(iter(ins), "")
+            ore_qty = sum(ins.values())
+            ingots_by_type[key] = ingots_by_type.get(key, 0.0) + qty
+            if ore_key:
+                ore_by_type[ore_key] = (
+                    ore_by_type.get(ore_key, 0.0) + attempts * ore_qty
+                )
+            smelt_attempts += attempts
+            smelt_time += float(rec.get("time_s", 1)) * attempts
+        ingots = sum(ingots_by_type.values())
+        ore = sum(ore_by_type.values())
 
         # Кожаные накладки: 2 накладки из 2 кожи + 1 обрезков.
         pads = raw.pop("leather_pad", 0.0)
@@ -238,6 +255,8 @@ class Model:
         return {
             "raw": raw,
             "ingots": ingots,
+            "ingots_by_type": ingots_by_type,
+            "ore_by_type": ore_by_type,
             "smelt_attempts": smelt_attempts,
             "ore": ore,
             "ore_attempts": ore_attempts,
@@ -285,11 +304,30 @@ def render(base_id: str, target: int, recipes: dict, model: Model) -> str:
         "`clamp(success_chance_base − max(0, уровень рецепта − уровень "
         "профессии) × success_chance_per_level, min, base)`."
     )
+    base_rank = int(base.get("rank", 1))
+    ranks = [base_rank]
+    for q in range(1, 5):
+        rec = recipes.get(f"{base_id}_q{q}")
+        if rec:
+            ranks.append(int(rec.get("rank", 1)))
     lines.append(
         "- Качество: база "
         + ", ".join(f"q{i + 1} {pct(x)}" for i, x in enumerate(model.q_chances))
-        + "; ранг рецепта этой цепочки — 1 (без штрафа); «Молот Палента» "
+        + "; «Молот Палента» "
         f"×{model.q_mult:.1f}."
+    )
+    eff = []
+    for q in range(1, 5):
+        rec = base if q == 1 else recipes.get(f"{base_id}_q{q}", base)
+        eff.append(
+            f"q{q} {pct(model.quality(q, int(rec.get('rank', 1)), False))}"
+        )
+    lines.append(
+        "- Ранги рецептов цепочки: "
+        + " / ".join(str(r) for r in ranks)
+        + "; штраф −2 п.п. за ранг выше первого. Эффективные шансы: "
+        + ", ".join(eff)
+        + "."
     )
     lines.append(
         "- Перекрафт дешевле базы: q1/q2 — 2/3, q3 — 4/9, q4 — 2/9 "
@@ -303,7 +341,7 @@ def render(base_id: str, target: int, recipes: dict, model: Model) -> str:
         "используется — он требует тот же шанс и ещё гем, то есть строго хуже."
     )
     lines.append(
-        "- Медь: 4 руды → 1 слиток, плавка тоже может провалиться "
+        "- Каждый металл: 4 руды → 1 слиток, плавка тоже может провалиться "
         f"({pct(model.success(1))} успеха)."
     )
     lines.append(
@@ -338,8 +376,8 @@ def render(base_id: str, target: int, recipes: dict, model: Model) -> str:
     both("Попыток перекрафта q3", no["attempts"].get(3, 0), yes["attempts"].get(3, 0))
     both("Попыток перекрафта q4", no["attempts"].get(4, 0), yes["attempts"].get(4, 0))
     both("Всего кузнечных действий", no["forge_attempts"], yes["forge_attempts"])
-    both("Медных слитков", no["resources"].get("ingot_copper", 0), yes["resources"].get("ingot_copper", 0))
-    both("Медной руды (с учётом провалов плавки)", no_raw["ore"], yes_raw["ore"])
+    both("Слитков всего", no_raw["ingots"], yes_raw["ingots"])
+    both("Руды всего (с учётом провалов плавки)", no_raw["ore"], yes_raw["ore"])
     both("Попыток плавки", no_raw["smelt_attempts"], yes_raw["smelt_attempts"])
     both("Дубовых брёвен", no_raw["wood"], yes_raw["wood"])
     both("Кожаных накладок", no["resources"].get("leather_pad", 0), yes["resources"].get("leather_pad", 0))
@@ -358,6 +396,46 @@ def render(base_id: str, target: int, recipes: dict, model: Model) -> str:
     )
     lines.append("")
 
+    lines.append("## Слитки по металлам (q4)")
+    lines.append("")
+    metal_order = [
+        "ingot_copper",
+        "ingot_tin",
+        "ingot_bronze",
+        "ingot_iron",
+        "ingot_silver",
+        "ingot_gold",
+        "ingot_platinum",
+        "ingot_adamantite",
+        "ingot_mithril",
+    ]
+    metal_names = {
+        "ingot_copper": "Медь",
+        "ingot_tin": "Олово",
+        "ingot_bronze": "Бронза",
+        "ingot_iron": "Железо",
+        "ingot_silver": "Серебро",
+        "ingot_gold": "Золото",
+        "ingot_platinum": "Платина",
+        "ingot_adamantite": "Адамантит",
+        "ingot_mithril": "Мифрил",
+    }
+    keys = [
+        k for k in metal_order
+        if no_raw["ingots_by_type"].get(k, 0) > 0
+        or yes_raw["ingots_by_type"].get(k, 0) > 0
+    ]
+    lines.append("| Металл | Без Паленты | С Палентой |")
+    lines.append("|---|---:|---:|")
+    for key in keys:
+        both(
+            metal_names.get(key, key),
+            no_raw["ingots_by_type"].get(key, 0),
+            yes_raw["ingots_by_type"].get(key, 0),
+        )
+    both("Всего", no_raw["ingots"], yes_raw["ingots"])
+    lines.append("")
+
     lines.append("## Только финальный шаг q3 → q4")
     lines.append("")
     lines.append(
@@ -370,8 +448,9 @@ def render(base_id: str, target: int, recipes: dict, model: Model) -> str:
     q4n = no["attempts"].get(4, 0.0)
     q4y = yes["attempts"].get(4, 0.0)
     per = no["stages"].get(4, {}).get("resources", {}) if no["stages"].get(4) else {}
+    q4_ingots = sum(v for k, v in per.items() if k.startswith("ingot_"))
     both("Попыток q4", q4n, q4y)
-    both("Медных слитков", q4n * per.get("ingot_copper", 0), q4y * per.get("ingot_copper", 0))
+    both("Слитков (все металлы)", q4n * q4_ingots, q4y * q4_ingots)
     both("Дубовых брёвен", q4n * per.get("wood_oak", 0), q4y * per.get("wood_oak", 0))
     both("Кожаных накладок", q4n * per.get("leather_pad", 0), q4y * per.get("leather_pad", 0))
     both("Гранёных пиропов q3", q4n * per.get("gem_stone_damage_3", 0), q4y * per.get("gem_stone_damage_3", 0))
@@ -398,7 +477,7 @@ def render(base_id: str, target: int, recipes: dict, model: Model) -> str:
                     fnum(att.get(3, 0)),
                     fnum(att.get(4, 0)),
                     fnum(result["forge_attempts"]),
-                    fnum(result["resources"].get("ingot_copper", 0)),
+                    fnum(raw["ingots"]),
                     fnum(raw["ore"]),
                     fnum(result["resources"].get("gem_stone_damage_2", 0)),
                     fnum(result["resources"].get("gem_stone_damage_3", 0)),
@@ -413,8 +492,8 @@ def render(base_id: str, target: int, recipes: dict, model: Model) -> str:
         "| Сырьё / действие | Без Паленты | С Палентой |"
     )
     lines.append("|---|---:|---:|")
-    both("Медная руда", no_raw["ore"], yes_raw["ore"])
-    both("Попыток добычи меди", no_raw["ore_attempts"], yes_raw["ore_attempts"])
+    both("Руда (все металлы)", no_raw["ore"], yes_raw["ore"])
+    both("Попыток добычи руды", no_raw["ore_attempts"], yes_raw["ore_attempts"])
     both("Попыток плавки", no_raw["smelt_attempts"], yes_raw["smelt_attempts"])
     both("Дубовые брёвна", no_raw["wood"], yes_raw["wood"])
     both("Попыток рубки дуба", no_raw["wood_attempts"], yes_raw["wood_attempts"])
@@ -449,10 +528,11 @@ def render(base_id: str, target: int, recipes: dict, model: Model) -> str:
         "`шанс успеха × шанс качества`. При провале предыдущая вещь и "
         "все ресурсы исчезают. Поэтому ожидаемое число вещей предыдущей "
         "ступени — `1 / p`, а для q4 перемножаются все четыре ступени. "
-        "Статичные 25 % на всех ступенях дают около 4 попыток q4 без "
-        "артефакта и около 3 с ним, но вся цепочка всё равно требует "
-        "сотен действий: без Паленты — долгосрочный проект, с ней — "
-        "заметно ближе."
+        f"С учётом штрафов за ранг q4 требует около "
+        f"{no['attempts'].get(4, 0):.1f} попыток без артефакта и "
+        f"{yes['attempts'].get(4, 0):.1f} с ним, но вся цепочка всё "
+        "равно требует сотен действий: без Паленты — долгосрочный "
+        "проект, с ней — заметно ближе."
     )
     lines.append("")
     lines.append("## Формулы")
@@ -486,12 +566,25 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="файл отчёта")
     parser.add_argument("--base", default=BASE_RECIPE, help="id базового рецепта")
     parser.add_argument("--target", type=int, default=4, choices=(1, 2, 3, 4))
-    parser.add_argument("--level", type=int, default=1, help="уровень кузнеца")
+    parser.add_argument(
+        "--level",
+        type=int,
+        default=0,
+        help="уровень кузнеца (0 — авто по максимальному required_level)",
+    )
     args = parser.parse_args()
 
     recipes, cfg = load()
     model = Model(recipes, cfg)
-    model.level = max(1, args.level)
+    if args.level > 0:
+        model.level = args.level
+    else:
+        reqs = [int(recipes[args.base].get("required_level", 1))]
+        for q in range(1, 5):
+            rec = recipes.get(f"{args.base}_q{q}")
+            if rec:
+                reqs.append(int(rec.get("required_level", 1)))
+        model.level = max(reqs)
     text = render(args.base, args.target, recipes, model)
     if args.stdout:
         print(text)

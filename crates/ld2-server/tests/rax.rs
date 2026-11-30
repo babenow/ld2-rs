@@ -226,7 +226,8 @@ async fn rax_teaches_recipe_and_scroll_learns_q4() {
         "рецепт появился после обучения"
     );
 
-    // Свиток учит q4-перекрафт и расходуется.
+    // Свиток учит q4-перекрафт (ранг 4) и расходуется.
+    set_prof(&db_url, &_char_id, "blacksmith", 150, 4).await;
     grant(&db_url, &_char_id, "scroll_forge_sword_q4", 1).await;
     let inv = inventory(&mut c).await;
     let scroll = inv

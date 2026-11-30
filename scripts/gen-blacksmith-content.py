@@ -63,6 +63,15 @@ EQUIPMENT_LEVEL = {
     "shield_iron_forged": 50,
 }
 
+# M43e: ступени медного меча — выше ранг/уровень и выше металл.
+# 75 % следующего ранга: 38 (ранг2), 75 (ранг3), 113 (ранг4), 150 (ранг5).
+SWORD_RECRAFT = {
+    1: ("tin", 1, 38),
+    2: ("bronze", 2, 75),
+    3: ("silver", 3, 113),
+    4: ("platinum", 4, 150),
+}
+
 TOOLS = [
     ("tongs", "Кузнечные клещи", "common", 40),
     ("hammer", "Кузнечный молот", "common", 60),
@@ -455,9 +464,14 @@ def generated_recipes() -> list[dict]:
         )
         for quality in range(1, 5):
             previous = key if quality == 1 else f"{key}_q{quality - 1}"
+            metal = ingot
+            rec_rank = rank
+            rec_level = EQUIPMENT_LEVEL[key]
+            if key == "sword_copper":
+                metal, rec_rank, rec_level = SWORD_RECRAFT[quality]
             inputs = [{"type": "weapon" if _kind == "weapon" else _kind, "id": previous, "qty": 1}]
             inputs.extend(
-                forge_inputs(ingot, recraft_ingots(ingots, quality), extra)
+                forge_inputs(metal, recraft_ingots(ingots, quality), extra)
             )
             gem_tier = min(quality, 3)
             inputs.append(
@@ -474,14 +488,14 @@ def generated_recipes() -> list[dict]:
                     "id": f"rec_forge_{key}_q{quality}",
                     "name": f"Перекрафт: {names[quality].lower()}",
                     "profession": "blacksmith",
-                    "rank": rank,
-                    "required_level": EQUIPMENT_LEVEL[key],
+                    "rank": rec_rank,
+                    "required_level": rec_level,
                     "station": ANVIL_STATION,
                     "tool": {"type": "hammer"},
                     "requires": {},
                     "inputs": inputs,
                     "time_s": 30,
-                    "xp": {"profession": xp_for(rank)},
+                    "xp": {"profession": xp_for(rec_rank)},
                     "output": {"type": f"{key}_q{quality}", "qty": 1},
                     "quality_target": quality,
                     "destroy_on_fail": True,

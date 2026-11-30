@@ -3032,7 +3032,7 @@
           "qty": 1
         },
         {
-          "type": "ingot_copper",
+          "type": "ingot_tin",
           "qty": 30
         },
         {
@@ -3061,13 +3061,13 @@
       "destroy_on_fail": true,
       "station_label": "Наковальня (город)",
       "learned_by_default": false,
-      "required_level": 1
+      "required_level": 38
     },
     {
       "id": "rec_forge_sword_copper_q2",
       "name": "Перекрафт: медный клинок бури",
       "profession": "blacksmith",
-      "rank": 1,
+      "rank": 2,
       "station": "anvil",
       "tool": {
         "type": "hammer"
@@ -3080,7 +3080,7 @@
           "qty": 1
         },
         {
-          "type": "ingot_copper",
+          "type": "ingot_bronze",
           "qty": 30
         },
         {
@@ -3099,7 +3099,7 @@
       ],
       "time_s": 30,
       "xp": {
-        "profession": 15
+        "profession": 20
       },
       "output": {
         "type": "sword_copper_q2",
@@ -3109,13 +3109,13 @@
       "destroy_on_fail": true,
       "station_label": "Наковальня (город)",
       "learned_by_default": false,
-      "required_level": 1
+      "required_level": 75
     },
     {
       "id": "rec_forge_sword_copper_q3",
       "name": "Перекрафт: безупречный медный клинок",
       "profession": "blacksmith",
-      "rank": 1,
+      "rank": 3,
       "station": "anvil",
       "tool": {
         "type": "hammer"
@@ -3128,7 +3128,7 @@
           "qty": 1
         },
         {
-          "type": "ingot_copper",
+          "type": "ingot_silver",
           "qty": 20
         },
         {
@@ -3147,7 +3147,7 @@
       ],
       "time_s": 30,
       "xp": {
-        "profession": 15
+        "profession": 25
       },
       "output": {
         "type": "sword_copper_q3",
@@ -3157,13 +3157,13 @@
       "destroy_on_fail": true,
       "station_label": "Наковальня (город)",
       "learned_by_default": false,
-      "required_level": 1
+      "required_level": 113
     },
     {
       "id": "rec_forge_sword_copper_q4",
       "name": "Перекрафт: клинок алого пламени",
       "profession": "blacksmith",
-      "rank": 1,
+      "rank": 4,
       "station": "anvil",
       "tool": {
         "type": "hammer"
@@ -3176,7 +3176,7 @@
           "qty": 1
         },
         {
-          "type": "ingot_copper",
+          "type": "ingot_platinum",
           "qty": 10
         },
         {
@@ -3200,7 +3200,7 @@
       ],
       "time_s": 30,
       "xp": {
-        "profession": 15
+        "profession": 30
       },
       "output": {
         "type": "sword_copper_q4",
@@ -3210,7 +3210,7 @@
       "destroy_on_fail": true,
       "station_label": "Наковальня (город)",
       "learned_by_default": false,
-      "required_level": 1
+      "required_level": 150
     },
     {
       "id": "rec_forge_armor_bronze_forged",
