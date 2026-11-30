@@ -336,6 +336,8 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `craft.reset` | `{profession_id}` | `{profession_id}` | − | забыть профессию (окно профессий): прогресс теряется, слот основной освобождается; `E_PROFESSION` — не изучена |
 | `craft.rank_up` | `{profession_id}` | `{profession}` | − | M21: повысить ранг **у тренера** (уровень ≥ границы → `E_LEVEL_REQUIRED`, без тренера → `E_NO_TRAINER`, без золота → `E_INGREDIENTS`; цена `round(base × growth^ранг)`) |
 | `craft.start` | `{recipe_id, qty}` | `{}` (→ `evt/craft/result`) | − | крафт; входы рецепта адресуются по `type` или точному `id` (M42), провал перекрафта уничтожает входы |
+| `craft.queue` | `{recipe_id, qty}` | `{}` (→ `evt/craft/started`, `evt/craft/result`) | − | M43: очередь до 99, один рецепт; материалы списываются по одному, событие прогресса/крита |
+| `craft.cancel` | `{}` | `{}` (→ `evt/craft/queue_cleared`) | − | M43: очистить очередь и вернуть материалы текущего крафта |
 | `quest.list` | `{}` | `{quests[]}` | + | журнал квестов |
 | `quest.accept` / `quest.turn_in` / `quest.abandon` | `{quest_id}` | `{quest}` | − | взаимодействие; `accept` ограничен `quests.max_active` (§5, M18/F36 → `E_QUEST_LIMIT`) |
 | `crime.log` | `{limit?}` | `{entries[]}` | + | журнал нарушений |
@@ -433,6 +435,9 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `evt/dialog/open` | `{ id, kind: "page"\|"execute", title, pages: [{id, text, actions: [{id, label}]}], inputs: [{id, label, kind, default}] }` | M20: игровой диалог — многостраничный (кнопки действий + «Назад» на клиенте) или execute (поля ввода → `cmd/dialog.submit`) — **заготовка** |
 | `evt/upgrade/result` | `{ uid, ok, new_upgrade?, item_destroyed?, cost {} }` | итог улучшения |
 | `evt/craft/result` | `{ recipe_id, ok, made: [{uid, qty}], consumed [] }` | итог крафта |
+| `evt/craft/started` | `{ recipe_id, started_ms, finishes_ms, index, total, quality }` | M43: старт очередного предмета (прогресс-бар) |
+| `evt/craft/crit` | `{ recipe_id, quality, started_ms, finishes_ms }` | M43: крит в процессе — золотая полоса, новая ступень |
+| `evt/craft/queue_cleared` | `{ reason: "cancelled"\|"left_station"\|"damage"\|"logout"\|"restart"\|"ingredients" }` | M43: очередь очищена, текущие входы возвращены |
 | `evt/craft/profession` | `{ profession: { id, rank, level, xp, xp_to_next }, name?, gain? }` | профессия изучена / уровень растёт / ранг повышен (M21: `level` — вторая шкала; M22: `name` — рус. имя и `gain` — полученный опыт → журнал «{name}: опыт +{n}»/«Уровень профессии {name}: {level}») |
 | `evt/quest/progress` | `{ quest: QuestState }` | прогресс цели |
 | `evt/quest/updated` | `{ quest: QuestState }` | смена состояния (взят/сдан/доступен) |

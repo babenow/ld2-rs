@@ -322,6 +322,8 @@ impl Session {
             names::CMD_CRAFT_RESET => self.craft_reset(env, seq).await,
             names::CMD_CRAFT_RANK_UP => self.craft_rank_up(env, seq).await,
             names::CMD_CRAFT_START => self.craft_start(env, seq).await,
+            names::CMD_CRAFT_QUEUE => self.craft_queue(env, seq).await,
+            names::CMD_CRAFT_CANCEL => self.craft_cancel(seq).await,
             // квесты (ФР-12, M12.6)
             names::CMD_QUEST_LIST => self.quest_list(seq).await,
             names::CMD_QUEST_ACCEPT => self.quest_accept(env, seq).await,
@@ -638,6 +640,11 @@ pub(crate) fn event_text(ty: &str, state_version: Option<u64>, payload: Value) -
 /// соц-очистка и события партнёрам. Вызывается при закрытии WS и при
 /// вытеснении аккаунта вторым входом.
 pub(crate) async fn close_char_session(state: &SharedState, char_id: &str, owner: &str) {
+    // M43: выход очищает очередь и возвращает входы текущего крафта.
+    if let Some(text) = crate::tick::cancel_queue(state, char_id, "logout").await {
+        let world = state.world.lock().expect("мир");
+        world.send_to_char(char_id, text);
+    }
     let gone = {
         let world = state.world.lock().expect("мир");
         world.char_location(char_id)

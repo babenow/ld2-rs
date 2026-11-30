@@ -9,7 +9,7 @@ use ely::forms::NumberInput;
 use gpui::{div, prelude::*, px, rgb, Context, Div};
 use ld2_core::l10n::{t, tf, Key, Lang};
 use ld2_core::store::{Act, Screen};
-use ld2_protocol::cmd::{CraftRecipes, CraftStart, StateResync};
+use ld2_protocol::cmd::{CraftCancel, CraftQueue, CraftRecipes, StateResync};
 use serde_json::Value;
 
 use crate::palette::Palette;
@@ -118,6 +118,13 @@ impl Root {
                     self.send_craft(cx);
                 }
             }
+            Click::CraftCancel => {
+                let cmd = CraftCancel {};
+                if self.send_or_notice(&cmd, SendSlot::Notice) {
+                    self.store.on_sheet_sent(Act::Craft);
+                }
+                cx.notify();
+            }
             _ => return false,
         }
         true
@@ -196,7 +203,7 @@ impl Root {
             return;
         };
         let qty = self.craft_qty.clamp(1, 99);
-        let cmd = CraftStart { recipe_id, qty };
+        let cmd = CraftQueue { recipe_id, qty };
         if self.send_or_notice(&cmd, SendSlot::Notice) {
             self.store.on_sheet_sent(Act::Craft);
         }
@@ -483,8 +490,69 @@ impl Root {
         right
     }
 
+    /// M43: полоса текущего крафта (окно и HUD).
+    pub(super) fn craft_progress_bar(&self, pal: &Palette, lang: Lang) -> Option<Div> {
+        let progress = self.store.craft_progress.as_ref()?;
+        let now = self.now_ms();
+        let frac = (now - progress.started_ms) as f32
+            / (progress.finishes_ms - progress.started_ms).max(1) as f32;
+        Some(
+            div()
+                .flex()
+                .flex_col()
+                .gap_1()
+                .items_center()
+                .child(
+                    div()
+                        .w(px(280.0))
+                        .h(px(10.0))
+                        .rounded_md()
+                        .bg(rgb(pal.border))
+                        .child(
+                            div()
+                                .h_full()
+                                .w(gpui::relative(frac.clamp(0.0, 1.0)))
+                                .rounded_md()
+                                .bg(rgb(if progress.gold { pal.gold } else { pal.accent })),
+                        ),
+                )
+                .child(
+                    div()
+                        .text_size(px(crate::ui_tokens::FONT_XS))
+                        .text_color(rgb(if progress.gold { pal.gold } else { pal.muted }))
+                        .child(tf(
+                            lang,
+                            Key::CraftProgressLabel,
+                            &[
+                                ("{index}", &progress.index.to_string()),
+                                ("{total}", &progress.total.to_string()),
+                            ],
+                        )),
+                ),
+        )
+    }
+
     /// Нижний блок: «Создать все» + счётчик + «Создать».
     fn craft_bottom(&mut self, cx: &mut Context<'_, Self>, pal: &Palette, lang: Lang) -> Div {
+        if let Some(bar) = self.craft_progress_bar(pal, lang) {
+            return div()
+                .flex()
+                .flex_col()
+                .gap_2()
+                .pt_2()
+                .border_t_1()
+                .border_color(rgb(pal.border))
+                .child(bar)
+                .child(act_btn(
+                    cx,
+                    t(lang, Key::CraftClearQueue),
+                    pal.panel,
+                    pal.danger,
+                    |this, cx| {
+                        this.on_click(Click::CraftCancel, cx);
+                    },
+                ));
+        }
         let max = self.craft_max();
         self.craft_qty = self.craft_qty.clamp(1, max.max(1));
         let can = max > 0;

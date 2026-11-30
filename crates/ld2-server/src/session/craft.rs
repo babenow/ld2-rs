@@ -6,7 +6,9 @@
 
 use ld2_protocol::names;
 
-use ld2_protocol::cmd::{CraftLearn, CraftRankUp, CraftRecipes, CraftReset, CraftStart};
+use ld2_protocol::cmd::{
+    CraftLearn, CraftQueue, CraftRankUp, CraftRecipes, CraftReset, CraftStart,
+};
 use ld2_protocol::envelope::Envelope;
 use ld2_protocol::evt::CraftProfession;
 use ld2_protocol::types::{Entity, ProfessionSnapshot};
@@ -579,5 +581,128 @@ impl Session {
             return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
         }
         vec![Self::ack_payload(seq, &serde_json::json!({}))]
+    }
+
+    /// M43: очередь крафта — N предметов одного рецепта.
+    pub(super) async fn craft_queue(&mut self, env: &Envelope, seq: u32) -> Vec<Out> {
+        if let Some(err) = self.require_auth(seq) {
+            return vec![err];
+        }
+        let Ok(cmd) = Self::payload_of::<CraftQueue>(env, seq) else {
+            return vec![Self::err(seq, ErrorCode::Internal, "некорректный payload")];
+        };
+        if cmd.qty < 1 || cmd.qty > 99 {
+            return vec![Self::err(
+                seq,
+                ErrorCode::Internal,
+                "qty должно быть 1..=99",
+            )];
+        }
+        let char_id = match self.require_char_id(seq) {
+            Ok(id) => id,
+            Err(out) => return vec![out],
+        };
+        let busy = {
+            let world = self.state.world.lock().expect("мир");
+            world.craft_queue_of(&char_id).is_some()
+        };
+        if busy {
+            return vec![Self::err(seq, ErrorCode::Busy, "крафт уже идёт")];
+        }
+        let recipe = match db::craft::recipe(&self.state.pool, &cmd.recipe_id).await {
+            Ok(Some(recipe)) => recipe,
+            Ok(None) => return vec![Self::err(seq, ErrorCode::ItemGone, "рецепта нет")],
+            Err(e) => {
+                warn!("craft.queue (рецепт): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+        };
+        let learned = match db::professions::learned(&self.state.pool, &char_id).await {
+            Ok(rows) => rows,
+            Err(e) => {
+                warn!("craft.queue (профессии): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+        };
+        let prof_rank = learned
+            .iter()
+            .find(|(id, _, _, _)| *id == recipe.profession)
+            .map(|(_, _, rank, _)| *rank)
+            .unwrap_or(0);
+        if prof_rank < recipe.rank {
+            return vec![Self::err(
+                seq,
+                ErrorCode::RankCap,
+                format!("нужен ранг {} профессии {}", recipe.rank, recipe.profession),
+            )];
+        }
+        let location = self.current_location(&char_id).await;
+        if let Some(station) = recipe.station.as_deref() {
+            let has_station = match db::locations::get(&self.state.pool, &location).await {
+                Ok(Some(row)) => {
+                    let entities: Vec<ld2_protocol::types::Entity> =
+                        serde_json::from_value(row.entities.clone()).unwrap_or_default();
+                    entities
+                        .iter()
+                        .any(|e| e.extra.get("station").and_then(|s| s.as_str()) == Some(station))
+                }
+                _ => false,
+            };
+            if !has_station {
+                return vec![Self::err(
+                    seq,
+                    ErrorCode::StationRequired,
+                    format!("нужен станок: {station}"),
+                )];
+            }
+        }
+        if let Some(tool) = recipe.tool_type.as_deref() {
+            let has_tool = db::items::inventory_has_type(&self.state.pool, &char_id, tool)
+                .await
+                .unwrap_or(false);
+            if !has_tool {
+                return vec![Self::err(
+                    seq,
+                    ErrorCode::ToolMissing,
+                    format!("нет инструмента: {tool}"),
+                )];
+            }
+        }
+        let text = match crate::tick::begin_queue(&self.state, &char_id, &recipe, cmd.qty as u32, 0)
+            .await
+        {
+            Ok(text) => text,
+            Err(reason) if reason == "ingredients" => {
+                return vec![Self::err(
+                    seq,
+                    ErrorCode::Ingredients,
+                    "не хватает материалов",
+                )];
+            }
+            Err(_) => {
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+        };
+        let mut outs = vec![Self::ack_payload(seq, &serde_json::json!({}))];
+        if !text.is_empty() {
+            outs.push(Out::Text(text));
+        }
+        outs
+    }
+
+    /// M43: отменить очередь и вернуть материалы текущего крафта.
+    pub(super) async fn craft_cancel(&mut self, seq: u32) -> Vec<Out> {
+        if let Some(err) = self.require_auth(seq) {
+            return vec![err];
+        }
+        let char_id = match self.require_char_id(seq) {
+            Ok(id) => id,
+            Err(out) => return vec![out],
+        };
+        let mut outs = vec![Self::ack_payload(seq, &serde_json::json!({}))];
+        if let Some(text) = crate::tick::cancel_queue(&self.state, &char_id, "cancelled").await {
+            outs.push(Out::Text(text));
+        }
+        outs
     }
 }

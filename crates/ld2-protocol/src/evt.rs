@@ -12,8 +12,10 @@ use crate::types::{
     JsonMap, LocationSnapshot, PartyState, ProfessionSnapshot, QuestState,
 };
 
+mod craft_queue;
 mod journal;
 
+pub use craft_queue::*;
 pub use journal::*;
 
 /// Событие: wire-`type` (`evt/<domain>.<event>`) и (де)сериализация payload'а.
@@ -692,6 +694,9 @@ impl_events!(
     (DialogOpen, "evt/dialog/open"),
     (UpgradeResult, "evt/upgrade/result"),
     (CraftResult, "evt/craft/result"),
+    (CraftStarted, "evt/craft/started"),
+    (CraftCrit, "evt/craft/crit"),
+    (CraftQueueCleared, "evt/craft/queue_cleared"),
     (CraftProfession, "evt/craft/profession"),
     (QuestProgress, "evt/quest/progress"),
     (QuestUpdated, "evt/quest/updated"),
