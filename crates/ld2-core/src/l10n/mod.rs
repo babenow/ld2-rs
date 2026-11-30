@@ -815,9 +815,8 @@ pub fn notify_body(lang: Lang, kind: crate::store::NotifyKind) -> String {
 pub fn tf(lang: Lang, key: Key, subs: &[(&str, &str)]) -> String {
     let mut s = t(lang, key).to_string();
     for (name, value) in subs {
-        // M14/F17: имя принимается и как `s`, и как `{s}` — шаблон
-        // всегда хранит `{s}`. Раньше имя с фигурными скобками давал
-        // поиск `{{s}}` → подстановка не срабатывала (баг таймера).
+        // M14/F17: имя принимается и как `s`, и как `{s}`; шаблон хранит `{s}`
+        // (раньше `{{s}}` не срабатывал — баг таймера).
         let name = name.trim_matches(|c| c == '{' || c == '}');
         s = s.replace(&format!("{{{name}}}"), value);
     }

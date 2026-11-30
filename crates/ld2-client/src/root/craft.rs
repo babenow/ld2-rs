@@ -18,6 +18,8 @@ use crate::palette::Palette;
 
 use super::{act_btn, scrollable_tab, Click, Root, SendSlot};
 
+mod craft_qty;
+
 impl Root {
     /// Открыть/закрыть станционный режим окна `P`.
     pub(super) fn open_station(
@@ -144,7 +146,7 @@ impl Root {
                     return true;
                 }
                 let max = self.craft_max();
-                self.craft_qty = (self.craft_qty + delta).clamp(1, max.max(1));
+                self.craft_qty = craft_qty::clamped(self.craft_qty + delta, max);
                 cx.notify();
             }
             Click::CraftStart => {
@@ -206,87 +208,6 @@ impl Root {
             })
             .map(|item| item.qty.unwrap_or(1))
             .sum()
-    }
-
-    /// Точная причина, почему выбранный рецепт недоступен (для низа окна):
-    /// `(красным?, текст)`. Без рецепта — подсказка «выберите рецепт».
-    fn craft_block_reason(&self) -> Option<(bool, String)> {
-        let lang = self.lang;
-        let Some(recipe) = self.selected_recipe() else {
-            return Some((false, t(lang, Key::CraftSelectHint).to_string()));
-        };
-        let Some(snap) = self.store.snapshot.as_ref() else {
-            return Some((true, t(lang, Key::CraftNoMaterials).to_string()));
-        };
-        let (prof_rank, prof_level) = snap
-            .char
-            .professions
-            .iter()
-            .find(|p| Some(&p.id) == self.craft_profession.as_ref())
-            .map(|p| (i64::from(p.rank), i64::from(p.level)))
-            .unwrap_or((0, 0));
-        let rank = recipe["rank"].as_i64().unwrap_or(1);
-        if rank > prof_rank {
-            return Some((
-                true,
-                tf(lang, Key::CraftNeedRank, &[("{n}", &rank.to_string())]),
-            ));
-        }
-        // M43e: уровень рецепта — как `required_level` у руды.
-        // Как у жилы: рецепт выше уровня допустим, но не на 25+.
-        let need_level = recipe["required_level"].as_i64().unwrap_or(1);
-        if need_level.saturating_sub(prof_level.max(1)) >= 25 {
-            return Some((
-                true,
-                tf(
-                    lang,
-                    Key::CraftNeedLevel,
-                    &[("{n}", &need_level.to_string())],
-                ),
-            ));
-        }
-        if let Some(station) = recipe["station"].as_str() {
-            if self.craft_station.as_deref() != Some(station) {
-                return Some((true, t(lang, Key::CraftWrongStation).to_string()));
-            }
-        }
-        if let Some(tool) = recipe["tool"]["type"].as_str() {
-            if self.inv_have(None, tool) == 0 {
-                let name = recipe["tool"]["name"].as_str().unwrap_or(tool);
-                return Some((true, tf(lang, Key::CraftNeedTool, &[("{tool}", name)])));
-            }
-        }
-        if let Some(inputs) = recipe["inputs"].as_array() {
-            for input in inputs {
-                let need = input["qty"].as_i64().unwrap_or(1);
-                if need <= 0 {
-                    continue;
-                }
-                let have = self.inv_have(
-                    input["id"].as_str(),
-                    input["type"].as_str().unwrap_or_default(),
-                );
-                if have < need {
-                    let name = input["name"]
-                        .as_str()
-                        .or_else(|| input["type"].as_str())
-                        .unwrap_or_default();
-                    return Some((
-                        true,
-                        tf(
-                            lang,
-                            Key::CraftMissingItem,
-                            &[
-                                ("{name}", name),
-                                ("{have}", &have.to_string()),
-                                ("{need}", &need.to_string()),
-                            ],
-                        ),
-                    ));
-                }
-            }
-        }
-        None
     }
 
     /// M43e: доступен ли рецепт сейчас (для фильтра «только доступные»).
@@ -394,7 +315,12 @@ impl Root {
         let Some(recipe_id) = self.craft_selected.clone() else {
             return;
         };
-        let qty = self.craft_qty.clamp(1, 99);
+        // TODO: не отправляем больше craft_max (сервер гейтит только 1..=99).
+        let max = self.craft_max();
+        if max <= 0 {
+            return;
+        }
+        let qty = craft_qty::clamped(self.craft_qty, max);
         let cmd = CraftQueue { recipe_id, qty };
         if self.send_or_notice(&cmd, SendSlot::Notice) {
             self.store.on_sheet_sent(Act::Craft);
@@ -1077,7 +1003,7 @@ impl Root {
                 )));
         }
         let max = self.craft_max();
-        self.craft_qty = self.craft_qty.clamp(1, max.max(1));
+        self.craft_qty = craft_qty::clamped(self.craft_qty, max);
         let can = max > 0;
         let mut bottom = div()
             .flex()
@@ -1119,10 +1045,13 @@ impl Root {
                     NumberInput::new("ld2-craft-qty", qty as f64)
                         .precision(0)
                         .step(1.0)
+                        // Ely: ввод оседает в 1..=max — поле переписывается
+                        // осевшим значением при выходе из поля (blur/Enter).
+                        .range(1.0, if can { max as f64 } else { 1.0 })
                         .on_change(move |value, _window, acx| {
                             this.update(acx, |root, cx| {
                                 let max = root.craft_max();
-                                root.craft_qty = (value.round() as i64).clamp(1, max.max(1));
+                                root.craft_qty = craft_qty::clamped(value.round() as i64, max);
                                 cx.notify();
                             });
                         }),
@@ -1130,7 +1059,17 @@ impl Root {
             )
             .child(act_btn(cx, "+", pal.panel, pal.text, |this, cx| {
                 this.on_click(Click::CraftQty(1), cx);
-            }));
+            }))
+            .child(
+                div()
+                    .text_size(px(crate::ui_tokens::FONT_XS))
+                    .text_color(rgb(pal.muted))
+                    .child(if can {
+                        format!("{} {max}", t(lang, Key::MaxLabel))
+                    } else {
+                        String::new()
+                    }),
+            );
         bottom = bottom.child(qty_box);
 
         // Правая сторона: «Создать» или точная причина недоступности.
