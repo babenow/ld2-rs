@@ -311,6 +311,130 @@ mod tests {
         );
     }
 
+    /// M44: у ювелирных изделий есть q0–q4, уникальные имена, бонус
+    /// атрибута растёт со ступенью, базовый крит и перекрафты; q4 берёт
+    /// камень v3 и боссовый материал. Артефакт-лупа — в контенте.
+    #[test]
+    fn jeweler_quality_tree_is_consistent() {
+        let content = repo_content();
+        let products = [
+            (
+                "ring_copper",
+                "ring",
+                "str",
+                "gem_stone_str",
+                "boss_core_copper",
+            ),
+            (
+                "amulet_bronze_forged",
+                "amulet",
+                "vit",
+                "gem_stone_vit",
+                "boss_obsidian_scale",
+            ),
+            (
+                "ring_silver_forged",
+                "ring",
+                "int",
+                "gem_stone_int",
+                "boss_deep_tear",
+            ),
+        ];
+        for (base, slot, attr, gem, boss) in products {
+            let mut names = std::collections::HashSet::new();
+            let mut prev_attr = 0;
+            for quality in 0..=4u8 {
+                let id = if quality == 0 {
+                    base.to_string()
+                } else {
+                    format!("{base}_q{quality}")
+                };
+                let item = content
+                    .items
+                    .iter()
+                    .find(|item| item.id == id)
+                    .unwrap_or_else(|| panic!("нет {id}"));
+                assert_eq!(item.quality, quality, "{id}: quality");
+                assert_eq!(item.item_type, "armor", "{id}: type");
+                assert_eq!(item.slot.as_deref(), Some(slot), "{id}: slot");
+                assert!(names.insert(item.name.clone()), "{id}: имя не уникально");
+                let value = item
+                    .bonuses
+                    .iter()
+                    .find(|bonus| bonus.kind == "attr" && bonus.id == attr)
+                    .map(|bonus| bonus.value)
+                    .unwrap_or_else(|| panic!("{id}: нет бонуса {attr}"));
+                assert!(value > prev_attr, "{id}: бонус {attr} не растёт");
+                prev_attr = value;
+            }
+            let base_recipe = content
+                .recipes
+                .iter()
+                .find(|recipe| recipe.id == format!("rec_jewel_{base}"))
+                .unwrap_or_else(|| panic!("нет базового рецепта {base}"));
+            assert_eq!(base_recipe.profession, "jeweler", "{base}: профессия");
+            assert_eq!(
+                base_recipe.crit_output.as_deref(),
+                Some(format!("{base}_q1").as_str()),
+                "{base}: crit_output"
+            );
+            assert!(!base_recipe.destroy_on_fail, "{base}: база не уничтожает");
+            assert_eq!(
+                base_recipe
+                    .tool
+                    .as_ref()
+                    .map(|tool| tool.item_type.as_str()),
+                Some("chisel"),
+                "{base}: нужен резец"
+            );
+            for quality in 1..=4u8 {
+                let recipe_id = format!("rec_jewel_{base}_q{quality}");
+                let recipe = content
+                    .recipes
+                    .iter()
+                    .find(|recipe| recipe.id == recipe_id)
+                    .unwrap_or_else(|| panic!("нет {recipe_id}"));
+                assert_eq!(recipe.quality_target, Some(quality), "{recipe_id}");
+                assert!(recipe.destroy_on_fail, "{recipe_id}: провал уничтожает");
+                let previous = if quality == 1 {
+                    base.to_string()
+                } else {
+                    format!("{base}_q{}", quality - 1)
+                };
+                assert!(
+                    recipe
+                        .inputs
+                        .iter()
+                        .any(|input| input.def_id.as_deref() == Some(previous.as_str())),
+                    "{recipe_id}: нет входа {previous}"
+                );
+                let gem_tier = if quality == 4 { 3 } else { quality };
+                assert!(
+                    recipe.inputs.iter().any(|input| input.def_id.as_deref()
+                        == Some(format!("{gem}_{gem_tier}").as_str())),
+                    "{recipe_id}: нет камня ступени"
+                );
+                if quality == 4 {
+                    assert!(
+                        recipe
+                            .inputs
+                            .iter()
+                            .any(|input| input.def_id.as_deref() == Some(boss)),
+                        "{recipe_id}: нет боссового материала"
+                    );
+                }
+            }
+        }
+        let loupe = content
+            .items
+            .iter()
+            .find(|item| item.id == "artifact_loupe")
+            .expect("нет лупы ювелира");
+        assert_eq!(loupe.item_type, "artifact");
+        assert_eq!(loupe.slot.as_deref(), Some("artifact"));
+        assert!(loupe.personal, "лупа персональная");
+    }
+
     /// M42: неизвестный `id` входа — предупреждение ссылочной проверки.
     #[test]
     fn unknown_input_id_is_warning() {

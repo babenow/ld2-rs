@@ -3659,6 +3659,588 @@
       "station_label": "Наковальня (город)",
       "learned_by_default": false,
       "required_level": 50
+    },
+    {
+      "id": "rec_jewel_ring_copper",
+      "name": "Медное кольцо",
+      "profession": "jeweler",
+      "rank": 1,
+      "required_level": 1,
+      "station": "jeweler_table",
+      "tool": {
+        "type": "chisel"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "ingot",
+          "id": "ingot_copper",
+          "qty": 2
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "ring_copper",
+        "qty": 1
+      },
+      "crit_output": "ring_copper_q1",
+      "station_label": "Ювелирный стол"
+    },
+    {
+      "id": "rec_jewel_ring_copper_q1",
+      "name": "Перекрафт: кольцо медной закалки",
+      "profession": "jeweler",
+      "rank": 1,
+      "required_level": 38,
+      "station": "jeweler_table",
+      "tool": {
+        "type": "chisel"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "ring_copper",
+          "qty": 1
+        },
+        {
+          "type": "ingot",
+          "id": "ingot_tin",
+          "qty": 2
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_str_1",
+          "qty": 1
+        }
+      ],
+      "time_s": 8,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "ring_copper_q1",
+        "qty": 1
+      },
+      "quality_target": 1,
+      "destroy_on_fail": true,
+      "station_label": "Ювелирный стол"
+    },
+    {
+      "id": "rec_jewel_ring_copper_q2",
+      "name": "Перекрафт: медное кольцо бури",
+      "profession": "jeweler",
+      "rank": 2,
+      "required_level": 75,
+      "station": "jeweler_table",
+      "tool": {
+        "type": "chisel"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "ring_copper_q1",
+          "qty": 1
+        },
+        {
+          "type": "ingot",
+          "id": "ingot_bronze",
+          "qty": 2
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_str_2",
+          "qty": 1
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 20
+      },
+      "output": {
+        "type": "ring_copper_q2",
+        "qty": 1
+      },
+      "quality_target": 2,
+      "destroy_on_fail": true,
+      "station_label": "Ювелирный стол"
+    },
+    {
+      "id": "rec_jewel_ring_copper_q3",
+      "name": "Перекрафт: безупречное медное кольцо",
+      "profession": "jeweler",
+      "rank": 3,
+      "required_level": 113,
+      "station": "jeweler_table",
+      "tool": {
+        "type": "chisel"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "ring_copper_q2",
+          "qty": 1
+        },
+        {
+          "type": "ingot",
+          "id": "ingot_silver",
+          "qty": 2
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_str_3",
+          "qty": 1
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 25
+      },
+      "output": {
+        "type": "ring_copper_q3",
+        "qty": 1
+      },
+      "quality_target": 3,
+      "destroy_on_fail": true,
+      "station_label": "Ювелирный стол"
+    },
+    {
+      "id": "rec_jewel_ring_copper_q4",
+      "name": "Перекрафт: кольцо алого пламени",
+      "profession": "jeweler",
+      "rank": 4,
+      "required_level": 150,
+      "station": "jeweler_table",
+      "tool": {
+        "type": "chisel"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "ring_copper_q3",
+          "qty": 1
+        },
+        {
+          "type": "ingot",
+          "id": "ingot_platinum",
+          "qty": 1
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_str_3",
+          "qty": 1
+        },
+        {
+          "type": "boss_material",
+          "id": "boss_core_copper",
+          "qty": 1
+        }
+      ],
+      "time_s": 15,
+      "xp": {
+        "profession": 30
+      },
+      "output": {
+        "type": "ring_copper_q4",
+        "qty": 1
+      },
+      "quality_target": 4,
+      "destroy_on_fail": true,
+      "station_label": "Ювелирный стол"
+    },
+    {
+      "id": "rec_jewel_amulet_bronze_forged",
+      "name": "Бронзовый амулет",
+      "profession": "jeweler",
+      "rank": 2,
+      "required_level": 75,
+      "station": "jeweler_table",
+      "tool": {
+        "type": "chisel"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "ingot",
+          "id": "ingot_bronze",
+          "qty": 3
+        }
+      ],
+      "time_s": 9,
+      "xp": {
+        "profession": 20
+      },
+      "output": {
+        "type": "amulet_bronze_forged",
+        "qty": 1
+      },
+      "crit_output": "amulet_bronze_forged_q1",
+      "station_label": "Ювелирный стол"
+    },
+    {
+      "id": "rec_jewel_amulet_bronze_forged_q1",
+      "name": "Перекрафт: амулет бронзовой закалки",
+      "profession": "jeweler",
+      "rank": 2,
+      "required_level": 75,
+      "station": "jeweler_table",
+      "tool": {
+        "type": "chisel"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "amulet_bronze_forged",
+          "qty": 1
+        },
+        {
+          "type": "ingot",
+          "id": "ingot_bronze",
+          "qty": 2
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_vit_1",
+          "qty": 1
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 20
+      },
+      "output": {
+        "type": "amulet_bronze_forged_q1",
+        "qty": 1
+      },
+      "quality_target": 1,
+      "destroy_on_fail": true,
+      "station_label": "Ювелирный стол"
+    },
+    {
+      "id": "rec_jewel_amulet_bronze_forged_q2",
+      "name": "Перекрафт: амулет стража рубежа",
+      "profession": "jeweler",
+      "rank": 2,
+      "required_level": 75,
+      "station": "jeweler_table",
+      "tool": {
+        "type": "chisel"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "amulet_bronze_forged_q1",
+          "qty": 1
+        },
+        {
+          "type": "ingot",
+          "id": "ingot_bronze",
+          "qty": 2
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_vit_2",
+          "qty": 1
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 20
+      },
+      "output": {
+        "type": "amulet_bronze_forged_q2",
+        "qty": 1
+      },
+      "quality_target": 2,
+      "destroy_on_fail": true,
+      "station_label": "Ювелирный стол"
+    },
+    {
+      "id": "rec_jewel_amulet_bronze_forged_q3",
+      "name": "Перекрафт: безупречный бронзовый амулет",
+      "profession": "jeweler",
+      "rank": 2,
+      "required_level": 75,
+      "station": "jeweler_table",
+      "tool": {
+        "type": "chisel"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "amulet_bronze_forged_q2",
+          "qty": 1
+        },
+        {
+          "type": "ingot",
+          "id": "ingot_silver",
+          "qty": 1
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_vit_3",
+          "qty": 1
+        }
+      ],
+      "time_s": 14,
+      "xp": {
+        "profession": 20
+      },
+      "output": {
+        "type": "amulet_bronze_forged_q3",
+        "qty": 1
+      },
+      "quality_target": 3,
+      "destroy_on_fail": true,
+      "station_label": "Ювелирный стол"
+    },
+    {
+      "id": "rec_jewel_amulet_bronze_forged_q4",
+      "name": "Перекрафт: амулет обсидианового стража",
+      "profession": "jeweler",
+      "rank": 2,
+      "required_level": 75,
+      "station": "jeweler_table",
+      "tool": {
+        "type": "chisel"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "amulet_bronze_forged_q3",
+          "qty": 1
+        },
+        {
+          "type": "ingot",
+          "id": "ingot_gold",
+          "qty": 1
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_vit_3",
+          "qty": 1
+        },
+        {
+          "type": "boss_material",
+          "id": "boss_obsidian_scale",
+          "qty": 1
+        }
+      ],
+      "time_s": 18,
+      "xp": {
+        "profession": 20
+      },
+      "output": {
+        "type": "amulet_bronze_forged_q4",
+        "qty": 1
+      },
+      "quality_target": 4,
+      "destroy_on_fail": true,
+      "station_label": "Ювелирный стол"
+    },
+    {
+      "id": "rec_jewel_ring_silver_forged",
+      "name": "Серебряный перстень",
+      "profession": "jeweler",
+      "rank": 3,
+      "required_level": 100,
+      "station": "jeweler_table",
+      "tool": {
+        "type": "chisel"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "ingot",
+          "id": "ingot_silver",
+          "qty": 4
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 25
+      },
+      "output": {
+        "type": "ring_silver_forged",
+        "qty": 1
+      },
+      "crit_output": "ring_silver_forged_q1",
+      "station_label": "Ювелирный стол"
+    },
+    {
+      "id": "rec_jewel_ring_silver_forged_q1",
+      "name": "Перекрафт: перстень лунной закалки",
+      "profession": "jeweler",
+      "rank": 3,
+      "required_level": 100,
+      "station": "jeweler_table",
+      "tool": {
+        "type": "chisel"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "ring_silver_forged",
+          "qty": 1
+        },
+        {
+          "type": "ingot",
+          "id": "ingot_silver",
+          "qty": 2
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_int_1",
+          "qty": 1
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 25
+      },
+      "output": {
+        "type": "ring_silver_forged_q1",
+        "qty": 1
+      },
+      "quality_target": 1,
+      "destroy_on_fail": true,
+      "station_label": "Ювелирный стол"
+    },
+    {
+      "id": "rec_jewel_ring_silver_forged_q2",
+      "name": "Перекрафт: перстень серебряной бури",
+      "profession": "jeweler",
+      "rank": 3,
+      "required_level": 100,
+      "station": "jeweler_table",
+      "tool": {
+        "type": "chisel"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "ring_silver_forged_q1",
+          "qty": 1
+        },
+        {
+          "type": "ingot",
+          "id": "ingot_silver",
+          "qty": 2
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_int_2",
+          "qty": 1
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 25
+      },
+      "output": {
+        "type": "ring_silver_forged_q2",
+        "qty": 1
+      },
+      "quality_target": 2,
+      "destroy_on_fail": true,
+      "station_label": "Ювелирный стол"
+    },
+    {
+      "id": "rec_jewel_ring_silver_forged_q3",
+      "name": "Перекрафт: безупречный серебряный перстень",
+      "profession": "jeweler",
+      "rank": 3,
+      "required_level": 100,
+      "station": "jeweler_table",
+      "tool": {
+        "type": "chisel"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "ring_silver_forged_q2",
+          "qty": 1
+        },
+        {
+          "type": "ingot",
+          "id": "ingot_gold",
+          "qty": 2
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_int_3",
+          "qty": 1
+        }
+      ],
+      "time_s": 15,
+      "xp": {
+        "profession": 25
+      },
+      "output": {
+        "type": "ring_silver_forged_q3",
+        "qty": 1
+      },
+      "quality_target": 3,
+      "destroy_on_fail": true,
+      "station_label": "Ювелирный стол"
+    },
+    {
+      "id": "rec_jewel_ring_silver_forged_q4",
+      "name": "Перекрафт: перстень глубокой слезы",
+      "profession": "jeweler",
+      "rank": 3,
+      "required_level": 100,
+      "station": "jeweler_table",
+      "tool": {
+        "type": "chisel"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "ring_silver_forged_q3",
+          "qty": 1
+        },
+        {
+          "type": "ingot",
+          "id": "ingot_platinum",
+          "qty": 1
+        },
+        {
+          "type": "gem",
+          "id": "gem_stone_int_3",
+          "qty": 1
+        },
+        {
+          "type": "boss_material",
+          "id": "boss_deep_tear",
+          "qty": 1
+        }
+      ],
+      "time_s": 18,
+      "xp": {
+        "profession": 25
+      },
+      "output": {
+        "type": "ring_silver_forged_q4",
+        "qty": 1
+      },
+      "quality_target": 4,
+      "destroy_on_fail": true,
+      "station_label": "Ювелирный стол"
     }
   ]
 }

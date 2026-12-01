@@ -24,6 +24,35 @@ use crate::trainers;
 /// M43e: как у жилы — рецепт выше уровня профессии максимум на 24.
 const CRAFT_LEVEL_GAP_MAX: i32 = 25;
 
+/// M44: надетые артефакты качества — по одному на профессию.
+///
+/// Загружаются одним проходом по `QUALITY_ARTIFACTS`, чтобы список
+/// рецептов не делал запрос на каждую строку.
+pub(crate) struct QualityArtifacts {
+    defs: Vec<&'static str>,
+}
+
+impl QualityArtifacts {
+    /// Прочитать, какие артефакты качества надеты (ошибки БД → «нет»).
+    pub(crate) async fn load(pool: &sqlx::PgPool, char_id: &str) -> Self {
+        let mut defs = Vec::new();
+        for def in crate::systems::QUALITY_ARTIFACTS {
+            if db::items::has_equipped_def(pool, char_id, def)
+                .await
+                .unwrap_or(false)
+            {
+                defs.push(def);
+            }
+        }
+        Self { defs }
+    }
+
+    /// Надет ли артефакт качества этой профессии.
+    pub(crate) fn for_profession(&self, profession: &str) -> bool {
+        crate::systems::quality_artifact(profession).is_some_and(|def| self.defs.contains(&def))
+    }
+}
+
 impl Session {
     /// Профессия персонажа → снапшот §6 (`xp_to_next` из конфига, D25).
     pub(super) fn profession_snapshot(
@@ -82,9 +111,7 @@ impl Session {
             Ok(id) => id,
             Err(out) => return vec![out],
         };
-        let palenta = db::items::has_equipped_def(&self.state.pool, &char_id, "artifact_palenta")
-            .await
-            .unwrap_or(false);
+        let artifacts = QualityArtifacts::load(&self.state.pool, &char_id).await;
         let prof_levels = match db::professions::learned(&self.state.pool, &char_id).await {
             Ok(rows) => rows,
             Err(e) => {
@@ -193,7 +220,7 @@ impl Session {
                         cfg,
                         target,
                         recipe.rank,
-                        palenta && recipe.profession == "blacksmith",
+                        artifacts.for_profession(&recipe.profession),
                     ));
                 }
                 payload

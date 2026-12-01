@@ -745,13 +745,7 @@ pub(super) async fn craft_finish_step(state: &SharedState) {
             recipe.required_level.max(1) as u32,
             prof_level,
         );
-        let palenta = if target > 0 {
-            crate::db::items::has_equipped_def(&state.pool, &char_id, "artifact_palenta")
-                .await
-                .unwrap_or(false)
-        } else {
-            false
-        };
+        let artifacts = crate::session::craft::QualityArtifacts::load(&state.pool, &char_id).await;
         let (skill_ok, crafted) = {
             let mut world = state.world.lock().expect("мир");
             let skill_ok = world.roll01() < success_chance;
@@ -760,7 +754,7 @@ pub(super) async fn craft_finish_step(state: &SharedState) {
                     &state.config.gameplay.crafting,
                     target,
                     recipe.rank,
-                    palenta && recipe.profession == "blacksmith",
+                    artifacts.for_profession(&recipe.profession),
                 );
                 world.roll01() < chance
             } else {

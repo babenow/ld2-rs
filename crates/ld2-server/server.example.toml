@@ -158,7 +158,7 @@ rank_up_gold_growth = 1.5
 [gameplay.crafting]      # M42: качество крафта/перекрафта
 quality_chances = [0.25, 0.25, 0.25, 0.25] # статично q1..q4 (Улучшенный…Легендарный)
 quality_rank_penalty = 0.02  # −2 п.п. за ранг рецепта выше 1
-quality_artifact_mult = 1.5  # «Молот Палента» (надетый) ×1.5
+quality_artifact_mult = 1.5  # артефакт профессии (Молот Палента/Лупа ювелира) ×1.5
 quality_chance_min = 0.01
 quality_chance_max = 0.60
 time_scale = 1.0          # множитель времени крафта (тесты/ускорение)

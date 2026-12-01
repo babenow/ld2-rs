@@ -2,10 +2,24 @@
 
 use crate::config::CraftingSection;
 
+/// M44: артефакты, повышающие шанс качества, по одной штуке на
+/// профессию. Надетый артефакт даёт `quality_artifact_mult` только
+/// рецептам своей профессии.
+pub const QUALITY_ARTIFACTS: [&str; 2] = ["artifact_palenta", "artifact_loupe"];
+
+/// M44: какой артефакт качества относится к профессии.
+pub fn quality_artifact(profession: &str) -> Option<&'static str> {
+    match profession {
+        "blacksmith" => Some("artifact_palenta"),
+        "jeweler" => Some("artifact_loupe"),
+        _ => None,
+    }
+}
+
 /// Шанс получить целевую ступень качества (`target` 1..4).
 ///
-/// `base[target] − penalty × (rank − 1)`, затем × артефакт (если надет
-/// «Молот Палента») и кламп в `[min, max]`. `target = 0` — обычный
+/// `base[target] − penalty × (rank − 1)`, затем × артефакт профессии
+/// (если надет) и кламп в `[min, max]`. `target = 0` — обычный
 /// предмет, шанс не нужен.
 pub fn quality_chance(cfg: &CraftingSection, target: u8, recipe_rank: i32, artifact: bool) -> f64 {
     if target == 0 {
@@ -67,6 +81,20 @@ mod tests {
         low.quality_rank_penalty = 0.10;
         assert!((quality_chance(&low, 4, 4, false) - 0.01).abs() < 1e-9);
         assert!((quality_chance(&low, 4, 4, true) - 0.015).abs() < 1e-9);
+    }
+
+    /// M44: артефакт качества привязан к профессии.
+    #[test]
+    fn quality_artifact_is_per_profession() {
+        assert_eq!(quality_artifact("blacksmith"), Some("artifact_palenta"));
+        assert_eq!(quality_artifact("jeweler"), Some("artifact_loupe"));
+        assert_eq!(quality_artifact("alchemist"), None);
+        assert_eq!(quality_artifact(""), None);
+        // Все id из таблицы уникальны и покрывают обе профессии.
+        let mut ids = QUALITY_ARTIFACTS.to_vec();
+        ids.sort_unstable();
+        ids.dedup();
+        assert_eq!(ids.len(), QUALITY_ARTIFACTS.len());
     }
 }
 

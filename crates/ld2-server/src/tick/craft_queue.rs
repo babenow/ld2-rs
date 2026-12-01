@@ -122,9 +122,7 @@ pub(crate) async fn begin_queue(
         .find(|(id, _, _, _)| *id == recipe.profession)
         .map(|(_, _, _rank, level)| *level)
         .unwrap_or(0);
-    let palenta = db::items::has_equipped_def(&state.pool, char_id, "artifact_palenta")
-        .await
-        .unwrap_or(false);
+    let artifacts = crate::session::craft::QualityArtifacts::load(&state.pool, char_id).await;
     let target = recipe
         .quality_target
         .and_then(|q| u8::try_from(q).ok())
@@ -151,7 +149,7 @@ pub(crate) async fn begin_queue(
             cfg,
             target,
             recipe.rank,
-            palenta && recipe.profession == "blacksmith",
+            artifacts.for_profession(&recipe.profession),
         );
         let crit = success && target > 0 && world.roll01() < chance;
         let at = crit.then(|| now + (world.roll01() * duration_ms as f64) as i64);

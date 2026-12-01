@@ -7,7 +7,7 @@
 # --- прод-лимиты (файлы > 600 строк и целевые модули) ---
 crates/ld2-client/src/root/admin.rs 726 167
 crates/ld2-client/src/root/backpack.rs 1119 150
-crates/ld2-client/src/root/craft.rs 1167 278
+crates/ld2-client/src/root/craft.rs 1106 278
 crates/ld2-client/src/root/game/dialog.rs 924 233
 crates/ld2-client/src/root/game/entities.rs 726 211
 crates/ld2-client/src/root/game.rs 755 150
@@ -19,7 +19,7 @@ crates/ld2-client/src/root/social.rs 629 153
 crates/ld2-client/src/root.rs 987 187
 crates/ld2-client/src/text_input.rs 699 150
 crates/ld2-core/src/l10n/en.rs 608 604
-crates/ld2-core/src/l10n/mod.rs 826 150
+crates/ld2-core/src/l10n/mod.rs 825 150
 crates/ld2-core/src/l10n/ru.rs 608 604
 crates/ld2-core/src/store/reducers/misc.rs 238 205
 crates/ld2-core/src/store.rs 872 150
@@ -32,27 +32,27 @@ crates/ld2-server/src/config/validate.rs 646 150
 crates/ld2-server/src/content/mod.rs 272 201
 crates/ld2-server/src/session/chars.rs 763 235
 crates/ld2-server/src/session/combat.rs 825 316
-crates/ld2-server/src/session/craft.rs 962 189
+crates/ld2-server/src/session/craft.rs 989 189
 crates/ld2-server/src/session/dev.rs 661 294
-crates/ld2-server/src/session/entity.rs 452 238
-crates/ld2-server/src/session/items.rs 1080 250
+crates/ld2-server/src/session/entity.rs 307 238
+crates/ld2-server/src/session/items.rs 1064 250
 crates/ld2-server/src/session/magic.rs 608 331
 crates/ld2-server/src/session/mod.rs 693 194
 crates/ld2-server/src/session/npc.rs 626 187
-crates/ld2-server/src/session/quests.rs 747 412
+crates/ld2-server/src/session/quests.rs 674 412
 crates/ld2-server/src/session/socketing.rs 516 312
 crates/ld2-server/src/session/upgrade.rs 479 345
 crates/ld2-server/src/tick/combat.rs 1184 167
-crates/ld2-server/src/tick/jobs.rs 1055 169
+crates/ld2-server/src/tick/jobs.rs 932 163
 crates/ld2-server/src/world/entities.rs 611 150
 crates/ld2-server/src/world/mobs.rs 666 150
 crates/ld2-test-kit/src/fixtures.rs 659 150
 
 # --- минимум тестов по крейтам ---
-tests ld2-client 57
-tests ld2-content 20
+tests ld2-client 60
+tests ld2-content 21
 tests ld2-core 131
 tests ld2-editor 28
 tests ld2-protocol 20
-tests ld2-server 118
+tests ld2-server 119
 tests ld2-test-kit 0

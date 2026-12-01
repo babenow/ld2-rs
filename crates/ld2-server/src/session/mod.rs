@@ -22,7 +22,7 @@ mod auth;
 mod chars;
 mod chat;
 mod combat;
-mod craft;
+pub(crate) mod craft;
 mod crime;
 mod dev;
 mod economy;
