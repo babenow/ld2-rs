@@ -26,8 +26,9 @@ const JOB_SECONDS: i64 = 5;
 impl Session {
     /// Снятие шкур: старт разделки — сервер-джоб на5 с (тиктаймер
     /// шлёт `evt/harvest/result`); все проверки — до старта:
-    /// труп в локации с флагом действия и не сделан, профессия
-    /// изучена, нож в инвентаре, гейт уровней (треб − уровень <25),
+    /// труп в локации с флагом действия и не сделан, нож в инвентаре;
+    /// для снятия шкур — изученная профессия и гейт уровней
+    /// (треб − уровень <25), для освежевания профессия не нужна;
     /// нет активного джоба на этом трупе. M24: старт на **другом**
     /// трупе разрешён — текущая разделка прерывается, шкура
     /// брошенного трупа портится (для gut и skin одинаково).
@@ -104,36 +105,39 @@ impl Session {
                 .to_string();
             (name, required)
         };
-        // Профессия изучена → уровень (гейт: треб − уровень <25).
-        let learned = match db::professions::learned(&self.state.pool, &char_id).await {
-            Ok(rows) => rows,
-            Err(e) => {
-                warn!("harvest (профессии): {e}");
-                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+        // M48b: профессия и гейт уровней — только для снятия шкур;
+        // освежевать труп может любой персонаж с ножом в рюкзаке.
+        if cmd.action == ACTION_SKIN {
+            let learned = match db::professions::learned(&self.state.pool, &char_id).await {
+                Ok(rows) => rows,
+                Err(e) => {
+                    warn!("harvest (профессии): {e}");
+                    return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+                }
+            };
+            let Some((_, _, _, level)) = learned
+                .into_iter()
+                .find(|(id, _, _, _)| id == PROFESSION_SKINNING)
+            else {
+                return vec![Self::err(
+                    seq,
+                    ErrorCode::Profession,
+                    "профессия не изучена",
+                )];
+            };
+            let level = level.max(0) as u32;
+            if required.saturating_sub(level) >= LEVEL_GAP_MAX {
+                return vec![Self::err(
+                    seq,
+                    ErrorCode::LevelRequired,
+                    format!(
+                        "не хватает {} уровней (требуется {required})",
+                        required.saturating_sub(level)
+                    ),
+                )];
             }
-        };
-        let Some((_, _, _, level)) = learned
-            .into_iter()
-            .find(|(id, _, _, _)| id == PROFESSION_SKINNING)
-        else {
-            return vec![Self::err(
-                seq,
-                ErrorCode::Profession,
-                "профессия не изучена",
-            )];
-        };
-        let level = level.max(0) as u32;
-        if required.saturating_sub(level) >= LEVEL_GAP_MAX {
-            return vec![Self::err(
-                seq,
-                ErrorCode::LevelRequired,
-                format!(
-                    "не хватает {} уровней (требуется {required})",
-                    required.saturating_sub(level)
-                ),
-            )];
         }
-        // Нож для снятия шкур (паритет инструмента крафта).
+        // Нож нужен для любой разделки (паритет инструмента крафта).
         let has_knife =
             match db::items::has_item_type(&self.state.pool, &char_id, ITEM_SKINNING_KNIFE).await {
                 Ok(v) => v,
@@ -146,7 +150,7 @@ impl Session {
             return vec![Self::err(
                 seq,
                 ErrorCode::ToolMissing,
-                "нужен нож для снятия шкур",
+                "нужен нож для разделки",
             )];
         }
         // M24: переключение — текущая разделка прерывается, шкура

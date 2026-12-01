@@ -104,13 +104,21 @@ impl Root {
                 .iter()
                 .any(|p| p.id == domain::PROFESSION_SKINNING)
         });
+        let knife = self.store.snapshot.as_ref().is_some_and(|s| {
+            s.char
+                .inventory
+                .iter()
+                .any(|i| i.item_type == domain::ITEM_SKINNING_KNIFE)
+        });
         let flag = |h: &serde_json::Map<String, serde_json::Value>, key: &str| {
             h.get(key).and_then(|v| v.as_bool()) == Some(true)
         };
         let skin_ready = learned
+            && knife
             && harvest.is_some_and(|h| flag(h, domain::ACTION_SKIN) && !flag(h, "skin_done"));
+        // M48b: освежевание — без профессии, нужен только нож.
         let gut_ready =
-            learned && harvest.is_some_and(|h| flag(h, domain::ACTION_GUT) && !flag(h, "gut_done"));
+            knife && harvest.is_some_and(|h| flag(h, domain::ACTION_GUT) && !flag(h, "gut_done"));
         let mut harvest_btns = div().flex().flex_row().gap_1();
         // M24: глифы выбраны заказчиком — FA scissors (снятие шкур) и
         // FA drumstick-bite (освежевание, «мясо» — результат).

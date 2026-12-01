@@ -864,7 +864,9 @@ impl Root {
                         .iter()
                         .any(|i| i.item_type == domain::ITEM_SKINNING_KNIFE)
                 });
-                if learned && knife {
+                // M48b: нож нужен для любой разделки, профессия —
+                // только для снятия шкур.
+                if knife {
                     let level = snap
                         .and_then(|s| {
                             s.char
@@ -876,7 +878,8 @@ impl Root {
                         .unwrap_or(0);
                     let required = harv.get("level").and_then(|v| v.as_i64()).unwrap_or(1);
                     let blocked = required - level >= HARVEST_LEVEL_GAP;
-                    if harv.get(domain::ACTION_SKIN).and_then(|v| v.as_bool()) == Some(true)
+                    if learned
+                        && harv.get(domain::ACTION_SKIN).and_then(|v| v.as_bool()) == Some(true)
                         && harv.get("skin_done").and_then(|v| v.as_bool()) != Some(true)
                     {
                         // M39: ожидаемый опыт — общая шкала 10..40
@@ -897,14 +900,10 @@ impl Root {
                         && harv.get("gut_done").and_then(|v| v.as_bool()) != Some(true)
                     {
                         let item = MenuItem::new(t(lang, Key::GutBtn));
-                        menu = menu.item(if blocked {
-                            item.icon(IconName::Lock).disabled(true)
-                        } else {
-                            mk_item(
-                                item,
-                                Click::Harvest(id.clone(), domain::ACTION_GUT.to_string()),
-                            )
-                        });
+                        menu = menu.item(mk_item(
+                            item,
+                            Click::Harvest(id.clone(), domain::ACTION_GUT.to_string()),
+                        ));
                     }
                 }
             }

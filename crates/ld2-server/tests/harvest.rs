@@ -82,8 +82,9 @@ async fn kill_wolf(c: &mut ld2_test_kit::WsClient) -> String {
     id
 }
 
-/// M22: полный флоу — гейты (нет профессии → нет ножа) → освежевание
-/// (блок «Внутри») → снятие шкуры (XP/уровень) → повтор запрещён.
+/// M22/M48b: полный флоу — гейты (нож для любой разделки, профессия
+/// только для снятия шкур) → освежевание (блок «Внутри») → снятие
+/// шкуры (XP/уровень) → повтор запрещён.
 #[tokio::test]
 async fn harvest_gates_gut_and_skin_flow() {
     let Some(db_url) = common::test_url() else {
@@ -96,33 +97,14 @@ async fn harvest_gates_gut_and_skin_flow() {
 
     let corpse = kill_wolf(&mut c).await;
 
-    // Гейт1: профессия не изучена.
-    let ack = harvest(&mut c, &corpse, "gut").await;
-    assert_eq!(ack["error"]["code"], "E_PROFESSION", "без профессии: {ack}");
-
-    // Обучение — у тренера в деревне (труп ждёт: TTL60 с).
-    let seq = c
-        .send("cmd/location.move", json!({ "exit_id": "e_south" }))
-        .await;
-    assert_eq!(c.ack(seq).await["result"], "ok", "в деревню");
-    give_gold(&mut c, 1000).await;
-    let seq = c
-        .send("cmd/craft.learn", json!({ "profession_id": "skinning" }))
-        .await;
-    assert_eq!(c.ack(seq).await["result"], "ok", "learn skinning");
-    c.wait_event("evt/craft/profession").await;
-    let seq = c
-        .send("cmd/location.move", json!({ "exit_id": "e_north" }))
-        .await;
-    assert_eq!(c.ack(seq).await["result"], "ok", "назад в лес");
-
-    // Гейт2: ножа нет.
+    // Гейт1: нож нужен для любой разделки.
     let ack = harvest(&mut c, &corpse, "gut").await;
     assert_eq!(ack["error"]["code"], "E_TOOL_MISSING", "без ножа: {ack}");
 
     give(&mut c, "skinning_knife").await;
 
-    // Освежевание: старт → итог через5 с → блок «Внутри».
+    // M48b: освежевание — без профессии, достаточно ножа.
+    // Старт → итог через5 с → блок «Внутри».
     let ack = harvest(&mut c, &corpse, "gut").await;
     assert_eq!(ack["result"], "ok", "старт gut: {ack}");
     assert_eq!(ack["payload"]["action"], "gut");
@@ -153,6 +135,29 @@ async fn harvest_gates_gut_and_skin_flow() {
     // Повторное освежевание запрещено.
     let ack = harvest(&mut c, &corpse, "gut").await;
     assert_eq!(ack["error"]["code"], "E_ITEM_GONE", "повтор gut: {ack}");
+
+    // M48b: снятие шкур по-прежнему требует профессию.
+    let ack = harvest(&mut c, &corpse, "skin").await;
+    assert_eq!(
+        ack["error"]["code"], "E_PROFESSION",
+        "skin без профессии: {ack}"
+    );
+
+    // Обучение — у тренера в деревне (труп ждёт: TTL60 с).
+    let seq = c
+        .send("cmd/location.move", json!({ "exit_id": "e_south" }))
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "в деревню");
+    give_gold(&mut c, 1000).await;
+    let seq = c
+        .send("cmd/craft.learn", json!({ "profession_id": "skinning" }))
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "learn skinning");
+    c.wait_event("evt/craft/profession").await;
+    let seq = c
+        .send("cmd/location.move", json!({ "exit_id": "e_north" }))
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "назад в лес");
 
     // Снятие шкуры: старт → итог + XP. M39: волк ур.20, проф.0 →
     // «шанс сложности» 25 % → 36 XP; до порога 40 уровня нет.
