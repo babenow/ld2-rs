@@ -90,9 +90,10 @@
 | `bonuses` | list | `[{kind, id, value, pct?}]`, `kind ∈ attr \| param \| skill` |
 | `extra` | obj | неизвестные поля |
 
-Типы (326): `gem` 117, `armor` 43, `rune` 18, `weapon` 16, `bag` 8,
-`shield` 8, `staff` 7, `artifact` 6, `hide` 6, `hide_scraps` 5,
-`wand` 5 (M44b), `scroll` 4, `upgrade_stone` 3, `boss_material` 3,
+Типы (341): `gem` 117, `armor` 53, `weapon` 20 (M46), `rune` 18,
+`shield` 9, `bag` 8, `staff` 7, `artifact` 6, `hide` 6,
+`hide_scraps` 5, `wand` 5 (M44b), `scroll` 4, `upgrade_stone` 3,
+`boss_material` 3,
 `pickaxe` 2, `skinning_knife` 2, `quest` 2; `raw_*` 32
 (12 смешанных + 20 чистых), `ore_*` 9
 (`ore_copper`…`ore_mithril`, включая `ore_bronze`, `ore_platinum`,

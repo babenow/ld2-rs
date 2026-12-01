@@ -386,3 +386,70 @@ async fn tongs_are_forged_from_ore_before_first_ingot() {
         "слиток выплавлен: {inv:?}"
     );
 }
+
+/// M46: простые рецепты «для прокачки» доступны сразу (без Ракса и
+/// свитков) и куются с первого уровня персонажа.
+#[tokio::test]
+async fn simple_recipes_are_available_from_start() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.time_scale = 0.01;
+    })
+    .await;
+    let (mut c, _login, char_id) = in_world(&server.ws).await;
+    learn_blacksmith(&mut c).await;
+    move_to_forge(&mut c).await;
+
+    // Рецепт уже в списке: базовый, без покупки у тренера.
+    let seq = c
+        .send("cmd/craft.recipes", json!({ "profession": "blacksmith" }))
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "список рецептов: {ack}");
+    let recipes = ack["payload"]["recipes"]
+        .as_array()
+        .expect("recipes")
+        .clone();
+    let dagger = recipes
+        .iter()
+        .find(|r| r["id"] == "rec_forge_dagger_copper")
+        .unwrap_or_else(|| panic!("нет простого рецепта: {recipes:?}"));
+    assert_eq!(dagger["name"], "Медный кинжал", "{dagger}");
+    // `learned_by_default: true` — дефолт и в JSON не сериализуется.
+    assert!(
+        dagger.get("learned_by_default").is_none(),
+        "простой рецепт не требует изучения: {dagger}"
+    );
+
+    // Куётся из двух слитков меди и дуба — дёшево и сразу.
+    grant(&db_url, &char_id, "ingot_copper", 2).await;
+    grant(&db_url, &char_id, "wood_oak", 1).await;
+    grant(&db_url, &char_id, "hammer", 1).await;
+    let seq = c
+        .send(
+            "cmd/craft.start",
+            json!({ "recipe_id": "rec_forge_dagger_copper", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "старт кинжала");
+    let result = wait_craft(&mut c).await;
+    assert_eq!(result["payload"]["ok"], true, "крафт: {result}");
+    let uid = result["payload"]["made"][0]["uid"]
+        .as_str()
+        .expect("uid кинжала")
+        .to_string();
+    let inv = inventory(&mut c).await;
+    let dagger = inv
+        .iter()
+        .find(|item| item["uid"] == uid)
+        .expect("кинжал в инвентаре");
+    assert_eq!(dagger["def_id"], "dagger_copper", "{dagger}");
+    // quality 0 в снапшоте не сериализуется (дефолт).
+    assert!(
+        dagger.get("quality").is_none(),
+        "простой рецепт без крита: {dagger}"
+    );
+}

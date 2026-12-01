@@ -4153,458 +4153,6 @@
       "slot": "artifact"
     },
     {
-      "id": "ingot_copper",
-      "type": "ingot_copper",
-      "name": "Медный слиток",
-      "rarity": "common",
-      "quality": 0,
-      "upgrade": 0,
-      "stats": {},
-      "gold_value": 15,
-      "qty": 1
-    },
-    {
-      "id": "ingot_tin",
-      "type": "ingot_tin",
-      "name": "Оловянный слиток",
-      "rarity": "common",
-      "quality": 0,
-      "upgrade": 0,
-      "stats": {},
-      "gold_value": 28,
-      "qty": 1
-    },
-    {
-      "id": "ingot_bronze",
-      "type": "ingot_bronze",
-      "name": "Бронзовый слиток",
-      "rarity": "uncommon",
-      "quality": 0,
-      "upgrade": 0,
-      "stats": {},
-      "gold_value": 80,
-      "qty": 1
-    },
-    {
-      "id": "ingot_iron",
-      "type": "ingot_iron",
-      "name": "Железный слиток",
-      "rarity": "uncommon",
-      "quality": 0,
-      "upgrade": 0,
-      "stats": {},
-      "gold_value": 55,
-      "qty": 1
-    },
-    {
-      "id": "ingot_silver",
-      "type": "ingot_silver",
-      "name": "Серебряный слиток",
-      "rarity": "uncommon",
-      "quality": 0,
-      "upgrade": 0,
-      "stats": {},
-      "gold_value": 110,
-      "qty": 1
-    },
-    {
-      "id": "ingot_gold",
-      "type": "ingot_gold",
-      "name": "Золотой слиток",
-      "rarity": "rare",
-      "quality": 0,
-      "upgrade": 0,
-      "stats": {},
-      "gold_value": 280,
-      "qty": 1
-    },
-    {
-      "id": "ingot_platinum",
-      "type": "ingot_platinum",
-      "name": "Платиновый слиток",
-      "rarity": "rare",
-      "quality": 0,
-      "upgrade": 0,
-      "stats": {},
-      "gold_value": 400,
-      "qty": 1
-    },
-    {
-      "id": "ingot_adamantite",
-      "type": "ingot_adamantite",
-      "name": "Адамантитовый слиток",
-      "rarity": "epic",
-      "quality": 0,
-      "upgrade": 0,
-      "stats": {},
-      "gold_value": 560,
-      "qty": 1
-    },
-    {
-      "id": "ingot_mithril",
-      "type": "ingot_mithril",
-      "name": "Мифриловый слиток",
-      "rarity": "epic",
-      "quality": 0,
-      "upgrade": 0,
-      "stats": {},
-      "gold_value": 700,
-      "qty": 1
-    },
-    {
-      "id": "ingot_steel",
-      "type": "ingot_steel",
-      "name": "Стальной слиток",
-      "rarity": "uncommon",
-      "quality": 0,
-      "upgrade": 0,
-      "stats": {},
-      "gold_value": 120,
-      "qty": 1
-    },
-    {
-      "id": "tongs",
-      "type": "tongs",
-      "name": "Кузнечные клещи",
-      "rarity": "common",
-      "quality": 0,
-      "upgrade": 0,
-      "stats": {},
-      "gold_value": 40,
-      "qty": 1
-    },
-    {
-      "id": "hammer",
-      "type": "hammer",
-      "name": "Кузнечный молот",
-      "rarity": "common",
-      "quality": 0,
-      "upgrade": 0,
-      "stats": {},
-      "gold_value": 60,
-      "qty": 1
-    },
-    {
-      "id": "leather",
-      "type": "leather",
-      "name": "Кожа",
-      "rarity": "common",
-      "quality": 0,
-      "upgrade": 0,
-      "stats": {},
-      "gold_value": 30,
-      "qty": 1
-    },
-    {
-      "id": "leather_pad",
-      "type": "leather_pad",
-      "name": "Кожаные накладки",
-      "rarity": "uncommon",
-      "quality": 0,
-      "upgrade": 0,
-      "stats": {},
-      "gold_value": 70,
-      "qty": 1
-    },
-    {
-      "id": "boss_core_copper",
-      "type": "boss_material",
-      "name": "Сердце медного стража",
-      "rarity": "epic",
-      "quality": 0,
-      "upgrade": 0,
-      "stats": {},
-      "gold_value": 500,
-      "qty": 1
-    },
-    {
-      "id": "boss_obsidian_scale",
-      "type": "boss_material",
-      "name": "Обсидиановая чешуя",
-      "rarity": "epic",
-      "quality": 0,
-      "upgrade": 0,
-      "stats": {},
-      "gold_value": 500,
-      "qty": 1
-    },
-    {
-      "id": "boss_deep_tear",
-      "type": "boss_material",
-      "name": "Слеза глубин",
-      "rarity": "epic",
-      "quality": 0,
-      "upgrade": 0,
-      "stats": {},
-      "gold_value": 500,
-      "qty": 1
-    },
-    {
-      "id": "sword_copper",
-      "type": "weapon",
-      "name": "Медный меч",
-      "rarity": "common",
-      "quality": 0,
-      "slot": "main_hand",
-      "upgrade": 0,
-      "stats": {
-        "dmg": "3..5"
-      },
-      "requires": {
-        "level": 1
-      },
-      "cooldown_s": 1.0,
-      "skill": "sword",
-      "gold_value": 45
-    },
-    {
-      "id": "sword_copper_q1",
-      "type": "weapon",
-      "name": "Клинок медной закалки",
-      "rarity": "uncommon",
-      "quality": 1,
-      "slot": "main_hand",
-      "upgrade": 0,
-      "stats": {
-        "dmg": "3..6"
-      },
-      "requires": {
-        "level": 1
-      },
-      "cooldown_s": 1.0,
-      "skill": "sword",
-      "gold_value": 68
-    },
-    {
-      "id": "sword_copper_q2",
-      "type": "weapon",
-      "name": "Медный клинок бури",
-      "rarity": "rare",
-      "quality": 2,
-      "slot": "main_hand",
-      "upgrade": 0,
-      "stats": {
-        "dmg": "4..6"
-      },
-      "requires": {
-        "level": 1
-      },
-      "cooldown_s": 1.0,
-      "skill": "sword",
-      "gold_value": 113
-    },
-    {
-      "id": "sword_copper_q3",
-      "type": "weapon",
-      "name": "Безупречный медный клинок",
-      "rarity": "epic",
-      "quality": 3,
-      "slot": "main_hand",
-      "upgrade": 0,
-      "stats": {
-        "dmg": "5..8"
-      },
-      "requires": {
-        "level": 1
-      },
-      "cooldown_s": 1.0,
-      "skill": "sword",
-      "gold_value": 180
-    },
-    {
-      "id": "sword_copper_q4",
-      "type": "weapon",
-      "name": "Клинок алого пламени",
-      "rarity": "legendary",
-      "quality": 4,
-      "slot": "main_hand",
-      "upgrade": 0,
-      "stats": {
-        "dmg": "6..10"
-      },
-      "requires": {
-        "level": 1
-      },
-      "cooldown_s": 1.0,
-      "skill": "sword",
-      "gold_value": 315
-    },
-    {
-      "id": "armor_bronze_forged",
-      "type": "armor",
-      "name": "Бронзовый доспех ковки",
-      "rarity": "uncommon",
-      "quality": 0,
-      "slot": "body",
-      "upgrade": 0,
-      "stats": {
-        "armor": 6
-      },
-      "requires": {
-        "level": 8
-      },
-      "gold_value": 120
-    },
-    {
-      "id": "armor_bronze_forged_q1",
-      "type": "armor",
-      "name": "Бронзовый доспех с заклёпками",
-      "rarity": "uncommon",
-      "quality": 1,
-      "slot": "body",
-      "upgrade": 0,
-      "stats": {
-        "armor": 7
-      },
-      "requires": {
-        "level": 8
-      },
-      "gold_value": 180
-    },
-    {
-      "id": "armor_bronze_forged_q2",
-      "type": "armor",
-      "name": "Доспех бронзовой волны",
-      "rarity": "rare",
-      "quality": 2,
-      "slot": "body",
-      "upgrade": 0,
-      "stats": {
-        "armor": 8
-      },
-      "requires": {
-        "level": 8
-      },
-      "gold_value": 300
-    },
-    {
-      "id": "armor_bronze_forged_q3",
-      "type": "armor",
-      "name": "Безупречный бронзовый доспех",
-      "rarity": "epic",
-      "quality": 3,
-      "slot": "body",
-      "upgrade": 0,
-      "stats": {
-        "armor": 9
-      },
-      "requires": {
-        "level": 8
-      },
-      "gold_value": 480
-    },
-    {
-      "id": "armor_bronze_forged_q4",
-      "type": "armor",
-      "name": "Доспех медного владыки",
-      "rarity": "legendary",
-      "quality": 4,
-      "slot": "body",
-      "upgrade": 0,
-      "stats": {
-        "armor": 12
-      },
-      "requires": {
-        "level": 8
-      },
-      "gold_value": 840
-    },
-    {
-      "id": "shield_iron_forged",
-      "type": "shield",
-      "name": "Железный щит ковки",
-      "rarity": "uncommon",
-      "quality": 0,
-      "slot": "off_hand",
-      "upgrade": 0,
-      "stats": {
-        "armor": 6,
-        "param": {
-          "block_chance": 8
-        }
-      },
-      "requires": {
-        "level": 12
-      },
-      "gold_value": 160
-    },
-    {
-      "id": "shield_iron_forged_q1",
-      "type": "shield",
-      "name": "Железный щит с умбоном",
-      "rarity": "uncommon",
-      "quality": 1,
-      "slot": "off_hand",
-      "upgrade": 0,
-      "stats": {
-        "armor": 7,
-        "param": {
-          "block_chance": 9
-        }
-      },
-      "requires": {
-        "level": 12
-      },
-      "gold_value": 240
-    },
-    {
-      "id": "shield_iron_forged_q2",
-      "type": "shield",
-      "name": "Щит железной стены",
-      "rarity": "rare",
-      "quality": 2,
-      "slot": "off_hand",
-      "upgrade": 0,
-      "stats": {
-        "armor": 8,
-        "param": {
-          "block_chance": 10
-        }
-      },
-      "requires": {
-        "level": 12
-      },
-      "gold_value": 400
-    },
-    {
-      "id": "shield_iron_forged_q3",
-      "type": "shield",
-      "name": "Безупречный железный щит",
-      "rarity": "epic",
-      "quality": 3,
-      "slot": "off_hand",
-      "upgrade": 0,
-      "stats": {
-        "armor": 9,
-        "param": {
-          "block_chance": 12
-        }
-      },
-      "requires": {
-        "level": 12
-      },
-      "gold_value": 640
-    },
-    {
-      "id": "shield_iron_forged_q4",
-      "type": "shield",
-      "name": "Щит последнего рубежа",
-      "rarity": "legendary",
-      "quality": 4,
-      "slot": "off_hand",
-      "upgrade": 0,
-      "stats": {
-        "armor": 12,
-        "param": {
-          "block_chance": 16
-        }
-      },
-      "requires": {
-        "level": 12
-      },
-      "gold_value": 1120
-    },
-    {
       "id": "scroll_forge_sword_q4",
       "type": "scroll",
       "name": "Свиток: клинок алого пламени",
@@ -5307,6 +4855,782 @@
       "stats": {},
       "gold_value": 900,
       "slot": "artifact"
+    },
+    {
+      "id": "ingot_copper",
+      "type": "ingot_copper",
+      "name": "Медный слиток",
+      "rarity": "common",
+      "quality": 0,
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 15,
+      "qty": 1
+    },
+    {
+      "id": "ingot_tin",
+      "type": "ingot_tin",
+      "name": "Оловянный слиток",
+      "rarity": "common",
+      "quality": 0,
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 28,
+      "qty": 1
+    },
+    {
+      "id": "ingot_bronze",
+      "type": "ingot_bronze",
+      "name": "Бронзовый слиток",
+      "rarity": "uncommon",
+      "quality": 0,
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 80,
+      "qty": 1
+    },
+    {
+      "id": "ingot_iron",
+      "type": "ingot_iron",
+      "name": "Железный слиток",
+      "rarity": "uncommon",
+      "quality": 0,
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 55,
+      "qty": 1
+    },
+    {
+      "id": "ingot_silver",
+      "type": "ingot_silver",
+      "name": "Серебряный слиток",
+      "rarity": "uncommon",
+      "quality": 0,
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 110,
+      "qty": 1
+    },
+    {
+      "id": "ingot_gold",
+      "type": "ingot_gold",
+      "name": "Золотой слиток",
+      "rarity": "rare",
+      "quality": 0,
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 280,
+      "qty": 1
+    },
+    {
+      "id": "ingot_platinum",
+      "type": "ingot_platinum",
+      "name": "Платиновый слиток",
+      "rarity": "rare",
+      "quality": 0,
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 400,
+      "qty": 1
+    },
+    {
+      "id": "ingot_adamantite",
+      "type": "ingot_adamantite",
+      "name": "Адамантитовый слиток",
+      "rarity": "epic",
+      "quality": 0,
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 560,
+      "qty": 1
+    },
+    {
+      "id": "ingot_mithril",
+      "type": "ingot_mithril",
+      "name": "Мифриловый слиток",
+      "rarity": "epic",
+      "quality": 0,
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 700,
+      "qty": 1
+    },
+    {
+      "id": "ingot_steel",
+      "type": "ingot_steel",
+      "name": "Стальной слиток",
+      "rarity": "uncommon",
+      "quality": 0,
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 120,
+      "qty": 1
+    },
+    {
+      "id": "tongs",
+      "type": "tongs",
+      "name": "Кузнечные клещи",
+      "rarity": "common",
+      "quality": 0,
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 40,
+      "qty": 1
+    },
+    {
+      "id": "hammer",
+      "type": "hammer",
+      "name": "Кузнечный молот",
+      "rarity": "common",
+      "quality": 0,
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 60,
+      "qty": 1
+    },
+    {
+      "id": "leather",
+      "type": "leather",
+      "name": "Кожа",
+      "rarity": "common",
+      "quality": 0,
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 30,
+      "qty": 1
+    },
+    {
+      "id": "leather_pad",
+      "type": "leather_pad",
+      "name": "Кожаные накладки",
+      "rarity": "uncommon",
+      "quality": 0,
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 70,
+      "qty": 1
+    },
+    {
+      "id": "boss_core_copper",
+      "type": "boss_material",
+      "name": "Сердце медного стража",
+      "rarity": "epic",
+      "quality": 0,
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 500,
+      "qty": 1
+    },
+    {
+      "id": "boss_obsidian_scale",
+      "type": "boss_material",
+      "name": "Обсидиановая чешуя",
+      "rarity": "epic",
+      "quality": 0,
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 500,
+      "qty": 1
+    },
+    {
+      "id": "boss_deep_tear",
+      "type": "boss_material",
+      "name": "Слеза глубин",
+      "rarity": "epic",
+      "quality": 0,
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 500,
+      "qty": 1
+    },
+    {
+      "id": "sword_copper",
+      "type": "weapon",
+      "name": "Медный меч",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "main_hand",
+      "upgrade": 0,
+      "stats": {
+        "dmg": "3..5"
+      },
+      "requires": {
+        "level": 1
+      },
+      "cooldown_s": 1.0,
+      "skill": "sword",
+      "gold_value": 45
+    },
+    {
+      "id": "sword_copper_q1",
+      "type": "weapon",
+      "name": "Клинок медной закалки",
+      "rarity": "uncommon",
+      "quality": 1,
+      "slot": "main_hand",
+      "upgrade": 0,
+      "stats": {
+        "dmg": "3..6"
+      },
+      "requires": {
+        "level": 1
+      },
+      "cooldown_s": 1.0,
+      "skill": "sword",
+      "gold_value": 68
+    },
+    {
+      "id": "sword_copper_q2",
+      "type": "weapon",
+      "name": "Медный клинок бури",
+      "rarity": "rare",
+      "quality": 2,
+      "slot": "main_hand",
+      "upgrade": 0,
+      "stats": {
+        "dmg": "4..6"
+      },
+      "requires": {
+        "level": 1
+      },
+      "cooldown_s": 1.0,
+      "skill": "sword",
+      "gold_value": 113
+    },
+    {
+      "id": "sword_copper_q3",
+      "type": "weapon",
+      "name": "Безупречный медный клинок",
+      "rarity": "epic",
+      "quality": 3,
+      "slot": "main_hand",
+      "upgrade": 0,
+      "stats": {
+        "dmg": "5..8"
+      },
+      "requires": {
+        "level": 1
+      },
+      "cooldown_s": 1.0,
+      "skill": "sword",
+      "gold_value": 180
+    },
+    {
+      "id": "sword_copper_q4",
+      "type": "weapon",
+      "name": "Клинок алого пламени",
+      "rarity": "legendary",
+      "quality": 4,
+      "slot": "main_hand",
+      "upgrade": 0,
+      "stats": {
+        "dmg": "6..10"
+      },
+      "requires": {
+        "level": 1
+      },
+      "cooldown_s": 1.0,
+      "skill": "sword",
+      "gold_value": 315
+    },
+    {
+      "id": "armor_bronze_forged",
+      "type": "armor",
+      "name": "Бронзовый доспех ковки",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "body",
+      "upgrade": 0,
+      "stats": {
+        "armor": 6
+      },
+      "requires": {
+        "level": 8
+      },
+      "gold_value": 120
+    },
+    {
+      "id": "armor_bronze_forged_q1",
+      "type": "armor",
+      "name": "Бронзовый доспех с заклёпками",
+      "rarity": "uncommon",
+      "quality": 1,
+      "slot": "body",
+      "upgrade": 0,
+      "stats": {
+        "armor": 7
+      },
+      "requires": {
+        "level": 8
+      },
+      "gold_value": 180
+    },
+    {
+      "id": "armor_bronze_forged_q2",
+      "type": "armor",
+      "name": "Доспех бронзовой волны",
+      "rarity": "rare",
+      "quality": 2,
+      "slot": "body",
+      "upgrade": 0,
+      "stats": {
+        "armor": 8
+      },
+      "requires": {
+        "level": 8
+      },
+      "gold_value": 300
+    },
+    {
+      "id": "armor_bronze_forged_q3",
+      "type": "armor",
+      "name": "Безупречный бронзовый доспех",
+      "rarity": "epic",
+      "quality": 3,
+      "slot": "body",
+      "upgrade": 0,
+      "stats": {
+        "armor": 9
+      },
+      "requires": {
+        "level": 8
+      },
+      "gold_value": 480
+    },
+    {
+      "id": "armor_bronze_forged_q4",
+      "type": "armor",
+      "name": "Доспех медного владыки",
+      "rarity": "legendary",
+      "quality": 4,
+      "slot": "body",
+      "upgrade": 0,
+      "stats": {
+        "armor": 12
+      },
+      "requires": {
+        "level": 8
+      },
+      "gold_value": 840
+    },
+    {
+      "id": "shield_iron_forged",
+      "type": "shield",
+      "name": "Железный щит ковки",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "off_hand",
+      "upgrade": 0,
+      "stats": {
+        "armor": 6,
+        "param": {
+          "block_chance": 8
+        }
+      },
+      "requires": {
+        "level": 12
+      },
+      "gold_value": 160
+    },
+    {
+      "id": "shield_iron_forged_q1",
+      "type": "shield",
+      "name": "Железный щит с умбоном",
+      "rarity": "uncommon",
+      "quality": 1,
+      "slot": "off_hand",
+      "upgrade": 0,
+      "stats": {
+        "armor": 7,
+        "param": {
+          "block_chance": 9
+        }
+      },
+      "requires": {
+        "level": 12
+      },
+      "gold_value": 240
+    },
+    {
+      "id": "shield_iron_forged_q2",
+      "type": "shield",
+      "name": "Щит железной стены",
+      "rarity": "rare",
+      "quality": 2,
+      "slot": "off_hand",
+      "upgrade": 0,
+      "stats": {
+        "armor": 8,
+        "param": {
+          "block_chance": 10
+        }
+      },
+      "requires": {
+        "level": 12
+      },
+      "gold_value": 400
+    },
+    {
+      "id": "shield_iron_forged_q3",
+      "type": "shield",
+      "name": "Безупречный железный щит",
+      "rarity": "epic",
+      "quality": 3,
+      "slot": "off_hand",
+      "upgrade": 0,
+      "stats": {
+        "armor": 9,
+        "param": {
+          "block_chance": 12
+        }
+      },
+      "requires": {
+        "level": 12
+      },
+      "gold_value": 640
+    },
+    {
+      "id": "shield_iron_forged_q4",
+      "type": "shield",
+      "name": "Щит последнего рубежа",
+      "rarity": "legendary",
+      "quality": 4,
+      "slot": "off_hand",
+      "upgrade": 0,
+      "stats": {
+        "armor": 12,
+        "param": {
+          "block_chance": 16
+        }
+      },
+      "requires": {
+        "level": 12
+      },
+      "gold_value": 1120
+    },
+    {
+      "id": "dagger_copper",
+      "type": "weapon",
+      "name": "Медный кинжал",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "main_hand",
+      "upgrade": 0,
+      "stats": {
+        "dmg": "2..4"
+      },
+      "requires": {
+        "level": 1
+      },
+      "cooldown_s": 0.8,
+      "skill": "dagger",
+      "gold_value": 30
+    },
+    {
+      "id": "helm_copper",
+      "type": "armor",
+      "name": "Медный шлем",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "head",
+      "upgrade": 0,
+      "stats": {
+        "armor": 1
+      },
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 28
+    },
+    {
+      "id": "gloves_copper",
+      "type": "armor",
+      "name": "Медные рукавицы",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "gloves",
+      "upgrade": 0,
+      "stats": {
+        "armor": 1
+      },
+      "requires": {
+        "level": 3
+      },
+      "bonuses": [
+        {
+          "kind": "param",
+          "id": "accuracy",
+          "value": 1
+        }
+      ],
+      "gold_value": 40
+    },
+    {
+      "id": "boots_tin",
+      "type": "armor",
+      "name": "Оловянные сапоги",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "feet",
+      "upgrade": 0,
+      "stats": {
+        "armor": 2
+      },
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 40
+    },
+    {
+      "id": "bracers_tin",
+      "type": "armor",
+      "name": "Оловянные наручи",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "bracers",
+      "upgrade": 0,
+      "stats": {
+        "armor": 2
+      },
+      "requires": {
+        "level": 10
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "dex",
+          "value": 1
+        }
+      ],
+      "gold_value": 55
+    },
+    {
+      "id": "buckler_tin",
+      "type": "shield",
+      "name": "Оловянный баклер",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "off_hand",
+      "upgrade": 0,
+      "stats": {
+        "armor": 2,
+        "param": {
+          "block_chance": 4
+        }
+      },
+      "requires": {
+        "level": 10
+      },
+      "bonuses": [
+        {
+          "kind": "param",
+          "id": "block_chance",
+          "value": 2,
+          "pct": true
+        }
+      ],
+      "gold_value": 70
+    },
+    {
+      "id": "mace_tin",
+      "type": "weapon",
+      "name": "Оловянная булава",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "main_hand",
+      "upgrade": 0,
+      "stats": {
+        "dmg": "5..8"
+      },
+      "requires": {
+        "level": 25
+      },
+      "cooldown_s": 1.1,
+      "skill": "axe",
+      "gold_value": 80
+    },
+    {
+      "id": "pauldrons_tin",
+      "type": "armor",
+      "name": "Оловянные наплечники",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "shoulders",
+      "upgrade": 0,
+      "stats": {
+        "armor": 3
+      },
+      "requires": {
+        "level": 25
+      },
+      "bonuses": [
+        {
+          "kind": "param",
+          "id": "dodge",
+          "value": 1,
+          "pct": true
+        }
+      ],
+      "gold_value": 95
+    },
+    {
+      "id": "cloak_tin",
+      "type": "armor",
+      "name": "Оловянный плащ",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "cloak",
+      "upgrade": 0,
+      "stats": {
+        "armor": 2
+      },
+      "requires": {
+        "level": 25
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 1
+        }
+      ],
+      "gold_value": 95
+    },
+    {
+      "id": "sword_iron_short",
+      "type": "weapon",
+      "name": "Железный короткий меч",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "main_hand",
+      "upgrade": 0,
+      "stats": {
+        "dmg": "8..12"
+      },
+      "requires": {
+        "level": 50
+      },
+      "cooldown_s": 1.0,
+      "skill": "sword",
+      "gold_value": 130
+    },
+    {
+      "id": "legs_iron",
+      "type": "armor",
+      "name": "Железные поножи",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "legs",
+      "upgrade": 0,
+      "stats": {
+        "armor": 5
+      },
+      "requires": {
+        "level": 50
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "vit",
+          "value": 1
+        }
+      ],
+      "gold_value": 150
+    },
+    {
+      "id": "body_iron",
+      "type": "armor",
+      "name": "Железная кираса",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "body",
+      "upgrade": 0,
+      "stats": {
+        "armor": 6
+      },
+      "requires": {
+        "level": 50
+      },
+      "bonuses": [
+        {
+          "kind": "param",
+          "id": "parry_chance",
+          "value": 2,
+          "pct": true
+        }
+      ],
+      "gold_value": 160
+    },
+    {
+      "id": "axe_bronze",
+      "type": "weapon",
+      "name": "Бронзовый топор",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "main_hand",
+      "upgrade": 0,
+      "stats": {
+        "dmg": "12..18"
+      },
+      "requires": {
+        "level": 75
+      },
+      "cooldown_s": 1.4,
+      "hands": 2,
+      "skill": "axe",
+      "gold_value": 200
+    },
+    {
+      "id": "helm_bronze",
+      "type": "armor",
+      "name": "Бронзовый шлем",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "head",
+      "upgrade": 0,
+      "stats": {
+        "armor": 7
+      },
+      "requires": {
+        "level": 75
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "str",
+          "value": 2
+        },
+        {
+          "kind": "param",
+          "id": "magic_resist",
+          "value": 1
+        }
+      ],
+      "gold_value": 230
+    },
+    {
+      "id": "gauntlets_bronze",
+      "type": "armor",
+      "name": "Бронзовые рукавицы",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "gloves",
+      "upgrade": 0,
+      "stats": {
+        "armor": 6
+      },
+      "requires": {
+        "level": 75
+      },
+      "bonuses": [
+        {
+          "kind": "param",
+          "id": "crit_chance",
+          "value": 1,
+          "pct": true
+        }
+      ],
+      "gold_value": 230
     }
   ]
 }

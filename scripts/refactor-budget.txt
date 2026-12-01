@@ -50,7 +50,7 @@ crates/ld2-test-kit/src/fixtures.rs 659 150
 
 # --- минимум тестов по крейтам ---
 tests ld2-client 60
-tests ld2-content 21
+tests ld2-content 22
 tests ld2-core 132
 tests ld2-editor 28
 tests ld2-protocol 20

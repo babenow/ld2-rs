@@ -6,7 +6,9 @@
   * 3 изделия × 5 ступеней качества (меч/доспех/щит);
   * минимальная цепочка кожевника для накладок (leather/leather_pad);
   * боссовые материалы для легендарной ступени (заготовки);
-  * рецепты: плавка, инструменты, базовый крафт + 4 перекрафта.
+  * рецепты: плавка, инструменты, базовый крафт + 4 перекрафта;
+  * M46: 15 простых изделий (обычные и зелёные с бонусами) — дешёвые
+    рецепты «для прокачки», все базовые (учится сразу).
 
 Числа — по M42: 20+ респавнов на базовый предмет (4 руды → 1 слиток),
 перекрафт дешевле (q1/q2 — 2/3, q3 — 4/9, q4 — 2/9 слитков базы),
@@ -87,6 +89,277 @@ BOSS_MATERIALS = [
     ("boss_core_copper", "Сердце медного стража", "epic", 500),
     ("boss_obsidian_scale", "Обсидиановая чешуя", "epic", 500),
     ("boss_deep_tear", "Слеза глубин", "epic", 500),
+]
+
+# M46: простое снаряжение «для прокачки» — дёшево, доступно сразу
+# (все рецепты базовые). Обычные вещи без бонусов, зелёные (uncommon)
+# несут небольшой бонус — необязательно полезный (решение заказчика).
+# Ступени по уровню: 1 / 10 / 25 / 50 / 75, металлы — по тиру руды.
+SIMPLE = [
+    {
+        "id": "dagger_copper",
+        "kind": "weapon",
+        "name": "Медный кинжал",
+        "rarity": "common",
+        "slot": "main_hand",
+        "stats": {"dmg": "2..4"},
+        "level": 1,
+        "rank": 1,
+        "ingot": "copper",
+        "ingots": 2,
+        "extra": [("wood_oak", 1)],
+        "bonuses": [],
+        "time_s": 8,
+        "xp": 12,
+        "gold": 30,
+        "cooldown": 0.8,
+        "skill": "dagger",
+    },
+    {
+        "id": "helm_copper",
+        "kind": "armor",
+        "name": "Медный шлем",
+        "rarity": "common",
+        "slot": "head",
+        "stats": {"armor": 1},
+        "level": 1,
+        "rank": 1,
+        "ingot": "copper",
+        "ingots": 2,
+        "extra": [("leather_pad", 1)],
+        "bonuses": [],
+        "time_s": 8,
+        "xp": 12,
+        "gold": 28,
+    },
+    {
+        "id": "gloves_copper",
+        "kind": "armor",
+        "name": "Медные рукавицы",
+        "rarity": "uncommon",
+        "slot": "gloves",
+        "stats": {"armor": 1},
+        "level": 3,
+        "rank": 1,
+        "ingot": "copper",
+        "ingots": 2,
+        "extra": [("leather_pad", 1)],
+        "bonuses": [("param", "accuracy", 1, False)],
+        "time_s": 8,
+        "xp": 14,
+        "gold": 40,
+    },
+    {
+        "id": "boots_tin",
+        "kind": "armor",
+        "name": "Оловянные сапоги",
+        "rarity": "common",
+        "slot": "feet",
+        "stats": {"armor": 2},
+        "level": 10,
+        "rank": 1,
+        "ingot": "tin",
+        "ingots": 2,
+        "extra": [("leather_pad", 1)],
+        "bonuses": [],
+        "time_s": 10,
+        "xp": 14,
+        "gold": 40,
+    },
+    {
+        "id": "bracers_tin",
+        "kind": "armor",
+        "name": "Оловянные наручи",
+        "rarity": "uncommon",
+        "slot": "bracers",
+        "stats": {"armor": 2},
+        "level": 10,
+        "rank": 1,
+        "ingot": "tin",
+        "ingots": 2,
+        "extra": [("leather_pad", 1)],
+        "bonuses": [("attr", "dex", 1, False)],
+        "time_s": 10,
+        "xp": 16,
+        "gold": 55,
+    },
+    {
+        "id": "buckler_tin",
+        "kind": "shield",
+        "name": "Оловянный баклер",
+        "rarity": "uncommon",
+        "slot": "off_hand",
+        "stats": {"armor": 2, "param": {"block_chance": 4}},
+        "level": 10,
+        "rank": 1,
+        "ingot": "tin",
+        "ingots": 3,
+        "extra": [("wood_oak", 1)],
+        "bonuses": [("param", "block_chance", 2, True)],
+        "time_s": 12,
+        "xp": 18,
+        "gold": 70,
+    },
+    {
+        "id": "mace_tin",
+        "kind": "weapon",
+        "name": "Оловянная булава",
+        "rarity": "common",
+        "slot": "main_hand",
+        "stats": {"dmg": "5..8"},
+        "level": 25,
+        "rank": 1,
+        "ingot": "tin",
+        "ingots": 3,
+        "extra": [("wood_oak", 1)],
+        "bonuses": [],
+        "time_s": 12,
+        "xp": 18,
+        "gold": 80,
+        "cooldown": 1.1,
+        "skill": "axe",
+    },
+    {
+        "id": "pauldrons_tin",
+        "kind": "armor",
+        "name": "Оловянные наплечники",
+        "rarity": "uncommon",
+        "slot": "shoulders",
+        "stats": {"armor": 3},
+        "level": 25,
+        "rank": 1,
+        "ingot": "tin",
+        "ingots": 3,
+        "extra": [("leather_pad", 2)],
+        "bonuses": [("param", "dodge", 1, True)],
+        "time_s": 14,
+        "xp": 20,
+        "gold": 95,
+    },
+    {
+        "id": "cloak_tin",
+        "kind": "armor",
+        "name": "Оловянный плащ",
+        "rarity": "uncommon",
+        "slot": "cloak",
+        "stats": {"armor": 2},
+        "level": 25,
+        "rank": 1,
+        "ingot": "tin",
+        "ingots": 2,
+        "extra": [("leather_pad", 2)],
+        "bonuses": [("attr", "int", 1, False)],
+        "time_s": 14,
+        "xp": 20,
+        "gold": 95,
+    },
+    {
+        "id": "sword_iron_short",
+        "kind": "weapon",
+        "name": "Железный короткий меч",
+        "rarity": "common",
+        "slot": "main_hand",
+        "stats": {"dmg": "8..12"},
+        "level": 50,
+        "rank": 1,
+        "ingot": "iron",
+        "ingots": 4,
+        "extra": [("wood_oak", 1), ("leather_pad", 1)],
+        "bonuses": [],
+        "time_s": 16,
+        "xp": 22,
+        "gold": 130,
+        "cooldown": 1.0,
+        "skill": "sword",
+    },
+    {
+        "id": "legs_iron",
+        "kind": "armor",
+        "name": "Железные поножи",
+        "rarity": "uncommon",
+        "slot": "legs",
+        "stats": {"armor": 5},
+        "level": 50,
+        "rank": 1,
+        "ingot": "iron",
+        "ingots": 3,
+        "extra": [("leather_pad", 2)],
+        "bonuses": [("attr", "vit", 1, False)],
+        "time_s": 16,
+        "xp": 24,
+        "gold": 150,
+    },
+    {
+        "id": "body_iron",
+        "kind": "armor",
+        "name": "Железная кираса",
+        "rarity": "uncommon",
+        "slot": "body",
+        "stats": {"armor": 6},
+        "level": 50,
+        "rank": 1,
+        "ingot": "iron",
+        "ingots": 4,
+        "extra": [("leather_pad", 2)],
+        "bonuses": [("param", "parry_chance", 2, True)],
+        "time_s": 18,
+        "xp": 26,
+        "gold": 160,
+    },
+    {
+        "id": "axe_bronze",
+        "kind": "weapon",
+        "name": "Бронзовый топор",
+        "rarity": "common",
+        "slot": "main_hand",
+        "hands": 2,
+        "stats": {"dmg": "12..18"},
+        "level": 75,
+        "rank": 2,
+        "ingot": "bronze",
+        "ingots": 4,
+        "extra": [("wood_oak", 2)],
+        "bonuses": [],
+        "time_s": 20,
+        "xp": 28,
+        "gold": 200,
+        "cooldown": 1.4,
+        "skill": "axe",
+    },
+    {
+        "id": "helm_bronze",
+        "kind": "armor",
+        "name": "Бронзовый шлем",
+        "rarity": "uncommon",
+        "slot": "head",
+        "stats": {"armor": 7},
+        "level": 75,
+        "rank": 2,
+        "ingot": "bronze",
+        "ingots": 3,
+        "extra": [("leather_pad", 2)],
+        "bonuses": [("attr", "str", 2, False), ("param", "magic_resist", 1, False)],
+        "time_s": 20,
+        "xp": 30,
+        "gold": 230,
+    },
+    {
+        "id": "gauntlets_bronze",
+        "kind": "armor",
+        "name": "Бронзовые рукавицы",
+        "rarity": "uncommon",
+        "slot": "gloves",
+        "stats": {"armor": 6},
+        "level": 75,
+        "rank": 2,
+        "ingot": "bronze",
+        "ingots": 3,
+        "extra": [("leather_pad", 2)],
+        "bonuses": [("param", "crit_chance", 1, True)],
+        "time_s": 20,
+        "xp": 30,
+        "gold": 230,
+    },
 ]
 
 QUALITY_MULT = [1.0, 1.10, 1.25, 1.50, 2.00]
@@ -216,6 +489,8 @@ def item(
     skill: str | None = None,
     cooldown: float | None = None,
     qty: int | None = None,
+    bonuses: list[dict] | None = None,
+    hands: int | None = None,
 ) -> dict:
     out: dict = {
         "id": item_id,
@@ -232,6 +507,10 @@ def item(
         out["requires"] = {"level": level}
     if cooldown is not None:
         out["cooldown_s"] = cooldown
+    if hands is not None:
+        out["hands"] = hands
+    if bonuses:
+        out["bonuses"] = bonuses
     if skill:
         out["skill"] = skill
     out["gold_value"] = gold
@@ -286,6 +565,30 @@ def generated_items() -> list[dict]:
                     cooldown=1.0 if kind == "weapon" else None,
                 )
             )
+    # M46: простое снаряжение для прокачки (обычные и зелёные).
+    for spec in SIMPLE:
+        bonuses = []
+        for kind, bonus_id, value, pct in spec["bonuses"]:
+            bonus = {"kind": kind, "id": bonus_id, "value": value}
+            if pct:
+                bonus["pct"] = True
+            bonuses.append(bonus)
+        items.append(
+            item(
+                spec["id"],
+                spec["kind"],
+                spec["name"],
+                spec["rarity"],
+                spec["gold"],
+                stats=spec["stats"],
+                slot=spec["slot"],
+                level=spec["level"],
+                skill=spec.get("skill"),
+                cooldown=spec.get("cooldown"),
+                bonuses=bonuses,
+                hands=spec.get("hands"),
+            )
+        )
     return items
 
 
@@ -503,6 +806,28 @@ def generated_recipes() -> list[dict]:
                     "station_label": ANVIL_LABEL,
                 }
             )
+    # M46: простые рецепты «для прокачки» — дешёвые, все базовые.
+    for spec in SIMPLE:
+        inputs = [{"type": f"ingot_{spec['ingot']}", "qty": spec["ingots"]}]
+        inputs.extend({"type": item_type, "qty": qty} for item_type, qty in spec["extra"])
+        recipes.append(
+            {
+                "id": f"rec_forge_{spec['id']}",
+                "name": spec["name"],
+                "profession": "blacksmith",
+                "rank": spec["rank"],
+                "required_level": spec["level"],
+                "station": ANVIL_STATION,
+                "tool": {"type": "hammer"},
+                "requires": {},
+                "inputs": inputs,
+                "time_s": spec["time_s"],
+                "xp": {"profession": spec["xp"]},
+                "output": {"type": spec["id"], "qty": 1},
+                "learned_by_default": True,
+                "station_label": ANVIL_LABEL,
+            }
+        )
     # Стартовый набор кузнеца — три рецепта; остальные (кроме q4,
     # которые учатся свитками) продаёт тренер.
     starters = {
@@ -510,6 +835,7 @@ def generated_recipes() -> list[dict]:
         "rec_forge_tongs",
         "rec_forge_sword_copper",
     }
+    starters.update(f"rec_forge_{spec['id']}" for spec in SIMPLE)
     for recipe in recipes:
         if recipe["profession"] == "blacksmith" and recipe["id"] not in starters:
             recipe["learned_by_default"] = False

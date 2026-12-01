@@ -230,6 +230,176 @@ mod tests {
         assert!(legacy.inputs[0].def_id.is_none());
     }
 
+    /// M46: простые кузнечные рецепты «для прокачки» — дешёвые, все
+    /// базовые (учатся сразу), зелёные вещи с бонусами из белых списков.
+    #[test]
+    fn blacksmith_simple_recipes_are_consistent() {
+        let content = repo_content();
+        /// id, вид, слот, редкость, уровень, ранг, слиток, число бонусов.
+        type Simple = (
+            &'static str,
+            &'static str,
+            &'static str,
+            &'static str,
+            i32,
+            i32,
+            &'static str,
+            usize,
+        );
+        let expected: [Simple; 15] = [
+            (
+                "dagger_copper",
+                "weapon",
+                "main_hand",
+                "common",
+                1,
+                1,
+                "copper",
+                0,
+            ),
+            ("helm_copper", "armor", "head", "common", 1, 1, "copper", 0),
+            (
+                "gloves_copper",
+                "armor",
+                "gloves",
+                "uncommon",
+                3,
+                1,
+                "copper",
+                1,
+            ),
+            ("boots_tin", "armor", "feet", "common", 10, 1, "tin", 0),
+            (
+                "bracers_tin",
+                "armor",
+                "bracers",
+                "uncommon",
+                10,
+                1,
+                "tin",
+                1,
+            ),
+            (
+                "buckler_tin",
+                "shield",
+                "off_hand",
+                "uncommon",
+                10,
+                1,
+                "tin",
+                1,
+            ),
+            ("mace_tin", "weapon", "main_hand", "common", 25, 1, "tin", 0),
+            (
+                "pauldrons_tin",
+                "armor",
+                "shoulders",
+                "uncommon",
+                25,
+                1,
+                "tin",
+                1,
+            ),
+            ("cloak_tin", "armor", "cloak", "uncommon", 25, 1, "tin", 1),
+            (
+                "sword_iron_short",
+                "weapon",
+                "main_hand",
+                "common",
+                50,
+                1,
+                "iron",
+                0,
+            ),
+            ("legs_iron", "armor", "legs", "uncommon", 50, 1, "iron", 1),
+            ("body_iron", "armor", "body", "uncommon", 50, 1, "iron", 1),
+            (
+                "axe_bronze",
+                "weapon",
+                "main_hand",
+                "common",
+                75,
+                2,
+                "bronze",
+                0,
+            ),
+            (
+                "helm_bronze",
+                "armor",
+                "head",
+                "uncommon",
+                75,
+                2,
+                "bronze",
+                2,
+            ),
+            (
+                "gauntlets_bronze",
+                "armor",
+                "gloves",
+                "uncommon",
+                75,
+                2,
+                "bronze",
+                1,
+            ),
+        ];
+        let mut names = std::collections::HashSet::new();
+        for (id, kind, slot, rarity, level, rank, ingot, bonuses) in expected {
+            let item = content
+                .items
+                .iter()
+                .find(|item| item.id == id)
+                .unwrap_or_else(|| panic!("нет предмета {id}"));
+            assert_eq!(item.item_type, kind, "{id}: тип");
+            assert_eq!(item.slot.as_deref(), Some(slot), "{id}: слот");
+            assert_eq!(item.rarity, rarity, "{id}: редкость");
+            assert_eq!(
+                item.requires.as_ref().and_then(|r| r.level),
+                Some(level),
+                "{id}: уровень"
+            );
+            assert!(names.insert(item.name.clone()), "{id}: имя не уникально");
+            assert_eq!(item.bonuses.len(), bonuses, "{id}: число бонусов");
+            for bonus in &item.bonuses {
+                let valid = match bonus.kind.as_str() {
+                    "attr" => super::items::ITEM_ATTRS.contains(&bonus.id.as_str()),
+                    "param" => super::items::ITEM_PARAMS.contains(&bonus.id.as_str()),
+                    _ => false,
+                };
+                assert!(valid, "{id}: бонус {} {}", bonus.kind, bonus.id);
+                if bonus.pct {
+                    assert_eq!(bonus.kind, "param", "{id}: pct только для param");
+                }
+            }
+            let recipe = content
+                .recipes
+                .iter()
+                .find(|recipe| recipe.id == format!("rec_forge_{id}"))
+                .unwrap_or_else(|| panic!("нет рецепта rec_forge_{id}"));
+            assert_eq!(recipe.profession, "blacksmith", "{id}: профессия");
+            assert_eq!(recipe.rank, rank, "{id}: ранг рецепта");
+            assert_eq!(
+                recipe.required_level,
+                u32::try_from(level).expect("уровень"),
+                "{id}: уровень рецепта"
+            );
+            assert!(
+                recipe.learned_by_default,
+                "{id}: простой рецепт должен учиться сразу"
+            );
+            assert!(recipe.crit_output.is_none(), "{id}: без крита");
+            let ingot_type = format!("ingot_{ingot}");
+            assert!(
+                recipe
+                    .inputs
+                    .iter()
+                    .any(|input| input.item_type == ingot_type),
+                "{id}: нет входа {ingot_type}"
+            );
+        }
+    }
+
     /// M42b: у кузнечных изделий есть q0–q4, уникальные имена, базовый
     /// крит и рецепты перекрафта с камнями/боссовым материалом.
     #[test]
