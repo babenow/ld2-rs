@@ -4230,633 +4230,6 @@
       "slot": "artifact"
     },
     {
-      "id": "ring_copper",
-      "type": "armor",
-      "name": "Медное кольцо",
-      "rarity": "common",
-      "quality": 0,
-      "slot": "ring",
-      "upgrade": 0,
-      "stats": {
-        "armor": 1
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "str",
-          "value": 1
-        }
-      ],
-      "requires": {
-        "level": 1
-      },
-      "gold_value": 45
-    },
-    {
-      "id": "ring_copper_q1",
-      "type": "armor",
-      "name": "Кольцо медной закалки",
-      "rarity": "uncommon",
-      "quality": 1,
-      "slot": "ring",
-      "upgrade": 0,
-      "stats": {
-        "armor": 1
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "str",
-          "value": 2
-        }
-      ],
-      "requires": {
-        "level": 38
-      },
-      "gold_value": 68
-    },
-    {
-      "id": "ring_copper_q2",
-      "type": "armor",
-      "name": "Медное кольцо бури",
-      "rarity": "rare",
-      "quality": 2,
-      "slot": "ring",
-      "upgrade": 0,
-      "stats": {
-        "armor": 2
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "str",
-          "value": 3
-        }
-      ],
-      "requires": {
-        "level": 75
-      },
-      "gold_value": 113
-    },
-    {
-      "id": "ring_copper_q3",
-      "type": "armor",
-      "name": "Безупречное медное кольцо",
-      "rarity": "epic",
-      "quality": 3,
-      "slot": "ring",
-      "upgrade": 0,
-      "stats": {
-        "armor": 2
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "str",
-          "value": 4
-        }
-      ],
-      "requires": {
-        "level": 113
-      },
-      "gold_value": 180
-    },
-    {
-      "id": "ring_copper_q4",
-      "type": "armor",
-      "name": "Кольцо алого пламени",
-      "rarity": "legendary",
-      "quality": 4,
-      "slot": "ring",
-      "upgrade": 0,
-      "stats": {
-        "armor": 3
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "str",
-          "value": 5
-        }
-      ],
-      "requires": {
-        "level": 150
-      },
-      "gold_value": 315
-    },
-    {
-      "id": "amulet_bronze_forged",
-      "type": "armor",
-      "name": "Бронзовый амулет",
-      "rarity": "common",
-      "quality": 0,
-      "slot": "amulet",
-      "upgrade": 0,
-      "stats": {
-        "armor": 2
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "vit",
-          "value": 2
-        }
-      ],
-      "requires": {
-        "level": 75
-      },
-      "gold_value": 120
-    },
-    {
-      "id": "amulet_bronze_forged_q1",
-      "type": "armor",
-      "name": "Амулет бронзовой закалки",
-      "rarity": "uncommon",
-      "quality": 1,
-      "slot": "amulet",
-      "upgrade": 0,
-      "stats": {
-        "armor": 2
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "vit",
-          "value": 3
-        }
-      ],
-      "requires": {
-        "level": 75
-      },
-      "gold_value": 180
-    },
-    {
-      "id": "amulet_bronze_forged_q2",
-      "type": "armor",
-      "name": "Амулет стража рубежа",
-      "rarity": "rare",
-      "quality": 2,
-      "slot": "amulet",
-      "upgrade": 0,
-      "stats": {
-        "armor": 3
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "vit",
-          "value": 4
-        }
-      ],
-      "requires": {
-        "level": 75
-      },
-      "gold_value": 270
-    },
-    {
-      "id": "amulet_bronze_forged_q3",
-      "type": "armor",
-      "name": "Безупречный бронзовый амулет",
-      "rarity": "epic",
-      "quality": 3,
-      "slot": "amulet",
-      "upgrade": 0,
-      "stats": {
-        "armor": 3
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "vit",
-          "value": 5
-        }
-      ],
-      "requires": {
-        "level": 75
-      },
-      "gold_value": 405
-    },
-    {
-      "id": "amulet_bronze_forged_q4",
-      "type": "armor",
-      "name": "Амулет обсидианового стража",
-      "rarity": "legendary",
-      "quality": 4,
-      "slot": "amulet",
-      "upgrade": 0,
-      "stats": {
-        "armor": 4
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "vit",
-          "value": 6
-        }
-      ],
-      "requires": {
-        "level": 75
-      },
-      "gold_value": 610
-    },
-    {
-      "id": "ring_silver_forged",
-      "type": "armor",
-      "name": "Серебряный перстень",
-      "rarity": "common",
-      "quality": 0,
-      "slot": "ring",
-      "upgrade": 0,
-      "stats": {
-        "armor": 2
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "int",
-          "value": 2
-        }
-      ],
-      "requires": {
-        "level": 100
-      },
-      "gold_value": 200
-    },
-    {
-      "id": "ring_silver_forged_q1",
-      "type": "armor",
-      "name": "Перстень лунной закалки",
-      "rarity": "uncommon",
-      "quality": 1,
-      "slot": "ring",
-      "upgrade": 0,
-      "stats": {
-        "armor": 2
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "int",
-          "value": 3
-        }
-      ],
-      "requires": {
-        "level": 100
-      },
-      "gold_value": 300
-    },
-    {
-      "id": "ring_silver_forged_q2",
-      "type": "armor",
-      "name": "Перстень серебряной бури",
-      "rarity": "rare",
-      "quality": 2,
-      "slot": "ring",
-      "upgrade": 0,
-      "stats": {
-        "armor": 3
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "int",
-          "value": 4
-        }
-      ],
-      "requires": {
-        "level": 100
-      },
-      "gold_value": 450
-    },
-    {
-      "id": "ring_silver_forged_q3",
-      "type": "armor",
-      "name": "Безупречный серебряный перстень",
-      "rarity": "epic",
-      "quality": 3,
-      "slot": "ring",
-      "upgrade": 0,
-      "stats": {
-        "armor": 3
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "int",
-          "value": 5
-        }
-      ],
-      "requires": {
-        "level": 100
-      },
-      "gold_value": 675
-    },
-    {
-      "id": "ring_silver_forged_q4",
-      "type": "armor",
-      "name": "Перстень глубокой слезы",
-      "rarity": "legendary",
-      "quality": 4,
-      "slot": "ring",
-      "upgrade": 0,
-      "stats": {
-        "armor": 4
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "int",
-          "value": 6
-        }
-      ],
-      "requires": {
-        "level": 100
-      },
-      "gold_value": 1010
-    },
-    {
-      "id": "staff_copper",
-      "type": "staff",
-      "name": "Посох медной оправы",
-      "rarity": "common",
-      "quality": 0,
-      "slot": "main_hand",
-      "hands": 2,
-      "cooldown_s": 1.0,
-      "upgrade": 0,
-      "stats": {
-        "magic": 3
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "int",
-          "value": 1
-        }
-      ],
-      "sockets": 2,
-      "rune_sockets": 2,
-      "requires": {
-        "level": 1
-      },
-      "gold_value": 80
-    },
-    {
-      "id": "staff_copper_q1",
-      "type": "staff",
-      "name": "Посох оловянной искры",
-      "rarity": "uncommon",
-      "quality": 1,
-      "slot": "main_hand",
-      "hands": 2,
-      "cooldown_s": 1.0,
-      "upgrade": 0,
-      "stats": {
-        "magic": 4
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "int",
-          "value": 2
-        }
-      ],
-      "sockets": 2,
-      "rune_sockets": 2,
-      "requires": {
-        "level": 38
-      },
-      "gold_value": 120
-    },
-    {
-      "id": "staff_copper_q2",
-      "type": "staff",
-      "name": "Посох бронзового пламени",
-      "rarity": "rare",
-      "quality": 2,
-      "slot": "main_hand",
-      "hands": 2,
-      "cooldown_s": 1.0,
-      "upgrade": 0,
-      "stats": {
-        "magic": 5
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "int",
-          "value": 3
-        }
-      ],
-      "sockets": 3,
-      "rune_sockets": 3,
-      "requires": {
-        "level": 75
-      },
-      "gold_value": 200
-    },
-    {
-      "id": "staff_copper_q3",
-      "type": "staff",
-      "name": "Безупречный серебряный посох",
-      "rarity": "epic",
-      "quality": 3,
-      "slot": "main_hand",
-      "hands": 2,
-      "cooldown_s": 1.0,
-      "upgrade": 0,
-      "stats": {
-        "magic": 6
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "int",
-          "value": 4
-        }
-      ],
-      "sockets": 3,
-      "rune_sockets": 3,
-      "requires": {
-        "level": 113
-      },
-      "gold_value": 320
-    },
-    {
-      "id": "staff_copper_q4",
-      "type": "staff",
-      "name": "Посох алмазной звезды",
-      "rarity": "legendary",
-      "quality": 4,
-      "slot": "main_hand",
-      "hands": 2,
-      "cooldown_s": 1.0,
-      "upgrade": 0,
-      "stats": {
-        "magic": 8
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "int",
-          "value": 5
-        }
-      ],
-      "sockets": 4,
-      "rune_sockets": 4,
-      "requires": {
-        "level": 150
-      },
-      "gold_value": 520
-    },
-    {
-      "id": "wand_copper",
-      "type": "wand",
-      "name": "Медный жезл",
-      "rarity": "common",
-      "quality": 0,
-      "slot": "main_hand",
-      "hands": 1,
-      "cooldown_s": 0.8,
-      "upgrade": 0,
-      "stats": {
-        "magic": 2
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "int",
-          "value": 1
-        }
-      ],
-      "sockets": 1,
-      "rune_sockets": 1,
-      "requires": {
-        "level": 1
-      },
-      "gold_value": 45
-    },
-    {
-      "id": "wand_copper_q1",
-      "type": "wand",
-      "name": "Жезл лунного света",
-      "rarity": "uncommon",
-      "quality": 1,
-      "slot": "main_hand",
-      "hands": 1,
-      "cooldown_s": 0.8,
-      "upgrade": 0,
-      "stats": {
-        "magic": 3
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "int",
-          "value": 1
-        }
-      ],
-      "sockets": 1,
-      "rune_sockets": 1,
-      "requires": {
-        "level": 38
-      },
-      "gold_value": 68
-    },
-    {
-      "id": "wand_copper_q2",
-      "type": "wand",
-      "name": "Жезл бронзовой звезды",
-      "rarity": "rare",
-      "quality": 2,
-      "slot": "main_hand",
-      "hands": 1,
-      "cooldown_s": 0.8,
-      "upgrade": 0,
-      "stats": {
-        "magic": 3
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "int",
-          "value": 2
-        }
-      ],
-      "sockets": 2,
-      "rune_sockets": 2,
-      "requires": {
-        "level": 75
-      },
-      "gold_value": 113
-    },
-    {
-      "id": "wand_copper_q3",
-      "type": "wand",
-      "name": "Безупречный серебряный жезл",
-      "rarity": "epic",
-      "quality": 3,
-      "slot": "main_hand",
-      "hands": 1,
-      "cooldown_s": 0.8,
-      "upgrade": 0,
-      "stats": {
-        "magic": 4
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "int",
-          "value": 2
-        }
-      ],
-      "sockets": 2,
-      "rune_sockets": 2,
-      "requires": {
-        "level": 113
-      },
-      "gold_value": 180
-    },
-    {
-      "id": "wand_copper_q4",
-      "type": "wand",
-      "name": "Жезл глубокой слезы",
-      "rarity": "legendary",
-      "quality": 4,
-      "slot": "main_hand",
-      "hands": 1,
-      "cooldown_s": 0.8,
-      "upgrade": 0,
-      "stats": {
-        "magic": 5
-      },
-      "bonuses": [
-        {
-          "kind": "attr",
-          "id": "int",
-          "value": 3
-        }
-      ],
-      "sockets": 3,
-      "rune_sockets": 3,
-      "requires": {
-        "level": 150
-      },
-      "gold_value": 300
-    },
-    {
-      "id": "artifact_loupe",
-      "type": "artifact",
-      "name": "Лупа ювелира",
-      "description": "Надетый артефакт: ×1.5 к шансу получить ступень качества выше при крафте ювелирных изделий. При первом надевании становится персональным.",
-      "personal": true,
-      "rarity": "epic",
-      "upgrade": 0,
-      "stats": {},
-      "gold_value": 900,
-      "slot": "artifact"
-    },
-    {
       "id": "ingot_copper",
       "type": "ingot_copper",
       "name": "Медный слиток",
@@ -5631,6 +5004,1248 @@
         }
       ],
       "gold_value": 230
+    },
+    {
+      "id": "sword_silver",
+      "type": "weapon",
+      "name": "Серебряный меч",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "main_hand",
+      "upgrade": 0,
+      "stats": {
+        "dmg": "14..20"
+      },
+      "requires": {
+        "level": 100
+      },
+      "cooldown_s": 1.0,
+      "skill": "sword",
+      "gold_value": 280
+    },
+    {
+      "id": "body_silver",
+      "type": "armor",
+      "name": "Серебряная кираса",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "body",
+      "upgrade": 0,
+      "stats": {
+        "armor": 9
+      },
+      "requires": {
+        "level": 100
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "vit",
+          "value": 2
+        }
+      ],
+      "gold_value": 340
+    },
+    {
+      "id": "bracers_silver",
+      "type": "armor",
+      "name": "Серебряные наручи",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "bracers",
+      "upgrade": 0,
+      "stats": {
+        "armor": 7
+      },
+      "requires": {
+        "level": 100
+      },
+      "bonuses": [
+        {
+          "kind": "param",
+          "id": "magic_resist",
+          "value": 2,
+          "pct": true
+        }
+      ],
+      "gold_value": 300
+    },
+    {
+      "id": "helm_gold",
+      "type": "armor",
+      "name": "Золотой шлем",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "head",
+      "upgrade": 0,
+      "stats": {
+        "armor": 10
+      },
+      "requires": {
+        "level": 126
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 2
+        },
+        {
+          "kind": "param",
+          "id": "magic_resist",
+          "value": 1,
+          "pct": true
+        }
+      ],
+      "gold_value": 420
+    },
+    {
+      "id": "legs_gold",
+      "type": "armor",
+      "name": "Золотые поножи",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "legs",
+      "upgrade": 0,
+      "stats": {
+        "armor": 10
+      },
+      "requires": {
+        "level": 126
+      },
+      "bonuses": [
+        {
+          "kind": "param",
+          "id": "dodge",
+          "value": 1,
+          "pct": true
+        }
+      ],
+      "gold_value": 420
+    },
+    {
+      "id": "buckler_gold",
+      "type": "shield",
+      "name": "Золотой баклер",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "off_hand",
+      "upgrade": 0,
+      "stats": {
+        "armor": 8,
+        "param": {
+          "block_chance": 12
+        }
+      },
+      "requires": {
+        "level": 126
+      },
+      "bonuses": [
+        {
+          "kind": "param",
+          "id": "block_chance",
+          "value": 2,
+          "pct": true
+        }
+      ],
+      "gold_value": 460
+    },
+    {
+      "id": "sword_platinum",
+      "type": "weapon",
+      "name": "Платиновый меч",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "main_hand",
+      "upgrade": 0,
+      "stats": {
+        "dmg": "20..28"
+      },
+      "requires": {
+        "level": 150
+      },
+      "cooldown_s": 1.0,
+      "skill": "sword",
+      "gold_value": 560
+    },
+    {
+      "id": "body_platinum",
+      "type": "armor",
+      "name": "Платиновая кираса",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "body",
+      "upgrade": 0,
+      "stats": {
+        "armor": 13
+      },
+      "requires": {
+        "level": 150
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "vit",
+          "value": 3
+        }
+      ],
+      "gold_value": 640
+    },
+    {
+      "id": "buckler_platinum",
+      "type": "shield",
+      "name": "Платиновый баклер",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "off_hand",
+      "upgrade": 0,
+      "stats": {
+        "armor": 11,
+        "param": {
+          "block_chance": 18
+        }
+      },
+      "requires": {
+        "level": 150
+      },
+      "bonuses": [
+        {
+          "kind": "param",
+          "id": "block_chance",
+          "value": 3,
+          "pct": true
+        }
+      ],
+      "gold_value": 620
+    },
+    {
+      "id": "helm_adamantite",
+      "type": "armor",
+      "name": "Адамантитовый шлем",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "head",
+      "upgrade": 0,
+      "stats": {
+        "armor": 14
+      },
+      "requires": {
+        "level": 176
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 3
+        },
+        {
+          "kind": "param",
+          "id": "magic_resist",
+          "value": 2,
+          "pct": true
+        }
+      ],
+      "gold_value": 720
+    },
+    {
+      "id": "legs_adamantite",
+      "type": "armor",
+      "name": "Адамантитовые поножи",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "legs",
+      "upgrade": 0,
+      "stats": {
+        "armor": 14
+      },
+      "requires": {
+        "level": 176
+      },
+      "bonuses": [
+        {
+          "kind": "param",
+          "id": "dodge",
+          "value": 2,
+          "pct": true
+        }
+      ],
+      "gold_value": 720
+    },
+    {
+      "id": "axe_adamantite",
+      "type": "weapon",
+      "name": "Адамантитовый топор",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "main_hand",
+      "upgrade": 0,
+      "stats": {
+        "dmg": "26..36"
+      },
+      "requires": {
+        "level": 176
+      },
+      "cooldown_s": 1.4,
+      "hands": 2,
+      "bonuses": [
+        {
+          "kind": "param",
+          "id": "crit_chance",
+          "value": 1,
+          "pct": true
+        }
+      ],
+      "skill": "axe",
+      "gold_value": 780
+    },
+    {
+      "id": "ring_copper",
+      "type": "armor",
+      "name": "Медное кольцо",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "ring",
+      "upgrade": 0,
+      "stats": {
+        "armor": 1
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "str",
+          "value": 1
+        }
+      ],
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 45
+    },
+    {
+      "id": "ring_copper_q1",
+      "type": "armor",
+      "name": "Кольцо медной закалки",
+      "rarity": "uncommon",
+      "quality": 1,
+      "slot": "ring",
+      "upgrade": 0,
+      "stats": {
+        "armor": 1
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "str",
+          "value": 2
+        }
+      ],
+      "requires": {
+        "level": 38
+      },
+      "gold_value": 68
+    },
+    {
+      "id": "ring_copper_q2",
+      "type": "armor",
+      "name": "Медное кольцо бури",
+      "rarity": "rare",
+      "quality": 2,
+      "slot": "ring",
+      "upgrade": 0,
+      "stats": {
+        "armor": 2
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "str",
+          "value": 3
+        }
+      ],
+      "requires": {
+        "level": 75
+      },
+      "gold_value": 113
+    },
+    {
+      "id": "ring_copper_q3",
+      "type": "armor",
+      "name": "Безупречное медное кольцо",
+      "rarity": "epic",
+      "quality": 3,
+      "slot": "ring",
+      "upgrade": 0,
+      "stats": {
+        "armor": 2
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "str",
+          "value": 4
+        }
+      ],
+      "requires": {
+        "level": 113
+      },
+      "gold_value": 180
+    },
+    {
+      "id": "ring_copper_q4",
+      "type": "armor",
+      "name": "Кольцо алого пламени",
+      "rarity": "legendary",
+      "quality": 4,
+      "slot": "ring",
+      "upgrade": 0,
+      "stats": {
+        "armor": 3
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "str",
+          "value": 5
+        }
+      ],
+      "requires": {
+        "level": 150
+      },
+      "gold_value": 315
+    },
+    {
+      "id": "amulet_bronze_forged",
+      "type": "armor",
+      "name": "Бронзовый амулет",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "amulet",
+      "upgrade": 0,
+      "stats": {
+        "armor": 2
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "vit",
+          "value": 2
+        }
+      ],
+      "requires": {
+        "level": 75
+      },
+      "gold_value": 120
+    },
+    {
+      "id": "amulet_bronze_forged_q1",
+      "type": "armor",
+      "name": "Амулет бронзовой закалки",
+      "rarity": "uncommon",
+      "quality": 1,
+      "slot": "amulet",
+      "upgrade": 0,
+      "stats": {
+        "armor": 2
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "vit",
+          "value": 3
+        }
+      ],
+      "requires": {
+        "level": 75
+      },
+      "gold_value": 180
+    },
+    {
+      "id": "amulet_bronze_forged_q2",
+      "type": "armor",
+      "name": "Амулет стража рубежа",
+      "rarity": "rare",
+      "quality": 2,
+      "slot": "amulet",
+      "upgrade": 0,
+      "stats": {
+        "armor": 3
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "vit",
+          "value": 4
+        }
+      ],
+      "requires": {
+        "level": 75
+      },
+      "gold_value": 270
+    },
+    {
+      "id": "amulet_bronze_forged_q3",
+      "type": "armor",
+      "name": "Безупречный бронзовый амулет",
+      "rarity": "epic",
+      "quality": 3,
+      "slot": "amulet",
+      "upgrade": 0,
+      "stats": {
+        "armor": 3
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "vit",
+          "value": 5
+        }
+      ],
+      "requires": {
+        "level": 75
+      },
+      "gold_value": 405
+    },
+    {
+      "id": "amulet_bronze_forged_q4",
+      "type": "armor",
+      "name": "Амулет обсидианового стража",
+      "rarity": "legendary",
+      "quality": 4,
+      "slot": "amulet",
+      "upgrade": 0,
+      "stats": {
+        "armor": 4
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "vit",
+          "value": 6
+        }
+      ],
+      "requires": {
+        "level": 75
+      },
+      "gold_value": 610
+    },
+    {
+      "id": "ring_silver_forged",
+      "type": "armor",
+      "name": "Серебряный перстень",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "ring",
+      "upgrade": 0,
+      "stats": {
+        "armor": 2
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 2
+        }
+      ],
+      "requires": {
+        "level": 100
+      },
+      "gold_value": 200
+    },
+    {
+      "id": "ring_silver_forged_q1",
+      "type": "armor",
+      "name": "Перстень лунной закалки",
+      "rarity": "uncommon",
+      "quality": 1,
+      "slot": "ring",
+      "upgrade": 0,
+      "stats": {
+        "armor": 2
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 3
+        }
+      ],
+      "requires": {
+        "level": 100
+      },
+      "gold_value": 300
+    },
+    {
+      "id": "ring_silver_forged_q2",
+      "type": "armor",
+      "name": "Перстень серебряной бури",
+      "rarity": "rare",
+      "quality": 2,
+      "slot": "ring",
+      "upgrade": 0,
+      "stats": {
+        "armor": 3
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 4
+        }
+      ],
+      "requires": {
+        "level": 100
+      },
+      "gold_value": 450
+    },
+    {
+      "id": "ring_silver_forged_q3",
+      "type": "armor",
+      "name": "Безупречный серебряный перстень",
+      "rarity": "epic",
+      "quality": 3,
+      "slot": "ring",
+      "upgrade": 0,
+      "stats": {
+        "armor": 3
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 5
+        }
+      ],
+      "requires": {
+        "level": 100
+      },
+      "gold_value": 675
+    },
+    {
+      "id": "ring_silver_forged_q4",
+      "type": "armor",
+      "name": "Перстень глубокой слезы",
+      "rarity": "legendary",
+      "quality": 4,
+      "slot": "ring",
+      "upgrade": 0,
+      "stats": {
+        "armor": 4
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 6
+        }
+      ],
+      "requires": {
+        "level": 100
+      },
+      "gold_value": 1010
+    },
+    {
+      "id": "staff_copper",
+      "type": "staff",
+      "name": "Посох медной оправы",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "main_hand",
+      "hands": 2,
+      "cooldown_s": 1.0,
+      "upgrade": 0,
+      "stats": {
+        "magic": 3
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 1
+        }
+      ],
+      "sockets": 2,
+      "rune_sockets": 2,
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 80
+    },
+    {
+      "id": "staff_copper_q1",
+      "type": "staff",
+      "name": "Посох оловянной искры",
+      "rarity": "uncommon",
+      "quality": 1,
+      "slot": "main_hand",
+      "hands": 2,
+      "cooldown_s": 1.0,
+      "upgrade": 0,
+      "stats": {
+        "magic": 4
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 2
+        }
+      ],
+      "sockets": 2,
+      "rune_sockets": 2,
+      "requires": {
+        "level": 38
+      },
+      "gold_value": 120
+    },
+    {
+      "id": "staff_copper_q2",
+      "type": "staff",
+      "name": "Посох бронзового пламени",
+      "rarity": "rare",
+      "quality": 2,
+      "slot": "main_hand",
+      "hands": 2,
+      "cooldown_s": 1.0,
+      "upgrade": 0,
+      "stats": {
+        "magic": 5
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 3
+        }
+      ],
+      "sockets": 3,
+      "rune_sockets": 3,
+      "requires": {
+        "level": 75
+      },
+      "gold_value": 200
+    },
+    {
+      "id": "staff_copper_q3",
+      "type": "staff",
+      "name": "Безупречный серебряный посох",
+      "rarity": "epic",
+      "quality": 3,
+      "slot": "main_hand",
+      "hands": 2,
+      "cooldown_s": 1.0,
+      "upgrade": 0,
+      "stats": {
+        "magic": 6
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 4
+        }
+      ],
+      "sockets": 3,
+      "rune_sockets": 3,
+      "requires": {
+        "level": 113
+      },
+      "gold_value": 320
+    },
+    {
+      "id": "staff_copper_q4",
+      "type": "staff",
+      "name": "Посох алмазной звезды",
+      "rarity": "legendary",
+      "quality": 4,
+      "slot": "main_hand",
+      "hands": 2,
+      "cooldown_s": 1.0,
+      "upgrade": 0,
+      "stats": {
+        "magic": 8
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 5
+        }
+      ],
+      "sockets": 4,
+      "rune_sockets": 4,
+      "requires": {
+        "level": 150
+      },
+      "gold_value": 520
+    },
+    {
+      "id": "wand_copper",
+      "type": "wand",
+      "name": "Медный жезл",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "main_hand",
+      "hands": 1,
+      "cooldown_s": 0.8,
+      "upgrade": 0,
+      "stats": {
+        "magic": 2
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 1
+        }
+      ],
+      "sockets": 1,
+      "rune_sockets": 1,
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 45
+    },
+    {
+      "id": "wand_copper_q1",
+      "type": "wand",
+      "name": "Жезл лунного света",
+      "rarity": "uncommon",
+      "quality": 1,
+      "slot": "main_hand",
+      "hands": 1,
+      "cooldown_s": 0.8,
+      "upgrade": 0,
+      "stats": {
+        "magic": 3
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 1
+        }
+      ],
+      "sockets": 1,
+      "rune_sockets": 1,
+      "requires": {
+        "level": 38
+      },
+      "gold_value": 68
+    },
+    {
+      "id": "wand_copper_q2",
+      "type": "wand",
+      "name": "Жезл бронзовой звезды",
+      "rarity": "rare",
+      "quality": 2,
+      "slot": "main_hand",
+      "hands": 1,
+      "cooldown_s": 0.8,
+      "upgrade": 0,
+      "stats": {
+        "magic": 3
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 2
+        }
+      ],
+      "sockets": 2,
+      "rune_sockets": 2,
+      "requires": {
+        "level": 75
+      },
+      "gold_value": 113
+    },
+    {
+      "id": "wand_copper_q3",
+      "type": "wand",
+      "name": "Безупречный серебряный жезл",
+      "rarity": "epic",
+      "quality": 3,
+      "slot": "main_hand",
+      "hands": 1,
+      "cooldown_s": 0.8,
+      "upgrade": 0,
+      "stats": {
+        "magic": 4
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 2
+        }
+      ],
+      "sockets": 2,
+      "rune_sockets": 2,
+      "requires": {
+        "level": 113
+      },
+      "gold_value": 180
+    },
+    {
+      "id": "wand_copper_q4",
+      "type": "wand",
+      "name": "Жезл глубокой слезы",
+      "rarity": "legendary",
+      "quality": 4,
+      "slot": "main_hand",
+      "hands": 1,
+      "cooldown_s": 0.8,
+      "upgrade": 0,
+      "stats": {
+        "magic": 5
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 3
+        }
+      ],
+      "sockets": 3,
+      "rune_sockets": 3,
+      "requires": {
+        "level": 150
+      },
+      "gold_value": 300
+    },
+    {
+      "id": "ring_tin",
+      "type": "armor",
+      "name": "Оловянное кольцо",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "ring",
+      "upgrade": 0,
+      "stats": {
+        "armor": 1
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "dex",
+          "value": 1
+        }
+      ],
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 40
+    },
+    {
+      "id": "amulet_tin",
+      "type": "armor",
+      "name": "Оловянный амулет",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "amulet",
+      "upgrade": 0,
+      "stats": {
+        "armor": 1
+      },
+      "bonuses": [
+        {
+          "kind": "param",
+          "id": "magic_resist",
+          "value": 1,
+          "pct": true
+        }
+      ],
+      "requires": {
+        "level": 25
+      },
+      "gold_value": 60
+    },
+    {
+      "id": "ring_iron",
+      "type": "armor",
+      "name": "Железное кольцо",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "ring",
+      "upgrade": 0,
+      "stats": {
+        "armor": 2
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "str",
+          "value": 1
+        },
+        {
+          "kind": "param",
+          "id": "accuracy",
+          "value": 1
+        }
+      ],
+      "requires": {
+        "level": 50
+      },
+      "gold_value": 90
+    },
+    {
+      "id": "amulet_bronze",
+      "type": "armor",
+      "name": "Бронзовый оберег",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "amulet",
+      "upgrade": 0,
+      "stats": {
+        "armor": 3
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "vit",
+          "value": 1
+        },
+        {
+          "kind": "param",
+          "id": "magic_defense",
+          "value": 1
+        }
+      ],
+      "requires": {
+        "level": 75
+      },
+      "gold_value": 120
+    },
+    {
+      "id": "ring_silver_simple",
+      "type": "armor",
+      "name": "Серебряный обруч",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "ring",
+      "upgrade": 0,
+      "stats": {
+        "armor": 3
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 2
+        }
+      ],
+      "requires": {
+        "level": 100
+      },
+      "gold_value": 180
+    },
+    {
+      "id": "amulet_gold_simple",
+      "type": "armor",
+      "name": "Золотой оберег",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "amulet",
+      "upgrade": 0,
+      "stats": {
+        "armor": 4
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "vit",
+          "value": 2
+        },
+        {
+          "kind": "param",
+          "id": "magic_resist",
+          "value": 2,
+          "pct": true
+        }
+      ],
+      "requires": {
+        "level": 126
+      },
+      "gold_value": 240
+    },
+    {
+      "id": "ring_platinum",
+      "type": "armor",
+      "name": "Платиновое кольцо",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "ring",
+      "upgrade": 0,
+      "stats": {
+        "armor": 4
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 3
+        }
+      ],
+      "requires": {
+        "level": 150
+      },
+      "gold_value": 300
+    },
+    {
+      "id": "amulet_platinum",
+      "type": "armor",
+      "name": "Платиновый амулет",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "amulet",
+      "upgrade": 0,
+      "stats": {
+        "armor": 5
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "vit",
+          "value": 3
+        },
+        {
+          "kind": "param",
+          "id": "magic_resist",
+          "value": 2,
+          "pct": true
+        }
+      ],
+      "requires": {
+        "level": 150
+      },
+      "gold_value": 320
+    },
+    {
+      "id": "ring_platinum_str",
+      "type": "armor",
+      "name": "Платиновый перстень силы",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "ring",
+      "upgrade": 0,
+      "stats": {
+        "armor": 4
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "str",
+          "value": 3
+        },
+        {
+          "kind": "param",
+          "id": "accuracy",
+          "value": 1
+        }
+      ],
+      "requires": {
+        "level": 150
+      },
+      "gold_value": 300
+    },
+    {
+      "id": "ring_adamantite",
+      "type": "armor",
+      "name": "Адамантитовое кольцо",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "ring",
+      "upgrade": 0,
+      "stats": {
+        "armor": 5
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "str",
+          "value": 3
+        },
+        {
+          "kind": "param",
+          "id": "crit_chance",
+          "value": 1,
+          "pct": true
+        }
+      ],
+      "requires": {
+        "level": 176
+      },
+      "gold_value": 360
+    },
+    {
+      "id": "amulet_adamantite",
+      "type": "armor",
+      "name": "Адамантитовый оберег",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "amulet",
+      "upgrade": 0,
+      "stats": {
+        "armor": 6
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "vit",
+          "value": 3
+        },
+        {
+          "kind": "param",
+          "id": "magic_resist",
+          "value": 2,
+          "pct": true
+        }
+      ],
+      "requires": {
+        "level": 176
+      },
+      "gold_value": 380
+    },
+    {
+      "id": "ring_adamantite_int",
+      "type": "armor",
+      "name": "Адамантитовый перстень",
+      "rarity": "uncommon",
+      "quality": 0,
+      "slot": "ring",
+      "upgrade": 0,
+      "stats": {
+        "armor": 5
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 3
+        },
+        {
+          "kind": "param",
+          "id": "magic_crit_chance",
+          "value": 1,
+          "pct": true
+        }
+      ],
+      "requires": {
+        "level": 176
+      },
+      "gold_value": 380
+    },
+    {
+      "id": "artifact_loupe",
+      "type": "artifact",
+      "name": "Лупа ювелира",
+      "description": "Надетый артефакт: ×1.5 к шансу получить ступень качества выше при крафте ювелирных изделий. При первом надевании становится персональным.",
+      "personal": true,
+      "rarity": "epic",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 900,
+      "slot": "artifact"
     }
   ]
 }

@@ -385,3 +385,61 @@ async fn jeweler_makes_staff_and_wand() {
     assert_eq!(staff["type"], "staff", "тип посоха: {staff}");
     assert_eq!(staff["hands"], 2, "посох — две руки: {staff}");
 }
+
+/// M46b: простой ювелирный рецепт доступен сразу (без Ракса) и куётся
+/// на ювелирном столе из слитка и сырого камня.
+#[tokio::test]
+async fn jeweler_simple_ring_is_available_from_start() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.time_scale = 0.01;
+    })
+    .await;
+    let (mut c, _login, char_id) = in_world(&server.ws).await;
+    learn_jeweler(&mut c).await;
+
+    let seq = c
+        .send("cmd/craft.recipes", json!({ "profession": "jeweler" }))
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "список рецептов: {ack}");
+    let recipes = ack["payload"]["recipes"]
+        .as_array()
+        .expect("recipes")
+        .clone();
+    let ring = recipes
+        .iter()
+        .find(|r| r["id"] == "rec_jewel_ring_tin")
+        .unwrap_or_else(|| panic!("нет простого рецепта: {recipes:?}"));
+    assert_eq!(ring["name"], "Оловянное кольцо", "{ring}");
+    assert!(
+        ring.get("learned_by_default").is_none(),
+        "простой рецепт не требует изучения: {ring}"
+    );
+
+    grant(&db_url, &char_id, "ingot_tin", 1).await;
+    grant(&db_url, &char_id, "raw_stone_dex", 1).await;
+    grant(&db_url, &char_id, "tool_chisel", 1).await;
+    let seq = c
+        .send(
+            "cmd/craft.start",
+            json!({ "recipe_id": "rec_jewel_ring_tin", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "старт кольца");
+    let result = wait_craft(&mut c).await;
+    assert_eq!(result["payload"]["ok"], true, "крафт: {result}");
+    let uid = result["payload"]["made"][0]["uid"]
+        .as_str()
+        .expect("uid кольца")
+        .to_string();
+    let inv = inventory(&mut c).await;
+    let ring = inv
+        .iter()
+        .find(|item| item["uid"] == uid)
+        .expect("кольцо в инвентаре");
+    assert_eq!(ring["def_id"], "ring_tin", "{ring}");
+}

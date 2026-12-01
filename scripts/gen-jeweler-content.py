@@ -9,7 +9,9 @@ content/shops.json:
     посох дороже и сильнее по магии, жезл — дешёвая ступень прокачки;
   * артефакт «Лупа ювелира» (×1.5 к шансу качества ювелирных рецептов,
     продаётся у городского старосты);
-  * 25 рецептов: базовый крафт + 4 перекрафта на изделие.
+  * 25 рецептов: базовый крафт + 4 перекрафта на изделие;
+  * M46b: 12 простых украшений для прокачки (уровни 10–176, слиток +
+    сырой камень, бонусы) — без качества и перекрафтов.
 
 Числа — по M42/M43e: база дешёвая (2–4 слитка), чтобы удобно качать
 профессию; перекрафт q1..q4 берёт предыдущую ступень, слиток и камень
@@ -207,6 +209,192 @@ ARTIFACT = {
 }
 
 
+# M46b: простые украшения для комфортной прокачки — без ступеней качества,
+# дёшево (слиток + сырой камень), зелёные (uncommon) с бонусами.
+SIMPLE: list[dict[str, Any]] = [
+    {
+        "id": "ring_tin",
+        "name": "Оловянное кольцо",
+        "slot": "ring",
+        "level": 10,
+        "rank": 1,
+        "armor": 1,
+        "ingot": "tin",
+        "ingots": 1,
+        "stone": "raw_stone_dex",
+        "bonuses": [("attr", "dex", 1, False)],
+        "time_s": 6,
+        "xp": 15,
+        "gold": 40,
+    },
+    {
+        "id": "amulet_tin",
+        "name": "Оловянный амулет",
+        "slot": "amulet",
+        "level": 25,
+        "rank": 1,
+        "armor": 1,
+        "ingot": "tin",
+        "ingots": 2,
+        "stone": "raw_stone_vit",
+        "bonuses": [("param", "magic_resist", 1, True)],
+        "time_s": 8,
+        "xp": 18,
+        "gold": 60,
+    },
+    {
+        "id": "ring_iron",
+        "name": "Железное кольцо",
+        "slot": "ring",
+        "level": 50,
+        "rank": 2,
+        "armor": 2,
+        "ingot": "iron",
+        "ingots": 2,
+        "stone": "raw_stone_str",
+        "bonuses": [("attr", "str", 1, False), ("param", "accuracy", 1, False)],
+        "time_s": 10,
+        "xp": 22,
+        "gold": 90,
+    },
+    {
+        "id": "amulet_bronze",
+        "name": "Бронзовый оберег",
+        "slot": "amulet",
+        "level": 75,
+        "rank": 2,
+        "armor": 3,
+        "ingot": "bronze",
+        "ingots": 2,
+        "stone": "raw_stone_vit",
+        "bonuses": [("attr", "vit", 1, False), ("param", "magic_defense", 1, False)],
+        "time_s": 10,
+        "xp": 24,
+        "gold": 120,
+    },
+    {
+        "id": "ring_silver_simple",
+        "name": "Серебряный обруч",
+        "slot": "ring",
+        "level": 100,
+        "rank": 3,
+        "armor": 3,
+        "ingot": "silver",
+        "ingots": 3,
+        "stone": "raw_stone_int",
+        "bonuses": [("attr", "int", 2, False)],
+        "time_s": 12,
+        "xp": 28,
+        "gold": 180,
+    },
+    {
+        "id": "amulet_gold_simple",
+        "name": "Золотой оберег",
+        "slot": "amulet",
+        "level": 126,
+        "rank": 3,
+        "armor": 4,
+        "ingot": "gold",
+        "ingots": 3,
+        "stone": "raw_stone_magic_resist",
+        "bonuses": [("attr", "vit", 2, False), ("param", "magic_resist", 2, True)],
+        "time_s": 14,
+        "xp": 32,
+        "gold": 240,
+    },
+    {
+        "id": "ring_platinum",
+        "name": "Платиновое кольцо",
+        "slot": "ring",
+        "level": 150,
+        "rank": 4,
+        "armor": 4,
+        "ingot": "platinum",
+        "ingots": 3,
+        "stone": "raw_stone_int",
+        "bonuses": [("attr", "int", 3, False)],
+        "time_s": 16,
+        "xp": 36,
+        "gold": 300,
+    },
+    {
+        "id": "amulet_platinum",
+        "name": "Платиновый амулет",
+        "slot": "amulet",
+        "level": 150,
+        "rank": 4,
+        "armor": 5,
+        "ingot": "platinum",
+        "ingots": 3,
+        "stone": "raw_stone_vit",
+        "bonuses": [("attr", "vit", 3, False), ("param", "magic_resist", 2, True)],
+        "time_s": 16,
+        "xp": 36,
+        "gold": 320,
+    },
+    {
+        "id": "ring_platinum_str",
+        "name": "Платиновый перстень силы",
+        "slot": "ring",
+        "level": 150,
+        "rank": 4,
+        "armor": 4,
+        "ingot": "platinum",
+        "ingots": 3,
+        "stone": "raw_stone_str",
+        "bonuses": [("attr", "str", 3, False), ("param", "accuracy", 1, False)],
+        "time_s": 16,
+        "xp": 36,
+        "gold": 300,
+    },
+    {
+        "id": "ring_adamantite",
+        "name": "Адамантитовое кольцо",
+        "slot": "ring",
+        "level": 176,
+        "rank": 4,
+        "armor": 5,
+        "ingot": "adamantite",
+        "ingots": 4,
+        "stone": "raw_stone_str",
+        "bonuses": [("attr", "str", 3, False), ("param", "crit_chance", 1, True)],
+        "time_s": 18,
+        "xp": 40,
+        "gold": 360,
+    },
+    {
+        "id": "amulet_adamantite",
+        "name": "Адамантитовый оберег",
+        "slot": "amulet",
+        "level": 176,
+        "rank": 4,
+        "armor": 6,
+        "ingot": "adamantite",
+        "ingots": 4,
+        "stone": "raw_stone_vit",
+        "bonuses": [("attr", "vit", 3, False), ("param", "magic_resist", 2, True)],
+        "time_s": 18,
+        "xp": 40,
+        "gold": 380,
+    },
+    {
+        "id": "ring_adamantite_int",
+        "name": "Адамантитовый перстень",
+        "slot": "ring",
+        "level": 176,
+        "rank": 4,
+        "armor": 5,
+        "ingot": "adamantite",
+        "ingots": 4,
+        "stone": "raw_stone_int",
+        "bonuses": [("attr", "int", 3, False), ("param", "magic_crit_chance", 1, True)],
+        "time_s": 18,
+        "xp": 40,
+        "gold": 380,
+    },
+]
+
+
 def generated_items() -> list[dict]:
     items: list[dict] = []
     for product in PRODUCTS:
@@ -263,6 +451,28 @@ def generated_items() -> list[dict]:
                     "gold_value": product["gold"][quality],
                 }
             )
+    for spec in SIMPLE:
+        bonuses = []
+        for kind, bonus_id, value, pct in spec["bonuses"]:
+            bonus = {"kind": kind, "id": bonus_id, "value": value}
+            if pct:
+                bonus["pct"] = True
+            bonuses.append(bonus)
+        items.append(
+            {
+                "id": spec["id"],
+                "type": "armor",
+                "name": spec["name"],
+                "rarity": "uncommon",
+                "quality": 0,
+                "slot": spec["slot"],
+                "upgrade": 0,
+                "stats": {"armor": spec["armor"]},
+                "bonuses": bonuses,
+                "requires": {"level": spec["level"]},
+                "gold_value": spec["gold"],
+            }
+        )
     items.append(dict(ARTIFACT))
     return items
 
@@ -348,6 +558,31 @@ def generated_recipes() -> list[dict]:
                     "station_label": STATION_LABEL,
                 }
             )
+    for spec in SIMPLE:
+        recipes.append(
+            {
+                "id": f"rec_jewel_{spec['id']}",
+                "name": spec["name"],
+                "profession": "jeweler",
+                "rank": spec["rank"],
+                "required_level": spec["level"],
+                "station": STATION,
+                "tool": {"type": "chisel"},
+                "requires": {},
+                "inputs": [
+                    {
+                        "type": "ingot",
+                        "id": f"ingot_{spec['ingot']}",
+                        "qty": spec["ingots"],
+                    },
+                    {"type": spec["stone"], "qty": 1},
+                ],
+                "time_s": spec["time_s"],
+                "xp": {"profession": spec["xp"]},
+                "output": {"type": spec["id"], "qty": 1},
+                "station_label": STATION_LABEL,
+            }
+        )
     return recipes
 
 

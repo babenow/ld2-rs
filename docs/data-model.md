@@ -32,7 +32,7 @@
 | `items.json` | 294 определения | `item_defs` |
 | `skills.json` | 34 навыка | `skills` |
 | `professions.json` | 14 профессий | `professions` |
-| `recipes.json` | 128 рецептов | `recipes` |
+| `recipes.json` | 192 рецепта | `recipes` |
 | `quests.json` | 1 квест | `quests` |
 | `dialogs.json` | 5 NPC | только память |
 | `shops.json` | 5 NPC | только память |
@@ -90,8 +90,8 @@
 | `bonuses` | list | `[{kind, id, value, pct?}]`, `kind ∈ attr \| param \| skill` |
 | `extra` | obj | неизвестные поля |
 
-Типы (341): `gem` 117, `armor` 53, `weapon` 20 (M46), `rune` 18,
-`shield` 9, `bag` 8, `staff` 7, `artifact` 6, `hide` 6,
+Типы (365): `gem` 117, `armor` 72 (M46/M46b), `weapon` 23 (M46),
+`rune` 18, `shield` 11, `bag` 8, `staff` 7, `artifact` 6, `hide` 6,
 `hide_scraps` 5, `wand` 5 (M44b), `scroll` 4, `upgrade_stone` 3,
 `boss_material` 3,
 `pickaxe` 2, `skinning_knife` 2, `quest` 2; `raw_*` 32
@@ -201,7 +201,7 @@ level)`. Две шкалы: **уровень** 0…250 и **ранг** 1…5; р
 (округление `rank_up_gold_base × 1.5^rank`, база 200) или наградой квеста
 (`reward.rank_up`), без золота.
 
-### 1.4 `recipes.json` → рецепты (128, сид в `recipes`)
+### 1.4 `recipes.json` → рецепты (192, сид в `recipes`)
 
 | Поле | Тип | Смысл |
 |---|---|---|

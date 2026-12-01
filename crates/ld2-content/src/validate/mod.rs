@@ -246,7 +246,7 @@ mod tests {
             &'static str,
             usize,
         );
-        let expected: [Simple; 15] = [
+        let expected: [Simple; 27] = [
             (
                 "dagger_copper",
                 "weapon",
@@ -343,6 +343,108 @@ mod tests {
                 "bronze",
                 1,
             ),
+            (
+                "sword_silver",
+                "weapon",
+                "main_hand",
+                "common",
+                100,
+                2,
+                "silver",
+                0,
+            ),
+            (
+                "body_silver",
+                "armor",
+                "body",
+                "uncommon",
+                100,
+                2,
+                "silver",
+                1,
+            ),
+            (
+                "bracers_silver",
+                "armor",
+                "bracers",
+                "uncommon",
+                100,
+                2,
+                "silver",
+                1,
+            ),
+            ("helm_gold", "armor", "head", "uncommon", 126, 3, "gold", 2),
+            ("legs_gold", "armor", "legs", "uncommon", 126, 3, "gold", 1),
+            (
+                "buckler_gold",
+                "shield",
+                "off_hand",
+                "uncommon",
+                126,
+                3,
+                "gold",
+                1,
+            ),
+            (
+                "sword_platinum",
+                "weapon",
+                "main_hand",
+                "common",
+                150,
+                4,
+                "platinum",
+                0,
+            ),
+            (
+                "body_platinum",
+                "armor",
+                "body",
+                "uncommon",
+                150,
+                4,
+                "platinum",
+                1,
+            ),
+            (
+                "buckler_platinum",
+                "shield",
+                "off_hand",
+                "uncommon",
+                150,
+                4,
+                "platinum",
+                1,
+            ),
+            (
+                "helm_adamantite",
+                "armor",
+                "head",
+                "uncommon",
+                176,
+                4,
+                "adamantite",
+                2,
+            ),
+            (
+                "legs_adamantite",
+                "armor",
+                "legs",
+                "uncommon",
+                176,
+                4,
+                "adamantite",
+                1,
+            ),
+            (
+                "axe_adamantite",
+                "weapon",
+                "main_hand",
+                "uncommon",
+                176,
+                4,
+                "adamantite",
+                1,
+            ),
         ];
         let mut names = std::collections::HashSet::new();
         for (id, kind, slot, rarity, level, rank, ingot, bonuses) in expected {
@@ -396,6 +498,173 @@ mod tests {
                     .iter()
                     .any(|input| input.item_type == ingot_type),
                 "{id}: нет входа {ingot_type}"
+            );
+        }
+    }
+
+    /// M46b: простые ювелирные украшения — зелёные, без качества,
+    /// слиток + сырой камень, рецепт учится сразу.
+    #[test]
+    fn jeweler_simple_recipes_are_consistent() {
+        let content = repo_content();
+        /// id, слот, уровень, ранг, слиток, число бонусов, сырой камень.
+        type Simple = (
+            &'static str,
+            &'static str,
+            i32,
+            i32,
+            &'static str,
+            usize,
+            &'static str,
+        );
+        let expected: [Simple; 12] = [
+            ("ring_tin", "ring", 10, 1, "tin", 1, "raw_stone_dex"),
+            ("amulet_tin", "amulet", 25, 1, "tin", 1, "raw_stone_vit"),
+            ("ring_iron", "ring", 50, 2, "iron", 2, "raw_stone_str"),
+            (
+                "amulet_bronze",
+                "amulet",
+                75,
+                2,
+                "bronze",
+                2,
+                "raw_stone_vit",
+            ),
+            (
+                "ring_silver_simple",
+                "ring",
+                100,
+                3,
+                "silver",
+                1,
+                "raw_stone_int",
+            ),
+            (
+                "amulet_gold_simple",
+                "amulet",
+                126,
+                3,
+                "gold",
+                2,
+                "raw_stone_magic_resist",
+            ),
+            (
+                "ring_platinum",
+                "ring",
+                150,
+                4,
+                "platinum",
+                1,
+                "raw_stone_int",
+            ),
+            (
+                "amulet_platinum",
+                "amulet",
+                150,
+                4,
+                "platinum",
+                2,
+                "raw_stone_vit",
+            ),
+            (
+                "ring_platinum_str",
+                "ring",
+                150,
+                4,
+                "platinum",
+                2,
+                "raw_stone_str",
+            ),
+            (
+                "ring_adamantite",
+                "ring",
+                176,
+                4,
+                "adamantite",
+                2,
+                "raw_stone_str",
+            ),
+            (
+                "amulet_adamantite",
+                "amulet",
+                176,
+                4,
+                "adamantite",
+                2,
+                "raw_stone_vit",
+            ),
+            (
+                "ring_adamantite_int",
+                "ring",
+                176,
+                4,
+                "adamantite",
+                2,
+                "raw_stone_int",
+            ),
+        ];
+        let mut names = std::collections::HashSet::new();
+        for (id, slot, level, rank, ingot, bonuses, stone) in expected {
+            let item = content
+                .items
+                .iter()
+                .find(|item| item.id == id)
+                .unwrap_or_else(|| panic!("нет предмета {id}"));
+            assert_eq!(item.item_type, "armor", "{id}: тип");
+            assert_eq!(item.slot.as_deref(), Some(slot), "{id}: слот");
+            assert_eq!(item.rarity, "uncommon", "{id}: редкость");
+            assert_eq!(
+                item.requires.as_ref().and_then(|r| r.level),
+                Some(level),
+                "{id}: уровень"
+            );
+            assert!(names.insert(item.name.clone()), "{id}: имя не уникально");
+            assert_eq!(item.bonuses.len(), bonuses, "{id}: число бонусов");
+            for bonus in &item.bonuses {
+                let valid = match bonus.kind.as_str() {
+                    "attr" => super::items::ITEM_ATTRS.contains(&bonus.id.as_str()),
+                    "param" => super::items::ITEM_PARAMS.contains(&bonus.id.as_str()),
+                    _ => false,
+                };
+                assert!(valid, "{id}: бонус {} {}", bonus.kind, bonus.id);
+                if bonus.pct {
+                    assert_eq!(bonus.kind, "param", "{id}: pct только для param");
+                }
+            }
+            let recipe = content
+                .recipes
+                .iter()
+                .find(|recipe| recipe.id == format!("rec_jewel_{id}"))
+                .unwrap_or_else(|| panic!("нет рецепта rec_jewel_{id}"));
+            assert_eq!(recipe.profession, "jeweler", "{id}: профессия");
+            assert_eq!(
+                recipe.station.as_deref(),
+                Some("jeweler_table"),
+                "{id}: станок"
+            );
+            assert_eq!(
+                recipe.tool.as_ref().map(|t| t.item_type.as_str()),
+                Some("chisel")
+            );
+            assert_eq!(recipe.rank, rank, "{id}: ранг рецепта");
+            assert_eq!(
+                recipe.required_level,
+                u32::try_from(level).expect("уровень"),
+                "{id}: уровень рецепта"
+            );
+            assert!(recipe.learned_by_default, "{id}: учится сразу");
+            assert!(recipe.crit_output.is_none(), "{id}: без качества");
+            let ingot_type = format!("ingot_{ingot}");
+            assert!(
+                recipe.inputs.iter().any(|input| {
+                    input.item_type == ingot_type
+                        || input.def_id.as_deref() == Some(ingot_type.as_str())
+                }),
+                "{id}: нет входа {ingot_type}"
+            );
+            assert!(
+                recipe.inputs.iter().any(|input| input.item_type == stone),
+                "{id}: нет входа {stone}"
             );
         }
     }
