@@ -178,10 +178,27 @@ pub struct EntityMove {
     pub patch: JsonMap,
 }
 
+/// M47: активный эффект на сущности (дебафф руны/навыка) — клиент
+/// рисует значок правее имени и считает остаток от `until`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct EntityEffect {
+    /// `stun` | `root` | `bleed` | `burn`.
+    pub kind: String,
+    /// Срок окончания, epoch-мс.
+    pub until: i64,
+    /// Сила эффекта (урон в секунду у DoT); 0 — не показывать.
+    #[serde(default)]
+    pub value: i64,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct EntityHp {
     pub entity_id: String,
     pub hp: Hp,
+    /// M47: актуальные эффекты цели (баффы/дебаффы с таймером).
+    /// Аддитивно §11: старый сервер не шлёт → прежнее поведение.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effects: Option<Vec<EntityEffect>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

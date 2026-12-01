@@ -107,110 +107,178 @@ impl Root {
         if player_corpse {
             row = row.child(div().text_color(rgb(pal.warn)).child("⚠"));
         }
-        // M25: босс — особая строка: череп перед именем (цвет
-        // опасности), глиф/имя текущей фазы и каст (подготовка).
-        if entity.boss.is_some() {
-            row = row.child(fa_icon("solid/skull", px(13.0), rgb(pal.danger)));
-            row = row.child(
+        // M47 (заказчик): у монстров — карточка: полоса HP над именем,
+        // фаза и статус снизу, баффы/дебаффы с таймером правее имени.
+        if entity.kind == EntityKind::Monster {
+            let mut card = div()
+                .id(format!("ld2-ent-card-{}", entity.id))
+                .flex()
+                .flex_col()
+                .gap_1()
+                .flex_grow_1();
+            // HP — над именем (заказчик).
+            if let Some(hp) = &entity.hp {
+                card = card.child(bar(
+                    hp.cur as f32 / hp.max.max(1) as f32,
+                    format!("{}/{}", hp.cur, hp.max),
+                    pal.danger,
+                    pal,
+                ));
+            }
+            let mut mid = div().flex().flex_row().items_center().gap_2();
+            let mut name_cell = div().flex().flex_row().items_center().gap_1().flex_grow_1();
+            if entity.boss.is_some() {
+                name_cell = name_cell.child(fa_icon("solid/skull", px(13.0), rgb(pal.danger)));
+            }
+            name_cell = name_cell.child(
                 div()
-                    .flex_grow_1()
-                    .font_weight(gpui::FontWeight::BOLD)
-                    .text_color(rgb(pal.danger))
+                    .font_weight(if entity.boss.is_some() {
+                        gpui::FontWeight::BOLD
+                    } else {
+                        gpui::FontWeight::NORMAL
+                    })
+                    .text_color(rgb(if entity.boss.is_some() {
+                        pal.danger
+                    } else {
+                        pal.text
+                    }))
                     .child(entity.name.clone()),
             );
-        } else if let Some(snap) = &ground_snap {
-            // R-dnd (заказчик): подпись как в рюкзаке — цвет редкости,
-            // +N, ×qty, иконки слотов; свечение эпика/легендарки.
-            row = row.shadow(crate::root::sheet::rarity_glow_inset(&snap.rarity, pal));
-            row = row.child(
-                div()
-                    .flex_grow_1()
-                    .child(crate::root::sheet::item_label_stack(
-                        snap,
-                        crate::root::sheet::item_color(snap, pal),
-                    )),
-            );
+            mid = mid.child(name_cell);
+            // M45: моб соседней локации — пометка «· Лес».
+            if entity.extra.get("nearby").and_then(|v| v.as_bool()) == Some(true) {
+                if let Some(loc_name) = entity.extra.get("location_name").and_then(|v| v.as_str()) {
+                    mid = mid.child(
+                        div()
+                            .text_size(px(crate::ui_tokens::FONT_XS))
+                            .text_color(rgb(pal.muted))
+                            .child(format!("· {loc_name}")),
+                    );
+                }
+            }
+            for tag in entity.tags.iter().flatten() {
+                mid = mid.child(
+                    div()
+                        .text_size(px(crate::ui_tokens::FONT_XS))
+                        .text_color(rgb(pal.warn))
+                        .child(tag.clone()),
+                );
+            }
+            // M47: баффы/дебаффы с таймером — правее имени (заказчик).
+            if let Some(effects) = self.entity_effects(&entity, lang, pal) {
+                mid = mid.child(effects);
+            }
+            card = card.child(mid);
+            // Низ карточки: фаза/каст босса, статус атаки и её прогресс.
+            card = self.entity_boss_bottom(card, &entity, lang, pal);
+            card = self.entity_mob_status(card, &entity, lang, pal);
+            row = row.child(card);
         } else {
-            let tags: Vec<String> = entity.tags.clone().unwrap_or_default();
-            if entity.kind == EntityKind::Npc && !tags.is_empty() {
-                // M43e: тег под именем: «Ракс <Кузнец>».
+            // M25: босс — особая строка: череп перед именем (цвет
+            // опасности), глиф/имя текущей фазы и каст (подготовка).
+            if entity.boss.is_some() {
+                row = row.child(fa_icon("solid/skull", px(13.0), rgb(pal.danger)));
                 row = row.child(
                     div()
                         .flex_grow_1()
+                        .font_weight(gpui::FontWeight::BOLD)
+                        .text_color(rgb(pal.danger))
+                        .child(entity.name.clone()),
+                );
+            } else if let Some(snap) = &ground_snap {
+                // R-dnd (заказчик): подпись как в рюкзаке — цвет редкости,
+                // +N, ×qty, иконки слотов; свечение эпика/легендарки.
+                row = row.shadow(crate::root::sheet::rarity_glow_inset(&snap.rarity, pal));
+                row = row.child(
+                    div()
+                        .flex_grow_1()
+                        .child(crate::root::sheet::item_label_stack(
+                            snap,
+                            crate::root::sheet::item_color(snap, pal),
+                        )),
+                );
+            } else {
+                let tags: Vec<String> = entity.tags.clone().unwrap_or_default();
+                if entity.kind == EntityKind::Npc && !tags.is_empty() {
+                    // M43e: тег под именем: «Ракс <Кузнец>».
+                    row = row.child(
+                        div()
+                            .flex_grow_1()
+                            .flex_row()
+                            .flex_wrap()
+                            .gap_1()
+                            .items_center()
+                            .child(entity.name.clone())
+                            .child(
+                                div()
+                                    .text_size(px(crate::ui_tokens::FONT_XS))
+                                    .text_color(rgb(pal.muted))
+                                    .child(format!("<{}>", tags.join(", "))),
+                            ),
+                    );
+                } else {
+                    row = row.child(div().flex_grow_1().child(entity.name.clone()));
+                }
+            }
+            // M45: моб соседней локации — пометка «[Лес]» (бить можно
+            // только дистанционным оружием).
+            if entity.extra.get("nearby").and_then(|v| v.as_bool()) == Some(true) {
+                if let Some(loc_name) = entity.extra.get("location_name").and_then(|v| v.as_str()) {
+                    row = row.child(
+                        div()
+                            .text_size(px(crate::ui_tokens::FONT_XS))
+                            .text_color(rgb(pal.muted))
+                            .child(format!("· {loc_name}")),
+                    );
+                }
+            }
+            if let Some(boss) = &entity.boss {
+                row = row.child(
+                    div()
                         .flex_row()
-                        .flex_wrap()
-                        .gap_1()
                         .items_center()
-                        .child(entity.name.clone())
+                        .gap_1()
+                        .child(crate::rune_glyph::glyph_div_for(
+                            boss.glyph.as_deref(),
+                            &boss.name,
+                        ))
                         .child(
                             div()
                                 .text_size(px(crate::ui_tokens::FONT_XS))
                                 .text_color(rgb(pal.muted))
-                                .child(format!("<{}>", tags.join(", "))),
+                                .child(boss.name.clone()),
                         ),
                 );
-            } else {
-                row = row.child(div().flex_grow_1().child(entity.name.clone()));
-            }
-        }
-        // M45: моб соседней локации — пометка «[Лес]» (бить можно
-        // только дистанционным оружием).
-        if entity.extra.get("nearby").and_then(|v| v.as_bool()) == Some(true) {
-            if let Some(loc_name) = entity.extra.get("location_name").and_then(|v| v.as_str()) {
-                row = row.child(
-                    div()
-                        .text_size(px(crate::ui_tokens::FONT_XS))
-                        .text_color(rgb(pal.muted))
-                        .child(format!("· {loc_name}")),
-                );
-            }
-        }
-        if let Some(boss) = &entity.boss {
-            row = row.child(
-                div()
-                    .flex_row()
-                    .items_center()
-                    .gap_1()
-                    .child(crate::rune_glyph::glyph_div_for(
-                        boss.glyph.as_deref(),
-                        &boss.name,
-                    ))
-                    .child(
+                if let Some(casting) = &boss.casting {
+                    row = row.child(
                         div()
                             .text_size(px(crate::ui_tokens::FONT_XS))
-                            .text_color(rgb(pal.muted))
-                            .child(boss.name.clone()),
-                    ),
-            );
-            if let Some(casting) = &boss.casting {
+                            .text_color(rgb(pal.warn))
+                            .child(tf(lang, Key::MobCasting, &[("{name}", casting.as_str())])),
+                    );
+                }
+            }
+            if let Some(hp) = &entity.hp {
+                row = row.child(bar(
+                    hp.cur as f32 / hp.max.max(1) as f32,
+                    format!("{}/{}", hp.cur, hp.max),
+                    pal.danger,
+                    pal,
+                ));
+            }
+            row = self.entity_mob_status(row, &entity, lang, pal);
+            for tag in entity.tags.iter().flatten() {
+                // M43e: у NPC тег показан в строке имени «<Кузнец>».
+                if entity.kind == EntityKind::Npc {
+                    continue;
+                }
                 row = row.child(
                     div()
                         .text_size(px(crate::ui_tokens::FONT_XS))
                         .text_color(rgb(pal.warn))
-                        .child(tf(lang, Key::MobCasting, &[("{name}", casting.as_str())])),
+                        .child(tag.clone()),
                 );
             }
-        }
-        if let Some(hp) = &entity.hp {
-            row = row.child(bar(
-                hp.cur as f32 / hp.max.max(1) as f32,
-                format!("{}/{}", hp.cur, hp.max),
-                pal.danger,
-                pal,
-            ));
-        }
-        row = self.entity_mob_status(row, &entity, lang, pal);
-        for tag in entity.tags.iter().flatten() {
-            // M43e: у NPC тег показан в строке имени «<Кузнец>».
-            if entity.kind == EntityKind::Npc {
-                continue;
-            }
-            row = row.child(
-                div()
-                    .text_size(px(crate::ui_tokens::FONT_XS))
-                    .text_color(rgb(pal.warn))
-                    .child(tag.clone()),
-            );
         }
         if entity.kind == EntityKind::Resource {
             let preview = gather::xp_preview(&self.store, &entity);
@@ -491,6 +559,113 @@ impl Root {
 
     /// Статус моба в строке: «атакует вас/{имя}» и прогресс атаки
     /// (RF3m: часть `entity_row`).
+    /// M47 (заказчик): фаза босса и подготовка каста — нижняя строка
+    /// карточки монстра.
+    fn entity_boss_bottom(
+        &mut self,
+        mut card: gpui::Stateful<gpui::Div>,
+        entity: &Entity,
+        lang: ld2_core::l10n::Lang,
+        pal: &Palette,
+    ) -> gpui::Stateful<gpui::Div> {
+        let Some(boss) = &entity.boss else {
+            return card;
+        };
+        card = card.child(
+            div()
+                .flex()
+                .flex_row()
+                .items_center()
+                .gap_1()
+                .child(crate::rune_glyph::glyph_div_for(
+                    boss.glyph.as_deref(),
+                    &boss.name,
+                ))
+                .child(
+                    div()
+                        .text_size(px(crate::ui_tokens::FONT_XS))
+                        .text_color(rgb(pal.muted))
+                        .child(boss.name.clone()),
+                ),
+        );
+        if let Some(casting) = &boss.casting {
+            card = card.child(
+                div()
+                    .text_size(px(crate::ui_tokens::FONT_XS))
+                    .text_color(rgb(pal.warn))
+                    .child(tf(lang, Key::MobCasting, &[("{name}", casting.as_str())])),
+            );
+        }
+        card
+    }
+
+    /// M47 (заказчик): баффы/дебаффы моба с таймером — значки правее
+    /// имени (`extra["effects"]`, `until` в мс epoch). Истёкшие не
+    /// показываются; на последних 3 с — моргание.
+    fn entity_effects(
+        &self,
+        entity: &Entity,
+        lang: ld2_core::l10n::Lang,
+        pal: &Palette,
+    ) -> Option<gpui::Div> {
+        let list = entity.extra.get("effects")?.as_array()?;
+        let now_ms = self.now_ms();
+        let mut badges: Vec<gpui::AnyElement> = Vec::new();
+        for effect in list {
+            let Some(kind) = effect.get("kind").and_then(|v| v.as_str()) else {
+                continue;
+            };
+            let Some(until) = effect.get("until").and_then(|v| v.as_i64()) else {
+                continue;
+            };
+            let left_ms = until - now_ms;
+            if left_ms <= 0 {
+                continue;
+            }
+            let left_s = (left_ms + MS_PER_SECOND - 1) / MS_PER_SECOND;
+            let (key, color) = match kind {
+                "stun" => (Key::EffectStun, pal.warn),
+                "root" => (Key::EffectRoot, pal.warn),
+                "bleed" => (Key::EffectBleed, pal.danger),
+                "burn" => (Key::EffectBurn, pal.danger),
+                _ => continue,
+            };
+            let dim = left_s <= BUFF_BLINK_LEFT_S && (now_ms / BUFF_BLINK_PERIOD_MS) % 2 == 1;
+            badges.push(
+                div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap_1()
+                    .px_1()
+                    .rounded_sm()
+                    .bg(rgb(pal.panel))
+                    .opacity(if dim { 0.35 } else { 1.0 })
+                    .child(
+                        div()
+                            .text_size(px(crate::ui_tokens::FONT_XS))
+                            .text_color(rgb(color))
+                            .child(t(lang, key)),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(crate::ui_tokens::FONT_XS))
+                            .text_color(rgb(pal.muted))
+                            .child(format_duration(lang, left_s)),
+                    )
+                    .into_any_element(),
+            );
+        }
+        if badges.is_empty() {
+            return None;
+        }
+        let mut out = div().flex().flex_row().items_center().gap_1();
+        for badge in badges {
+            out = out.child(badge);
+        }
+        Some(out)
+    }
+
     fn entity_mob_status(
         &mut self,
         mut row: gpui::Stateful<gpui::Div>,

@@ -5,6 +5,11 @@ use ld2_core::domain;
 
 use super::*;
 
+/// M47: сущность в соседней локации (`extra["nearby"]`, M45).
+fn is_nearby(entity: &Entity) -> bool {
+    entity.extra.get("nearby").and_then(|v| v.as_bool()) == Some(true)
+}
+
 const MS_PER_SECOND: i64 = 1000;
 const ROUND_UP_MS: i64 = 999;
 const CHAT_DEFAULT_PCT: f32 = 0.5;
@@ -384,7 +389,8 @@ impl Root {
             let group: Vec<Entity> = loc
                 .entities
                 .iter()
-                .filter(|e| e.kind == kind)
+                // M47: соседние локации — отдельным разделом «Вдали».
+                .filter(|e| e.kind == kind && !is_nearby(e))
                 .cloned()
                 .collect();
             if group.is_empty() {
@@ -400,7 +406,97 @@ impl Root {
                 block = block.child(self.entity_row(cx, pal, entity, safe));
             }
         }
+        if let Some(afar) = self.afar_block(cx, pal, loc, safe) {
+            block = block.child(afar);
+        }
         block
+    }
+
+    /// M47 (заказчик): раздел «Вдали» — NPC/монстры/объекты соседних
+    /// локаций, сгруппированные по локации; группы сворачиваются.
+    fn afar_block(
+        &mut self,
+        cx: &mut Context<'_, Self>,
+        pal: &Palette,
+        loc: &LocationSnapshot,
+        safe: bool,
+    ) -> Option<Div> {
+        // name → сущности (детерминированный порядок по имени локации).
+        let mut groups: std::collections::BTreeMap<String, Vec<Entity>> =
+            std::collections::BTreeMap::new();
+        for entity in loc.entities.iter().filter(|e| is_nearby(e)) {
+            let name = entity
+                .extra
+                .get("location_name")
+                .and_then(|v| v.as_str())
+                .map(str::to_string)
+                .or_else(|| {
+                    entity
+                        .extra
+                        .get("location")
+                        .and_then(|v| v.as_str())
+                        .map(str::to_string)
+                })
+                .unwrap_or_default();
+            groups.entry(name).or_default().push(entity.clone());
+        }
+        if groups.is_empty() {
+            return None;
+        }
+        let mut block = div().flex().flex_col().gap_1();
+        block = block.child(
+            div()
+                .font_weight(gpui::FontWeight::BOLD)
+                .text_size(px(crate::ui_tokens::FONT_MD))
+                .child(t(self.lang, Key::AfarLabel)),
+        );
+        for (loc_name, mut entities) in groups {
+            entities.sort_by(|a, b| a.name.cmp(&b.name));
+            let collapsed = self.afar_collapsed.contains(&loc_name);
+            let marker = if collapsed { "▸" } else { "▾" };
+            let key = loc_name.clone();
+            let header = div()
+                .id(format!("ld2-afar-{}", loc_name))
+                .flex()
+                .flex_row()
+                .items_center()
+                .gap_1()
+                .px_2()
+                .rounded_sm()
+                .cursor_pointer()
+                .child(
+                    div()
+                        .text_size(px(crate::ui_tokens::FONT_SM))
+                        .text_color(rgb(pal.muted))
+                        .child(marker),
+                )
+                .child(
+                    div()
+                        .text_size(px(crate::ui_tokens::FONT_SM))
+                        .text_color(rgb(pal.accent))
+                        .child(loc_name.clone()),
+                )
+                .child(
+                    div()
+                        .text_size(px(crate::ui_tokens::FONT_XS))
+                        .text_color(rgb(pal.muted))
+                        .child(format!("· {}", entities.len())),
+                )
+                .on_click(cx.listener(move |root, _, _, cx| {
+                    if !root.afar_collapsed.remove(&key) {
+                        root.afar_collapsed.insert(key.clone());
+                    }
+                    cx.notify();
+                }));
+            block = block.child(header);
+            if collapsed {
+                continue;
+            }
+            for entity in entities {
+                block = block.child(self.entity_row(cx, pal, entity, safe));
+            }
+        }
+        Some(block)
     }
 
     // ── журнал мира (ФР-17) ───────────────────────────────────────────────
@@ -519,5 +615,35 @@ impl Root {
                     .min_h_0()
                     .child(self.chat_body(cx, pal)),
             )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn entity(value: serde_json::Value) -> Entity {
+        serde_json::from_value(value).expect("сущность из JSON")
+    }
+
+    /// M47: сущности соседних локаций (extra.nearby) идут в раздел
+    /// «Вдали», а не в обычные группы по типу.
+    #[test]
+    fn nearby_flag_splits_entities() {
+        let own = entity(serde_json::json!({
+            "id": "m_1", "kind": "monster", "name": "Волк"
+        }));
+        let far = entity(serde_json::json!({
+            "id": "m_2", "kind": "monster", "name": "Крыса",
+            "nearby": true, "location": "l_forest",
+            "location_name": "Черный лес"
+        }));
+        assert!(!is_nearby(&own), "своя локация — обычная группа");
+        assert!(is_nearby(&far), "соседняя локация — «Вдали»");
+        assert_eq!(
+            far.extra.get("location_name").and_then(|v| v.as_str()),
+            Some("Черный лес"),
+            "группировка по имени локации"
+        );
     }
 }

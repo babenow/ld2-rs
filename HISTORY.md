@@ -5,6 +5,28 @@
 релизных заметок — [`CHANGELOG.md`](./CHANGELOG.md) (не дублировать сюда
 полные списки изменений, только дневник работ и решения).
 
+## 2026-12-02
+
+- **M47 — карточка монстра и раздел «Вдали» (заказчик)**: «у монстров
+  полоса hp над именем, фаза внизу, правее баффы и дебаффы с таймером;
+  в локации раздел "Вдали" с группировкой по локациям и сворачиванием».
+  Протокол — аддитивно §11: `EntityEffect { kind, until, value }` и
+  `EntityHp.effects` (Option, skip None); `Entity.extra.effects` у мобов
+  в снапшоте. Сервер — `World::mob_effects` (стан → корни → кровотечение
+  → горение, только не истёкшие), эффекты в `build_location` и в
+  HP-патчах (удар, руна, DoT); `World::static_entities` — NPC/объекты/
+  контейнеры из контента; `build_location` добавляет в снапшот «дальние»
+  NPC, мобов (с эффектами), ресурсы и предметы соседних локаций с
+  пометкой `nearby/location/location_name`. Клиент — карточка монстра
+  (`entity_row`): HP сверху, имя и значки эффектов справа
+  (`entity_effects`, моргание на последних 3 с), снизу фаза/каст
+  (`entity_boss_bottom`) и статус атаки; в `entities_block` — раздел
+  «Вдали» (`afar_block`): группы по локации в `BTreeMap`, сворачивание
+  по клику (`Root.afar_collapsed`), счётчик сущностей. Тесты:
+  `world::tests::mob_effects_report_active_timers_only`,
+  `store::tests::entity_hp_update_carries_effects`. Документация —
+  `docs/protocol.md` (Entity.effects, `evt/entity/hp.effects`).
+
 ## 2026-12-01
 
 - **M44 — ювелирное дело, вертикальный срез**: по образцу кузнеца

@@ -166,6 +166,9 @@ pub struct World {
     /// M45b: охраняемые локации (без флага `pvp`): монстры сюда не заходят,
     /// стрелять отсюда по неохраняемой зоне нельзя.
     guarded: std::collections::HashSet<String>,
+    /// M47: статические сущности контента по локациям (NPC, объекты,
+    /// контейнеры) — нужны для раздела «Вдали» в соседних локациях.
+    static_entities: HashMap<String, Vec<ld2_protocol::types::Entity>>,
 }
 
 impl World {
@@ -237,6 +240,23 @@ impl World {
     /// M45b: отметить охраняемые локации (контент без флага `pvp`).
     pub fn set_guarded(&mut self, guarded: std::collections::HashSet<String>) {
         self.guarded = guarded;
+    }
+
+    /// M47: статические сущности контента (NPC/объекты/контейнеры) по
+    /// локациям — для раздела «Вдали» у соседей.
+    pub fn set_static_entities(
+        &mut self,
+        entities: HashMap<String, Vec<ld2_protocol::types::Entity>>,
+    ) {
+        self.static_entities = entities;
+    }
+
+    /// M47: статические сущности локации (пусто — карта не загружена).
+    pub fn static_entities(&self, location_id: &str) -> &[ld2_protocol::types::Entity] {
+        self.static_entities
+            .get(location_id)
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
     }
 
     /// M45b: охраняемая ли локация. Неизвестная локация считается
@@ -333,6 +353,58 @@ mod tests {
         assert!(world.is_guarded("l_village"), "safe — охраняемая");
         assert!(!world.is_guarded("l_forest"), "pvp — неохраняемая");
         assert!(world.is_guarded("l_unknown"), "неизвестная — охраняемая");
+    }
+
+    /// M47: активные эффекты моба с таймером — значки в карточке
+    /// клиента (стан, корни, DoT); истёкшие не показываются.
+    #[test]
+    fn mob_effects_report_active_timers_only() {
+        let mut world = World::default();
+        let rows = vec![(
+            "l_forest".to_string(),
+            serde_json::json!([{
+                "id": "m_test", "kind": "monster", "name": "Волк",
+                "hp": { "cur": 18, "max": 18 }
+            }]),
+        )];
+        world.seed_mobs(&rows, None);
+        assert!(
+            world.mob_effects("m_test", 1_000).is_empty(),
+            "эффектов нет"
+        );
+        assert!(world.mob_effects("m_unknown", 1_000).is_empty(), "нет моба");
+
+        let stun = crate::world::RuneEffect {
+            kind: "stun".to_string(),
+            value: 0,
+            duration_s: 5,
+            period_s: 1,
+        };
+        world.apply_rune_effect("m_test", &stun, "c1", 1_000);
+        let effects = world.mob_effects("m_test", 2_000);
+        assert_eq!(effects.len(), 1, "стан активен: {effects:?}");
+        assert_eq!(effects[0].kind, "stun");
+        assert_eq!(effects[0].until, 6_000, "таймер = now + 5 с");
+        assert!(
+            world.mob_effects("m_test", 7_000).is_empty(),
+            "истёкший стан не показывается"
+        );
+
+        let bleed = crate::world::RuneEffect {
+            kind: "bleed".to_string(),
+            value: 3,
+            duration_s: 10,
+            period_s: 1,
+        };
+        world.apply_rune_effect("m_test", &bleed, "c1", 1_000);
+        let effects = world.mob_effects("m_test", 2_000);
+        assert_eq!(effects.len(), 2, "стан + кровотечение: {effects:?}");
+        let bleed_effect = effects
+            .iter()
+            .find(|e| e.kind == "bleed")
+            .expect("кровотечение активно");
+        assert_eq!(bleed_effect.value, 3, "урон/сек — для подсказки");
+        assert_eq!(bleed_effect.until, 11_000);
     }
 
     /// M24: «режим бога» — по-персонажный toggle неуязвимости

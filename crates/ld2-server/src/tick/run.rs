@@ -40,15 +40,24 @@ pub async fn init(state: &SharedState) -> Result<(), sqlx::Error> {
             .await?;
     // M45: карта соседства локаций — из выходов контента (симметрично):
     // дистанционный бой в соседнюю локацию и показ мобов «рядом».
-    let map_rows: Vec<(String, String, Vec<String>, serde_json::Value)> =
-        sqlx::query_as("SELECT id, name, flags, exits FROM locations")
-            .fetch_all(&state.pool)
-            .await?;
+    let map_rows: Vec<(
+        String,
+        String,
+        Vec<String>,
+        serde_json::Value,
+        serde_json::Value,
+    )> = sqlx::query_as("SELECT id, name, flags, exits, entities FROM locations")
+        .fetch_all(&state.pool)
+        .await?;
     let mut names = std::collections::HashMap::new();
     let mut edges = Vec::new();
     // M45b: охраняемые — локации без флага `pvp` (как `guarded_zone` клиента).
     let mut guarded = std::collections::HashSet::new();
-    for (id, name, flags, exits) in map_rows {
+    // M47: статические сущности (NPC/объекты/контейнеры) по локациям —
+    // для раздела «Вдали» в соседних локациях.
+    let mut statics: std::collections::HashMap<String, Vec<ld2_protocol::types::Entity>> =
+        std::collections::HashMap::new();
+    for (id, name, flags, exits, entities) in map_rows {
         if !flags.iter().any(|f| f == "pvp") {
             guarded.insert(id.clone());
         }
@@ -57,6 +66,22 @@ pub async fn init(state: &SharedState) -> Result<(), sqlx::Error> {
         for e in list {
             edges.push((id.clone(), e.to));
         }
+        let all: Vec<ld2_protocol::types::Entity> =
+            serde_json::from_value(entities).unwrap_or_default();
+        let static_list: Vec<ld2_protocol::types::Entity> = all
+            .into_iter()
+            .filter(|e| {
+                matches!(
+                    e.kind,
+                    ld2_protocol::types::EntityKind::Npc
+                        | ld2_protocol::types::EntityKind::Object
+                        | ld2_protocol::types::EntityKind::Container
+                )
+            })
+            .collect();
+        if !static_list.is_empty() {
+            statics.insert(id.clone(), static_list);
+        }
         names.insert(id, name);
     }
     refund_on_start(state).await;
@@ -64,6 +89,7 @@ pub async fn init(state: &SharedState) -> Result<(), sqlx::Error> {
         let mut world = state.world.lock().expect("мир");
         world.set_adjacency(names, edges);
         world.set_guarded(guarded);
+        world.set_static_entities(statics);
         world.seed_mobs(
             &rows,
             state

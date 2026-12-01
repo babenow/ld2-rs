@@ -236,6 +236,10 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
   "exits": [ Exit ], "entities": [ Entity ] }
 // M45: мобы соседних локаций приходят с nearby: true, location: "<id>",
 // location_name: "<название>" — «рядом», по ним бьют только дистанционным оружием.
+// M47: у мобов со своей локации и «рядом» в Entity.extra есть effects —
+// [{ kind: "stun"|"root"|"bleed"|"burn", until: <epoch, мс>, value }];
+// карточка монстра рисует значки с обратным отсчётом правее имени;
+// until в мс серверного времени, истёкшие сервер не присылает.
 // M29: entities содержит онлайн-игроков этой локации строками kind: player
 // (hp не передаётся; свой персонаж в список не входит). Вход/переход/выход
 // соседа приходят адресными evt/entity/spawn и evt/entity/despawn; у перехода
@@ -405,9 +409,9 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `evt/char/stats` | `{ patch }` | изменение атрибутов/HP/MP |
 | `evt/char/death` | `{ victim_char: true, lost_items[], corpse, respawn { location_id, delay_s } }` | смерть ПЕРСОНАЖА, полная потеря лута |
 | `evt/location/changed` | `{ location: LocationSnapshot }` | новая локация (broadcast в ней же) |
-| `evt/entity/spawn` | `{ entity: Entity, location_id, text? }` | появление сущности; M29: `text` — готовая строка журнала («пришла Сара»), без неё клиент пишет «{name} появляется»; M45: моб, прибежавший к стрелку из соседней локации, приходит с `text` «{name} прибегает к вам» |
+| `evt/entity/spawn` | `{ entity: Entity, location_id, text? }` | появление сущности; M47: у мобов `entity.extra.effects` — активные эффекты; M29: `text` — готовая строка журнала («пришла Сара»), без неё клиент пишет «{name} появляется»; M45: моб, прибежавший к стрелку из соседней локации, приходит с `text` «{name} прибегает к вам» |
 | `evt/entity/move` | `{ entity_id, patch }` | перемещение/изменение внутри локации |
-| `evt/entity/hp` | `{ entity_id, hp }` | смена HP |
+| `evt/entity/hp` | `{ entity_id, hp, effects? }` | смена HP; M47: `effects` — активные баффы/дебаффы моба `[{ kind, until, value }]` для значков с таймером (аддитивно §11) |
 | `evt/entity/despawn` | `{ entity_id, location_id, kind?, text? }` | исчезновение (смерть/уход/TTL); `kind` M20 — «{name} исчез» для предмета; M29: `text` — готовая строка журнала («Марк ушел — тропа на север», «Волк погиб») |
 | `evt/mob/attack` | `{ entity_id, next_attack_at, interval_ms }` | M25: моб атаковал — бар атаки у монстра в списке (заполнение → атака); `interval_ms` = (конфиг-интервал + `attack_speed` моба) × множитель фазы босса, но не ниже настройки `min_attack_interval_s` (0.5 с) |
 | `evt/mob/phase` | `{ entity_id, phase, name, glyph? }` | M25: босс перешёл в фазу по времени боя — глиф/имя в списке монстров + журнал |

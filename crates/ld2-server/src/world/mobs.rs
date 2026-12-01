@@ -345,6 +345,31 @@ impl World {
     pub fn mob_stunned(&self, mob_id: &str, now_ms: i64) -> bool {
         self.mobs.get(mob_id).is_some_and(|m| m.stun_until > now_ms)
     }
+
+    /// M47: активные эффекты моба (стан, корни, кровотечение, горение)
+    /// для значков с таймером в списке сущностей; истёкшие не
+    /// попадают. Порядок фиксирован — стан → корни → DoT.
+    pub fn mob_effects(&self, mob_id: &str, now_ms: i64) -> Vec<ld2_protocol::evt::EntityEffect> {
+        let Some(mob) = self.mobs.get(mob_id) else {
+            return Vec::new();
+        };
+        let mut out = Vec::new();
+        for (kind, until, value) in [
+            ("stun", mob.stun_until, 0),
+            ("root", mob.root_until, 0),
+            ("bleed", mob.bleed_until, mob.bleed_dps),
+            ("burn", mob.burn_until, mob.burn_dps),
+        ] {
+            if until > now_ms {
+                out.push(ld2_protocol::evt::EntityEffect {
+                    kind: kind.to_string(),
+                    until,
+                    value,
+                });
+            }
+        }
+        out
+    }
     /// M18/F58d: мобы с активным кровотечением, у которых на `now_ms`
     /// пора тикнуть → `(id, dps, next_at, src)`.
     pub fn bleeding_mobs(&self, now_ms: i64) -> Vec<(String, i64, i64, Option<String>)> {

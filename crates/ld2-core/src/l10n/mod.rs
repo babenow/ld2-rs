@@ -259,6 +259,8 @@ pub enum Key {
     MobAttacks,
     /// M25: босс готовит навык — `{name}`.
     MobCasting,
+    /// M47: заголовок раздела сущностей соседних локаций.
+    AfarLabel,
     /// M24: руна чужого класса — кнопка каста недоступна.
     InnerLabel,
     DialogHistory,
@@ -1016,6 +1018,7 @@ mod tests {
         Key::MobAttacksYou,
         Key::MobAttacks,
         Key::MobCasting,
+        Key::AfarLabel,
         Key::InnerLabel,
         Key::DialogHistory,
         Key::ProfRank1,

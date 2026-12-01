@@ -160,6 +160,13 @@ impl AppStore {
                         .find(|e| e.id == update.entity_id)
                     {
                         entity.hp = Some(update.hp);
+                        // M47: баффы/дебаффы с таймером в карточке моба.
+                        if let Some(effects) = update.effects {
+                            entity.extra.insert(
+                                "effects".to_string(),
+                                serde_json::to_value(effects).unwrap_or_default(),
+                            );
+                        }
                     }
                 }
                 vec![]

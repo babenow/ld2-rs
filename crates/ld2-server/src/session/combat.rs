@@ -401,6 +401,7 @@ impl Session {
                                 cur: hp,
                                 max: mob_max,
                             },
+                            effects: None,
                         },
                     );
                 }

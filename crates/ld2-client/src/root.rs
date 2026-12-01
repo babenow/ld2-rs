@@ -549,6 +549,8 @@ pub struct Root {
     journal_seen: usize,
     /// R16: момент последней перекалибровки часов (раз в 5 мин).
     last_time_sync: Option<std::time::Instant>,
+    /// M47: свёрнутые группы раздела «Вдали» (по имени локации).
+    afar_collapsed: std::collections::HashSet<String>,
     last_chat_len: usize,
     /// M10.5: свёрнут ли пати-виджет (ФР-19, из конфига).
     party_collapsed: bool,
@@ -740,6 +742,7 @@ impl Root {
             color_picker_open: None,
             journal_seen: 0,
             last_time_sync: None,
+            afar_collapsed: std::collections::HashSet::new(),
             last_chat_len: 0,
             party_collapsed,
             create_name: None,

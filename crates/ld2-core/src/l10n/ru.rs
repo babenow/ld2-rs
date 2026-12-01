@@ -200,6 +200,7 @@ pub(super) fn t(key: Key) -> &'static str {
         MobAttacksYou => "атакует вас",
         MobAttacks => "атакует {name}",
         MobCasting => "готовит: {name}",
+        AfarLabel => "Вдали",
         InnerLabel => "Внутри",
         DialogHistory => "История",
         ProfRank2 => "Ученик",

@@ -389,6 +389,7 @@ fn char_attack(
                     cur: hp,
                     max: mob_max,
                 },
+                effects: Some(world.mob_effects(&target, now_ms)),
             },
         );
     }
@@ -532,6 +533,7 @@ fn rune_procs(
                         cur: mob_hp,
                         max: mob_max,
                     },
+                    effects: Some(world.mob_effects(&target, now_ms)),
                 },
             );
             if mob_hp == 0 {
@@ -588,6 +590,7 @@ fn plan_bleed_ticks(plan: &mut Plan, world: &mut World, now_ms: i64, skills_cfg:
                     cur: hp,
                     max: world.mob_max_hp(&mob_id),
                 },
+                effects: Some(world.mob_effects(&mob_id, now_ms)),
             },
         );
         if hp == 0 {
@@ -640,6 +643,7 @@ fn plan_burn_ticks(plan: &mut Plan, world: &mut World, now_ms: i64, skills_cfg: 
                     cur: hp,
                     max: world.mob_max_hp(&mob_id),
                 },
+                effects: Some(world.mob_effects(&mob_id, now_ms)),
             },
         );
         if hp == 0 {

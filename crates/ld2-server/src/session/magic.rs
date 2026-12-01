@@ -307,6 +307,7 @@ impl Session {
                                         cur: hp,
                                         max: mob_max,
                                     },
+                                    effects: None,
                                 },
                             )
                             .unwrap_or_default(),
@@ -560,6 +561,7 @@ impl Session {
                                         cur: hp,
                                         max: mob_max,
                                     },
+                                    effects: None,
                                 },
                             )
                             .unwrap_or_default(),

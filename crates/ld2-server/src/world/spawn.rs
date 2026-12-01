@@ -302,6 +302,18 @@ impl World {
             .entities
             .retain(|e| !matches!(e.kind, Monster | Resource));
         let loc_id = snapshot.id.clone();
+        let now = crate::time::now_ms();
+        // M47: активные эффекты моба — значки с таймером в строке.
+        let mark_effects =
+            |entity: &mut ld2_protocol::types::Entity,
+             effects: Vec<ld2_protocol::evt::EntityEffect>| {
+                if !effects.is_empty() {
+                    entity.extra.insert(
+                        "effects".into(),
+                        serde_json::to_value(effects).unwrap_or_default(),
+                    );
+                }
+            };
         let mut mobs: Vec<&LiveMob> = self
             .mobs
             .values()
@@ -309,25 +321,53 @@ impl World {
             .collect();
         mobs.sort_by(|a, b| a.id.cmp(&b.id));
         for mob in mobs {
-            snapshot.entities.push(mob.entity());
+            let mut entity = mob.entity();
+            mark_effects(&mut entity, self.mob_effects(&mob.id, now));
+            snapshot.entities.push(entity);
         }
-        // M45: мобы соседних локаций — «рядом» в общем списке сущностей
-        // с пометкой локации (атака — дистанционным оружием).
+        // M45/M47: сущности соседних локаций — раздел «Вдали» на клиенте
+        // (NPC, монстры, объекты, ресурсы, предметы; пометка локации).
         let nearby: Vec<String> = self.neighbors(&loc_id).to_vec();
+        let mark = |mut entity: Entity, loc: &str, loc_name: &str| {
+            entity
+                .extra
+                .insert("nearby".into(), serde_json::json!(true));
+            entity
+                .extra
+                .insert("location".into(), serde_json::json!(loc));
+            entity
+                .extra
+                .insert("location_name".into(), serde_json::json!(loc_name));
+            entity
+        };
         for loc in &nearby {
             let loc_name = self.location_name(loc);
+            // NPC/объекты/контейнеры контента (статические строки локации).
+            for entity in self.static_entities(loc) {
+                snapshot.entities.push(mark(entity.clone(), loc, &loc_name));
+            }
             for mob in self.mobs_in(loc) {
                 let mut entity = mob.entity();
-                entity
-                    .extra
-                    .insert("nearby".into(), serde_json::json!(true));
-                entity
-                    .extra
-                    .insert("location".into(), serde_json::json!(loc));
-                entity
-                    .extra
-                    .insert("location_name".into(), serde_json::json!(loc_name));
-                snapshot.entities.push(entity);
+                mark_effects(&mut entity, self.mob_effects(&mob.id, now));
+                snapshot.entities.push(mark(entity, loc, &loc_name));
+            }
+            let mut nodes: Vec<&crate::world::ResourceNode> = self
+                .resources
+                .values()
+                .filter(|r| r.location_id == *loc && !r.hidden)
+                .collect();
+            nodes.sort_by(|a, b| a.id.cmp(&b.id));
+            for node in nodes {
+                snapshot.entities.push(mark(node.entity(), loc, &loc_name));
+            }
+            let mut ground: Vec<&GroundItem> = self
+                .ground_items
+                .values()
+                .filter(|g| g.location_id == *loc)
+                .collect();
+            ground.sort_by(|a, b| a.id.cmp(&b.id));
+            for item in ground {
+                snapshot.entities.push(mark(item.entity(), loc, &loc_name));
             }
         }
         let mut corpses: Vec<&LiveCorpse> = self

@@ -2363,6 +2363,52 @@ mod tests {
         );
     }
 
+    /// M47 (заказчик): HP-патч монстра несёт его баффы/дебаффы с
+    /// таймером — карточка рисует значки правее имени.
+    #[test]
+    fn entity_hp_update_carries_effects() {
+        let mut store = in_game();
+        store.apply(evt(
+            "evt/entity/spawn",
+            serde_json::json!({
+                "location_id": "l_village",
+                "entity": {
+                    "id": "m_eff", "kind": "monster", "name": "Волк",
+                    "hp": { "cur": 18, "max": 18 }
+                }
+            }),
+        ));
+        store.apply(evt(
+            "evt/entity/hp",
+            serde_json::json!({
+                "entity_id": "m_eff",
+                "hp": { "cur": 12, "max": 18 },
+                "effects": [
+                    { "kind": "bleed", "until": 9_999_999_999_999_i64, "value": 3 },
+                    { "kind": "stun", "until": 9_999_999_999_999_i64, "value": 0 }
+                ]
+            }),
+        ));
+        let entity = store
+            .snapshot
+            .as_ref()
+            .unwrap()
+            .location
+            .entities
+            .iter()
+            .find(|e| e.id == "m_eff")
+            .expect("моб в снапшоте");
+        assert_eq!(entity.hp.as_ref().map(|hp| hp.cur), Some(12));
+        let effects = entity
+            .extra
+            .get("effects")
+            .and_then(|v| v.as_array())
+            .expect("эффекты в extra");
+        assert_eq!(effects.len(), 2);
+        assert_eq!(effects[0]["kind"], "bleed");
+        assert_eq!(effects[1]["kind"], "stun");
+    }
+
     #[test]
     fn move_ack_ok_applies_location_and_error_sets_world_error() {
         let mut store = in_game();
