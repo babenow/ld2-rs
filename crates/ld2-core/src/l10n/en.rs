@@ -497,6 +497,7 @@ pub(super) fn t(key: Key) -> &'static str {
         SlotBlocked => "Blocked (two-handed)",
         ItemTypeWeapon => "Weapon",
         ItemTypeStaff => "Staff",
+        ItemTypeWand => "Wand",
         ItemTypePotion => "Potion",
         ItemTypeRune => "Rune",
         ItemTypeScroll => "Scroll",

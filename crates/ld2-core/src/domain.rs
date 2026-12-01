@@ -30,6 +30,7 @@ pub const ITEM_SHIELD: &str = "shield";
 pub const ITEM_GEM: &str = "gem";
 pub const ITEM_RUNE: &str = "rune";
 pub const ITEM_STAFF: &str = "staff";
+pub const ITEM_WAND: &str = "wand";
 pub const ITEM_POTION: &str = "potion";
 pub const ITEM_SCROLL: &str = "scroll";
 pub const ITEM_MONEY: &str = "money";

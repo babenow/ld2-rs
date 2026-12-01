@@ -3,11 +3,13 @@
 
 Идемпотентно обновляет content/items.json, content/recipes.json и
 content/shops.json:
-  * 3 изделия × 5 ступеней качества (медное кольцо, бронзовый амулет,
+  * 3 бижутерии × 5 ступеней качества (медное кольцо, бронзовый амулет,
     серебряный перстень) — по образцу кузнечных M42b;
+  * посох и жезл × 5 ступеней (типы `staff`/`wand`, одна рука — жезл):
+    посох дороже и сильнее по магии, жезл — дешёвая ступень прокачки;
   * артефакт «Лупа ювелира» (×1.5 к шансу качества ювелирных рецептов,
     продаётся у городского старосты);
-  * 15 рецептов: базовый крафт + 4 перекрафта на изделие.
+  * 25 рецептов: базовый крафт + 4 перекрафта на изделие.
 
 Числа — по M42/M43e: база дешёвая (2–4 слитка), чтобы удобно качать
 профессию; перекрафт q1..q4 берёт предыдущую ступень, слиток и камень
@@ -59,6 +61,7 @@ PRODUCTS: list[dict[str, Any]] = [
         "recraft_qty": [2, 2, 2, 1],
         "gems": "gem_stone_str",
         "boss": "boss_core_copper",
+        "kind": "armor",
     },
     {
         "base": "amulet_bronze_forged",
@@ -86,6 +89,7 @@ PRODUCTS: list[dict[str, Any]] = [
         "recraft_qty": [2, 2, 1, 1],
         "gems": "gem_stone_vit",
         "boss": "boss_obsidian_scale",
+        "kind": "armor",
     },
     {
         "base": "ring_silver_forged",
@@ -113,6 +117,75 @@ PRODUCTS: list[dict[str, Any]] = [
         "recraft_qty": [2, 2, 2, 1],
         "gems": "gem_stone_int",
         "boss": "boss_deep_tear",
+        "kind": "armor",
+    },
+    {
+        "base": "staff_copper",
+        "kind": "weapon",
+        "itype": "staff",
+        "slot": "main_hand",
+        "hands": 2,
+        "cooldown_s": 1.0,
+        "names": [
+            "Посох медной оправы",
+            "Посох оловянной искры",
+            "Посох бронзового пламени",
+            "Безупречный серебряный посох",
+            "Посох алмазной звезды",
+        ],
+        "levels": [1, 38, 75, 113, 150],
+        "ranks": [1, 1, 1, 1, 1],
+        "attr": "int",
+        "attr_values": [1, 2, 3, 4, 5],
+        "magic": [3, 4, 5, 6, 8],
+        "sockets": [2, 2, 3, 3, 4],
+        "gold": [80, 120, 200, 320, 520],
+        "base_metal": "copper",
+        "base_qty": 2,
+        "base_wood": 3,
+        "base_time": 8,
+        "base_xp": 20,
+        "recraft_xp": [20, 25, 30, 35],
+        "recraft_time": [10, 12, 14, 18],
+        "recraft_metals": ["tin", "bronze", "silver", "platinum"],
+        "recraft_qty": [2, 2, 2, 1],
+        "recraft_wood": [2, 2, 1, 1],
+        "gems": "gem_stone_int",
+        "boss": "boss_core_copper",
+    },
+    {
+        "base": "wand_copper",
+        "kind": "weapon",
+        "itype": "wand",
+        "slot": "main_hand",
+        "hands": 1,
+        "cooldown_s": 0.8,
+        "names": [
+            "Медный жезл",
+            "Жезл лунного света",
+            "Жезл бронзовой звезды",
+            "Безупречный серебряный жезл",
+            "Жезл глубокой слезы",
+        ],
+        "levels": [1, 38, 75, 113, 150],
+        "ranks": [1, 1, 1, 1, 1],
+        "attr": "int",
+        "attr_values": [1, 1, 2, 2, 3],
+        "magic": [2, 3, 3, 4, 5],
+        "sockets": [1, 1, 2, 2, 3],
+        "gold": [45, 68, 113, 180, 300],
+        "base_metal": "copper",
+        "base_qty": 1,
+        "base_wood": 2,
+        "base_time": 6,
+        "base_xp": 15,
+        "recraft_xp": [15, 20, 25, 30],
+        "recraft_time": [8, 10, 12, 15],
+        "recraft_metals": ["tin", "bronze", "silver", "gold"],
+        "recraft_qty": [1, 1, 1, 1],
+        "recraft_wood": [2, 1, 1, 1],
+        "gems": "gem_stone_magic_crit_chance",
+        "boss": "boss_deep_tear",
     },
 ]
 
@@ -138,8 +211,37 @@ def generated_items() -> list[dict]:
     items: list[dict] = []
     for product in PRODUCTS:
         base = product["base"]
+        kind = product.get("kind", "armor")
         for quality in range(5):
             item_id = base if quality == 0 else f"{base}_q{quality}"
+            if kind == "weapon":
+                sockets = product["sockets"][quality]
+                items.append(
+                    {
+                        "id": item_id,
+                        "type": product["itype"],
+                        "name": product["names"][quality],
+                        "rarity": RARITIES[quality],
+                        "quality": quality,
+                        "slot": product["slot"],
+                        "hands": product["hands"],
+                        "cooldown_s": product["cooldown_s"],
+                        "upgrade": 0,
+                        "stats": {"magic": product["magic"][quality]},
+                        "bonuses": [
+                            {
+                                "kind": "attr",
+                                "id": product["attr"],
+                                "value": product["attr_values"][quality],
+                            }
+                        ],
+                        "sockets": sockets,
+                        "rune_sockets": sockets,
+                        "requires": {"level": product["levels"][quality]},
+                        "gold_value": product["gold"][quality],
+                    }
+                )
+                continue
             items.append(
                 {
                     "id": item_id,
@@ -165,10 +267,27 @@ def generated_items() -> list[dict]:
     return items
 
 
+def base_inputs(product: dict) -> list[dict]:
+    """Входы базового крафта: дерево (посох/жезл) + слиток."""
+    inputs: list[dict] = []
+    if product.get("kind") == "weapon":
+        inputs.append({"type": "wood_oak", "qty": product["base_wood"]})
+    inputs.append(
+        {
+            "type": "ingot",
+            "id": f"ingot_{product['base_metal']}",
+            "qty": product["base_qty"],
+        }
+    )
+    return inputs
+
+
 def generated_recipes() -> list[dict]:
     recipes: list[dict] = []
     for product in PRODUCTS:
         base = product["base"]
+        kind = product.get("kind", "armor")
+        itype = product.get("itype", "armor")
         recipes.append(
             {
                 "id": f"rec_jewel_{base}",
@@ -179,13 +298,7 @@ def generated_recipes() -> list[dict]:
                 "station": STATION,
                 "tool": {"type": "chisel"},
                 "requires": {},
-                "inputs": [
-                    {
-                        "type": "ingot",
-                        "id": f"ingot_{product['base_metal']}",
-                        "qty": product["base_qty"],
-                    }
-                ],
+                "inputs": base_inputs(product),
                 "time_s": product["base_time"],
                 "xp": {"profession": product["base_xp"]},
                 "output": {"type": base, "qty": 1},
@@ -195,7 +308,11 @@ def generated_recipes() -> list[dict]:
         )
         for quality in range(1, 5):
             previous = base if quality == 1 else f"{base}_q{quality - 1}"
-            inputs: list[dict] = [{"type": "armor", "id": previous, "qty": 1}]
+            inputs: list[dict] = [{"type": itype, "id": previous, "qty": 1}]
+            if kind == "weapon":
+                inputs.append(
+                    {"type": "wood_oak", "qty": product["recraft_wood"][quality - 1]}
+                )
             inputs.append(
                 {
                     "type": "ingot",

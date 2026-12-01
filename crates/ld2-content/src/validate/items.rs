@@ -6,6 +6,7 @@ const EFFECT_BLEED: &str = "bleed";
 const EFFECT_BURN: &str = "burn";
 const ITEM_WEAPON: &str = "weapon";
 const ITEM_STAFF: &str = "staff";
+const ITEM_WAND: &str = "wand";
 const ITEM_RUNE: &str = "rune";
 const MIN_BURN_PERIOD_S: f64 = 0.5;
 
@@ -350,8 +351,10 @@ pub fn validate_items(content: &GameContent) -> Vec<String> {
 
         // Броня/оружие/посох с сокетами обязаны объяснить, сколько из них
         // принимают руны (ADR-012).
-        if matches!(item.item_type.as_str(), ITEM_WEAPON | ITEM_STAFF)
-            && item.sockets > 0
+        if matches!(
+            item.item_type.as_str(),
+            ITEM_WEAPON | ITEM_STAFF | ITEM_WAND
+        ) && item.sockets > 0
             && item.rune_sockets.is_none()
         {
             warnings.push(format!(

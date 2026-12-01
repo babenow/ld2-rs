@@ -19,7 +19,7 @@ use super::rules::{attr_genitive, entity_loot_defs, item_snapshot};
 use super::{out_event, Out, Session};
 pub(crate) mod fits;
 use crate::consts::{
-    ACTION_SKIN, GENDER_MALE, ITEM_TYPE_POTION, ITEM_TYPE_SHIELD, ITEM_TYPE_STAFF,
+    ACTION_SKIN, GENDER_MALE, ITEM_TYPE_POTION, ITEM_TYPE_SHIELD, ITEM_TYPE_STAFF, ITEM_TYPE_WAND,
     ITEM_TYPE_WEAPON, PROFILE_ARCHER, PROFILE_MAGE, PROFILE_WARRIOR, SKILL_BOW, SLOT_ARTIFACT,
     SLOT_ARTIFACT1, SLOT_ARTIFACT2, SLOT_MAIN_HAND, SLOT_OFF_HAND, SLOT_RING, SLOT_RING1,
     SLOT_RING2,
@@ -742,17 +742,21 @@ impl Session {
         // M17/F30b: правила классов для оружия/щитов/посоха.
         if matches!(
             def.item_type.as_str(),
-            ITEM_TYPE_WEAPON | ITEM_TYPE_STAFF | ITEM_TYPE_SHIELD
+            ITEM_TYPE_WEAPON | ITEM_TYPE_STAFF | ITEM_TYPE_WAND | ITEM_TYPE_SHIELD
         ) {
             let profile = self.char.as_ref().and_then(|c| c.profile.clone());
             let is_bow = def.skill.as_deref() == Some(SKILL_BOW);
             let gate = match profile.as_deref() {
-                Some(PROFILE_MAGE) if def.item_type != ITEM_TYPE_STAFF => {
-                    Some("маг носит только посох")
+                Some(PROFILE_MAGE)
+                    if def.item_type != ITEM_TYPE_STAFF && def.item_type != ITEM_TYPE_WAND =>
+                {
+                    Some("маг носит только посох или жезл")
                 }
                 Some(PROFILE_ARCHER) if !is_bow => Some("лучник носит только луки"),
-                Some(PROFILE_WARRIOR) if def.item_type == ITEM_TYPE_STAFF => {
-                    Some("воин не носит посох")
+                Some(PROFILE_WARRIOR)
+                    if def.item_type == ITEM_TYPE_STAFF || def.item_type == ITEM_TYPE_WAND =>
+                {
+                    Some("воин не носит посох и жезл")
                 }
                 Some(PROFILE_WARRIOR) if is_bow => Some("воин не носит луки"),
                 _ => None,

@@ -90,14 +90,16 @@
 | `bonuses` | list | `[{kind, id, value, pct?}]`, `kind ∈ attr \| param \| skill` |
 | `extra` | obj | неизвестные поля |
 
-Типы (262): `gem` 117, `armor` 23, `rune` 18, `weapon` 11, `bag` 8,
-`hide` 6, `hide_scraps` 5, `shield` 3, `upgrade_stone` 3, `staff` 2,
-`artifact` 4, `pickaxe` 2, `skinning_knife` 2; `raw_*` 32
+Типы (326): `gem` 117, `armor` 43, `rune` 18, `weapon` 16, `bag` 8,
+`shield` 8, `staff` 7, `artifact` 6, `hide` 6, `hide_scraps` 5,
+`wand` 5 (M44b), `scroll` 4, `upgrade_stone` 3, `boss_material` 3,
+`pickaxe` 2, `skinning_knife` 2, `quest` 2; `raw_*` 32
 (12 смешанных + 20 чистых), `ore_*` 9
 (`ore_copper`…`ore_mithril`, включая `ore_bronze`, `ore_platinum`,
-`ore_adamantite`); `wood_oak`, `sickle`, `scroll`, `quill`, `potion`, `parchment`, `offal`, `money`,
-`meat`, `ink`, `herb`, `flask`, `chisel`, `branches`, `axe`, `ammo`,
-`key` — по 1.
+`ore_adamantite`), `ingot_*` 10; `wood_oak`, `sickle`, `quill`,
+`potion`, `parchment`, `offal`, `money`, `meat`, `ink`, `herb`,
+`flask`, `chisel`, `branches`, `axe`, `ammo`, `key`, `tongs`,
+`hammer`, `leather`, `leather_pad` — по 1.
 
 Редкости: `common` 72, `uncommon` 76, `rare` 55, `epic` 52,
 `legendary` 7.

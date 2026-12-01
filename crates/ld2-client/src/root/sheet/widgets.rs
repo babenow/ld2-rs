@@ -386,6 +386,7 @@ pub(crate) fn type_label(lang: Lang, item_type: &str) -> String {
         other if other.starts_with("raw_") => t(lang, Key::ItemTypeRawGem),
         domain::ITEM_WEAPON => t(lang, Key::ItemTypeWeapon),
         domain::ITEM_STAFF => t(lang, Key::ItemTypeStaff),
+        domain::ITEM_WAND => t(lang, Key::ItemTypeWand),
         domain::ITEM_POTION => t(lang, Key::ItemTypePotion),
         domain::ITEM_RUNE => t(lang, Key::ItemTypeRune),
         domain::ITEM_SCROLL => t(lang, Key::ItemTypeScroll),
@@ -600,7 +601,10 @@ pub(crate) fn rune_already_inserted<'a>(
 pub(crate) fn inscribe_target_allowed(insert_type: &str, target_type: &str) -> bool {
     match insert_type {
         domain::ITEM_GEM => target_type == domain::ITEM_ARMOR,
-        domain::ITEM_RUNE => matches!(target_type, domain::ITEM_WEAPON | domain::ITEM_STAFF),
+        domain::ITEM_RUNE => matches!(
+            target_type,
+            domain::ITEM_WEAPON | domain::ITEM_STAFF | domain::ITEM_WAND
+        ),
         _ => false,
     }
 }

@@ -312,7 +312,7 @@ impl Root {
             // Все улучшаемые типы (M18/F54: камни — для всех), до потолка.
             if !matches!(
                 item.item_type.as_str(),
-                domain::ITEM_WEAPON | "armor" | domain::ITEM_STAFF
+                domain::ITEM_WEAPON | "armor" | domain::ITEM_STAFF | domain::ITEM_WAND
             ) || item.upgrade >= max_level
             {
                 continue;

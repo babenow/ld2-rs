@@ -14,13 +14,13 @@ crates/ld2-client/src/root/game.rs 755 150
 crates/ld2-client/src/root/settings.rs 757 183
 crates/ld2-client/src/root/sheet/character.rs 788 150
 crates/ld2-client/src/root/sheet/equip.rs 664 183
-crates/ld2-client/src/root/sheet/widgets.rs 628 150
+crates/ld2-client/src/root/sheet/widgets.rs 632 150
 crates/ld2-client/src/root/social.rs 629 153
 crates/ld2-client/src/root.rs 987 187
 crates/ld2-client/src/text_input.rs 699 150
-crates/ld2-core/src/l10n/en.rs 608 604
-crates/ld2-core/src/l10n/mod.rs 825 150
-crates/ld2-core/src/l10n/ru.rs 608 604
+crates/ld2-core/src/l10n/en.rs 609 605
+crates/ld2-core/src/l10n/mod.rs 826 150
+crates/ld2-core/src/l10n/ru.rs 609 605
 crates/ld2-core/src/store/reducers/misc.rs 238 205
 crates/ld2-core/src/store.rs 872 150
 crates/ld2-editor/src/app.rs 8369 653
@@ -35,7 +35,7 @@ crates/ld2-server/src/session/combat.rs 825 316
 crates/ld2-server/src/session/craft.rs 989 189
 crates/ld2-server/src/session/dev.rs 661 294
 crates/ld2-server/src/session/entity.rs 307 238
-crates/ld2-server/src/session/items.rs 1064 250
+crates/ld2-server/src/session/items.rs 1068 250
 crates/ld2-server/src/session/magic.rs 608 331
 crates/ld2-server/src/session/mod.rs 693 194
 crates/ld2-server/src/session/npc.rs 626 187

@@ -643,7 +643,7 @@ mod tests {
             // M18/F58f: у оружия/посохов со слотами `rune_sockets`
             // обязан быть указан явно (указание заказчика): деление
             // слотов на рунные/самоцветы — из контента, не из дефолта.
-            if matches!(item.item_type.as_str(), "weapon" | "staff")
+            if matches!(item.item_type.as_str(), "weapon" | "staff" | "wand")
                 && item.sockets > 0
                 && item.rune_sockets.is_none()
             {

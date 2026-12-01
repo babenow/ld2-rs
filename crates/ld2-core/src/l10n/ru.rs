@@ -497,6 +497,7 @@ pub(super) fn t(key: Key) -> &'static str {
         SlotBlocked => "Заблокировано двуручным",
         ItemTypeWeapon => "Оружие",
         ItemTypeStaff => "Посох",
+        ItemTypeWand => "Жезл",
         ItemTypePotion => "Зелье",
         ItemTypeRune => "Руна",
         ItemTypeScroll => "Свиток",

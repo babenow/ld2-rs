@@ -370,7 +370,7 @@ impl Root {
             .unwrap_or(9) as i32;
         let upgradable = matches!(
             item.item_type.as_str(),
-            domain::ITEM_WEAPON | "armor" | domain::ITEM_STAFF
+            domain::ITEM_WEAPON | "armor" | domain::ITEM_STAFF | domain::ITEM_WAND
         ) && self.store.sharpen_stone.is_some();
         if upgradable && item.upgrade < max_level {
             let uid = item.uid.clone();

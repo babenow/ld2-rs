@@ -425,6 +425,151 @@ mod tests {
                 }
             }
         }
+        // M44b: посох (2 руки) и жезл (1 рука) — та же цепочка q0–q4,
+        // оба rank 1, но посох дороже и сильнее по магии; дерево в
+        // каждом рецепте (заказчик: «дерево у обоих»).
+        let weapons = [
+            (
+                "staff_copper",
+                "staff",
+                2,
+                "gem_stone_int",
+                "boss_core_copper",
+            ),
+            (
+                "wand_copper",
+                "wand",
+                1,
+                "gem_stone_magic_crit_chance",
+                "boss_deep_tear",
+            ),
+        ];
+        let mut prices = std::collections::HashMap::new();
+        for (base, item_type, hands, gem, boss) in weapons {
+            let mut names = std::collections::HashSet::new();
+            let mut prev_magic = 0;
+            let mut prev_bonus = 0;
+            for quality in 0..=4u8 {
+                let id = if quality == 0 {
+                    base.to_string()
+                } else {
+                    format!("{base}_q{quality}")
+                };
+                let item = content
+                    .items
+                    .iter()
+                    .find(|item| item.id == id)
+                    .unwrap_or_else(|| panic!("нет {id}"));
+                assert_eq!(item.quality, quality, "{id}: quality");
+                assert_eq!(item.item_type, item_type, "{id}: type");
+                assert_eq!(item.slot.as_deref(), Some("main_hand"), "{id}: слот");
+                assert_eq!(item.hands, Some(hands), "{id}: руки");
+                assert!(names.insert(item.name.clone()), "{id}: имя не уникально");
+                let magic = item
+                    .stats
+                    .get("magic")
+                    .and_then(serde_json::Value::as_i64)
+                    .unwrap_or_else(|| panic!("{id}: нет stats.magic"));
+                assert!(magic >= prev_magic, "{id}: магия падает");
+                assert!(magic > 0, "{id}: магия ноль");
+                prev_magic = magic;
+                let bonus = item
+                    .bonuses
+                    .iter()
+                    .find(|bonus| bonus.kind == "attr" && bonus.id == "int")
+                    .map(|bonus| bonus.value)
+                    .unwrap_or_else(|| panic!("{id}: нет бонуса int"));
+                assert!(bonus >= prev_bonus, "{id}: бонус int падает");
+                prev_bonus = bonus;
+                assert!(item.sockets > 0, "{id}: сокеты");
+                assert_eq!(
+                    item.rune_sockets,
+                    Some(i32::try_from(item.sockets).expect("сокеты")),
+                    "{id}: рунные сокеты (ADR-012)"
+                );
+                prices.insert(item.id.clone(), item.gold_value);
+            }
+            let base_recipe = content
+                .recipes
+                .iter()
+                .find(|recipe| recipe.id == format!("rec_jewel_{base}"))
+                .unwrap_or_else(|| panic!("нет базового рецепта {base}"));
+            assert_eq!(base_recipe.profession, "jeweler", "{base}: профессия");
+            assert_eq!(base_recipe.rank, 1, "{base}: база rank 1");
+            assert_eq!(base_recipe.required_level, 1, "{base}: база с 1 уровня");
+            assert_eq!(
+                base_recipe.crit_output.as_deref(),
+                Some(format!("{base}_q1").as_str()),
+                "{base}: crit_output"
+            );
+            assert!(!base_recipe.destroy_on_fail, "{base}: база не уничтожает");
+            assert!(
+                base_recipe
+                    .inputs
+                    .iter()
+                    .any(|input| input.item_type == "wood_oak"),
+                "{base}: база без дерева"
+            );
+            for quality in 1..=4u8 {
+                let recipe_id = format!("rec_jewel_{base}_q{quality}");
+                let recipe = content
+                    .recipes
+                    .iter()
+                    .find(|recipe| recipe.id == recipe_id)
+                    .unwrap_or_else(|| panic!("нет {recipe_id}"));
+                assert_eq!(recipe.quality_target, Some(quality), "{recipe_id}");
+                assert!(recipe.destroy_on_fail, "{recipe_id}: провал уничтожает");
+                let previous = if quality == 1 {
+                    base.to_string()
+                } else {
+                    format!("{base}_q{}", quality - 1)
+                };
+                assert!(
+                    recipe
+                        .inputs
+                        .iter()
+                        .any(|input| input.def_id.as_deref() == Some(previous.as_str())),
+                    "{recipe_id}: нет входа {previous}"
+                );
+                assert!(
+                    recipe
+                        .inputs
+                        .iter()
+                        .any(|input| input.item_type == "wood_oak"),
+                    "{recipe_id}: перекрафт без дерева"
+                );
+                let gem_tier = if quality == 4 { 3 } else { quality };
+                assert!(
+                    recipe.inputs.iter().any(|input| input.def_id.as_deref()
+                        == Some(format!("{gem}_{gem_tier}").as_str())),
+                    "{recipe_id}: нет камня ступени"
+                );
+                if quality == 4 {
+                    assert!(
+                        recipe
+                            .inputs
+                            .iter()
+                            .any(|input| input.def_id.as_deref() == Some(boss)),
+                        "{recipe_id}: нет боссового материала"
+                    );
+                }
+            }
+        }
+        // «Посох дороже»: на каждой ступени цена посоха выше жезла.
+        for quality in 0..=4u8 {
+            let suffix = if quality == 0 {
+                String::new()
+            } else {
+                format!("_q{quality}")
+            };
+            let staff = prices[&format!("staff_copper{suffix}")];
+            let wand = prices[&format!("wand_copper{suffix}")];
+            assert!(
+                staff > wand,
+                "ступень {quality}: посох {staff} ≤ жезла {wand}"
+            );
+        }
+
         let loupe = content
             .items
             .iter()

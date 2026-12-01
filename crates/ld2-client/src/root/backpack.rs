@@ -255,7 +255,7 @@ pub(crate) fn tab_for_type(item_type: &str) -> BackpackTab {
         {
             BackpackTab::Material
         }
-        domain::ITEM_WEAPON | domain::ITEM_STAFF => BackpackTab::Weapon,
+        domain::ITEM_WEAPON | domain::ITEM_STAFF | domain::ITEM_WAND => BackpackTab::Weapon,
         domain::ITEM_POTION => BackpackTab::Potion,
         domain::ITEM_RUNE | domain::ITEM_SCROLL => BackpackTab::Magic,
         domain::ITEM_HERB

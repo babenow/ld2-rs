@@ -6,7 +6,8 @@
 //! открытый контент имён не даёт морфологии.
 
 use crate::consts::{
-    ITEM_TYPE_STAFF, SKILL_AXE, SKILL_BOW, SKILL_DAGGER, SKILL_POLEARM, SKILL_SWORD, SKILL_TWOHAND,
+    ITEM_TYPE_STAFF, ITEM_TYPE_WAND, SKILL_AXE, SKILL_BOW, SKILL_DAGGER, SKILL_POLEARM,
+    SKILL_SWORD, SKILL_TWOHAND,
 };
 use ld2_protocol::spells;
 
@@ -14,6 +15,9 @@ use ld2_protocol::spells;
 pub fn weapon_hits_as(skill: Option<&str>, item_type: &str) -> &'static str {
     if item_type == ITEM_TYPE_STAFF {
         return "посохом";
+    }
+    if item_type == ITEM_TYPE_WAND {
+        return "жезлом";
     }
     match skill {
         Some(SKILL_SWORD) => "мечем",
@@ -91,6 +95,7 @@ mod tests {
         assert_eq!(weapon_hits_as(Some("sword"), "weapon"), "мечем");
         assert_eq!(weapon_hits_as(Some("axe"), "weapon"), "топором");
         assert_eq!(weapon_hits_as(None, "staff"), "посохом");
+        assert_eq!(weapon_hits_as(None, "wand"), "жезлом");
         assert_eq!(weapon_hits_as(None, "weapon"), "руками");
         let mine = melee_hit_text("Bbnf", "Волк", "мечем", 7, true);
         assert_eq!(mine, "Вы бьёте Волк мечем **7**");

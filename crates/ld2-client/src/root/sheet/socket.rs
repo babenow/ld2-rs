@@ -78,7 +78,7 @@ impl Root {
         // M18/F32: от оружия/посоха — только руны, от брони — только
         // самоцветы; у цели иного типа вставлять нечего.
         let insert_type = match staff.item_type.as_str() {
-            domain::ITEM_WEAPON | domain::ITEM_STAFF => domain::ITEM_RUNE,
+            domain::ITEM_WEAPON | domain::ITEM_STAFF | domain::ITEM_WAND => domain::ITEM_RUNE,
             "armor" => domain::ITEM_GEM,
             _ => "",
         };

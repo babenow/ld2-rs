@@ -333,6 +333,7 @@ mod tests {
     fn inscribe_target_allowed_by_insert_type() {
         assert!(inscribe_target_allowed("rune", "weapon"));
         assert!(inscribe_target_allowed("rune", "staff"));
+        assert!(inscribe_target_allowed("rune", "wand"), "руны в жезл");
         assert!(!inscribe_target_allowed("rune", "armor"), "руна в броню");
         assert!(!inscribe_target_allowed("rune", "shield"));
         assert!(inscribe_target_allowed("gem", "armor"));
@@ -470,6 +471,8 @@ mod tests {
         assert_eq!(type_label(ru, "money"), "Валюта");
         assert_eq!(type_label(ru, "shield"), "Щит");
         assert_eq!(type_label(ru, "artifact"), "Артефакт");
+        assert_eq!(type_label(ru, "wand"), "Жезл");
+        assert_eq!(type_label(Lang::En, "wand"), "Wand");
         assert_eq!(type_label(ru, "saddle"), "saddle", "fallback");
         assert_eq!(stat_label(ru, "dmg"), "Урон");
         assert_eq!(stat_label(ru, "damage"), "Урон", "dmg и damage — один ключ");

@@ -258,3 +258,130 @@ async fn jeweler_artifact_raises_only_its_profession_chance() {
     let with_loupe = chance(&mut c).await;
     assert!((with_loupe - 0.375).abs() < 1e-9, "лупа ×1.5: {with_loupe}");
 }
+
+/// Посох (2 руки) и жезл (1 рука): ювелир делает оба, оба — магическое
+/// оружие; маг может надеть и посох, и жезл.
+#[tokio::test]
+async fn jeweler_makes_staff_and_wand() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.quality_chances = vec![0.0, 0.0, 0.0, 0.0];
+        cfg.gameplay.crafting.time_scale = 0.01;
+    })
+    .await;
+    let (mut c, _login, char_id) = common::in_world_profile(&server.ws, "mage").await;
+    learn_jeweler(&mut c).await;
+
+    // Рецепты обеих линеек видны в списке, имена и инструмент — из контента.
+    let seq = c
+        .send("cmd/craft.recipes", json!({ "profession": "jeweler" }))
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "recipes: {ack}");
+    let recipes = ack["payload"]["recipes"].as_array().expect("recipes");
+    for (rec_id, name) in [
+        ("rec_jewel_staff_copper", "Посох медной оправы"),
+        ("rec_jewel_wand_copper", "Медный жезл"),
+    ] {
+        let recipe = recipes
+            .iter()
+            .find(|recipe| recipe["id"] == rec_id)
+            .unwrap_or_else(|| panic!("нет рецепта {rec_id}"));
+        assert_eq!(recipe["output"]["name"], name, "{rec_id}");
+        assert_eq!(recipe["tool"]["name"], "Резец", "{rec_id}");
+        assert!(
+            recipe["inputs"]
+                .as_array()
+                .is_some_and(|inputs| inputs.iter().any(|input| input["name"] == "Дубовое бревно")),
+            "{rec_id}: дерево в рецепте"
+        );
+    }
+
+    grant(&db_url, &char_id, "wood_oak", 10).await;
+    grant(&db_url, &char_id, "ingot_copper", 10).await;
+    grant(&db_url, &char_id, "tool_chisel", 1).await;
+
+    for (rec_id, def_id) in [
+        ("rec_jewel_staff_copper", "staff_copper"),
+        ("rec_jewel_wand_copper", "wand_copper"),
+    ] {
+        let seq = c
+            .send("cmd/craft.start", json!({ "recipe_id": rec_id, "qty": 1 }))
+            .await;
+        assert_eq!(c.ack(seq).await["result"], "ok", "старт {rec_id}");
+        let result = wait_craft(&mut c).await;
+        assert_eq!(result["payload"]["ok"], true, "{rec_id}: {result}");
+        let uid = result["payload"]["made"][0]["uid"]
+            .as_str()
+            .expect("uid выхода")
+            .to_string();
+        let inv = inventory(&mut c).await;
+        let item = inv
+            .iter()
+            .find(|item| item["uid"] == uid)
+            .unwrap_or_else(|| panic!("{rec_id}: выход в инвентаре"));
+        assert_eq!(item["def_id"], def_id, "{rec_id}: выход");
+    }
+
+    // Маг надевает жезл (1 рука) и видит его в снапшоте.
+    let inv = inventory(&mut c).await;
+    let wand_uid = inv
+        .iter()
+        .find(|item| item["def_id"] == "wand_copper")
+        .expect("жезл в инвентаре")["uid"]
+        .as_str()
+        .expect("uid")
+        .to_string();
+    let seq = c
+        .send(
+            "cmd/item.equip",
+            json!({ "item_uid": wand_uid, "slot": "main_hand" }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "надеть жезл");
+    let inv = inventory(&mut c).await;
+    let wand = inv
+        .iter()
+        .find(|item| item["uid"] == wand_uid)
+        .expect("жезл");
+    assert_eq!(wand["type"], "wand", "тип жезла: {wand}");
+    assert_eq!(wand["hands"], 1, "жезл — одна рука: {wand}");
+    assert!(
+        wand["stats"]["magic"]
+            .as_i64()
+            .is_some_and(|magic| magic > 0),
+        "магия жезла: {wand}"
+    );
+
+    // Посох — двуручный: надевается в правую руку и освобождает левую
+    // (в тесте левая пуста, проверяем сам факт надевания).
+    let seq = c
+        .send("cmd/item.unequip", json!({ "slot": "main_hand" }))
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "снять жезл");
+    let inv = inventory(&mut c).await;
+    let staff_uid = inv
+        .iter()
+        .find(|item| item["def_id"] == "staff_copper")
+        .expect("посох в инвентаре")["uid"]
+        .as_str()
+        .expect("uid")
+        .to_string();
+    let seq = c
+        .send(
+            "cmd/item.equip",
+            json!({ "item_uid": staff_uid, "slot": "main_hand" }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "надеть посох");
+    let inv = inventory(&mut c).await;
+    let staff = inv
+        .iter()
+        .find(|item| item["uid"] == staff_uid)
+        .expect("посох");
+    assert_eq!(staff["type"], "staff", "тип посоха: {staff}");
+    assert_eq!(staff["hands"], 2, "посох — две руки: {staff}");
+}

@@ -5027,6 +5027,276 @@
       "gold_value": 1010
     },
     {
+      "id": "staff_copper",
+      "type": "staff",
+      "name": "Посох медной оправы",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "main_hand",
+      "hands": 2,
+      "cooldown_s": 1.0,
+      "upgrade": 0,
+      "stats": {
+        "magic": 3
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 1
+        }
+      ],
+      "sockets": 2,
+      "rune_sockets": 2,
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 80
+    },
+    {
+      "id": "staff_copper_q1",
+      "type": "staff",
+      "name": "Посох оловянной искры",
+      "rarity": "uncommon",
+      "quality": 1,
+      "slot": "main_hand",
+      "hands": 2,
+      "cooldown_s": 1.0,
+      "upgrade": 0,
+      "stats": {
+        "magic": 4
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 2
+        }
+      ],
+      "sockets": 2,
+      "rune_sockets": 2,
+      "requires": {
+        "level": 38
+      },
+      "gold_value": 120
+    },
+    {
+      "id": "staff_copper_q2",
+      "type": "staff",
+      "name": "Посох бронзового пламени",
+      "rarity": "rare",
+      "quality": 2,
+      "slot": "main_hand",
+      "hands": 2,
+      "cooldown_s": 1.0,
+      "upgrade": 0,
+      "stats": {
+        "magic": 5
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 3
+        }
+      ],
+      "sockets": 3,
+      "rune_sockets": 3,
+      "requires": {
+        "level": 75
+      },
+      "gold_value": 200
+    },
+    {
+      "id": "staff_copper_q3",
+      "type": "staff",
+      "name": "Безупречный серебряный посох",
+      "rarity": "epic",
+      "quality": 3,
+      "slot": "main_hand",
+      "hands": 2,
+      "cooldown_s": 1.0,
+      "upgrade": 0,
+      "stats": {
+        "magic": 6
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 4
+        }
+      ],
+      "sockets": 3,
+      "rune_sockets": 3,
+      "requires": {
+        "level": 113
+      },
+      "gold_value": 320
+    },
+    {
+      "id": "staff_copper_q4",
+      "type": "staff",
+      "name": "Посох алмазной звезды",
+      "rarity": "legendary",
+      "quality": 4,
+      "slot": "main_hand",
+      "hands": 2,
+      "cooldown_s": 1.0,
+      "upgrade": 0,
+      "stats": {
+        "magic": 8
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 5
+        }
+      ],
+      "sockets": 4,
+      "rune_sockets": 4,
+      "requires": {
+        "level": 150
+      },
+      "gold_value": 520
+    },
+    {
+      "id": "wand_copper",
+      "type": "wand",
+      "name": "Медный жезл",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "main_hand",
+      "hands": 1,
+      "cooldown_s": 0.8,
+      "upgrade": 0,
+      "stats": {
+        "magic": 2
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 1
+        }
+      ],
+      "sockets": 1,
+      "rune_sockets": 1,
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 45
+    },
+    {
+      "id": "wand_copper_q1",
+      "type": "wand",
+      "name": "Жезл лунного света",
+      "rarity": "uncommon",
+      "quality": 1,
+      "slot": "main_hand",
+      "hands": 1,
+      "cooldown_s": 0.8,
+      "upgrade": 0,
+      "stats": {
+        "magic": 3
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 1
+        }
+      ],
+      "sockets": 1,
+      "rune_sockets": 1,
+      "requires": {
+        "level": 38
+      },
+      "gold_value": 68
+    },
+    {
+      "id": "wand_copper_q2",
+      "type": "wand",
+      "name": "Жезл бронзовой звезды",
+      "rarity": "rare",
+      "quality": 2,
+      "slot": "main_hand",
+      "hands": 1,
+      "cooldown_s": 0.8,
+      "upgrade": 0,
+      "stats": {
+        "magic": 3
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 2
+        }
+      ],
+      "sockets": 2,
+      "rune_sockets": 2,
+      "requires": {
+        "level": 75
+      },
+      "gold_value": 113
+    },
+    {
+      "id": "wand_copper_q3",
+      "type": "wand",
+      "name": "Безупречный серебряный жезл",
+      "rarity": "epic",
+      "quality": 3,
+      "slot": "main_hand",
+      "hands": 1,
+      "cooldown_s": 0.8,
+      "upgrade": 0,
+      "stats": {
+        "magic": 4
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 2
+        }
+      ],
+      "sockets": 2,
+      "rune_sockets": 2,
+      "requires": {
+        "level": 113
+      },
+      "gold_value": 180
+    },
+    {
+      "id": "wand_copper_q4",
+      "type": "wand",
+      "name": "Жезл глубокой слезы",
+      "rarity": "legendary",
+      "quality": 4,
+      "slot": "main_hand",
+      "hands": 1,
+      "cooldown_s": 0.8,
+      "upgrade": 0,
+      "stats": {
+        "magic": 5
+      },
+      "bonuses": [
+        {
+          "kind": "attr",
+          "id": "int",
+          "value": 3
+        }
+      ],
+      "sockets": 3,
+      "rune_sockets": 3,
+      "requires": {
+        "level": 150
+      },
+      "gold_value": 300
+    },
+    {
       "id": "artifact_loupe",
       "type": "artifact",
       "name": "Лупа ювелира",
