@@ -606,6 +606,39 @@ impl Session {
                 .collect::<Vec<_>>(),
         );
 
+        // M48: бонус урона по категориям монстров — навыки знаний
+        // («Знание монстров» — все монстры, «Знание животных» —
+        // животные, по 2% за ранг) и бонусы надетых предметов
+        // (`kind: "damage_vs"`, id — категория или `all`).
+        let mut vs: HashMap<String, i64> = HashMap::new();
+        for item in &equipped {
+            for bonus in item.bonuses.iter().flatten() {
+                if bonus.kind == "damage_vs" {
+                    *vs.entry(bonus.id.clone()).or_insert(0) += bonus.value;
+                }
+            }
+        }
+        let lore_rank = |id: &str| -> i64 {
+            skills
+                .iter()
+                .find(|s| s.id == id)
+                .map(|s| i64::from(s.rank))
+                .unwrap_or(0)
+        };
+        let bestiary = lore_rank("bestiary") * crate::stats::LORE_DAMAGE_PCT_PER_RANK;
+        let animal = lore_rank("animal_lore") * crate::stats::LORE_DAMAGE_PCT_PER_RANK;
+        if bestiary > 0 {
+            *vs.entry("all".to_string()).or_insert(0) += bestiary;
+        }
+        if animal > 0 {
+            *vs.entry("animal".to_string()).or_insert(0) += animal;
+        }
+        self.state
+            .world
+            .lock()
+            .expect("мир")
+            .set_char_vs(&row.id, vs);
+
         // M45: кэш боевых параметров для синхронного тика — физический
         // урон/защита, магическая атака (посох/жезл) и дальность оружия
         // (лук/посох/жезл) для стрельбы в соседнюю локацию.

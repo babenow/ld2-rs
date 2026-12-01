@@ -127,6 +127,10 @@ pub struct World {
     /// M32: боевые параметры персонажа (урон/точность/защита) — кэш
     /// для синхронного тика (вход/экипировка/обучение).
     char_combat: HashMap<String, CharCombat>,
+    /// M48: char_id → бонусы урона по категориям монстров, % (ключ
+    /// `all` — все монстры). Считается в `character_state` из навыков
+    /// «Знание монстров»/«Знание животных» и бонусов надетых предметов.
+    char_vs: HashMap<String, HashMap<String, i64>>,
     /// M32: ГПСЧ боевых бросков (xorshift64*); 0 — не засеян.
     rng_state: u64,
     corpse_seq: u64,
@@ -329,6 +333,47 @@ mod tests {
             ..g.clone()
         };
         assert!(bonused.stateful(), "бонусы — состояние");
+    }
+
+    /// M48: бонус урона по категориям монстров — «все монстры» +
+    /// конкретная категория; без бонусов урон не растёт.
+    #[test]
+    fn char_vs_boosts_damage_by_monster_category() {
+        let mut world = World::default();
+        world.set_adjacency(
+            [("l_forest".to_string(), "Лес".to_string())]
+                .into_iter()
+                .collect(),
+            Vec::new(),
+        );
+        world.seed_mobs(
+            &[(
+                "l_forest".to_string(),
+                serde_json::json!([{
+                    "id": "m_test",
+                    "kind": "monster",
+                    "name": "Волк",
+                    "hp": {"cur": 30, "max": 30},
+                    "category": "animal"
+                }]),
+            )],
+            None,
+        );
+        assert_eq!(world.mob_category("m_test"), "animal");
+        world.set_char_vs(
+            "c1",
+            [("all".to_string(), 25), ("animal".to_string(), 15)]
+                .into_iter()
+                .collect(),
+        );
+        assert_eq!(world.char_vs("c1", "animal"), 40, "25 + 15 по животным");
+        assert_eq!(world.char_vs("c1", "orc"), 25, "только общий бонус");
+        assert_eq!(world.apply_char_vs("c1", "m_test", 100), 140);
+        assert_eq!(world.apply_char_vs("c1", "m_test", 0), 0, "нулевой урон");
+        world.bump_char_vs("c1", "animal", 2);
+        assert_eq!(world.char_vs("c1", "animal"), 42, "ранг знания вырос");
+        world.set_char_vs("c2", std::collections::HashMap::new());
+        assert_eq!(world.apply_char_vs("c2", "m_test", 100), 100);
     }
 
     /// M45b: охраняемая зона — локация без флага `pvp` (как

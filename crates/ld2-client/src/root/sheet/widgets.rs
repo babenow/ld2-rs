@@ -404,6 +404,11 @@ pub(crate) fn type_label(lang: Lang, item_type: &str) -> String {
         domain::ITEM_GEM => t(lang, Key::ItemTypeGem),
         // M18/F54: камни усиления (заточка).
         domain::ITEM_UPGRADE_STONE => t(lang, Key::ItemTypeStone),
+        // M48: материалы портного/лекаря.
+        domain::ITEM_WOOL => t(lang, Key::ItemTypeWool),
+        domain::ITEM_CLOTH => t(lang, Key::ItemTypeCloth),
+        domain::ITEM_BANDAGE => t(lang, Key::ItemTypeBandage),
+        domain::ITEM_NEEDLE => t(lang, Key::ItemTypeNeedle),
         other => other,
     }
     .to_string()

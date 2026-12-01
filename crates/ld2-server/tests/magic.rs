@@ -495,7 +495,9 @@ async fn scroll_cast_needs_target_and_kills() {
     assert!(corpse["payload"]["entity"]["id"].is_string(), "id трупа");
     let end = c.wait_event("evt/combat/end").await;
     assert_eq!(end["payload"]["reason"], "цель уничтожена");
-    let xp = c.wait_event("evt/char/xp").await;
+    let xp = c
+        .wait(|v| v["type"] == "evt/char/xp" && v["payload"]["skill_id"] == "frost")
+        .await;
     assert_eq!(xp["payload"]["skill_id"], "frost", "школа заклинания");
     assert_eq!(xp["payload"]["amount"], 13, "4 + difficulty(3) × 3 (M31)");
 

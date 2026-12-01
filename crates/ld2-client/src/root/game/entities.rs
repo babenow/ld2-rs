@@ -20,6 +20,14 @@ fn ground_snapshot(entity: &Entity) -> Option<ItemSnapshot> {
         .and_then(|v| serde_json::from_value(v.clone()).ok())
 }
 
+/// M48: подпись категории монстра по `extra.category`; неизвестная
+/// категория — без значка (аддитивно §11).
+fn monster_category_label(entity: &Entity, lang: ld2_core::l10n::Lang) -> Option<String> {
+    let category = entity.extra.get("category")?.as_str()?;
+    let key = ld2_core::l10n::monster_category_key(category)?;
+    Some(ld2_core::l10n::t(lang, key).to_string())
+}
+
 impl Root {
     /// Строка сущности: левый клик — цель, ПКМ — действия (ФР-03/05).
     pub(crate) fn entity_row(
@@ -145,6 +153,19 @@ impl Root {
                     .child(entity.name.clone()),
             );
             mid = mid.child(name_cell);
+            // M48: значок категории монстра (гуманоид/животное/…).
+            if let Some(label) = monster_category_label(&entity, lang) {
+                mid = mid.child(
+                    div()
+                        .px_1()
+                        .rounded_sm()
+                        .border_1()
+                        .border_color(rgb(pal.border))
+                        .text_size(px(crate::ui_tokens::FONT_XS))
+                        .text_color(rgb(pal.muted))
+                        .child(label),
+                );
+            }
             // M45: моб соседней локации — пометка «· Лес».
             if entity.extra.get("nearby").and_then(|v| v.as_bool()) == Some(true) {
                 if let Some(loc_name) = entity.extra.get("location_name").and_then(|v| v.as_str()) {

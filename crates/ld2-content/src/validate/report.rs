@@ -47,6 +47,22 @@ pub fn validate_report(content: &GameContent) -> ValidationReport {
                     loc.id, entity.id
                 ));
             }
+            // M48: категория монстра — значок, дроп шерсти/ткани, бонусы
+            // урона; неизвестная/отсутствующая не ломает игру, но
+            // оставляет монстра без категории — предупреждаем.
+            if entity.kind == EntityKind::Monster {
+                match entity.extra.get("category").and_then(|v| v.as_str()) {
+                    Some(category) if ld2_protocol::types::is_monster_category(category) => {}
+                    Some(category) => warnings.push(format!(
+                        "локация {}: моб {} — неизвестная категория {category}",
+                        loc.id, entity.id
+                    )),
+                    None => warnings.push(format!(
+                        "локация {}: моб {} без категории",
+                        loc.id, entity.id
+                    )),
+                }
+            }
         }
         let mut exit_ids: HashSet<&str> = HashSet::with_capacity(loc.exits.len());
         for exit in &loc.exits {

@@ -44,6 +44,8 @@ pub const ITEM_TYPE_RUNE: &str = "rune";
 pub const ITEM_TYPE_STAFF: &str = "staff";
 pub const ITEM_TYPE_WAND: &str = "wand";
 pub const ITEM_TYPE_POTION: &str = "potion";
+/// M48: бинты лекаря — лечат как зелье (`stats.heal`).
+pub const ITEM_TYPE_BANDAGE: &str = "bandage";
 pub const ITEM_TYPE_SCROLL: &str = "scroll";
 pub const ITEM_TYPE_MONEY: &str = "money";
 

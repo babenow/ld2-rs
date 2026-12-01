@@ -107,8 +107,9 @@ async fn skill_train_gates_and_cap() {
     let skills = snap["payload"]["char"]["skills"]
         .as_array()
         .expect("навыки");
-    // M17/F30f: + power_strike (имя способности для лога боя) — 34.
-    assert_eq!(skills.len(), 34, "все навыки skills.md §3 (уникальные id)");
+    // M17/F30f: + power_strike (имя способности для лога боя) — 35
+    // (M48 добавил animal_lore).
+    assert_eq!(skills.len(), 35, "все навыки skills.md §3 (уникальные id)");
     let sword = skills
         .iter()
         .find(|s| s["id"] == "sword")

@@ -6246,6 +6246,171 @@
       "stats": {},
       "gold_value": 900,
       "slot": "artifact"
+    },
+    {
+      "id": "wool",
+      "type": "wool",
+      "name": "Шерсть",
+      "rarity": "common",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 4,
+      "qty": 1
+    },
+    {
+      "id": "cloth_linen",
+      "type": "cloth",
+      "name": "Льняная ткань",
+      "rarity": "common",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 6,
+      "qty": 1
+    },
+    {
+      "id": "cloth_silk",
+      "type": "cloth",
+      "name": "Шёлковая ткань",
+      "rarity": "uncommon",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 20,
+      "qty": 1
+    },
+    {
+      "id": "cloth_magic",
+      "type": "cloth",
+      "name": "Магическая ткань",
+      "rarity": "rare",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 70,
+      "qty": 1
+    },
+    {
+      "id": "cloth_rune",
+      "type": "cloth",
+      "name": "Рунная ткань",
+      "rarity": "epic",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 220,
+      "qty": 1
+    },
+    {
+      "id": "bandage_linen",
+      "type": "bandage",
+      "name": "Льняные бинты",
+      "rarity": "common",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "heal": 30
+      },
+      "gold_value": 12,
+      "qty": 1
+    },
+    {
+      "id": "bandage_silk",
+      "type": "bandage",
+      "name": "Шёлковые бинты",
+      "rarity": "uncommon",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "heal": 80
+      },
+      "gold_value": 40,
+      "qty": 1
+    },
+    {
+      "id": "bandage_magic",
+      "type": "bandage",
+      "name": "Магические бинты",
+      "rarity": "rare",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "heal": 160
+      },
+      "gold_value": 120,
+      "qty": 1
+    },
+    {
+      "id": "bandage_rune",
+      "type": "bandage",
+      "name": "Рунные бинты",
+      "rarity": "epic",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "heal": 300
+      },
+      "gold_value": 300,
+      "qty": 1
+    },
+    {
+      "id": "rune_bag",
+      "type": "bag",
+      "name": "Рунная сумка",
+      "rarity": "epic",
+      "gold_value": 600,
+      "qty": 1,
+      "bag_slots": 20
+    },
+    {
+      "id": "tool_needle",
+      "type": "needle",
+      "name": "Игла",
+      "rarity": "common",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 15,
+      "qty": 1
+    },
+    {
+      "id": "amulet_dark_power",
+      "type": "armor",
+      "name": "Амулет тёмной власти",
+      "rarity": "epic",
+      "upgrade": 0,
+      "stats": {
+        "armor": 4
+      },
+      "bonuses": [
+        {
+          "kind": "damage_vs",
+          "id": "all",
+          "value": 25
+        }
+      ],
+      "gold_value": 1200,
+      "slot": "amulet",
+      "requires": {
+        "level": 75
+      }
+    },
+    {
+      "id": "ring_repose",
+      "type": "armor",
+      "name": "Кольцо упокоения",
+      "rarity": "rare",
+      "upgrade": 0,
+      "stats": {
+        "armor": 3
+      },
+      "bonuses": [
+        {
+          "kind": "damage_vs",
+          "id": "undead",
+          "value": 15
+        }
+      ],
+      "gold_value": 420,
+      "slot": "ring",
+      "requires": {
+        "level": 25
+      }
     }
   ]
 }

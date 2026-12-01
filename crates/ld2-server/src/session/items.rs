@@ -19,10 +19,10 @@ use super::rules::{attr_genitive, entity_loot_defs, item_snapshot};
 use super::{out_event, Out, Session};
 pub(crate) mod fits;
 use crate::consts::{
-    ACTION_SKIN, GENDER_MALE, ITEM_TYPE_POTION, ITEM_TYPE_SHIELD, ITEM_TYPE_STAFF, ITEM_TYPE_WAND,
-    ITEM_TYPE_WEAPON, PROFILE_ARCHER, PROFILE_MAGE, PROFILE_WARRIOR, SKILL_BOW, SLOT_ARTIFACT,
-    SLOT_ARTIFACT1, SLOT_ARTIFACT2, SLOT_MAIN_HAND, SLOT_OFF_HAND, SLOT_RING, SLOT_RING1,
-    SLOT_RING2,
+    ACTION_SKIN, GENDER_MALE, ITEM_TYPE_BANDAGE, ITEM_TYPE_POTION, ITEM_TYPE_SHIELD,
+    ITEM_TYPE_STAFF, ITEM_TYPE_WAND, ITEM_TYPE_WEAPON, PROFILE_ARCHER, PROFILE_MAGE,
+    PROFILE_WARRIOR, SKILL_BOW, SLOT_ARTIFACT, SLOT_ARTIFACT1, SLOT_ARTIFACT2, SLOT_MAIN_HAND,
+    SLOT_OFF_HAND, SLOT_RING, SLOT_RING1, SLOT_RING2,
 };
 use crate::db;
 
@@ -199,7 +199,7 @@ impl Session {
             return vec![err];
         }
         // Зелье: heal из stats (открытый объект §6).
-        if def.item_type == ITEM_TYPE_POTION {
+        if def.item_type == ITEM_TYPE_POTION || def.item_type == ITEM_TYPE_BANDAGE {
             if let Some(heal) = def.stats.get("heal").and_then(|v| v.as_i64()) {
                 // R14: сначала расходуем зелье (ошибка списания — лечения
                 // нет, повторное лечение исключено), затем атомарное

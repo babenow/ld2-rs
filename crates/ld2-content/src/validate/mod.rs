@@ -1019,6 +1019,56 @@ mod tests {
         assert!(loupe.personal, "лупа персональная");
     }
 
+    /// M48: у каждого моба контента известная категория, и в контенте
+    /// присутствуют все 8 категорий (заказчик: по 1–2 моба каждой).
+    #[test]
+    fn monster_categories_cover_all_kinds_and_are_known() {
+        let content = repo_content();
+        let mut seen: std::collections::BTreeSet<&str> = std::collections::BTreeSet::new();
+        for loc in &content.locations {
+            for entity in &loc.entities {
+                if entity.kind != EntityKind::Monster {
+                    continue;
+                }
+                let category = entity
+                    .extra
+                    .get("category")
+                    .and_then(|value| value.as_str())
+                    .unwrap_or_else(|| panic!("моб {} без категории", entity.id));
+                assert!(
+                    ld2_protocol::types::is_monster_category(category),
+                    "моб {}: неизвестная категория {category}",
+                    entity.id
+                );
+                seen.insert(category);
+            }
+        }
+        let expected: std::collections::BTreeSet<&str> = ld2_protocol::types::MONSTER_CATEGORIES
+            .into_iter()
+            .collect();
+        assert_eq!(seen, expected, "все категории монстров покрыты контентом");
+    }
+
+    /// M48: бонус `damage_vs` ссылается на известную категорию или `all`.
+    #[test]
+    fn damage_vs_bonuses_reference_known_categories() {
+        let content = repo_content();
+        for item in &content.items {
+            for bonus in &item.bonuses {
+                if bonus.kind != "damage_vs" {
+                    continue;
+                }
+                assert!(
+                    bonus.id == ld2_protocol::types::MONSTER_CATEGORY_ALL
+                        || ld2_protocol::types::is_monster_category(&bonus.id),
+                    "предмет {}: неизвестная категория {}",
+                    item.id,
+                    bonus.id
+                );
+            }
+        }
+    }
+
     /// M42: неизвестный `id` входа — предупреждение ссылочной проверки.
     #[test]
     fn unknown_input_id_is_warning() {

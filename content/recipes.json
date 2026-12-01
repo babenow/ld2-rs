@@ -5929,6 +5929,222 @@
         "qty": 1
       },
       "station_label": "Ювелирный стол"
+    },
+    {
+      "id": "rec_tailor_linen_bag",
+      "name": "Льняная сумка",
+      "profession": "tailor",
+      "rank": 1,
+      "required_level": 1,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "cloth_linen",
+          "qty": 4
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 31
+      },
+      "output": {
+        "type": "linen_bag",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_tailor_wool_bag",
+      "name": "Шерстяная сумка",
+      "profession": "tailor",
+      "rank": 1,
+      "required_level": 10,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "wool",
+          "qty": 4
+        },
+        {
+          "type": "cloth_linen",
+          "qty": 2
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 40
+      },
+      "output": {
+        "type": "wool_bag",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_tailor_silk_bag",
+      "name": "Шёлковая сумка",
+      "profession": "tailor",
+      "rank": 2,
+      "required_level": 50,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "cloth_silk",
+          "qty": 6
+        },
+        {
+          "type": "wool",
+          "qty": 2
+        }
+      ],
+      "time_s": 14,
+      "xp": {
+        "profession": 80
+      },
+      "output": {
+        "type": "silk_bag",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_tailor_rune_bag",
+      "name": "Рунная сумка",
+      "profession": "tailor",
+      "rank": 3,
+      "required_level": 150,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "inputs": [
+        {
+          "type": "cloth_rune",
+          "qty": 8
+        },
+        {
+          "type": "cloth_magic",
+          "qty": 2
+        }
+      ],
+      "time_s": 20,
+      "xp": {
+        "profession": 180
+      },
+      "output": {
+        "type": "rune_bag",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_medic_bandage_linen",
+      "name": "Льняные бинты",
+      "profession": "medic",
+      "rank": 1,
+      "required_level": 1,
+      "requires": {},
+      "inputs": [
+        {
+          "type": "cloth_linen",
+          "qty": 2
+        }
+      ],
+      "time_s": 4,
+      "xp": {
+        "profession": 21
+      },
+      "output": {
+        "type": "bandage_linen",
+        "qty": 2
+      },
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_medic_bandage_silk",
+      "name": "Шёлковые бинты",
+      "profession": "medic",
+      "rank": 2,
+      "required_level": 40,
+      "requires": {},
+      "inputs": [
+        {
+          "type": "cloth_silk",
+          "qty": 2
+        }
+      ],
+      "time_s": 5,
+      "xp": {
+        "profession": 60
+      },
+      "output": {
+        "type": "bandage_silk",
+        "qty": 2
+      },
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_medic_bandage_magic",
+      "name": "Магические бинты",
+      "profession": "medic",
+      "rank": 3,
+      "required_level": 100,
+      "requires": {},
+      "inputs": [
+        {
+          "type": "cloth_magic",
+          "qty": 2
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 120
+      },
+      "output": {
+        "type": "bandage_magic",
+        "qty": 2
+      },
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_medic_bandage_rune",
+      "name": "Рунные бинты",
+      "profession": "medic",
+      "rank": 4,
+      "required_level": 150,
+      "requires": {},
+      "inputs": [
+        {
+          "type": "cloth_rune",
+          "qty": 2
+        }
+      ],
+      "time_s": 8,
+      "xp": {
+        "profession": 170
+      },
+      "output": {
+        "type": "bandage_rune",
+        "qty": 2
+      },
+      "learned_by_default": true
     }
   ]
 }

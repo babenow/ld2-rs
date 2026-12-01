@@ -598,6 +598,36 @@ pub struct PartyMember {
 pub const PARTY_KIND_PARTY: &str = "party";
 pub const PARTY_KIND_RAID: &str = "raid";
 
+/// M48: категории монстров (`entity.extra.category`): значок в карточке,
+/// дроп шерсти/ткани и скрытые бонусы урона (`bonuses[].kind = "damage_vs"`).
+pub const MONSTER_HUMANOID: &str = "humanoid";
+pub const MONSTER_ANIMAL: &str = "animal";
+pub const MONSTER_UNDEAD: &str = "undead";
+pub const MONSTER_ORC: &str = "orc";
+pub const MONSTER_TROLL: &str = "troll";
+pub const MONSTER_GOBLIN: &str = "goblin";
+pub const MONSTER_DRAGON: &str = "dragon";
+pub const MONSTER_OGRE: &str = "ogre";
+/// Бонус урона по всем категориям сразу (`damage_vs`, id `all`).
+pub const MONSTER_CATEGORY_ALL: &str = "all";
+
+/// M48: все категории монстров (валидация контента и бонусов).
+pub const MONSTER_CATEGORIES: [&str; 8] = [
+    MONSTER_HUMANOID,
+    MONSTER_ANIMAL,
+    MONSTER_UNDEAD,
+    MONSTER_ORC,
+    MONSTER_TROLL,
+    MONSTER_GOBLIN,
+    MONSTER_DRAGON,
+    MONSTER_OGRE,
+];
+
+/// M48: категория монстра известна (для контента и бонусов урона).
+pub fn is_monster_category(id: &str) -> bool {
+    MONSTER_CATEGORIES.contains(&id)
+}
+
 fn default_party_kind() -> String {
     PARTY_KIND_PARTY.to_string()
 }

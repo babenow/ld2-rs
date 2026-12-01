@@ -70,10 +70,13 @@ fn char_melee_outcome(
     if parried {
         damage = crate::systems::after_parry(damage);
     }
-    MeleeOutcome::Hit {
-        damage: crate::systems::after_armor(damage, mob_armor),
-        parried,
-    }
+    // M48: бонус урона по категории монстра (знания/предметы).
+    let damage = world.apply_char_vs(
+        char_id,
+        target,
+        crate::systems::after_armor(damage, mob_armor),
+    );
+    MeleeOutcome::Hit { damage, parried }
 }
 
 /// M45: бросок магической атаки персонажа (посох/жезл): точность против
@@ -99,6 +102,8 @@ fn char_magic_outcome(world: &mut World, char_id: &str, target: &str) -> MeleeOu
         return MeleeOutcome::Miss;
     }
     let damage = crate::systems::after_resist(combat.magic.max(1), mob_resist);
+    // M48: бонус урона по категории монстра.
+    let damage = world.apply_char_vs(char_id, target, damage);
     MeleeOutcome::Hit {
         damage,
         parried: false,
@@ -1049,6 +1054,7 @@ pub(crate) fn mob_kill_effects(
         .unwrap_or_default();
     let died = crate::session::presence::died_line(&mob_name, GENDER_MALE);
     let difficulty = world.mob(target).map(|m| m.difficulty).unwrap_or(1);
+    let category = world.mob_category(target).to_string();
     let amount = skills_cfg.kill_xp_base + difficulty * skills_cfg.kill_xp_per_difficulty;
     let corpse_id = world.kill_mob(target);
     // M45: гибель видят и соседние локации (моб был «рядом» в списке);
@@ -1110,6 +1116,7 @@ pub(crate) fn mob_kill_effects(
         char_id: attacker.to_string(),
         amount,
         skill: None,
+        category,
         target: Some(target.to_string()),
     })
 }
@@ -1314,6 +1321,11 @@ pub(crate) async fn grant_kill_xp(state: &SharedState, work: &KillXp) -> Option<
     let (old_level, ..) = crate::systems::level_for_total(total_xp, level_cfg);
     let (level_after, ..) = crate::systems::level_for_total(total_xp + gain.max(0), level_cfg);
 
+    // M48: знания о монстрах — 20 % опыта убийства идут в «Знание
+    // монстров» (все категории) или «Знание животных» (животные);
+    // ранг знания даёт +2 % урона по категории (professions.md §10.3).
+    grant_lore_xp(state, work, gain, level_after, max_attr).await;
+
     // M15/F24: общий опыт растёт при каждом убийстве — даже когда
     // навык на гейте и его XP не изменился.
     if work.amount > 0 {
@@ -1388,6 +1400,87 @@ pub(crate) async fn grant_kill_xp(state: &SharedState, work: &KillXp) -> Option<
             pool_left: None,
         },
     ))
+}
+
+/// M48: опыт знания о монстрах за убийство (20 % от опыта убийства).
+/// «Знание монстров» (bestiary) растёт за все категории, «Знание
+/// животных» (animal_lore) — только за животных; при росте ранга
+/// кэш мира получает +2 % урона по соответствующей категории.
+async fn grant_lore_xp(
+    state: &SharedState,
+    work: &KillXp,
+    gain: i64,
+    level_after: u32,
+    max_attr: i64,
+) {
+    let pool = &state.pool;
+    let (skill_id, vs_key) = if work.category == "animal" {
+        ("animal_lore", "animal")
+    } else {
+        ("bestiary", "all")
+    };
+    let group = match crate::db::skills::content_skill(pool, skill_id).await {
+        Ok(Some(row)) => row.skill_group,
+        Ok(None) => return,
+        Err(e) => {
+            warn!("тик (знание {skill_id}): {e}");
+            return;
+        }
+    };
+    let (xp, rank) = match crate::db::skills::learned_one(pool, &work.char_id, skill_id).await {
+        Ok(Some((xp, rank))) => (xp, rank),
+        Ok(None) => (0, 0),
+        Err(e) => {
+            warn!("тик (XP знания {skill_id}): {e}");
+            return;
+        }
+    };
+    let lore_gain = (gain / 5).max(1);
+    let rank_cap = crate::systems::skill_rank_cap(&state.config.skills, &group, level_after);
+    let (new_xp, new_rank) = crate::systems::apply_kill_xp(
+        xp,
+        rank,
+        lore_gain,
+        &state.config.skills,
+        max_attr,
+        rank_cap,
+    );
+    if new_xp == xp && new_rank == rank {
+        return;
+    }
+    if let Err(e) =
+        crate::db::skills::grant_tx(pool, &work.char_id, skill_id, new_xp, new_rank).await
+    {
+        warn!("тик (XP знания {}): {e}", work.char_id);
+        return;
+    }
+    let delta = i64::from(new_rank - rank) * crate::stats::LORE_DAMAGE_PCT_PER_RANK;
+    if delta != 0 {
+        state
+            .world
+            .lock()
+            .expect("мир")
+            .bump_char_vs(&work.char_id, vs_key, delta);
+    }
+    let need = crate::systems::xp_to_next(new_rank.max(0) as u32, &state.config.skills);
+    let text = event_text(
+        names::EVT_CHAR_XP,
+        &ld2_protocol::evt::CharXp {
+            skill_id: skill_id.to_string(),
+            amount: lore_gain,
+            skill_xp: new_xp,
+            rank: Some(new_rank.max(0) as u32),
+            xp_to_next: Some(need),
+            pool_left: None,
+        },
+    );
+    if !text.is_empty() {
+        state
+            .world
+            .lock()
+            .expect("мир")
+            .send_to_char(&work.char_id, text);
+    }
 }
 
 #[allow(clippy::too_many_arguments)]

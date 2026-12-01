@@ -629,6 +629,14 @@ mod tests {
                         bonus.id,
                         item.id
                     ),
+                    // M48: бонус урона по категории монстра (или all).
+                    "damage_vs" => assert!(
+                        bonus.id == ld2_protocol::types::MONSTER_CATEGORY_ALL
+                            || ld2_protocol::types::is_monster_category(&bonus.id),
+                        "неизвестная категория {} у {}",
+                        bonus.id,
+                        item.id
+                    ),
                     other => panic!("неизвестный kind {other} у {}", item.id),
                 }
                 if bonus.pct {

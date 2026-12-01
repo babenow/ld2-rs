@@ -332,7 +332,18 @@ pub fn validate_items(content: &GameContent) -> Vec<String> {
                     "предмет {item_id}: бонус skill — неизвестный навык {}",
                     bonus.id
                 )),
-                "attr" | "param" | "skill" => {}
+                // M48: скрытый бонус урона по категориям монстров —
+                // `id = all` (все) или категория из `MONSTER_CATEGORIES`.
+                "damage_vs"
+                    if bonus.id != ld2_protocol::types::MONSTER_CATEGORY_ALL
+                        && !ld2_protocol::types::is_monster_category(&bonus.id) =>
+                {
+                    warnings.push(format!(
+                        "предмет {item_id}: бонус damage_vs — неизвестная категория {}",
+                        bonus.id
+                    ));
+                }
+                "attr" | "param" | "skill" | "damage_vs" => {}
                 kind => warnings.push(format!("предмет {item_id}: бонус — неизвестный вид {kind}")),
             }
             if bonus.value == 0 {

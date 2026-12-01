@@ -240,6 +240,9 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 // [{ kind: "stun"|"root"|"bleed"|"burn", until: <epoch, мс>, value }];
 // карточка монстра рисует значки с обратным отсчётом правее имени;
 // until в мс серверного времени, истёкшие сервер не присылает.
+// M48: у мобов в extra.category — категория (humanoid/animal/undead/orc/
+// troll/goblin/dragon/ogre), клиент рисует значок в карточке; категория
+// определяет дроп шерсти/ткани и скрытый бонус урона (damage_vs).
 // M29: entities содержит онлайн-игроков этой локации строками kind: player
 // (hp не передаётся; свой персонаж в список не входит). Вход/переход/выход
 // соседа приходят адресными evt/entity/spawn и evt/entity/despawn; у перехода

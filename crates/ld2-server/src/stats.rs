@@ -32,6 +32,10 @@ const WEAPON_EFFECTS: &[(&str, f64, f64, f64)] = &[
 
 // ─── Константы формул (GDD §1, §A/B) ────────────────────────────────────────
 
+/// M48: бонус урона по категории монстров за ранг «Знания монстров» /
+/// «Знания животных», % (professions.md §10.3).
+pub const LORE_DAMAGE_PCT_PER_RANK: i64 = 2;
+
 const STR_DAMAGE_DIV: i64 = 2;
 const BASE_ACCURACY: i64 = 75;
 const DEX_ACCURACY_DIV: i64 = 2;

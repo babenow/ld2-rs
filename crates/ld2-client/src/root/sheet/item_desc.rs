@@ -383,6 +383,17 @@ fn item_extra_block(
                         .get(id)
                         .cloned()
                         .unwrap_or_else(|| id.to_string()),
+                    // M48: скрытый бонус урона по категории монстров.
+                    "damage_vs" => {
+                        let who = if id == ld2_protocol::types::MONSTER_CATEGORY_ALL {
+                            t(lang, Key::MonsterAll).to_string()
+                        } else {
+                            ld2_core::l10n::monster_category_key(id)
+                                .map(|k| t(lang, k).to_string())
+                                .unwrap_or_else(|| id.to_string())
+                        };
+                        format!("{}: {who}", t(lang, Key::DamageVs))
+                    }
                     _ => id.to_string(),
                 };
                 let sign = if value >= 0 { "+" } else { "" };

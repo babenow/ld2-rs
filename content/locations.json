@@ -121,6 +121,12 @@
           "kind": "object",
           "name": "Ювелирный стол",
           "station": "jeweler_table"
+        },
+        {
+          "id": "st_tailor",
+          "kind": "object",
+          "name": "Швейный стол",
+          "station": "tailor_table"
         }
       ]
     },
@@ -137,6 +143,24 @@
           "label": "тропа на юг",
           "dir": "south",
           "to": "l_village"
+        },
+        {
+          "id": "e_bandit",
+          "label": "тропа к лагерю разбойников",
+          "dir": "west",
+          "to": "l_bandit_camp"
+        },
+        {
+          "id": "e_goblin",
+          "label": "нора в корнях",
+          "dir": "east",
+          "to": "l_goblin_hole"
+        },
+        {
+          "id": "e_orc",
+          "label": "волчья тропа на север",
+          "dir": "north",
+          "to": "l_orc_camp"
         }
       ],
       "entities": [
@@ -164,8 +188,17 @@
           },
           "drops": [
             "potion_heal",
-            "gold_coin"
-          ]
+            "gold_coin",
+            {
+              "def_id": "wool",
+              "chance": 1.0
+            },
+            {
+              "def_id": "wool",
+              "chance": 0.05
+            }
+          ],
+          "category": "animal"
         },
         {
           "id": "m_white_wolf",
@@ -206,7 +239,15 @@
           },
           "drops": [
             "potion_heal",
-            "gold_coin"
+            "gold_coin",
+            {
+              "def_id": "wool",
+              "chance": 1.0
+            },
+            {
+              "def_id": "wool",
+              "chance": 0.05
+            }
           ],
           "boss_ai": {
             "phases": [
@@ -255,7 +296,8 @@
                 }
               }
             ]
-          }
+          },
+          "category": "animal"
         },
         {
           "id": "cor_9",
@@ -476,6 +518,12 @@
           "label": "дверь: склад",
           "dir": "east",
           "to": "l_warehouse"
+        },
+        {
+          "id": "e_graveyard",
+          "label": "калитка на кладбище",
+          "dir": "south",
+          "to": "l_graveyard"
         }
       ],
       "entities": [],
@@ -715,8 +763,17 @@
             "gut": true
           },
           "drops": [
-            "gold_coin"
-          ]
+            "gold_coin",
+            {
+              "def_id": "wool",
+              "chance": 1.0
+            },
+            {
+              "def_id": "wool",
+              "chance": 0.05
+            }
+          ],
+          "category": "animal"
         },
         {
           "id": "m_rat_2",
@@ -737,8 +794,17 @@
             "gut": true
           },
           "drops": [
-            "gold_coin"
-          ]
+            "gold_coin",
+            {
+              "def_id": "wool",
+              "chance": 1.0
+            },
+            {
+              "def_id": "wool",
+              "chance": 0.05
+            }
+          ],
+          "category": "animal"
         },
         {
           "id": "m_rat_3",
@@ -760,8 +826,17 @@
           },
           "drops": [
             "gold_coin",
-            "herb"
-          ]
+            "herb",
+            {
+              "def_id": "wool",
+              "chance": 1.0
+            },
+            {
+              "def_id": "wool",
+              "chance": 0.05
+            }
+          ],
+          "category": "animal"
         },
         {
           "id": "m_giant_rat",
@@ -788,8 +863,17 @@
           "drops": [
             "potion_heal",
             "gold_coin",
-            "herb"
-          ]
+            "herb",
+            {
+              "def_id": "wool",
+              "chance": 1.0
+            },
+            {
+              "def_id": "wool",
+              "chance": 0.05
+            }
+          ],
+          "category": "animal"
         },
         {
           "id": "m_dragon",
@@ -877,7 +961,8 @@
           },
           "combat": {
             "ranged": true
-          }
+          },
+          "category": "dragon"
         }
       ],
       "flags": []
@@ -31557,6 +31642,558 @@
               "raw_stone_magic_crit_damage",
               "raw_stone_magic_crit_chance"
             ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "l_bandit_camp",
+      "name": "Лагерь разбойников",
+      "flags": [
+        "pvp"
+      ],
+      "text": "Костры между телегами, краденые тюки и смех у шатра. На восток — тропа обратно в лес.",
+      "exits": [
+        {
+          "id": "e_forest",
+          "label": "тропа в лес",
+          "dir": "east",
+          "to": "l_forest"
+        }
+      ],
+      "entities": [
+        {
+          "id": "m_bandit",
+          "kind": "monster",
+          "name": "Разбойник",
+          "hp": {
+            "cur": 32,
+            "max": 32
+          },
+          "tags": [
+            "aggro"
+          ],
+          "aggro": true,
+          "difficulty": 2,
+          "damage": 3,
+          "category": "humanoid",
+          "respawn": {
+            "min_s": 90,
+            "max_s": 180
+          },
+          "drops": [
+            "gold_coin",
+            {
+              "def_id": "cloth_linen",
+              "chance": 1.0
+            },
+            {
+              "def_id": "cloth_linen",
+              "chance": 0.05
+            },
+            "potion_heal"
+          ]
+        },
+        {
+          "id": "m_bandit_leader",
+          "kind": "monster",
+          "name": "Атаман разбойников",
+          "hp": {
+            "cur": 78,
+            "max": 78
+          },
+          "tags": [
+            "aggro",
+            "elite"
+          ],
+          "aggro": true,
+          "difficulty": 4,
+          "damage": 6,
+          "category": "humanoid",
+          "respawn": {
+            "min_s": 90,
+            "max_s": 180
+          },
+          "drops": [
+            "gold_coin",
+            "gold_coin",
+            {
+              "def_id": "cloth_linen",
+              "chance": 1.0
+            },
+            {
+              "def_id": "cloth_linen",
+              "chance": 0.05
+            },
+            "potion_heal"
+          ],
+          "combat": {
+            "armor": 4,
+            "dodge": 6,
+            "parry": 5,
+            "accuracy": 82
+          }
+        }
+      ]
+    },
+    {
+      "id": "l_graveyard",
+      "name": "Старое кладбище",
+      "flags": [
+        "pvp"
+      ],
+      "text": "Кривые кресты тонут в тумане; у склепа кто-то скребёт землю. На север — калитка обратно на улицу.",
+      "exits": [
+        {
+          "id": "e_city_south",
+          "label": "калитка на улицу",
+          "dir": "north",
+          "to": "l_city_south"
+        }
+      ],
+      "entities": [
+        {
+          "id": "m_skeleton",
+          "kind": "monster",
+          "name": "Скелет",
+          "hp": {
+            "cur": 26,
+            "max": 26
+          },
+          "tags": [
+            "aggro"
+          ],
+          "aggro": true,
+          "difficulty": 2,
+          "damage": 3,
+          "category": "undead",
+          "respawn": {
+            "min_s": 90,
+            "max_s": 180
+          },
+          "drops": [
+            "gold_coin",
+            {
+              "def_id": "cloth_linen",
+              "chance": 1.0
+            },
+            {
+              "def_id": "cloth_linen",
+              "chance": 0.05
+            }
+          ]
+        },
+        {
+          "id": "m_skeleton_knight",
+          "kind": "monster",
+          "name": "Скелет-рыцарь",
+          "hp": {
+            "cur": 84,
+            "max": 84
+          },
+          "tags": [
+            "aggro",
+            "elite"
+          ],
+          "aggro": true,
+          "difficulty": 5,
+          "damage": 7,
+          "category": "undead",
+          "respawn": {
+            "min_s": 90,
+            "max_s": 180
+          },
+          "drops": [
+            "gold_coin",
+            "gold_coin",
+            {
+              "def_id": "cloth_linen",
+              "chance": 1.0
+            },
+            {
+              "def_id": "cloth_linen",
+              "chance": 0.05
+            },
+            "potion_heal",
+            {
+              "def_id": "ring_repose",
+              "chance": 0.1
+            }
+          ],
+          "combat": {
+            "armor": 7,
+            "dodge": 4,
+            "parry": 8,
+            "resist": 12,
+            "accuracy": 84
+          }
+        }
+      ]
+    },
+    {
+      "id": "l_goblin_hole",
+      "name": "Гоблинская нора",
+      "flags": [
+        "pvp"
+      ],
+      "text": "Земляной лаз в корнях, в глубине — чадящие факелы и гоблинская ругань. На запад — обратно в лес.",
+      "exits": [
+        {
+          "id": "e_forest",
+          "label": "лаз в лес",
+          "dir": "west",
+          "to": "l_forest"
+        }
+      ],
+      "entities": [
+        {
+          "id": "m_goblin",
+          "kind": "monster",
+          "name": "Гоблин",
+          "hp": {
+            "cur": 22,
+            "max": 22
+          },
+          "tags": [
+            "aggro"
+          ],
+          "aggro": true,
+          "difficulty": 2,
+          "damage": 2,
+          "category": "goblin",
+          "respawn": {
+            "min_s": 90,
+            "max_s": 180
+          },
+          "drops": [
+            "gold_coin",
+            {
+              "def_id": "cloth_linen",
+              "chance": 1.0
+            },
+            {
+              "def_id": "cloth_linen",
+              "chance": 0.05
+            }
+          ]
+        },
+        {
+          "id": "m_goblin_shaman",
+          "kind": "monster",
+          "name": "Гоблин-шаман",
+          "hp": {
+            "cur": 46,
+            "max": 46
+          },
+          "tags": [
+            "aggro"
+          ],
+          "aggro": true,
+          "difficulty": 4,
+          "damage": 4,
+          "category": "goblin",
+          "respawn": {
+            "min_s": 90,
+            "max_s": 180
+          },
+          "drops": [
+            "gold_coin",
+            {
+              "def_id": "cloth_linen",
+              "chance": 1.0
+            },
+            {
+              "def_id": "cloth_linen",
+              "chance": 0.05
+            },
+            "potion_heal"
+          ],
+          "combat": {
+            "resist": 8,
+            "accuracy": 80,
+            "ranged": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "l_orc_camp",
+      "name": "Стойбище орков",
+      "flags": [
+        "pvp"
+      ],
+      "text": "Частокол, тотем из черепов и дым кострищ. На юге — лесная тропа, на севере — топь.",
+      "exits": [
+        {
+          "id": "e_forest",
+          "label": "тропа в лес",
+          "dir": "south",
+          "to": "l_forest"
+        },
+        {
+          "id": "e_swamp",
+          "label": "гати в топь",
+          "dir": "north",
+          "to": "l_troll_swamp"
+        }
+      ],
+      "entities": [
+        {
+          "id": "m_orc_grunt",
+          "kind": "monster",
+          "name": "Орк-новобранец",
+          "hp": {
+            "cur": 62,
+            "max": 62
+          },
+          "tags": [
+            "aggro"
+          ],
+          "aggro": true,
+          "difficulty": 5,
+          "damage": 5,
+          "category": "orc",
+          "respawn": {
+            "min_s": 90,
+            "max_s": 180
+          },
+          "drops": [
+            "gold_coin",
+            {
+              "def_id": "cloth_silk",
+              "chance": 1.0
+            },
+            {
+              "def_id": "cloth_silk",
+              "chance": 0.05
+            }
+          ]
+        },
+        {
+          "id": "m_orc_warrior",
+          "kind": "monster",
+          "name": "Орк-воин",
+          "hp": {
+            "cur": 104,
+            "max": 104
+          },
+          "tags": [
+            "aggro",
+            "elite"
+          ],
+          "aggro": true,
+          "difficulty": 7,
+          "damage": 8,
+          "category": "orc",
+          "respawn": {
+            "min_s": 90,
+            "max_s": 180
+          },
+          "drops": [
+            "gold_coin",
+            "gold_coin",
+            {
+              "def_id": "cloth_silk",
+              "chance": 1.0
+            },
+            {
+              "def_id": "cloth_silk",
+              "chance": 0.05
+            }
+          ],
+          "combat": {
+            "armor": 10,
+            "dodge": 5,
+            "parry": 7,
+            "accuracy": 86
+          }
+        }
+      ]
+    },
+    {
+      "id": "l_troll_swamp",
+      "name": "Тролльи топи",
+      "flags": [
+        "pvp"
+      ],
+      "text": "Гнилая вода, кости в тине и тяжёлые шаги где-то за камышом. На юге — стойбище, на севере — пещеры.",
+      "exits": [
+        {
+          "id": "e_orc_camp",
+          "label": "гати к стойбищу",
+          "dir": "south",
+          "to": "l_orc_camp"
+        },
+        {
+          "id": "e_cave",
+          "label": "спуск в пещеры",
+          "dir": "north",
+          "to": "l_ogre_cave"
+        }
+      ],
+      "entities": [
+        {
+          "id": "m_troll",
+          "kind": "monster",
+          "name": "Тролль",
+          "hp": {
+            "cur": 124,
+            "max": 124
+          },
+          "tags": [
+            "aggro"
+          ],
+          "aggro": true,
+          "difficulty": 7,
+          "damage": 9,
+          "category": "troll",
+          "respawn": {
+            "min_s": 150,
+            "max_s": 240
+          },
+          "drops": [
+            "gold_coin",
+            {
+              "def_id": "cloth_silk",
+              "chance": 1.0
+            },
+            {
+              "def_id": "cloth_silk",
+              "chance": 0.05
+            }
+          ]
+        },
+        {
+          "id": "m_troll_elder",
+          "kind": "monster",
+          "name": "Тролль-старейшина",
+          "hp": {
+            "cur": 168,
+            "max": 168
+          },
+          "tags": [
+            "aggro",
+            "elite"
+          ],
+          "aggro": true,
+          "difficulty": 8,
+          "damage": 11,
+          "category": "troll",
+          "respawn": {
+            "min_s": 240,
+            "max_s": 360
+          },
+          "drops": [
+            "gold_coin",
+            "gold_coin",
+            {
+              "def_id": "cloth_magic",
+              "chance": 1.0
+            },
+            {
+              "def_id": "cloth_magic",
+              "chance": 0.05
+            }
+          ],
+          "combat": {
+            "armor": 12,
+            "dodge": 4,
+            "parry": 9,
+            "resist": 10,
+            "accuracy": 86
+          }
+        }
+      ]
+    },
+    {
+      "id": "l_ogre_cave",
+      "name": "Огрья пещера",
+      "flags": [
+        "pvp"
+      ],
+      "text": "Своды теряются во тьме; пахнет сырой костью. На юге — выход в топь.",
+      "exits": [
+        {
+          "id": "e_swamp",
+          "label": "выход в топь",
+          "dir": "south",
+          "to": "l_troll_swamp"
+        }
+      ],
+      "entities": [
+        {
+          "id": "m_ogre",
+          "kind": "monster",
+          "name": "Огр",
+          "hp": {
+            "cur": 152,
+            "max": 152
+          },
+          "tags": [
+            "aggro"
+          ],
+          "aggro": true,
+          "difficulty": 7,
+          "damage": 10,
+          "category": "ogre",
+          "respawn": {
+            "min_s": 150,
+            "max_s": 240
+          },
+          "drops": [
+            "gold_coin",
+            {
+              "def_id": "cloth_magic",
+              "chance": 1.0
+            },
+            {
+              "def_id": "cloth_magic",
+              "chance": 0.05
+            }
+          ]
+        },
+        {
+          "id": "m_ogre_chief",
+          "kind": "monster",
+          "name": "Огр-вождь",
+          "hp": {
+            "cur": 224,
+            "max": 224
+          },
+          "tags": [
+            "aggro",
+            "elite"
+          ],
+          "aggro": true,
+          "difficulty": 9,
+          "damage": 13,
+          "category": "ogre",
+          "respawn": {
+            "min_s": 300,
+            "max_s": 420
+          },
+          "drops": [
+            "gold_coin",
+            "gold_coin",
+            {
+              "def_id": "cloth_rune",
+              "chance": 1.0
+            },
+            {
+              "def_id": "cloth_rune",
+              "chance": 0.05
+            },
+            {
+              "def_id": "amulet_dark_power",
+              "chance": 0.15
+            }
+          ],
+          "combat": {
+            "armor": 15,
+            "dodge": 4,
+            "parry": 10,
+            "resist": 12,
+            "accuracy": 88
           }
         }
       ]

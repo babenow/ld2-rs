@@ -256,7 +256,7 @@ pub(crate) fn tab_for_type(item_type: &str) -> BackpackTab {
             BackpackTab::Material
         }
         domain::ITEM_WEAPON | domain::ITEM_STAFF | domain::ITEM_WAND => BackpackTab::Weapon,
-        domain::ITEM_POTION => BackpackTab::Potion,
+        domain::ITEM_POTION | domain::ITEM_BANDAGE => BackpackTab::Potion,
         domain::ITEM_RUNE | domain::ITEM_SCROLL => BackpackTab::Magic,
         domain::ITEM_HERB
         | domain::ITEM_WOOD_OAK
@@ -270,6 +270,9 @@ pub(crate) fn tab_for_type(item_type: &str) -> BackpackTab {
         | domain::ITEM_OFFAL
         | domain::ITEM_AMMO
         | domain::ITEM_KEY
+        // M48: шерсть и ткань — материалы портного.
+        | domain::ITEM_WOOL
+        | domain::ITEM_CLOTH
         | "leather"
         | "leather_pad"
         // M43e: сюжетные предметы поручений (замки и т.п.).
@@ -283,6 +286,8 @@ pub(crate) fn tab_for_type(item_type: &str) -> BackpackTab {
         | domain::ITEM_PICKAXE
         | domain::ITEM_SICKLE
         | domain::ITEM_SKINNING_KNIFE
+        // M48: игла портного.
+        | domain::ITEM_NEEDLE
         | "hammer"
         | "tongs" => BackpackTab::Tool,
         domain::ITEM_BAG => BackpackTab::Bag,

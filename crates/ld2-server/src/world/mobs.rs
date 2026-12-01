@@ -226,6 +226,10 @@ pub struct LiveMob {
     pub hp_max: i64,
     /// Сложность 1..10 — XP убийства (skills.md §2.3).
     pub difficulty: i64,
+    /// M48: категория монстра из контента (`humanoid`, `animal`,
+    /// `undead`, `orc`, `troll`, `goblin`, `dragon`, `ogre`) — бонус
+    /// урона по категории и значок в карточке.
+    pub category: String,
     /// Таблица лута (M20): строки контента = шанс1.0, объекты с
     /// `chance` 0..1 — по шансу; в труп попадают только выпавшие.
     pub drops: Vec<DropEntry>,
@@ -307,6 +311,10 @@ impl LiveMob {
         extra.insert("accuracy".into(), serde_json::json!(self.accuracy));
         if self.ranged {
             extra.insert("ranged".into(), serde_json::json!(true));
+        }
+        // M48: категория — для значка в карточке и подсказок.
+        if !self.category.is_empty() {
+            extra.insert("category".into(), serde_json::json!(self.category));
         }
         Entity {
             id: self.id.clone(),
@@ -672,6 +680,13 @@ impl World {
     }
     pub fn mob(&self, mob_id: &str) -> Option<&LiveMob> {
         self.mobs.get(mob_id)
+    }
+    /// M48: категория монстра (пусто — контент без `category`).
+    pub fn mob_category(&self, mob_id: &str) -> &str {
+        self.mobs
+            .get(mob_id)
+            .map(|m| m.category.as_str())
+            .unwrap_or("")
     }
     /// Нанести урон мобу; `true` — моб убит (труп создаётся вызывающим).
     pub fn damage_mob(&mut self, mob_id: &str, amount: i64) -> Option<i64> {

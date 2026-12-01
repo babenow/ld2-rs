@@ -166,8 +166,8 @@ async fn harvest_gates_gut_and_skin_flow() {
     let level = prof["payload"]["profession"]["level"].as_i64().unwrap_or(0);
     assert_eq!(level, 0, "36 < 40 — уровня нет: {prof}");
 
-    // Лут: дроп волка (2) + шкура/обрезки (1…3 с критом) — общий
-    // список; «Внутри» не тронут.
+    // Лут: дроп волка (3…4, M48 добавил шерсть) + шкура/обрезки
+    // (1…3 с критом) — общий список; «Внутри» не тронут.
     let info = {
         let seq = c
             .send("cmd/entity.info", json!({ "entity_id": corpse }))
@@ -176,19 +176,22 @@ async fn harvest_gates_gut_and_skin_flow() {
     };
     let loot = info["payload"]["loot"].as_array().expect("loot");
     assert!(
-        (3..=5).contains(&loot.len()),
-        "дроп2 + шкура/обрезки (+крит×2): {loot:?}"
+        (4..=7).contains(&loot.len()),
+        "дроп волка + шкура/обрезки (+крит×2): {loot:?}"
     );
     let tier = loot
         .iter()
-        .skip(2)
         .map(|i| i["def_id"].as_str().unwrap_or_default().to_string())
         .collect::<Vec<_>>();
     // Ранг персонажа1 → только обычное качество q1 (фикс: из-за
     // перепутанных level/rank в тике падала «Великолепная»).
     assert!(
         tier.iter()
-            .all(|d| d.ends_with("_q1") || d == "meat" || d == "offal"),
+            .any(|d| d.starts_with("hide_scraps") || d == "meat" || d == "offal"),
+        "шкура/обрезки есть: {tier:?}"
+    );
+    assert!(
+        tier.iter().all(|d| !d.contains("_q") || d.ends_with("_q1")),
         "только качество ранга1: {tier:?}"
     );
     assert_eq!(

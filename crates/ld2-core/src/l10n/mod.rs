@@ -224,6 +224,19 @@ pub enum Key {
     EffectBleed,
     EffectStun,
     EffectRoot,
+    /// M48: категории монстров (значок в карточке).
+    MonsterHumanoid,
+    MonsterAnimal,
+    MonsterUndead,
+    MonsterOrc,
+    MonsterTroll,
+    MonsterGoblin,
+    MonsterDragon,
+    MonsterOgre,
+    /// M48: бонус урона по монстрам (`damage_vs`).
+    DamageVs,
+    /// M48: категория-«все монстры».
+    MonsterAll,
     PerSecond,
     JournalEmpty,
     DurHm,
@@ -633,6 +646,11 @@ pub enum Key {
     ItemTypeGem,
     ItemTypeOre,
     ItemTypeRawGem,
+    /// M48: шерсть, ткань, бинты и игла портного.
+    ItemTypeWool,
+    ItemTypeCloth,
+    ItemTypeBandage,
+    ItemTypeNeedle,
     BpTabGem,
     StatAttr,
     StatValue,
@@ -745,6 +763,25 @@ pub enum Key {
     /// Кнопка «Удалить все» (очистка цели) в админ-окне.
     AdminClearAll,
 }
+/// M48: ключ локализации категории монстра (`None` — неизвестная категория).
+pub fn monster_category_key(category: &str) -> Option<Key> {
+    use ld2_protocol::types::{
+        MONSTER_ANIMAL, MONSTER_DRAGON, MONSTER_GOBLIN, MONSTER_HUMANOID, MONSTER_OGRE,
+        MONSTER_ORC, MONSTER_TROLL, MONSTER_UNDEAD,
+    };
+    Some(match category {
+        MONSTER_HUMANOID => Key::MonsterHumanoid,
+        MONSTER_ANIMAL => Key::MonsterAnimal,
+        MONSTER_UNDEAD => Key::MonsterUndead,
+        MONSTER_ORC => Key::MonsterOrc,
+        MONSTER_TROLL => Key::MonsterTroll,
+        MONSTER_GOBLIN => Key::MonsterGoblin,
+        MONSTER_DRAGON => Key::MonsterDragon,
+        MONSTER_OGRE => Key::MonsterOgre,
+        _ => return None,
+    })
+}
+
 pub fn t(lang: Lang, key: Key) -> &'static str {
     match lang {
         Lang::Ru => ru::t(key),
@@ -992,6 +1029,16 @@ mod tests {
         Key::EffectBleed,
         Key::EffectStun,
         Key::EffectRoot,
+        Key::MonsterHumanoid,
+        Key::MonsterAnimal,
+        Key::MonsterUndead,
+        Key::MonsterOrc,
+        Key::MonsterTroll,
+        Key::MonsterGoblin,
+        Key::MonsterDragon,
+        Key::MonsterOgre,
+        Key::DamageVs,
+        Key::MonsterAll,
         Key::PerSecond,
         Key::JournalEmpty,
         Key::DurHm,
@@ -1331,6 +1378,10 @@ mod tests {
         Key::ItemTypeGem,
         Key::ItemTypeOre,
         Key::ItemTypeRawGem,
+        Key::ItemTypeWool,
+        Key::ItemTypeCloth,
+        Key::ItemTypeBandage,
+        Key::ItemTypeNeedle,
         Key::BpTabGem,
         Key::StatAttr,
         Key::StatValue,

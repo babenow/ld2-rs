@@ -264,6 +264,8 @@ impl Session {
                 let mut world = self.state.world.lock().expect("мир");
                 // M32: магическое сопротивление моба снижает урон.
                 let damage = crate::systems::after_resist(damage, world.mob_resist(target));
+                // M48: бонус урона по категории монстра (знания/предметы).
+                let damage = world.apply_char_vs(&char_id, target, damage);
                 if let Some(hp) = world.damage_mob(target, damage) {
                     let mob_name = world
                         .mob(target)
@@ -518,6 +520,8 @@ impl Session {
                 let mut world = self.state.world.lock().expect("мир");
                 // M32: магическое сопротивление моба снижает урон.
                 let damage = crate::systems::after_resist(damage, world.mob_resist(target));
+                // M48: бонус урона по категории монстра.
+                let damage = world.apply_char_vs(&char_id, target, damage);
                 if let Some(hp) = world.damage_mob(target, damage) {
                     let mob_name = world
                         .mob(target)

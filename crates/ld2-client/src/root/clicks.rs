@@ -275,7 +275,7 @@ impl Root {
                         i.uid == uid
                             && matches!(
                                 i.item_type.as_str(),
-                                domain::ITEM_SCROLL | domain::ITEM_POTION
+                                domain::ITEM_SCROLL | domain::ITEM_POTION | domain::ITEM_BANDAGE
                             )
                     })
                 });

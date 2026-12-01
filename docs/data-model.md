@@ -28,11 +28,11 @@
 
 | Файл | Содержимое | Куда попадает |
 |---|---|---|
-| `locations.json` | 1194 локации | `locations` |
-| `items.json` | 294 определения | `item_defs` |
-| `skills.json` | 34 навыка | `skills` |
+| `locations.json` | 1200 локаций | `locations` |
+| `items.json` | 378 определений | `item_defs` |
+| `skills.json` | 35 навыков | `skills` |
 | `professions.json` | 14 профессий | `professions` |
-| `recipes.json` | 192 рецепта | `recipes` |
+| `recipes.json` | 200 рецептов | `recipes` |
 | `quests.json` | 1 квест | `quests` |
 | `dialogs.json` | 5 NPC | только память |
 | `shops.json` | 5 NPC | только память |
@@ -87,11 +87,11 @@
 | `cooldown_s` | float? | кулдаун использования (в БД дефолт 1.0) |
 | `slot` | str? | слот экипировки |
 | `hands` | int? | 1/2 руки |
-| `bonuses` | list | `[{kind, id, value, pct?}]`, `kind ∈ attr \| param \| skill` |
+| `bonuses` | list | `[{kind, id, value, pct?}]`, `kind ∈ attr \| param \| skill \| damage_vs` (M48: `id` — категория монстра или `all`) |
 | `extra` | obj | неизвестные поля |
 
-Типы (365): `gem` 117, `armor` 72 (M46/M46b), `weapon` 23 (M46),
-`rune` 18, `shield` 11, `bag` 8, `staff` 7, `artifact` 6, `hide` 6,
+Типы (378): `gem` 117, `armor` 74 (M46/M46b/M48), `weapon` 23 (M46),
+`rune` 18, `shield` 11, `bag` 9 (M48), `staff` 7, `artifact` 6, `hide` 6,
 `hide_scraps` 5, `wand` 5 (M44b), `scroll` 4, `upgrade_stone` 3,
 `boss_material` 3,
 `pickaxe` 2, `skinning_knife` 2, `quest` 2; `raw_*` 32
@@ -100,7 +100,8 @@
 `ore_adamantite`), `ingot_*` 10; `wood_oak`, `sickle`, `quill`,
 `potion`, `parchment`, `offal`, `money`, `meat`, `ink`, `herb`,
 `flask`, `chisel`, `branches`, `axe`, `ammo`, `key`, `tongs`,
-`hammer`, `leather`, `leather_pad` — по 1.
+`hammer`, `leather`, `leather_pad`, `wool`, `needle` — по 1;
+`cloth` 4 и `bandage` 4 (M48: лён/шёлк/магия/руны).
 
 Редкости: `common` 72, `uncommon` 76, `rare` 55, `epic` 52,
 `legendary` 7.
@@ -201,14 +202,14 @@ level)`. Две шкалы: **уровень** 0…250 и **ранг** 1…5; р
 (округление `rank_up_gold_base × 1.5^rank`, база 200) или наградой квеста
 (`reward.rank_up`), без золота.
 
-### 1.4 `recipes.json` → рецепты (192, сид в `recipes`)
+### 1.4 `recipes.json` → рецепты (200, сид в `recipes`)
 
 | Поле | Тип | Смысл |
 |---|---|---|
 | `id`, `name` | str | ключ и имя |
 | `profession` | str | профессия-исполнитель |
 | `rank` | int | минимальный ранг профессии (дефолт 1) |
-| `station` | str? | `alchemy_table` / `workbench` / `scribe_table` / `forge` |
+| `station` | str? | `alchemy_table` / `workbench` / `scribe_table` / `jeweler_table` / `tailor_table` / `forge` |
 | `tool` | obj? | `{type}` — тип предмета-инструмента |
 | `requires` | obj | `{attr, skill}` — дополнительные гейты |
 | `inputs` | list | `[{type, id?, qty}]` — `id` (M42) адресует точное определение |
@@ -303,7 +304,7 @@ level)`. Две шкалы: **уровень** 0…250 и **ранг** 1…5; р
 фактически обучаемы только три записи `training`: `sword`, `bow`, `fire`.
 
 **Объекты.** `extra.station` — `alchemy_table`, `workbench`, `scribe_table`,
-`forge`. Объект без `station` — декор/точка осмотра. Магазины в
+`jeweler_table`, `tailor_table`, `forge`. Объект без `station` — декор/точка осмотра. Магазины в
 `locations.json` не маркируются: они целиком в `shops.json`.
 
 #### 1.6.1 Монстры
@@ -315,6 +316,7 @@ level)`. Две шкалы: **уровень** 0…250 и **ранг** 1…5; р
 | `tags` | list | `aggro`, `boss` и др. |
 | `aggro` | bool | атакует при входе |
 | `difficulty` | int | влияет на XP убийства |
+| `category` | str? | M48: `humanoid`/`animal`/`undead`/`orc`/`troll`/`goblin`/`dragon`/`ogre` — значок, дроп шерсти/ткани, бонус урона |
 | `damage` | int? | урон атаки (дефолт 4) |
 | `attack_speed` | int? | мс, добавляемые к базовому интервалу |
 | `respawn` | `{min_s, max_s}`? | диапазон респавна |

@@ -56,6 +56,11 @@ pub const ITEM_SICKLE: &str = "sickle";
 pub const ITEM_SKINNING_KNIFE: &str = "skinning_knife";
 pub const ITEM_ORE_COPPER: &str = "ore_copper";
 pub const ITEM_BRANCHES: &str = "branches";
+/// M48: материалы портного/лекаря.
+pub const ITEM_WOOL: &str = "wool";
+pub const ITEM_CLOTH: &str = "cloth";
+pub const ITEM_BANDAGE: &str = "bandage";
+pub const ITEM_NEEDLE: &str = "needle";
 
 /// Редкости предметов.
 pub const RARITY_COMMON: &str = "common";

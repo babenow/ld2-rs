@@ -21,6 +21,9 @@ pub(crate) struct KillXp {
     pub(crate) char_id: String,
     pub(crate) amount: i64,
     pub(crate) skill: Option<String>,
+    /// M48: категория убитого моба — какое знание (bestiary/animal_lore)
+    /// получает 20 % опыта.
+    pub(crate) category: String,
     /// id убитой сущности — прогресс квестов типа `kill` (ФР-12).
     pub(crate) target: Option<String>,
 }

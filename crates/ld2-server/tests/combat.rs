@@ -59,7 +59,9 @@ async fn combat_kill_mob_yields_corpse_and_xp() {
 
     // XP убийства: base 4 + difficulty 3 × per 3 = 13, навык оружия не
     // экипирован → unarmed (skills.md §2.3; M31 — опыт снижен вдвое).
-    let xp = c.wait_event("evt/char/xp").await;
+    let xp = c
+        .wait(|v| v["type"] == "evt/char/xp" && v["payload"]["skill_id"] == "unarmed")
+        .await;
     assert_eq!(xp["payload"]["skill_id"], "unarmed");
     assert_eq!(xp["payload"]["amount"], 13, "4 + difficulty(3) × 3");
     assert!(xp["payload"]["xp_to_next"].is_i64());
@@ -71,10 +73,12 @@ async fn combat_kill_mob_yields_corpse_and_xp() {
     let ack = c.ack(seq).await;
     assert_eq!(ack["result"], "ok", "осмотр трупа: {ack}");
     let loot = ack["payload"]["loot"].as_array().expect("лут трупа");
-    assert_eq!(loot.len(), 2, "drops волка: {loot:?}");
+    // M48: к дропу волка добавилась шерсть (1 шт. + 2-я с шансом 5 %).
+    assert!((3..=4).contains(&loot.len()), "drops волка: {loot:?}");
     assert_eq!(loot[0]["name"], "Зелье лечения");
     // F29a: монеты падают с моба обычным предметом (слот 2).
     assert_eq!(loot[1]["name"], "Золотая монета", "монеты лутом");
+    assert_eq!(loot[2]["name"], "Шерсть", "M48: шерсть с животных");
     let seq = c
         .send(
             "cmd/item.use",
@@ -505,7 +509,9 @@ async fn skill_use_power_strike_kills_and_grants_xp() {
     assert_eq!(c.ack(seq).await["result"], "ok", "авто-атака");
     let corpse = c.wait_event("evt/corpse/created").await;
     assert_eq!(corpse["payload"]["entity"]["kind"], "corpse");
-    let xp = c.wait_event("evt/char/xp").await;
+    let xp = c
+        .wait(|v| v["type"] == "evt/char/xp" && v["payload"]["skill_id"] == "unarmed")
+        .await;
     assert_eq!(xp["payload"]["amount"], 13, "XP убийства: {xp}");
     assert_eq!(
         xp["payload"]["skill_id"], "unarmed",
@@ -550,7 +556,9 @@ async fn premium_account_boosts_kill_xp() {
         .await;
     assert_eq!(c.ack(seq).await["result"], "ok", "атака");
 
-    let xp = c.wait_event("evt/char/xp").await;
+    let xp = c
+        .wait(|v| v["type"] == "evt/char/xp" && v["payload"]["skill_id"] == "unarmed")
+        .await;
     assert_eq!(xp["payload"]["skill_id"], "unarmed");
     assert_eq!(
         xp["payload"]["amount"], 20,

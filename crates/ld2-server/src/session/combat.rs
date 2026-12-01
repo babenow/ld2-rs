@@ -370,7 +370,10 @@ impl Session {
                 for addr in world.chars_in_location(&location) {
                     push_evt(&mut others, &addr, names::EVT_COMBAT_HIT, &hit);
                 }
-            } else if let Some(hp) = world.damage_mob(target, damage) {
+            } else if let Some(hp) = {
+                let damage = world.apply_char_vs(&char_id, target, damage);
+                world.damage_mob(target, damage)
+            } {
                 hit_done = true;
                 let mob_name = world
                     .mob(target)
@@ -709,6 +712,20 @@ impl Session {
         };
         // M32: новый ранг навыка → пересчёт урона/защиты в кэше мира.
         self.refresh_char_hits_as(&char_id).await;
+        // M48: ранг знания о монстрах — +2 % урона по категории
+        // (полный пересчёт будет при следующем `character_state`).
+        if cmd.skill_id == "bestiary" || cmd.skill_id == "animal_lore" {
+            let key = if cmd.skill_id == "animal_lore" {
+                "animal"
+            } else {
+                "all"
+            };
+            self.state.world.lock().expect("мир").bump_char_vs(
+                &char_id,
+                key,
+                crate::stats::LORE_DAMAGE_PCT_PER_RANK,
+            );
+        }
         let mut outs = vec![
             Self::ack_payload(
                 seq,

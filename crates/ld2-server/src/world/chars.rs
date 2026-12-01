@@ -110,6 +110,48 @@ impl World {
         self.char_combat.get(char_id).copied()
     }
 
+    /// M48: заменить карту бонусов урона по категориям монстров (%), %.
+    pub fn set_char_vs(&mut self, char_id: &str, vs: HashMap<String, i64>) {
+        self.char_vs.insert(char_id.to_string(), vs);
+    }
+
+    /// M48: суммарный бонус урона персонажа по категории, %: «все
+    /// монстры» + конкретная категория.
+    pub fn char_vs(&self, char_id: &str, category: &str) -> i64 {
+        let Some(map) = self.char_vs.get(char_id) else {
+            return 0;
+        };
+        let all = map.get("all").copied().unwrap_or(0);
+        let one = if category.is_empty() {
+            0
+        } else {
+            map.get(category).copied().unwrap_or(0)
+        };
+        all + one
+    }
+
+    /// M48: применить бонус урона персонажа по категории моба к урону.
+    pub fn apply_char_vs(&self, char_id: &str, mob_id: &str, damage: i64) -> i64 {
+        if damage <= 0 {
+            return damage;
+        }
+        let pct = self.char_vs(char_id, self.mob_category(mob_id));
+        if pct <= 0 {
+            return damage;
+        }
+        (damage * (100 + pct) / 100).max(damage)
+    }
+
+    /// M48: нарастить бонус по категории (ранг знания вырос за убийство).
+    pub fn bump_char_vs(&mut self, char_id: &str, key: &str, delta: i64) {
+        *self
+            .char_vs
+            .entry(char_id.to_string())
+            .or_default()
+            .entry(key.to_string())
+            .or_insert(0) += delta;
+    }
+
     /// M24: включить/выключить неуязвимость персонажа («режим бога»).
     pub fn set_god(&mut self, char_id: &str, enabled: bool) {
         if enabled {

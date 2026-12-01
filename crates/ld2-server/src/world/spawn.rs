@@ -207,6 +207,13 @@ impl World {
                     .and_then(|v| v.as_bool())
                     .unwrap_or(false);
                 let hp_start = e.hp.map(|hp| hp.cur).unwrap_or(1);
+                // M48: категория монстра (`category`: humanoid/animal/…),
+                // пусто — старый контент без категории.
+                let category = extra
+                    .get("category")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string();
                 let mob = LiveMob {
                     id: e.id.clone(),
                     location_id: location_id.clone(),
@@ -214,6 +221,7 @@ impl World {
                     hp: hp_start,
                     hp_max: e.hp.map(|hp| hp.max).unwrap_or(1),
                     difficulty,
+                    category,
                     drops,
                     tags: e.tags.clone().unwrap_or_default(),
                     aggro: e.aggro.unwrap_or(false),
