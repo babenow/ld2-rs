@@ -234,6 +234,8 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 // LocationSnapshot (в снапшоте или в ack payload)
 { "id": "l_forest", "name": "Черный лес", "flags": ["pvp"], "text": "Сосны давят тьмою…",
   "exits": [ Exit ], "entities": [ Entity ] }
+// M45: мобы соседних локаций приходят с nearby: true, location: "<id>",
+// location_name: "<название>" — «рядом», по ним бьют только дистанционным оружием.
 // M29: entities содержит онлайн-игроков этой локации строками kind: player
 // (hp не передаётся; свой персонаж в список не входит). Вход/переход/выход
 // соседа приходят адресными evt/entity/spawn и evt/entity/despawn; у перехода
@@ -403,7 +405,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `evt/char/stats` | `{ patch }` | изменение атрибутов/HP/MP |
 | `evt/char/death` | `{ victim_char: true, lost_items[], corpse, respawn { location_id, delay_s } }` | смерть ПЕРСОНАЖА, полная потеря лута |
 | `evt/location/changed` | `{ location: LocationSnapshot }` | новая локация (broadcast в ней же) |
-| `evt/entity/spawn` | `{ entity: Entity, location_id, text? }` | появление сущности; M29: `text` — готовая строка журнала («пришла Сара»), без неё клиент пишет «{name} появляется» |
+| `evt/entity/spawn` | `{ entity: Entity, location_id, text? }` | появление сущности; M29: `text` — готовая строка журнала («пришла Сара»), без неё клиент пишет «{name} появляется»; M45: моб, прибежавший к стрелку из соседней локации, приходит с `text` «{name} прибегает к вам» |
 | `evt/entity/move` | `{ entity_id, patch }` | перемещение/изменение внутри локации |
 | `evt/entity/hp` | `{ entity_id, hp }` | смена HP |
 | `evt/entity/despawn` | `{ entity_id, location_id, kind?, text? }` | исчезновение (смерть/уход/TTL); `kind` M20 — «{name} исчез» для предмета; M29: `text` — готовая строка журнала («Марк ушел — тропа на север», «Волк погиб») |
@@ -418,7 +420,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 ### Бой и магия
 | Событие | Payload | Назначение |
 |---|---|---|
-| `evt/combat/hit` | `{ source, source_name, target, target_name, kind, amount, crit, miss, text }` | удар; `kind` = melee\|skill\|rune\|scroll; `text` — серверный, рендерится как есть; M17/F30f: `**…**` — жирные сегменты (слова заклинания и урон), кастеру — «вы», наблюдателям — имя |
+| `evt/combat/hit` | `{ source, source_name, target, target_name, kind, amount, crit, miss, text }` | удар; `kind` = melee\|skill\|rune\|scroll\|magic (M45: посох/жезл/лук); `text` — серверный, рендерится как есть; M17/F30f: `**…**` — жирные сегменты (слова заклинания и урон), кастеру — «вы», наблюдателям — имя |
 | `evt/combat/cooldown` | `{ skill_id?, until_epoch, duration_ms? }` | блокировка действия; `item:<def_id>` + `duration_ms` — кулдаун предмета (M17/F30g, прогресс-бар кнопки) |
 | `evt/combat/end` | `{ reason }` | конец боя |
 | `evt/magic/cast` | `{ by, by_name, spell, what: "scroll"\|"rune", target?, charges_left?, mp_left?, ok }` | каст (свой/чужой); `charges_left` — заряды руны, `mp_left` — остаток маны |

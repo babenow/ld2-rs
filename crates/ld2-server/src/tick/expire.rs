@@ -67,8 +67,14 @@ pub(super) async fn respawn_step(state: &SharedState) {
                         text: None,
                     },
                 );
+                // M45: возрождение видят и соседние локации («рядом»).
                 for addr in world.chars_in_location(&entry.location_id) {
                     world.send_to_char(&addr, text.clone());
+                }
+                for loc in world.neighbors(&entry.location_id).to_vec() {
+                    for addr in world.chars_in_location(&loc) {
+                        world.send_to_char(&addr, text.clone());
+                    }
                 }
             }
             crate::world::RespawnKind::Loot => {

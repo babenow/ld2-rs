@@ -33,10 +33,41 @@ impl Session {
         };
         let location = self.current_location(&char_id).await;
         let now = crate::time::now_ms();
+        // M45: цель в соседней локации — только дистанционным оружием
+        // (лук/посох/жезл), иначе «цель недоступна».
+        let mut too_far = false;
         let started = {
             let mut world = self.state.world.lock().expect("мир");
-            world.start_combat(&char_id, &location, &cmd.target_id, now)
+            match world.mob_location(&cmd.target_id) {
+                None => false,
+                Some(target_loc) if target_loc == location => {
+                    world.start_combat(&char_id, &location, &cmd.target_id, now)
+                }
+                Some(target_loc) => {
+                    let ranged = world.char_combat(&char_id).is_some_and(|c| c.ranged);
+                    if !ranged {
+                        return vec![Self::err(
+                            seq,
+                            ErrorCode::TargetGone,
+                            "цель в другой локации — нужно дистанционное оружие",
+                        )];
+                    }
+                    if !world.are_adjacent(&location, &target_loc) {
+                        too_far = true;
+                        false
+                    } else {
+                        world.start_combat(&char_id, &location, &cmd.target_id, now)
+                    }
+                }
+            }
         };
+        if too_far {
+            return vec![Self::err(
+                seq,
+                ErrorCode::TargetGone,
+                "слишком далеко — стрелять можно в соседнюю локацию",
+            )];
+        }
         if !started {
             return vec![Self::err(seq, ErrorCode::TargetGone, "цель недоступна")];
         }
@@ -225,6 +256,9 @@ impl Session {
                     dodge: 0,
                     parry: 0,
                     armor: 0,
+                    magic: 0,
+                    magic_defense: 0,
+                    ranged: false,
                 });
             let (mob_armor, mob_dodge, mob_parry, _, _) = world.mob_defense(target);
             let rolls = (world.roll_pct(), world.roll01(), world.roll_pct());

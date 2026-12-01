@@ -38,9 +38,26 @@ pub async fn init(state: &SharedState) -> Result<(), sqlx::Error> {
         sqlx::query_as("SELECT id, entities FROM locations")
             .fetch_all(&state.pool)
             .await?;
+    // M45: карта соседства локаций — из выходов контента (симметрично):
+    // дистанционный бой в соседнюю локацию и показ мобов «рядом».
+    let map_rows: Vec<(String, String, serde_json::Value)> =
+        sqlx::query_as("SELECT id, name, exits FROM locations")
+            .fetch_all(&state.pool)
+            .await?;
+    let mut names = std::collections::HashMap::new();
+    let mut edges = Vec::new();
+    for (id, name, exits) in map_rows {
+        let list: Vec<ld2_content::model::ContentExit> =
+            serde_json::from_value(exits).unwrap_or_default();
+        for e in list {
+            edges.push((id.clone(), e.to));
+        }
+        names.insert(id, name);
+    }
     refund_on_start(state).await;
     {
         let mut world = state.world.lock().expect("мир");
+        world.set_adjacency(names, edges);
         world.seed_mobs(
             &rows,
             state

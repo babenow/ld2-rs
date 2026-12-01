@@ -56,6 +56,9 @@ fn char_melee_outcome(
             dodge: 0,
             parry: 0,
             armor: 0,
+            magic: 0,
+            magic_defense: 0,
+            ranged: false,
         });
     let (mob_armor, mob_dodge, mob_parry, _, _) = world.mob_defense(target);
     if !crate::systems::hit_rolls(combat.accuracy, mob_dodge, world.roll_pct()) {
@@ -70,6 +73,35 @@ fn char_melee_outcome(
     MeleeOutcome::Hit {
         damage: crate::systems::after_armor(damage, mob_armor),
         parried,
+    }
+}
+
+/// M45: бросок магической атаки персонажа (посох/жезл): точность против
+/// уклонения моба, урон `magic` (magic оружия + int/2) снижается только
+/// магическим сопротивлением — броня и парирование не участвуют
+/// (решение заказчика).
+fn char_magic_outcome(world: &mut World, char_id: &str, target: &str) -> MeleeOutcome {
+    let combat = world
+        .char_combat(char_id)
+        .unwrap_or(crate::world::CharCombat {
+            damage_min: 0,
+            damage_max: 0,
+            accuracy: DEFAULT_ACCURACY,
+            dodge: 0,
+            parry: 0,
+            armor: 0,
+            magic: 0,
+            magic_defense: 0,
+            ranged: false,
+        });
+    let (_, mob_dodge, _, mob_resist, _) = world.mob_defense(target);
+    if !crate::systems::hit_rolls(combat.accuracy, mob_dodge, world.roll_pct()) {
+        return MeleeOutcome::Miss;
+    }
+    let damage = crate::systems::after_resist(combat.magic.max(1), mob_resist);
+    MeleeOutcome::Hit {
+        damage,
+        parried: false,
     }
 }
 
@@ -91,6 +123,9 @@ fn mob_melee_outcome(
             dodge: 0,
             parry: 0,
             armor: 0,
+            magic: 0,
+            magic_defense: 0,
+            ranged: false,
         });
     if !crate::systems::hit_rolls(mob_accuracy, combat.dodge, world.roll_pct()) {
         return MeleeOutcome::Miss;
@@ -189,8 +224,17 @@ fn char_attack(
     let interval = world.char_attack_ms(&char_id).unwrap_or(attack_interval_ms);
     world.set_next_attack(&char_id, now_ms + interval);
 
-    let target_alive_in_loc = world.mob_location(&target).is_some_and(|l| l == loc);
-    if !target_alive_in_loc {
+    // M45: цель в своей локации — любым оружием; в соседней — только
+    // дистанционным (лук/посох/жезл); иначе бой окончен.
+    let target_loc = world.mob_location(&target);
+    let reachable = match &target_loc {
+        Some(tl) if tl == &loc => true,
+        Some(tl) => {
+            world.char_combat(&char_id).is_some_and(|c| c.ranged) && world.are_adjacent(&loc, tl)
+        }
+        None => false,
+    };
+    if !reachable {
         world.end_combat(&char_id);
         push_event(
             plan,
@@ -202,6 +246,17 @@ fn char_attack(
         );
         return;
     }
+    let target_loc = target_loc.unwrap_or_else(|| loc.clone());
+    // Наблюдатели удара — в локации стрелка и в локации цели (соседняя).
+    let spectators: Vec<String> = {
+        let mut list = world.chars_in_location(&loc);
+        for addr in world.chars_in_location(&target_loc) {
+            if !list.contains(&addr) {
+                list.push(addr);
+            }
+        }
+        list
+    };
     let mob_name = world
         .mob(&target)
         .map(|m| m.name.clone())
@@ -209,15 +264,29 @@ fn char_attack(
     let source_name = world.char_name(&char_id).unwrap_or_default();
     // M32: бой — реальный урон листа (оружие/навык/сила), точность,
     // уклон/парирование/броня моба (раньше били константой конфига).
+    // M45: посох/жезл бьют магией (magic + int/2), цель теряет только
+    // магическое сопротивление — броня и парирование не участвуют.
     let hits_as = world.char_hits_as(&char_id);
-    let (damage, parried) = match char_melee_outcome(world, &char_id, &target, cfg) {
+    let magic = world.char_combat(&char_id).map(|c| c.magic).unwrap_or(0);
+    let is_magic = magic > 0;
+    let outcome = if is_magic {
+        char_magic_outcome(world, &char_id, &target)
+    } else {
+        char_melee_outcome(world, &char_id, &target, cfg)
+    };
+    let kind = if is_magic {
+        CombatKind::Magic
+    } else {
+        CombatKind::Melee
+    };
+    let (damage, parried) = match outcome {
         MeleeOutcome::Miss => {
             let mk = |text: String| CombatHit {
                 source: char_id.clone(),
                 source_name: source_name.clone(),
                 target: target.clone(),
                 target_name: mob_name.clone(),
-                kind: CombatKind::Melee,
+                kind,
                 amount: 0,
                 crit: false,
                 miss: true,
@@ -230,13 +299,13 @@ fn char_attack(
                 names::EVT_COMBAT_HIT,
                 &mk(format!("Вы промахиваетесь по {mob_name}")),
             );
-            for addr in world.chars_in_location(&loc) {
-                if addr == char_id {
+            for addr in &spectators {
+                if addr == &char_id {
                     continue;
                 }
                 push_event(
                     plan,
-                    &addr,
+                    addr,
                     names::EVT_COMBAT_HIT,
                     &mk(format!("{source_name} промахивается по {mob_name}")),
                 );
@@ -268,7 +337,7 @@ fn char_attack(
         source_name: source_name.clone(),
         target: target.clone(),
         target_name: mob_name.clone(),
-        kind: CombatKind::Melee,
+        kind,
         amount: damage,
         crit: false,
         miss: false,
@@ -280,48 +349,56 @@ fn char_attack(
     } else {
         String::new()
     };
+    let hit_line = |to_caster: bool| {
+        if is_magic {
+            crate::combat_log::magic_hit_text(&source_name, &mob_name, hits_as, damage, to_caster)
+        } else {
+            format!(
+                "{}{parry_note}",
+                crate::combat_log::melee_hit_text(
+                    &source_name,
+                    &mob_name,
+                    hits_as,
+                    damage,
+                    to_caster,
+                )
+            )
+        }
+    };
     push_event(
         plan,
         &char_id,
         names::EVT_COMBAT_HIT,
-        &mk_hit(format!(
-            "{}{parry_note}",
-            crate::combat_log::melee_hit_text(&source_name, &mob_name, hits_as, damage, true)
-        )),
+        &mk_hit(hit_line(true)),
     );
-    for addr in world.chars_in_location(&loc) {
-        if addr == char_id {
+    for addr in &spectators {
+        if addr == &char_id {
             continue;
         }
+        push_event(plan, addr, names::EVT_COMBAT_HIT, &mk_hit(hit_line(false)));
+    }
+    // M45: HP цели — стрелку и наблюдателям обеих локаций (моб «рядом»).
+    for addr in std::iter::once(&char_id).chain(spectators.iter()) {
         push_event(
             plan,
-            &addr,
-            names::EVT_COMBAT_HIT,
-            &mk_hit(format!(
-                "{}{parry_note}",
-                crate::combat_log::melee_hit_text(&source_name, &mob_name, hits_as, damage, false)
-            )),
+            addr,
+            names::EVT_ENTITY_HP,
+            &EntityHp {
+                entity_id: target.clone(),
+                hp: Hp {
+                    cur: hp,
+                    max: mob_max,
+                },
+            },
         );
     }
-    push_event(
-        plan,
-        &char_id,
-        names::EVT_ENTITY_HP,
-        &EntityHp {
-            entity_id: target.clone(),
-            hp: Hp {
-                cur: hp,
-                max: mob_max,
-            },
-        },
-    );
 
     let (mob_hp, killed_by_rune) = rune_procs(
         plan,
         world,
         &char_id,
         &target,
-        &loc,
+        &target_loc,
         now_ms,
         hp,
         mob_max,
@@ -331,9 +408,14 @@ fn char_attack(
     );
     if mob_hp == 0 && !killed_by_rune {
         // Общий путь смерти моба (атака и заклинания, M12.5b).
-        if let Some(kill) =
-            mob_kill_effects(world, &mut plan.events, &target, &loc, &char_id, skills_cfg)
-        {
+        if let Some(kill) = mob_kill_effects(
+            world,
+            &mut plan.events,
+            &target,
+            &target_loc,
+            &char_id,
+            skills_cfg,
+        ) {
             plan.xp.push(kill);
         }
     }
@@ -573,6 +655,141 @@ fn plan_burn_ticks(plan: &mut Plan, world: &mut World, now_ms: i64, skills_cfg: 
     }
 }
 
+/// M45: бросок магической атаки моба по стрелку из соседней локации:
+/// точность моба против уклонения персонажа, урон снижает магическая
+/// защита (плоско), броня/парирование не участвуют.
+fn mob_magic_outcome(
+    world: &mut World,
+    mob_id: &str,
+    victim: &str,
+    damage_mult: f64,
+) -> MeleeOutcome {
+    let (_, _, _, _, mob_accuracy) = world.mob_defense(mob_id);
+    let combat = world
+        .char_combat(victim)
+        .unwrap_or(crate::world::CharCombat {
+            damage_min: 0,
+            damage_max: 0,
+            accuracy: DEFAULT_ACCURACY,
+            dodge: 0,
+            parry: 0,
+            armor: 0,
+            magic: 0,
+            magic_defense: 0,
+            ranged: false,
+        });
+    if !crate::systems::hit_rolls(mob_accuracy, combat.dodge, world.roll_pct()) {
+        return MeleeOutcome::Miss;
+    }
+    let amount = ((world.mob_damage(mob_id) as f64) * damage_mult).round() as i64;
+    MeleeOutcome::Hit {
+        damage: crate::systems::after_armor(amount, combat.magic_defense),
+        parried: false,
+    }
+}
+
+/// M45: дальний моб отвечает стрелку, не сходя с места (дракон из
+/// соседней локации). События — обеим локациям: стрелок видит удар,
+/// его соседи — бар атаки моба «рядом».
+#[allow(clippy::too_many_arguments)]
+fn mob_ranged_attack(
+    plan: &mut Plan,
+    world: &mut World,
+    now_ms: i64,
+    cfg: &CombatSection,
+    attack_interval_ms: i64,
+    mob_id: &str,
+    mob_loc: &str,
+    victim: &str,
+    victim_loc: &str,
+) {
+    let interval_ms = crate::systems::mob_attack_interval(
+        attack_interval_ms + world.mob_attack_speed(mob_id),
+        1.0,
+        (cfg.min_attack_interval_s * MS_PER_SECOND_F).round() as i64,
+    );
+    world.set_mob_next_attack(mob_id, now_ms + interval_ms);
+    world.set_mob_attack_interval(mob_id, interval_ms);
+    world.set_mob_target(mob_id, victim);
+    let mob_name = world
+        .mob(mob_id)
+        .map(|m| m.name.clone())
+        .unwrap_or_default();
+    let victim_name = world.char_name(victim).unwrap_or_default();
+    let spectators: Vec<String> = {
+        let mut list = world.chars_in_location(mob_loc);
+        for addr in world.chars_in_location(victim_loc) {
+            if !list.contains(&addr) {
+                list.push(addr);
+            }
+        }
+        list
+    };
+    match mob_magic_outcome(world, mob_id, victim, 1.0) {
+        MeleeOutcome::Miss => {
+            push_event(
+                plan,
+                victim,
+                names::EVT_COMBAT_HIT,
+                &CombatHit {
+                    source: mob_id.to_string(),
+                    source_name: mob_name.clone(),
+                    target: victim.to_string(),
+                    target_name: victim_name,
+                    kind: CombatKind::Magic,
+                    amount: 0,
+                    crit: false,
+                    miss: true,
+                    text: format!("{mob_name} бьёт магией и промахивается"),
+                    extra: Default::default(),
+                },
+            );
+        }
+        MeleeOutcome::Hit { damage, .. } => {
+            for addr in &spectators {
+                let text = if addr == victim {
+                    format!("{mob_name} бьёт вас магией: **{damage}**")
+                } else {
+                    format!("{mob_name} бьёт {victim_name} магией: **{damage}**")
+                };
+                push_event(
+                    plan,
+                    addr,
+                    names::EVT_COMBAT_HIT,
+                    &CombatHit {
+                        source: mob_id.to_string(),
+                        source_name: mob_name.clone(),
+                        target: victim.to_string(),
+                        target_name: victim_name.clone(),
+                        kind: CombatKind::Magic,
+                        amount: damage,
+                        crit: false,
+                        miss: false,
+                        text,
+                        extra: Default::default(),
+                    },
+                );
+            }
+            plan.mob_hits.push(MobHit {
+                char_id: victim.to_string(),
+                amount: damage,
+            });
+        }
+    }
+    for addr in &spectators {
+        push_event(
+            plan,
+            addr,
+            names::EVT_MOB_ATTACK,
+            &ld2_protocol::evt::MobAttack {
+                entity_id: mob_id.to_string(),
+                next_attack_at: now_ms + interval_ms,
+                interval_ms,
+            },
+        );
+    }
+}
+
 fn plan_mob_attacks(
     plan: &mut Plan,
     world: &mut World,
@@ -593,6 +810,79 @@ fn plan_mob_attacks(
         for mob in mobs {
             targets.push((mob, loc.clone()));
         }
+    }
+    // M45: мобы, которых обстреливают из соседней локации. Дальний
+    // (content `combat.ranged`, напр. дракон) отвечает на месте; ближний
+    // бежит в локацию стрелка — спавн/деспавн видят обе локации.
+    let retaliation = world.ranged_attackers();
+    for (mob_id, mob_loc, attacker, attacker_loc) in retaliation {
+        if world.mob_next_attack(&mob_id).unwrap_or(0) > now_ms {
+            continue;
+        }
+        if world.mob_stunned(&mob_id, now_ms) {
+            continue;
+        }
+        if world.mob_ranged(&mob_id) {
+            mob_ranged_attack(
+                plan,
+                world,
+                now_ms,
+                cfg,
+                attack_interval_ms,
+                &mob_id,
+                &mob_loc,
+                &attacker,
+                &attacker_loc,
+            );
+            continue;
+        }
+        let moved = world.move_mob(&mob_id, &attacker_loc);
+        if !moved {
+            continue;
+        }
+        // События перехода: деспавн у старых наблюдателей, спавн у новых.
+        let mob_name = world
+            .mob(&mob_id)
+            .map(|m| m.name.clone())
+            .unwrap_or_default();
+        let entity = world.mob(&mob_id).map(|m| m.entity());
+        for loc in std::iter::once(mob_loc.clone()).chain(world.neighbors(&mob_loc).to_vec()) {
+            for addr in world.chars_in_location(&loc) {
+                push_event(
+                    plan,
+                    &addr,
+                    names::EVT_ENTITY_DESPAWN,
+                    &EntityDespawn {
+                        entity_id: mob_id.clone(),
+                        location_id: mob_loc.clone(),
+                        kind: Some(ld2_protocol::types::EntityKind::Monster),
+                        picked_by: None,
+                        picked_gender: None,
+                        text: Some(format!("{mob_name} убегает к вам")),
+                    },
+                );
+            }
+        }
+        if let Some(entity) = entity {
+            for loc in
+                std::iter::once(attacker_loc.clone()).chain(world.neighbors(&attacker_loc).to_vec())
+            {
+                for addr in world.chars_in_location(&loc) {
+                    push_event(
+                        plan,
+                        &addr,
+                        names::EVT_ENTITY_SPAWN,
+                        &ld2_protocol::evt::EntitySpawn {
+                            entity: entity.clone(),
+                            location_id: attacker_loc.clone(),
+                            text: Some(format!("{mob_name} прибегает к вам")),
+                        },
+                    );
+                }
+            }
+        }
+        // Дальше моб бьёт как обычный ближний — следующий тик.
+        world.set_mob_next_attack(&mob_id, 0);
     }
     for (mob_id, loc) in targets {
         if world.mob_next_attack(&mob_id).unwrap_or(0) > now_ms {
@@ -752,7 +1042,21 @@ pub(crate) fn mob_kill_effects(
     let difficulty = world.mob(target).map(|m| m.difficulty).unwrap_or(1);
     let amount = skills_cfg.kill_xp_base + difficulty * skills_cfg.kill_xp_per_difficulty;
     let corpse_id = world.kill_mob(target);
-    for addr in world.chars_in_location(loc) {
+    // M45: гибель видят и соседние локации (моб был «рядом» в списке);
+    // труп создаётся только в локации моба.
+    let watchers: Vec<String> = {
+        let mut list = world.chars_in_location(loc);
+        for n in world.neighbors(loc).to_vec() {
+            for addr in world.chars_in_location(&n) {
+                if !list.contains(&addr) {
+                    list.push(addr);
+                }
+            }
+        }
+        list
+    };
+    let here = world.chars_in_location(loc);
+    for addr in watchers {
         push_text(
             plan,
             &addr,
@@ -766,6 +1070,9 @@ pub(crate) fn mob_kill_effects(
                 text: Some(died.clone()),
             },
         );
+        if !here.contains(&addr) {
+            continue;
+        }
         if let Some(corpse_id) = &corpse_id {
             if let Some(corpse) = world.corpse(corpse_id) {
                 let loot_count = corpse.loot.iter().filter(|l| l.is_some()).count() as u32;

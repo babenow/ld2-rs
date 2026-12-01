@@ -874,6 +874,9 @@
                 }
               }
             ]
+          },
+          "combat": {
+            "ranged": true
           }
         }
       ],

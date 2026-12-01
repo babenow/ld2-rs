@@ -99,7 +99,15 @@ impl AppStore {
                 };
                 let mut added = None;
                 if let Some(snap) = self.snapshot.as_mut() {
-                    if snap.location.id == spawn.location_id
+                    // M45: моб соседней локации приходит с пометкой
+                    // `nearby` — показываем его в общем списке.
+                    let nearby = spawn
+                        .entity
+                        .extra
+                        .get("nearby")
+                        .and_then(|v| v.as_bool())
+                        .unwrap_or(false);
+                    if (snap.location.id == spawn.location_id || nearby)
                         && !snap
                             .location
                             .entities

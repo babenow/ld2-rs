@@ -2322,6 +2322,47 @@ mod tests {
         assert!(last.text.contains("Староста"), "{}", last.text);
     }
 
+    /// M45: моб соседней локации (`nearby: true`) попадает в общий
+    /// список сущностей, хотя его `location_id` — не текущая локация.
+    #[test]
+    fn nearby_mob_spawn_enters_entity_list() {
+        let mut store = in_game();
+        store.apply(evt(
+            "evt/entity/spawn",
+            serde_json::json!({
+                "location_id": "l_forest",
+                "entity": {
+                    "id": "m_nearby", "kind": "monster", "name": "Волк",
+                    "hp": { "cur": 18, "max": 18 },
+                    "nearby": true, "location": "l_forest",
+                    "location_name": "Черный лес"
+                }
+            }),
+        ));
+        let entities = &store.snapshot.as_ref().unwrap().location.entities;
+        assert!(
+            entities.iter().any(|e| e.id == "m_nearby"),
+            "моб «рядом» виден в списке: {entities:?}"
+        );
+
+        // Без nearby чужая локация не появляется в списке.
+        store.apply(evt(
+            "evt/entity/spawn",
+            serde_json::json!({
+                "location_id": "l_forest",
+                "entity": {
+                    "id": "m_far", "kind": "monster", "name": "Белый волк",
+                    "hp": { "cur": 90, "max": 90 }
+                }
+            }),
+        ));
+        let entities = &store.snapshot.as_ref().unwrap().location.entities;
+        assert!(
+            !entities.iter().any(|e| e.id == "m_far"),
+            "чужая локация без пометки не добавляется"
+        );
+    }
+
     #[test]
     fn move_ack_ok_applies_location_and_error_sets_world_error() {
         let mut store = in_game();

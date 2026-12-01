@@ -52,6 +52,28 @@ pub fn spell_hit_text(
     }
 }
 
+/// M45: магический удар посохом/жезлом (в т.ч. по цели в соседней
+/// локации): «Вы бьёте Волк магией посоха **9**». Чем бьёт — тот же
+/// творительный оружия (`weapon_hits_as`), но в родительном падеже.
+pub fn magic_hit_text(
+    source: &str,
+    target: &str,
+    hits_as: &str,
+    damage: i64,
+    to_caster: bool,
+) -> String {
+    let noun = match hits_as {
+        "посохом" => "посоха",
+        "жезлом" => "жезла",
+        _ => "магии",
+    };
+    if to_caster {
+        format!("Вы бьёте {target} магией {noun} **{damage}**")
+    } else {
+        format!("{source} бьёт {target} магией {noun} **{damage}**")
+    }
+}
+
 /// Обычный удар/навык: кастеру — «Вы бьёте…», наблюдателям — имя;
 /// урон жирный.
 pub fn melee_hit_text(

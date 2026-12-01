@@ -69,6 +69,11 @@ const PERCENT_MAX: i64 = 100;
 const PERCENT_DIVISOR: f64 = 100.0;
 const MAGIC_DODGE_BONUS_MAX: i64 = 100;
 const WEAPON_HANDS_TWO: i32 = 2;
+/// M45: доля интеллекта в силе магической атаки (int/2).
+const MAGIC_ATTACK_INT_DIV: i64 = 2;
+const SKILL_BOW: &str = "bow";
+const ITEM_TYPE_STAFF: &str = "staff";
+const ITEM_TYPE_WAND: &str = "wand";
 
 // Доменные id, участвующие в формулах.
 const SKILL_EVASION: &str = "evasion";
@@ -322,6 +327,8 @@ pub struct Recalc {
     /// Рабочий максимум ресурса профиля: ярость/энергия/мана.
     pub resource_max: i64,
     pub derived: DerivedParams,
+    /// M45: сила магической атаки посохом/жезлом (magic оружия + int/2).
+    pub magic_power: i64,
 }
 
 /// M30: **фасад пересчёта всех параметров** (решение заказчика
@@ -344,12 +351,43 @@ pub fn recalculate(input: RecalcInput<'_>) -> Recalc {
         input.equipped,
         input.cfg.gameplay.combat.base_damage,
     );
+    let magic_power = magic_attack(input.attrs, input.equipped);
     Recalc {
         hp_max,
         mp_max,
         resource_max,
         derived,
+        magic_power,
     }
+}
+
+/// M45 (заказчик): сила магического удара — `magic` экипированного
+/// посоха/жезла + int/2. Бьёт по магическому сопротивлению цели,
+/// физическая броня не учитывается.
+pub fn magic_attack(attrs: &BTreeMap<String, i64>, equipped: &[ItemSnapshot]) -> i64 {
+    let staff_magic: i64 = equipped
+        .iter()
+        .filter_map(|i| i.stats.get("magic").and_then(|v| v.as_i64()))
+        .sum();
+    (staff_magic + attr(attrs, "int") / MAGIC_ATTACK_INT_DIV).max(0)
+}
+
+/// M45: магическое оружие (посох/жезл) — бьёт магией; лук
+/// дистанционный, но физический.
+pub fn weapon_is_magic(equipped: &[ItemSnapshot]) -> bool {
+    equipped
+        .iter()
+        .any(|i| matches!(i.item_type.as_str(), ITEM_TYPE_STAFF | ITEM_TYPE_WAND))
+}
+
+/// M45: дистанционное оружие в руках — лук (skill bow), посох, жезл:
+/// им можно бить цель в соседней локации.
+pub fn weapon_is_ranged(equipped: &[ItemSnapshot]) -> bool {
+    equipped.iter().any(|i| {
+        matches!(i.item_type.as_str(), ITEM_TYPE_STAFF | ITEM_TYPE_WAND)
+            || (i.item_type == ITEM_TYPE_WEAPON
+                && i.extra.get("skill").and_then(|v| v.as_str()) == Some(SKILL_BOW))
+    })
 }
 
 /// M18/F47/ADR-010: бонусы `kind=param` надетых предметов. Плоские
@@ -480,6 +518,48 @@ mod tests {
             cfg: &cfg,
         });
         assert_eq!(warrior.resource_max, 100, "воин — ярость");
+    }
+
+    fn snap_item(v: serde_json::Value) -> ItemSnapshot {
+        serde_json::from_value(v).expect("предмет снапшота")
+    }
+
+    /// M45: сила магии — `magic` оружия + int/2 (посох/жезл).
+    #[test]
+    fn magic_attack_adds_weapon_magic_and_int() {
+        let staff = snap_item(serde_json::json!({
+            "uid": "u1", "type": "staff", "name": "Посох", "rarity": "common",
+            "upgrade": 0, "stats": {"magic": 5}
+        }));
+        assert_eq!(magic_attack(&attrs10(), &[staff]), 10, "5 + int10/2");
+        assert_eq!(magic_attack(&attrs10(), &[]), 5, "без оружия — только int");
+    }
+
+    /// M45: дистанционные — посох, жезл и лук (`extra.skill == bow`).
+    #[test]
+    fn ranged_weapons_are_recognized() {
+        let staff = snap_item(serde_json::json!({
+            "uid": "u1", "type": "staff", "name": "Посох", "rarity": "common", "upgrade": 0
+        }));
+        let wand = snap_item(serde_json::json!({
+            "uid": "u2", "type": "wand", "name": "Жезл", "rarity": "common", "upgrade": 0
+        }));
+        let bow = snap_item(serde_json::json!({
+            "uid": "u3", "type": "weapon", "name": "Лук", "rarity": "common",
+            "upgrade": 0, "skill": "bow"
+        }));
+        let sword = snap_item(serde_json::json!({
+            "uid": "u4", "type": "weapon", "name": "Меч", "rarity": "common", "upgrade": 0
+        }));
+        assert!(weapon_is_ranged(std::slice::from_ref(&staff)));
+        assert!(weapon_is_ranged(std::slice::from_ref(&wand)));
+        assert!(weapon_is_ranged(std::slice::from_ref(&bow)));
+        assert!(!weapon_is_ranged(std::slice::from_ref(&sword)));
+        // M45: магией бьют только посох/жезл, лук — физический.
+        assert!(weapon_is_magic(std::slice::from_ref(&staff)));
+        assert!(weapon_is_magic(std::slice::from_ref(&wand)));
+        assert!(!weapon_is_magic(std::slice::from_ref(&bow)));
+        assert!(!weapon_is_magic(std::slice::from_ref(&sword)));
     }
 
     fn skill(id: &str, rank: u32) -> SkillSnapshot {

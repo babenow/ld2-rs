@@ -288,6 +288,9 @@ pub struct LiveMob {
     pub attack_speed: i64,
     /// M25: кого монстр атакует (id цели) — «атакует вас/имя».
     pub target: Option<String>,
+    /// M45: у моба есть дальняя (магическая) атака — отвечает
+    /// стрелку из соседней локации, не сходя с места.
+    pub ranged: bool,
 }
 
 impl LiveMob {
@@ -302,6 +305,9 @@ impl LiveMob {
         extra.insert("parry".into(), serde_json::json!(self.parry));
         extra.insert("resist".into(), serde_json::json!(self.resist));
         extra.insert("accuracy".into(), serde_json::json!(self.accuracy));
+        if self.ranged {
+            extra.insert("ranged".into(), serde_json::json!(true));
+        }
         Entity {
             id: self.id.clone(),
             kind: EntityKind::Monster,
@@ -540,6 +546,51 @@ impl World {
     pub fn mob_resist(&self, mob_id: &str) -> i64 {
         self.mobs.get(mob_id).map(|m| m.resist).unwrap_or(0)
     }
+
+    /// M45: у моба есть дальняя атака (content `combat.ranged`).
+    pub fn mob_ranged(&self, mob_id: &str) -> bool {
+        self.mobs.get(mob_id).is_some_and(|m| m.ranged)
+    }
+
+    /// M45: перенести моба в другую локацию (ответка ближнего моба
+    /// стрелку из соседней локации). `true` — моб был и переехал.
+    pub fn move_mob(&mut self, mob_id: &str, location_id: &str) -> bool {
+        match self.mobs.get_mut(mob_id) {
+            Some(mob) if mob.location_id != location_id => {
+                mob.location_id = location_id.to_string();
+                mob.next_attack_at = 0;
+                mob.target = None;
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// M45: кто обстреливает моба из соседней локации —
+    /// `(mob_id, mob_loc, char_id, char_loc)`. Нужно ответке
+    /// `plan_mob_attacks`: ближний моб бежит к стрелку, дальний бьёт
+    /// на месте.
+    pub fn ranged_attackers(&self) -> Vec<(String, String, String, String)> {
+        let mut out = Vec::new();
+        for (char_id, combat) in &self.combat {
+            let Some(mob) = self.mobs.get(&combat.target_id) else {
+                continue;
+            };
+            let Some(char_loc) = self.char_loc.get(char_id) else {
+                continue;
+            };
+            if char_loc != &mob.location_id && self.are_adjacent(char_loc, &mob.location_id) {
+                out.push((
+                    mob.id.clone(),
+                    mob.location_id.clone(),
+                    char_id.clone(),
+                    char_loc.clone(),
+                ));
+            }
+        }
+        out.sort();
+        out
+    }
     pub fn mob_max_hp(&self, mob_id: &str) -> i64 {
         self.mobs.get(mob_id).map(|m| m.hp_max).unwrap_or(0)
     }
@@ -563,11 +614,16 @@ impl World {
         target_id: &str,
         now_ms: i64,
     ) -> bool {
-        let alive = self
-            .mobs
-            .get(target_id)
-            .is_some_and(|m| m.location_id == location_id);
-        if !alive {
+        // M45: цель в своей локации — любым оружием; в соседней —
+        // только дистанционным (лук/посох/жезл).
+        let Some(mob) = self.mobs.get(target_id) else {
+            return false;
+        };
+        let same = mob.location_id == location_id;
+        let reachable = same
+            || (self.char_combat(char_id).is_some_and(|c| c.ranged)
+                && self.are_adjacent(location_id, &mob.location_id));
+        if !reachable {
             return false;
         }
         self.combat.insert(

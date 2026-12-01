@@ -153,6 +153,18 @@ impl Root {
                 row = row.child(div().flex_grow_1().child(entity.name.clone()));
             }
         }
+        // M45: моб соседней локации — пометка «[Лес]» (бить можно
+        // только дистанционным оружием).
+        if entity.extra.get("nearby").and_then(|v| v.as_bool()) == Some(true) {
+            if let Some(loc_name) = entity.extra.get("location_name").and_then(|v| v.as_str()) {
+                row = row.child(
+                    div()
+                        .text_size(px(crate::ui_tokens::FONT_XS))
+                        .text_color(rgb(pal.muted))
+                        .child(format!("· {loc_name}")),
+                );
+            }
+        }
         if let Some(boss) = &entity.boss {
             row = row.child(
                 div()

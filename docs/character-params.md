@@ -155,6 +155,7 @@ bow +2/+0.5 (точность/крит), dagger +1.5/+0.7, twohand +3 точно
 | `magic_dispel` | `(int/2 + rank(m_dispel)).clamp(0..99)` |
 | `magic_crit_damage` | `50 + int/5` |
 | `magic_crit_chance` | `(5 + int×3/10 + rank(arcana)/2).clamp(0..100)` |
+| `magic` (M45) | `Σ stats.magic` надетого оружия + `int/2` — сила магической атаки посоха/жезла |
 
 ---
 
@@ -170,6 +171,8 @@ bow +2/+0.5 (точность/крит), dagger +1.5/+0.7, twohand +3 точно
 | Броня моба | плоское снижение: `max(1, dmg − armor)` | `after_armor` |
 | Магия | `max(1, round(dmg × (1 − resist/100)))` | `after_resist` |
 | Атака моба | `mob.accuracy` против `dodge` персонажа; его `parry_chance` — вдвое; броня персонажа — плоско | `tick/combat.rs::plan_mob_attacks` |
+| Магическая атака (M45) | посох/жезл/лук: урон `magic` (§4.2) по `resist` моба — без парирования и брони; цель в соседней локации | `tick/combat.rs::char_magic_outcome` |
+| Ответка дальнего моба | `mob.accuracy` против `dodge`, урон снижается `magic_defense` персонажа плоско | `tick/combat.rs::mob_magic_outcome` |
 
 **Статы мобов** — в `content/locations.json` у сущности `monster` (аддитивно,
 поле `combat` объектом или плоские ключи рядом с `hp`):

@@ -232,6 +232,9 @@ pub enum CombatKind {
     Skill,
     Rune,
     Scroll,
+    /// M45: магический удар посохом/жезлом (урон магией, в т.ч. в
+    /// соседнюю локацию).
+    Magic,
     #[serde(other)]
     Unknown,
 }

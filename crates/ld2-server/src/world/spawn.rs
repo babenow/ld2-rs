@@ -200,6 +200,12 @@ impl World {
                     BASE_ACCURACY + difficulty * ACCURACY_PER_DIFFICULTY,
                 )
                 .clamp(1, ACCURACY_MAX);
+                // M45: дальняя (магическая) атака моба — `combat.ranged`.
+                let ranged = combat
+                    .and_then(|c| c.get("ranged"))
+                    .or_else(|| extra.get("ranged"))
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false);
                 let hp_start = e.hp.map(|hp| hp.cur).unwrap_or(1);
                 let mob = LiveMob {
                     id: e.id.clone(),
@@ -245,6 +251,7 @@ impl World {
                         .and_then(|v| v.as_i64())
                         .unwrap_or(0),
                     target: None,
+                    ranged,
                 };
                 // M20: шаблон сида — источник данных при респавне.
                 self.mob_seed.insert(e.id.clone(), mob.clone());
@@ -303,6 +310,25 @@ impl World {
         mobs.sort_by(|a, b| a.id.cmp(&b.id));
         for mob in mobs {
             snapshot.entities.push(mob.entity());
+        }
+        // M45: мобы соседних локаций — «рядом» в общем списке сущностей
+        // с пометкой локации (атака — дистанционным оружием).
+        let nearby: Vec<String> = self.neighbors(&loc_id).to_vec();
+        for loc in &nearby {
+            let loc_name = self.location_name(loc);
+            for mob in self.mobs_in(loc) {
+                let mut entity = mob.entity();
+                entity
+                    .extra
+                    .insert("nearby".into(), serde_json::json!(true));
+                entity
+                    .extra
+                    .insert("location".into(), serde_json::json!(loc));
+                entity
+                    .extra
+                    .insert("location_name".into(), serde_json::json!(loc_name));
+                snapshot.entities.push(entity);
+            }
         }
         let mut corpses: Vec<&LiveCorpse> = self
             .corpses

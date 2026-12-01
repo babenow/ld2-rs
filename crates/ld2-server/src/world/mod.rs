@@ -158,6 +158,11 @@ pub struct World {
     char_bleed: HashMap<String, CharBleed>,
     /// M37: счётчик призванных мобов — уникальные id (`m_3_summon_N`).
     summon_seq: u64,
+    /// M45: соседние локации (симметрично по выходам контента) —
+    /// дистанционный бой и показ мобов «рядом».
+    adjacent: HashMap<String, Vec<String>>,
+    /// M45: id → отображаемое имя локации (пометка «(рядом)»).
+    location_names: HashMap<String, String>,
 }
 
 impl World {
@@ -186,6 +191,63 @@ impl World {
 
     pub fn take_craft_queue(&mut self, char_id: &str) -> Option<CraftQueue> {
         self.craft_queues.remove(char_id)
+    }
+
+    // ─── M45: соседство локаций (дистанционный бой) ────────────────────────
+
+    /// Задать карту мира: `names` — id → имя, `edges` — пары «откуда-куда»
+    /// из выходов (соседство симметрично: стрелять можно в обе стороны).
+    pub fn set_adjacency(&mut self, names: HashMap<String, String>, edges: Vec<(String, String)>) {
+        self.location_names = names;
+        self.adjacent.clear();
+        for (from, to) in edges {
+            if from == to {
+                continue;
+            }
+            let links = self.adjacent.entry(from.clone()).or_default();
+            if !links.contains(&to) {
+                links.push(to.clone());
+            }
+            let back = self.adjacent.entry(to).or_default();
+            if !back.contains(&from) {
+                back.push(from);
+            }
+        }
+        for links in self.adjacent.values_mut() {
+            links.sort();
+        }
+    }
+
+    /// Соседние локации (пусто — карта не загружена).
+    pub fn neighbors(&self, location_id: &str) -> &[String] {
+        self.adjacent
+            .get(location_id)
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+    }
+
+    /// Соседние ли локации (дистанция 1).
+    pub fn are_adjacent(&self, a: &str, b: &str) -> bool {
+        a == b || self.neighbors(a).iter().any(|l| l == b)
+    }
+
+    /// Отображаемое имя локации из карты мира.
+    pub fn location_name(&self, location_id: &str) -> String {
+        self.location_names
+            .get(location_id)
+            .cloned()
+            .unwrap_or_else(|| location_id.to_string())
+    }
+
+    /// M45: живые мобы в соседних локациях — для снапшота «рядом».
+    pub fn mobs_in(&self, location_id: &str) -> Vec<&LiveMob> {
+        let mut mobs: Vec<&LiveMob> = self
+            .mobs
+            .values()
+            .filter(|m| m.location_id == location_id)
+            .collect();
+        mobs.sort_by(|a, b| a.id.cmp(&b.id));
+        mobs
     }
 }
 

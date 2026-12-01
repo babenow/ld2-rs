@@ -606,6 +606,32 @@ impl Session {
                 .collect::<Vec<_>>(),
         );
 
+        // M45: кэш боевых параметров для синхронного тика — физический
+        // урон/защита, магическая атака (посох/жезл) и дальность оружия
+        // (лук/посох/жезл) для стрельбы в соседнюю локацию.
+        let combat = crate::world::CharCombat {
+            damage_min: derived.damage_min,
+            damage_max: derived.damage_max,
+            accuracy: derived.accuracy,
+            dodge: derived.dodge,
+            parry: derived.parry_chance,
+            armor: derived.armor,
+            // M45: магией бьют только посох/жезл (у лука дальний бой,
+            // но урон физический) — у остальных оружия magic = 0.
+            magic: if crate::stats::weapon_is_magic(&equipped) {
+                recalc.magic_power
+            } else {
+                0
+            },
+            magic_defense: derived.magic_defense,
+            ranged: crate::stats::weapon_is_ranged(&equipped),
+        };
+        self.state
+            .world
+            .lock()
+            .expect("мир")
+            .set_char_combat(&row.id, combat);
+
         Ok(CharacterState {
             id: row.id.clone(),
             name: row.name.clone(),
@@ -738,25 +764,9 @@ impl Session {
             world.set_char_hits_as(char_id, hits);
             world.set_char_attack_ms(char_id, attack_ms);
         }
-        // M32: боевые параметры листа (урон/точность/уклон/парирование/
-        // броня) — кэш для синхронного тика: бой больше не бьёт
-        // константой конфига. Обновляется при входе/экипировке/рунах.
-        if let Ok(Some(row)) = db::characters::get(&self.state.pool, char_id).await {
-            if let Ok(state) = self.character_state(&row).await {
-                if let Some(d) = state.derived {
-                    let combat = crate::world::CharCombat {
-                        damage_min: d.damage_min,
-                        damage_max: d.damage_max,
-                        accuracy: d.accuracy,
-                        dodge: d.dodge,
-                        parry: d.parry_chance,
-                        armor: d.armor,
-                    };
-                    let mut world = self.state.world.lock().expect("мир");
-                    world.set_char_combat(char_id, combat);
-                }
-            }
-        }
+        // M32/M45: боевые параметры листа (урон/точность/уклон/парирование/
+        // броня + магическая атака и дальность оружия) — кэш для
+        // синхронного тика; его пишет `character_state` (фасад пересчёта).
         // M18/F58d: то же оружие — источник рун для авто-приёма.
         refresh_char_runes(&self.state, char_id).await;
     }
