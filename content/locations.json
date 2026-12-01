@@ -102,31 +102,51 @@
           "id": "st_alchemy",
           "kind": "object",
           "name": "Алхимический стол",
-          "station": "alchemy_table"
+          "station": "alchemy_table",
+          "profession": "alchemist",
+          "tool": "flask"
         },
         {
           "id": "st_workbench",
           "kind": "object",
           "name": "Верстак",
-          "station": "workbench"
+          "station": "workbench",
+          "stations": [
+            {
+              "profession": "leatherworking",
+              "station": "workbench",
+              "tool": "skinning_knife"
+            },
+            {
+              "profession": "woodcarver",
+              "station": "workbench",
+              "tool": "chisel"
+            }
+          ]
         },
         {
           "id": "st_scribe",
           "kind": "object",
           "name": "Стол начертателя",
-          "station": "scribe_table"
+          "station": "scribe_table",
+          "profession": "scribe",
+          "tool": "quill"
         },
         {
           "id": "st_jeweler",
           "kind": "object",
           "name": "Ювелирный стол",
-          "station": "jeweler_table"
+          "station": "jeweler_table",
+          "profession": "jeweler",
+          "tool": "chisel"
         },
         {
           "id": "st_tailor",
           "kind": "object",
           "name": "Швейный стол",
-          "station": "tailor_table"
+          "station": "tailor_table",
+          "profession": "tailor",
+          "tool": "needle"
         }
       ]
     },
@@ -661,7 +681,8 @@
           "kind": "object",
           "name": "Горн",
           "station": "smelter",
-          "profession": "blacksmith"
+          "profession": "blacksmith",
+          "tool": "tongs"
         },
         {
           "id": "st_forge",
@@ -699,7 +720,9 @@
           "id": "st_bench_city",
           "kind": "object",
           "name": "Верстак плотника",
-          "station": "workbench"
+          "station": "workbench",
+          "profession": "woodcarver",
+          "tool": "chisel"
         }
       ],
       "flags": []
@@ -721,7 +744,9 @@
           "id": "st_alchemy_city",
           "kind": "object",
           "name": "Алхимический стол",
-          "station": "alchemy_table"
+          "station": "alchemy_table",
+          "profession": "alchemist",
+          "tool": "flask"
         },
         {
           "id": "npc_alchemist",

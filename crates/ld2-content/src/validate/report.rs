@@ -63,6 +63,27 @@ pub fn validate_report(content: &GameContent) -> ValidationReport {
                     )),
                 }
             }
+            // M48c: станок без профессии не открывает окно крафта —
+            // «Использовать» не появляется в меню. Одиночная пара
+            // station+profession или массив stations.
+            if entity.kind == EntityKind::Object && entity.extra.contains_key("station") {
+                let single = entity
+                    .extra
+                    .get("profession")
+                    .and_then(|v| v.as_str())
+                    .is_some();
+                let multi = entity
+                    .extra
+                    .get("stations")
+                    .and_then(|v| v.as_array())
+                    .is_some_and(|a| !a.is_empty());
+                if !single && !multi {
+                    warnings.push(format!(
+                        "локация {}: станок {} без профессии",
+                        loc.id, entity.id
+                    ));
+                }
+            }
         }
         let mut exit_ids: HashSet<&str> = HashSet::with_capacity(loc.exits.len());
         for exit in &loc.exits {

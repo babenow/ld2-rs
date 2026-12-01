@@ -304,8 +304,14 @@ level)`. Две шкалы: **уровень** 0…250 и **ранг** 1…5; р
 фактически обучаемы только три записи `training`: `sword`, `bow`, `fire`.
 
 **Объекты.** `extra.station` — `alchemy_table`, `workbench`, `scribe_table`,
-`jeweler_table`, `tailor_table`, `forge`. Объект без `station` — декор/точка осмотра. Магазины в
-`locations.json` не маркируются: они целиком в `shops.json`.
+`jeweler_table`, `tailor_table`, `forge`. Для пункта «Использовать» (M48c)
+объект-станок несёт профессию и инструмент: одиночные поля
+`"profession": "jeweler", "tool": "chisel"` либо массив
+`"stations": [{profession, station, tool}, …]` — у одного станка
+несколько профессий (верстак: `leatherworking` + `woodcarver`); поле
+`station` при этом остаётся для проверки станции сервером. Объект без
+`station` — декор/точка осмотра. Магазины в `locations.json` не
+маркируются: они целиком в `shops.json`.
 
 #### 1.6.1 Монстры
 

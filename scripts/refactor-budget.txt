@@ -9,7 +9,7 @@ crates/ld2-client/src/root/admin.rs 726 167
 crates/ld2-client/src/root/backpack.rs 1124 150
 crates/ld2-client/src/root/craft.rs 1106 278
 crates/ld2-client/src/root/game/dialog.rs 924 233
-crates/ld2-client/src/root/game/entities.rs 933 304
+crates/ld2-client/src/root/game/entities.rs 973 304
 crates/ld2-client/src/root/game/hud.rs 620 150
 crates/ld2-client/src/root/game.rs 755 150
 crates/ld2-client/src/root/settings.rs 757 183
@@ -51,7 +51,7 @@ crates/ld2-server/src/world/spawn.rs 503 207
 crates/ld2-test-kit/src/fixtures.rs 659 150
 
 # --- минимум тестов по крейтам ---
-tests ld2-client 61
+tests ld2-client 62
 tests ld2-content 25
 tests ld2-core 133
 tests ld2-editor 28

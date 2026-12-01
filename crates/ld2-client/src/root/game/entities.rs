@@ -20,6 +20,39 @@ fn ground_snapshot(entity: &Entity) -> Option<ItemSnapshot> {
         .and_then(|v| serde_json::from_value(v.clone()).ok())
 }
 
+/// M48c: станции крафта на объекте — массив `extra.stations`
+/// (несколько профессий на одном станке) или одиночная пара
+/// `station`+`profession` (+`tool`). Пусто — объект не станок.
+fn station_entries(entity: &Entity) -> Vec<(String, String, Option<String>)> {
+    if let Some(list) = entity.extra.get("stations").and_then(|v| v.as_array()) {
+        return list
+            .iter()
+            .filter_map(|s| {
+                Some((
+                    s.get("profession")?.as_str()?.to_string(),
+                    s.get("station")?.as_str()?.to_string(),
+                    s.get("tool").and_then(|v| v.as_str()).map(str::to_string),
+                ))
+            })
+            .collect();
+    }
+    let Some(station) = entity.extra.get("station").and_then(|v| v.as_str()) else {
+        return Vec::new();
+    };
+    let Some(profession) = entity.extra.get("profession").and_then(|v| v.as_str()) else {
+        return Vec::new();
+    };
+    vec![(
+        profession.to_string(),
+        station.to_string(),
+        entity
+            .extra
+            .get("tool")
+            .and_then(|v| v.as_str())
+            .map(str::to_string),
+    )]
+}
+
 /// M48: подпись категории монстра по `extra.category`; неизвестная
 /// категория — без значка (аддитивно §11).
 fn monster_category_label(entity: &Entity, lang: ld2_core::l10n::Lang) -> Option<String> {
@@ -824,21 +857,27 @@ impl Root {
             ));
         }
         // M43: станция крафта (наковальня/стол) — «Использовать».
+        // M48c: у станка может быть несколько профессий
+        // (`extra.stations`), тогда пункт подписан профессией.
         if entity.kind == EntityKind::Object {
-            if let (Some(station), Some(profession)) = (
-                entity.extra.get("station").and_then(|v| v.as_str()),
-                entity.extra.get("profession").and_then(|v| v.as_str()),
-            ) {
+            let stations = station_entries(entity);
+            let many = stations.len() > 1;
+            for (profession, station, tool) in stations {
+                let label = if many {
+                    format!(
+                        "{} ({})",
+                        t(lang, Key::MenuUse),
+                        crate::root::professions::prof_label(lang, &profession)
+                    )
+                } else {
+                    t(lang, Key::MenuUse).to_string()
+                };
                 menu = menu.item(mk(
-                    t(lang, Key::MenuUse).to_string(),
+                    label,
                     Click::UseStation {
-                        profession: profession.to_string(),
-                        station: station.to_string(),
-                        tool: entity
-                            .extra
-                            .get("tool")
-                            .and_then(|v| v.as_str())
-                            .map(str::to_string),
+                        profession,
+                        station,
+                        tool,
                     },
                 ));
             }
@@ -929,5 +968,52 @@ impl Root {
             menu = menu.item(MenuItem::new(t(lang, Key::CorpsePlayerHint)).disabled(true));
         }
         menu
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn entity(value: serde_json::Value) -> Entity {
+        serde_json::from_value(value).expect("сущность из JSON")
+    }
+
+    /// M48c: одиночные `station`+`profession` и массив `stations`
+    /// дают одинаковую форму записи для меню «Использовать».
+    #[test]
+    fn station_entries_read_single_and_array_forms() {
+        let single = entity(serde_json::json!({
+            "id": "st_jeweler", "kind": "object", "name": "Ювелирный стол",
+            "station": "jeweler_table", "profession": "jeweler", "tool": "chisel"
+        }));
+        assert_eq!(
+            station_entries(&single),
+            vec![(
+                "jeweler".into(),
+                "jeweler_table".into(),
+                Some("chisel".into())
+            )]
+        );
+
+        let dual = entity(serde_json::json!({
+            "id": "st_workbench", "kind": "object", "name": "Верстак",
+            "station": "workbench",
+            "stations": [
+                {"profession": "leatherworking", "station": "workbench",
+                 "tool": "skinning_knife"},
+                {"profession": "woodcarver", "station": "workbench", "tool": "chisel"}
+            ]
+        }));
+        let entries = station_entries(&dual);
+        assert_eq!(entries.len(), 2, "у верстака две профессии: {entries:?}");
+        assert_eq!(entries[0].0, "leatherworking");
+        assert_eq!(entries[1].0, "woodcarver");
+
+        // Станок без профессии (старые данные) — пункта нет.
+        let bare = entity(serde_json::json!({
+            "id": "st_old", "kind": "object", "name": "Стол", "station": "workbench"
+        }));
+        assert!(station_entries(&bare).is_empty());
     }
 }
