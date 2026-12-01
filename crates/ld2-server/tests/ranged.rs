@@ -42,49 +42,6 @@ async fn equip(c: &mut ld2_test_kit::WsClient, def_id: &str) {
     assert_eq!(ack["result"], "ok", "надеть {def_id}: {ack}");
 }
 
-/// Маг с посохом бьёт волка из соседнего леса магией: событие
-/// `evt/combat/hit` с kind=magic и уроном, цель видна в снапшоте
-/// с пометкой локации.
-#[tokio::test]
-async fn staff_strikes_mob_in_adjacent_location_with_magic() {
-    let Some(db_url) = common::test_url() else {
-        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
-        return;
-    };
-    let server = common::start_server_guarded(&db_url, |_| {}).await;
-    let (mut c, _login, char_id) = in_world_profile(&server.ws, "mage").await;
-    grant(&db_url, &char_id, "staff_copper", 1).await;
-    equip(&mut c, "staff_copper").await;
-
-    // Волк из леса виден «рядом» и помечен локацией.
-    let snap = snapshot(&mut c).await;
-    let entities = snap["payload"]["location"]["entities"]
-        .as_array()
-        .expect("entities");
-    let wolf = entities
-        .iter()
-        .find(|e| e["id"] == "m_3")
-        .expect("волк из соседнего леса");
-    assert_eq!(wolf["nearby"], true, "{wolf}");
-    assert_eq!(wolf["location"], "l_forest", "{wolf}");
-    assert_eq!(wolf["location_name"], "Черный лес", "{wolf}");
-
-    let seq = c
-        .send("cmd/combat.attack", json!({ "target_id": "m_3" }))
-        .await;
-    let ack = c.ack(seq).await;
-    assert_eq!(ack["result"], "ok", "стрельба по соседней локации: {ack}");
-
-    let hit = c.wait_event("evt/combat/hit").await;
-    assert_eq!(hit["payload"]["kind"], "magic", "магический удар: {hit}");
-    assert!(
-        hit["payload"]["amount"].as_i64().unwrap_or(0) > 0,
-        "урон положителен: {hit}"
-    );
-    let text = hit["payload"]["text"].as_str().unwrap_or_default();
-    assert!(text.contains("магией"), "строка удара: {text:?}");
-}
-
 /// Ближним оружием по соседней локации не достать.
 #[tokio::test]
 async fn melee_weapon_cannot_reach_adjacent_location() {
@@ -110,9 +67,10 @@ async fn melee_weapon_cannot_reach_adjacent_location() {
     );
 }
 
-/// Моб без дальней атаки бросает свою локацию и бежит к стрелку.
+/// M45b: из охраняемой зоны (без флага `pvp`) нельзя стрелять по
+/// неохраняемой — деревня «safe», лес «pvp».
 #[tokio::test]
-async fn melee_mob_runs_to_the_shooter() {
+async fn cannot_shoot_from_guarded_zone() {
     let Some(db_url) = common::test_url() else {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
@@ -125,42 +83,18 @@ async fn melee_mob_runs_to_the_shooter() {
     let seq = c
         .send("cmd/combat.attack", json!({ "target_id": "m_3" }))
         .await;
-    assert_eq!(c.ack(seq).await["result"], "ok", "атака волка");
-
-    // Волк прибегает: spawn с текстом «… прибегает к вам» в деревне.
-    let spawn = tokio::time::timeout(std::time::Duration::from_secs(5), async {
-        loop {
-            let evt = c.recv_json().await;
-            if evt["type"] == "evt/entity/spawn"
-                && evt["payload"]["entity"]["id"] == "m_3"
-                && evt["payload"]["location_id"] == "l_village"
-            {
-                return evt;
-            }
-        }
-    })
-    .await
-    .expect("волк прибежал");
-    let text = spawn["payload"]["text"].as_str().unwrap_or_default();
-    assert!(text.contains("прибегает"), "строка прихода: {text:?}");
-
-    // Теперь волк — в локации стрелка, уже без пометки «рядом».
-    let snap = snapshot(&mut c).await;
-    assert_eq!(snap["payload"]["location"]["id"], "l_village");
-    let entities = snap["payload"]["location"]["entities"]
-        .as_array()
-        .expect("entities");
-    let wolf = entities
-        .iter()
-        .find(|e| e["id"] == "m_3")
-        .expect("волк в деревне");
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "error", "стрельба из деревни: {ack}");
+    assert_eq!(ack["error"]["code"], "E_TARGET_GONE", "{ack}");
+    let message = ack["error"]["message"].as_str().unwrap_or_default();
     assert!(
-        wolf.get("nearby").is_none(),
-        "моб своей локации без пометки: {wolf}"
+        message.contains("охраняемой"),
+        "подсказка про охраняемую зону: {message:?}"
     );
 }
 
-/// Дальний моб (дракон) отвечает магией, не сходя с места.
+/// Дальний моб (дракон) отвечает магией, не сходя с места. Юг города и
+/// склад — обе локации охраняемые, стрельба между ними разрешена.
 #[tokio::test]
 async fn ranged_mob_answers_without_leaving() {
     let Some(db_url) = common::test_url() else {

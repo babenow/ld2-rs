@@ -555,6 +555,10 @@ impl World {
     /// M45: перенести моба в другую локацию (ответка ближнего моба
     /// стрелку из соседней локации). `true` — моб был и переехал.
     pub fn move_mob(&mut self, mob_id: &str, location_id: &str) -> bool {
+        // M45b: в охраняемую зону (без флага `pvp`) монстр не заходит.
+        if self.is_guarded(location_id) {
+            return false;
+        }
         match self.mobs.get_mut(mob_id) {
             Some(mob) if mob.location_id != location_id => {
                 mob.location_id = location_id.to_string();

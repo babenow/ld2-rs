@@ -36,6 +36,7 @@ impl Session {
         // M45: цель в соседней локации — только дистанционным оружием
         // (лук/посох/жезл), иначе «цель недоступна».
         let mut too_far = false;
+        let mut guarded_target = false;
         let started = {
             let mut world = self.state.world.lock().expect("мир");
             match world.mob_location(&cmd.target_id) {
@@ -55,12 +56,25 @@ impl Session {
                     if !world.are_adjacent(&location, &target_loc) {
                         too_far = true;
                         false
+                    } else if world.is_guarded(&location) && !world.is_guarded(&target_loc) {
+                        // M45b: из охраняемой зоны (без `pvp`) нельзя
+                        // стрелять по неохраняемой — никакого безопасного
+                        // «снайперского» фарма с города.
+                        guarded_target = true;
+                        false
                     } else {
                         world.start_combat(&char_id, &location, &cmd.target_id, now)
                     }
                 }
             }
         };
+        if guarded_target {
+            return vec![Self::err(
+                seq,
+                ErrorCode::TargetGone,
+                "из охраняемой зоны нельзя стрелять по неохраняемой",
+            )];
+        }
         if too_far {
             return vec![Self::err(
                 seq,

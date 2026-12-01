@@ -163,6 +163,9 @@ pub struct World {
     adjacent: HashMap<String, Vec<String>>,
     /// M45: id → отображаемое имя локации (пометка «(рядом)»).
     location_names: HashMap<String, String>,
+    /// M45b: охраняемые локации (без флага `pvp`): монстры сюда не заходят,
+    /// стрелять отсюда по неохраняемой зоне нельзя.
+    guarded: std::collections::HashSet<String>,
 }
 
 impl World {
@@ -231,6 +234,19 @@ impl World {
         a == b || self.neighbors(a).iter().any(|l| l == b)
     }
 
+    /// M45b: отметить охраняемые локации (контент без флага `pvp`).
+    pub fn set_guarded(&mut self, guarded: std::collections::HashSet<String>) {
+        self.guarded = guarded;
+    }
+
+    /// M45b: охраняемая ли локация. Неизвестная локация считается
+    /// охраняемой — так безопаснее (монстр не зайдёт, стрелять не выйдет).
+    pub fn is_guarded(&self, location_id: &str) -> bool {
+        self.guarded.is_empty()
+            || self.guarded.contains(location_id)
+            || !self.location_names.contains_key(location_id)
+    }
+
     /// Отображаемое имя локации из карты мира.
     pub fn location_name(&self, location_id: &str) -> String {
         self.location_names
@@ -293,6 +309,30 @@ mod tests {
             ..g.clone()
         };
         assert!(bonused.stateful(), "бонусы — состояние");
+    }
+
+    /// M45b: охраняемая зона — локация без флага `pvp` (как
+    /// `guarded_zone` клиента). Неизвестная локация — тоже охраняемая.
+    #[test]
+    fn guarded_zone_blocks_monsters_without_killing_the_map() {
+        let mut world = World::default();
+        assert!(
+            world.is_guarded("l_village"),
+            "карта не загружена — охраняем всё"
+        );
+        let names = ["l_village", "l_forest", "l_city_south"]
+            .iter()
+            .map(|id| ((*id).to_string(), (*id).to_string()))
+            .collect();
+        world.set_adjacency(names, Vec::new());
+        let guarded = ["l_village", "l_city_south"]
+            .iter()
+            .map(|s| (*s).to_string())
+            .collect();
+        world.set_guarded(guarded);
+        assert!(world.is_guarded("l_village"), "safe — охраняемая");
+        assert!(!world.is_guarded("l_forest"), "pvp — неохраняемая");
+        assert!(world.is_guarded("l_unknown"), "неизвестная — охраняемая");
     }
 
     /// M24: «режим бога» — по-персонажный toggle неуязвимости

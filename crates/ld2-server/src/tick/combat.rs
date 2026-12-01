@@ -836,6 +836,11 @@ fn plan_mob_attacks(
             );
             continue;
         }
+        // M45b: в охраняемую зону монстр не заходит — ближний моб
+        // остаётся на месте (стрелок в безопасной локации).
+        if world.is_guarded(&attacker_loc) {
+            continue;
+        }
         let moved = world.move_mob(&mob_id, &attacker_loc);
         if !moved {
             continue;

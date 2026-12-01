@@ -40,13 +40,18 @@ pub async fn init(state: &SharedState) -> Result<(), sqlx::Error> {
             .await?;
     // M45: карта соседства локаций — из выходов контента (симметрично):
     // дистанционный бой в соседнюю локацию и показ мобов «рядом».
-    let map_rows: Vec<(String, String, serde_json::Value)> =
-        sqlx::query_as("SELECT id, name, exits FROM locations")
+    let map_rows: Vec<(String, String, Vec<String>, serde_json::Value)> =
+        sqlx::query_as("SELECT id, name, flags, exits FROM locations")
             .fetch_all(&state.pool)
             .await?;
     let mut names = std::collections::HashMap::new();
     let mut edges = Vec::new();
-    for (id, name, exits) in map_rows {
+    // M45b: охраняемые — локации без флага `pvp` (как `guarded_zone` клиента).
+    let mut guarded = std::collections::HashSet::new();
+    for (id, name, flags, exits) in map_rows {
+        if !flags.iter().any(|f| f == "pvp") {
+            guarded.insert(id.clone());
+        }
         let list: Vec<ld2_content::model::ContentExit> =
             serde_json::from_value(exits).unwrap_or_default();
         for e in list {
@@ -58,6 +63,7 @@ pub async fn init(state: &SharedState) -> Result<(), sqlx::Error> {
     {
         let mut world = state.world.lock().expect("мир");
         world.set_adjacency(names, edges);
+        world.set_guarded(guarded);
         world.seed_mobs(
             &rows,
             state
