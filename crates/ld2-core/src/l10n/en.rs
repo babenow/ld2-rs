@@ -229,6 +229,8 @@ pub(super) fn t(key: Key) -> &'static str {
         ChCollapse => "collapse",
         MuteFilterLabel => "Profanity filter",
         SettingsShowAllBags => "Show all bags",
+        SettingsJournalInChat => "Journal in chat (first tab)",
+        WorldLogTab => "Journal",
         SettingsAfarCollapsed => "Far away: groups collapsed",
         SettingsAfarLiving => "Far away: living only",
         SettingsAfarNpcs => "Far away: show NPCs",

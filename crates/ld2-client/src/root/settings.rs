@@ -247,6 +247,23 @@ impl Root {
             })],
         ));
 
+        // M50 (заказчик): журнал мира — первой вкладкой блока чата.
+        body = body.child(row(
+            pal,
+            t(lang, Key::SettingsJournalInChat).to_string(),
+            vec![div().child({
+                let this = cx.entity();
+                Switch::new("ld2-journal-in-chat", self.config.journal_in_chat).on_change(
+                    move |on, _window, acx| {
+                        this.update(acx, |root, cx| {
+                            root.on_click(Click::SetJournalInChat(on), cx);
+                            cx.notify();
+                        });
+                    },
+                )
+            })],
+        ));
+
         // M49: раздел «Вдали» — группы свёрнуты по умолчанию.
         body = body.child(row(
             pal,

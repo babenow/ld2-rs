@@ -95,6 +95,10 @@ pub struct Config {
     /// (по умолчанию), а не только выбранной; переключается в настройках.
     #[serde(default = "default_true")]
     pub backpack_show_all_bags: bool,
+    /// M50 (заказчик): журнал мира — первой вкладкой блока чата
+    /// (в этом режиме мир-лог не рисуется под описанием локации).
+    #[serde(default)]
+    pub journal_in_chat: bool,
     /// M49: раздел «Вдали» — группы локаций свёрнуты по умолчанию
     /// (заказчик); переключается в настройках.
     #[serde(default = "default_true")]
@@ -430,6 +434,7 @@ impl Default for Config {
             chat_height_pct: default_chat_height_pct(),
             chat_mute_filter: false,
             backpack_show_all_bags: true,
+            journal_in_chat: false,
             afar_groups_collapsed: true,
             afar_only_living: true,
             afar_show_npcs: true,
@@ -506,6 +511,9 @@ mod tests {
         assert!(parsed.afar_groups_collapsed);
         assert!(parsed.afar_only_living);
         assert!(parsed.afar_show_npcs);
+        // M50 (заказчик): «Журнал в чате» — по умолчанию выключен:
+        // мир-лог остаётся под описанием локации.
+        assert!(!parsed.journal_in_chat);
     }
 
     /// M4-инцидент: пустой last_login вёл к мусорному ключу keyring и

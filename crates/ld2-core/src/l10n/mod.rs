@@ -301,6 +301,10 @@ pub enum Key {
     MuteFilterLabel,
     /// M28: рюкзак показывает содержимое всех надетых сумок.
     SettingsShowAllBags,
+    /// M50 (заказчик): журнал мира первой вкладкой блока чата.
+    SettingsJournalInChat,
+    /// M50: вкладка «Журнал» в блоке чата (мир-лог).
+    WorldLogTab,
     /// M49: «Вдали» — группы свёрнуты по умолчанию (настройки).
     SettingsAfarCollapsed,
     /// M49: «Вдали» — только живые объекты (настройки).
@@ -1096,6 +1100,8 @@ mod tests {
         Key::ChCollapse,
         Key::MuteFilterLabel,
         Key::SettingsShowAllBags,
+        Key::SettingsJournalInChat,
+        Key::WorldLogTab,
         Key::SettingsAfarCollapsed,
         Key::SettingsAfarLiving,
         Key::SettingsAfarNpcs,

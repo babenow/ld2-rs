@@ -35,6 +35,11 @@ impl Root {
 
         // ── вкладки каналов (ФР-13): Tabs Ely + фильтр ──
         panel = panel.child(self.chat_channel_tabs(cx));
+        // M50 (заказчик): «Журнал» — первая вкладка: мир-лог вместо
+        // истории канала (ни фильтра, ни ввода).
+        if self.config.journal_in_chat && self.chat_journal {
+            return panel.child(self.log_scroll(pal, None));
+        }
         // M14/F2: фильтр — отдельной строкой: в узкой колонке (чат
         // теперь внизу слева) одна строка под вкладки и поиск не влезает.
         // M14/F18: строка фильтра БЕЗ flex_grow_1 — в flex-колонке она
@@ -71,22 +76,28 @@ impl Root {
     /// 2026-11-20). Вынесено из `chat_body` (RF3s), тело как есть.
     fn chat_channel_tabs(&mut self, cx: &mut Context<'_, Self>) -> Div {
         let lang = self.lang;
-        let active = self.chat_channel.clone();
-        let choices: Vec<Choice> = CHAT_CHANNELS
-            .iter()
-            .map(|channel| {
-                let count = self.store.chat.get(*channel).map(|h| h.len()).unwrap_or(0);
-                let locked = (*channel == domain::CHANNEL_PARTY && self.store.party.is_none())
-                    || (*channel == domain::CHANNEL_RAID
-                        && self.store.party.as_ref().is_none_or(|p| !p.is_raid()))
-                    || (*channel == domain::CHANNEL_GUILD && self.store.guild.is_none());
-                let lock = if locked { " 🔒" } else { "" };
-                Choice::new(
-                    *channel,
-                    format!("{} ({count}){lock}", t(lang, channel_key(channel))),
-                )
-            })
-            .collect();
+        // M50 (заказчик): «Журнал» — первая вкладка блока чата.
+        let active = if self.config.journal_in_chat && self.chat_journal {
+            "journal".to_string()
+        } else {
+            self.chat_channel.clone()
+        };
+        let mut choices: Vec<Choice> = Vec::new();
+        if self.config.journal_in_chat {
+            choices.push(Choice::new("journal", t(lang, Key::WorldLogTab)));
+        }
+        choices.extend(CHAT_CHANNELS.iter().map(|channel| {
+            let count = self.store.chat.get(*channel).map(|h| h.len()).unwrap_or(0);
+            let locked = (*channel == domain::CHANNEL_PARTY && self.store.party.is_none())
+                || (*channel == domain::CHANNEL_RAID
+                    && self.store.party.as_ref().is_none_or(|p| !p.is_raid()))
+                || (*channel == domain::CHANNEL_GUILD && self.store.guild.is_none());
+            let lock = if locked { " 🔒" } else { "" };
+            Choice::new(
+                *channel,
+                format!("{} ({count}){lock}", t(lang, channel_key(channel))),
+            )
+        }));
         let this = cx.entity();
         let mut tabs = div().flex().flex_row().gap_2().items_center();
         tabs = tabs.child(
@@ -94,6 +105,13 @@ impl Root {
                 move |value, _window, acx| {
                     let value = value.to_string();
                     this.update(acx, |root, cx| {
+                        // M50: вкладка «Журнал» — мир-лог, а не канал.
+                        if value == "journal" {
+                            root.chat_journal = true;
+                            cx.notify();
+                            return;
+                        }
+                        root.chat_journal = false;
                         let locked = match value.as_str() {
                             domain::CHANNEL_PARTY => root.store.party.is_none(),
                             domain::CHANNEL_RAID => {

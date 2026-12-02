@@ -141,6 +141,13 @@ impl Root {
                 self.config.chat_mute_filter = on;
                 self.save_config();
             }
+            Click::SetJournalInChat(on) => {
+                self.config.journal_in_chat = on;
+                if on {
+                    self.chat_journal = true;
+                }
+                self.save_config();
+            }
             Click::SetBackpackShowAllBags(on) => {
                 self.config.backpack_show_all_bags = on;
                 self.save_config();

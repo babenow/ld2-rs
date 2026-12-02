@@ -171,6 +171,8 @@ pub(crate) enum Click {
     SetAfarLiving(bool),
     /// M49: «Вдали» — показывать NPC (настройка).
     SetAfarNpcs(bool),
+    /// M50 (заказчик): журнал мира — первой вкладкой блока чата.
+    SetJournalInChat(bool),
     ApplyHost,
     /// M14/F11: раскрыть ввод нового адреса сервера.
     EditHost,
@@ -509,6 +511,8 @@ pub struct Root {
     bp_hold: Option<BpHold>,
 
     chat_channel: String,
+    /// M50: активна вкладка «Журнал» (мир-лог) в блоке чата.
+    chat_journal: bool,
     /// M10.5: окно сделки — поле золота.
     /// M11.3: золото сделки (NumberInput Ely; фиксируется операцией).
     trade_gold_value: f64,
@@ -728,6 +732,9 @@ impl Root {
             bp_hold: None,
 
             chat_channel: "location".into(),
+            // M50 (заказчик): «Журнал» — первая вкладка, активна по
+            // умолчанию, когда режим включён настройкой.
+            chat_journal: true,
             trade_gold_value: 0.0,
             trade_pick: None,
             delete_name: None,

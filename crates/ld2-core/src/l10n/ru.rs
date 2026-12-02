@@ -229,6 +229,8 @@ pub(super) fn t(key: Key) -> &'static str {
         ChCollapse => "свернуть",
         MuteFilterLabel => "Фильтр мата",
         SettingsShowAllBags => "Показывать все сумки",
+        SettingsJournalInChat => "Журнал в чате (первая вкладка)",
+        WorldLogTab => "Журнал",
         SettingsAfarCollapsed => "«Вдали»: группы свёрнуты",
         SettingsAfarLiving => "«Вдали»: только живые",
         SettingsAfarNpcs => "«Вдали»: показывать NPC",

@@ -312,6 +312,12 @@ impl Root {
                         .child(loc.text.clone()),
                 ),
         );
+        // M50 (заказчик): в режиме «Журнал в чате» мир-лог живёт
+        // первой вкладкой блока чата — в центре его нет, пока блок
+        // чата развёрнут (свёрнутый чат лог не показал бы вовсе).
+        if self.config.journal_in_chat && !self.config.chat_collapsed {
+            return col;
+        }
         col = col.child(Divider::horizontal());
         col.child(self.location_log(pal))
     }
@@ -523,8 +529,16 @@ impl Root {
     // ── журнал мира (ФР-17) ───────────────────────────────────────────────
 
     /// M25: лог локации — внутри карточки описания (указание
-    /// заказчика); автопрокрутка вниз (M14/F13).
+    /// заказчика); автопрокрутка вниз (M14/F13). M50: при настройке
+    /// «Журнал в чате» лог живёт вкладкой блока чата, а не здесь.
     pub(crate) fn location_log(&mut self, pal: &Palette) -> Div {
+        let height = self.config.log_height_px.clamp(60.0, 240.0);
+        self.log_scroll(pal, Some(height))
+    }
+
+    /// M50 (заказчик): прокручиваемый мир-лог без рамки; `height =
+    /// None` — на остаток родителя (вкладка «Журнал» блока чата).
+    pub(crate) fn log_scroll(&mut self, pal: &Palette, height: Option<f32>) -> Div {
         let len = self.store.log.len();
         // M14/F13: лог всегда промотан вниз — новая строка возвращает
         // вниз; вручную поднять можно до прихода следующей строки.
@@ -535,58 +549,56 @@ impl Root {
         let dark = pal.bg == crate::palette::palette(domain::THEME_DARK).bg;
         // M14/F8: размер шрифта лога из настроек (10…20 px).
         let log_font = self.config.log_font_px;
-        // M39: высота фрейма журнала из настроек (60…240 px).
-        let log_height = self.config.log_height_px.clamp(60.0, 240.0);
         // M14/F13: цвета/жирность строк боя — из настроек.
         let damage_color = self.config.log_damage_color.clone();
         let attack_color = self.config.log_attack_color.clone();
         let damage_bold = self.config.log_damage_bold;
-        div().flex().flex_col().min_h_0().h(px(log_height)).child(
-            ScrollArea::new("ld2-log-scroll")
-                .vertical()
-                .track_scroll(&self.journal_scroll)
-                .flex_grow_1()
-                .min_h_0()
-                .child(
-                    div()
-                        .flex()
-                        .flex_col()
-                        .gap_1()
-                        .children(self.store.log.iter().map(|entry| {
-                            let (color, bold) = match entry.kind {
-                                LogKind::CombatIn => {
-                                    (hex_to_u32(&damage_color).unwrap_or(0xe0_6c_75), damage_bold)
-                                }
-                                LogKind::CombatOut => {
-                                    (hex_to_u32(&attack_color).unwrap_or(0x61_af_ef), false)
-                                }
-                                kind => (log_color(kind, dark), false),
-                            };
-                            // M17/F30f: **...** — жирные сегменты
-                            // (слова заклинания и урон), §8.
-                            let text = entry.text.clone();
-                            let line = div()
-                                .text_size(px(log_font))
-                                .text_color(rgb(color))
-                                .when(bold, |line| line.font_weight(gpui::FontWeight::BOLD));
-                            if text.contains("**") {
-                                line.flex()
-                                    .flex_row()
-                                    .children(split_bold(&text).into_iter().map(
-                                        |(seg, is_bold)| {
-                                            div()
-                                                .when(is_bold, |d| {
-                                                    d.font_weight(gpui::FontWeight::BOLD)
-                                                })
-                                                .child(seg.to_string())
-                                        },
-                                    ))
-                            } else {
-                                line.child(text)
+        let area = ScrollArea::new("ld2-log-scroll")
+            .vertical()
+            .track_scroll(&self.journal_scroll)
+            .flex_grow_1()
+            .min_h_0()
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .children(self.store.log.iter().map(|entry| {
+                        let (color, bold) = match entry.kind {
+                            LogKind::CombatIn => {
+                                (hex_to_u32(&damage_color).unwrap_or(0xe0_6c_75), damage_bold)
                             }
-                        })),
-                ),
-        )
+                            LogKind::CombatOut => {
+                                (hex_to_u32(&attack_color).unwrap_or(0x61_af_ef), false)
+                            }
+                            kind => (log_color(kind, dark), false),
+                        };
+                        // M17/F30f: **...** — жирные сегменты
+                        // (слова заклинания и урон), §8.
+                        let text = entry.text.clone();
+                        let line = div()
+                            .text_size(px(log_font))
+                            .text_color(rgb(color))
+                            .when(bold, |line| line.font_weight(gpui::FontWeight::BOLD));
+                        if text.contains("**") {
+                            line.flex()
+                                .flex_row()
+                                .children(split_bold(&text).into_iter().map(|(seg, is_bold)| {
+                                    div()
+                                        .when(is_bold, |d| d.font_weight(gpui::FontWeight::BOLD))
+                                        .child(seg.to_string())
+                                }))
+                        } else {
+                            line.child(text)
+                        }
+                    })),
+            );
+
+        match height {
+            Some(h) => div().flex().flex_col().min_h_0().h(px(h)).child(area),
+            // Вкладка чата: лог забирает остаток высоты блока.
+            None => div().flex().flex_col().flex_grow_1().min_h_0().child(area),
+        }
     }
 
     /// M25: чат — внизу центра (лог переехал в карточку локации);
