@@ -41,6 +41,30 @@ fn craftable_by_materials(recipe: &Value, have: impl Fn(Option<&str>, &str) -> i
     max.clamp(0, 99)
 }
 
+/// M54b (заказчик): кнопка действия крафта — при нехватке материалов
+/// остаётся на месте, но неактивна (серый текст, без обработчика),
+/// вместо скрытия кнопок и строки с причиной.
+fn craft_action_btn(
+    cx: &mut Context<'_, Root>,
+    enabled: bool,
+    label: impl Into<gpui::SharedString>,
+    bg: u32,
+    fg: u32,
+    f: impl FnOnce(&mut Root, &mut Context<'_, Root>) + 'static,
+) -> Div {
+    if enabled {
+        act_btn(cx, label, bg, fg, f)
+    } else {
+        div()
+            .px_2()
+            .py_1()
+            .rounded_md()
+            .bg(rgb(bg))
+            .text_color(rgb(fg))
+            .child(label.into())
+    }
+}
+
 impl Root {
     /// Открыть/закрыть станционный режим окна `P`.
     pub(super) fn open_station(
@@ -1080,19 +1104,19 @@ impl Root {
             .border_t_1()
             .border_color(rgb(pal.border));
 
-        // Левая сторона: «Создать все».
+        // Левая сторона: «Создать все» — при нехватке материалов
+        // остаётся на месте, но неактивна (M54b, заказчик).
         let mut left = div().flex_grow_1().flex().justify_start();
-        if can {
-            left = left.child(act_btn(
-                cx,
-                t(lang, Key::CraftCreateAll),
-                pal.accent,
-                pal.accent_text,
-                |this, cx| {
-                    this.on_click(Click::CraftAll, cx);
-                },
-            ));
-        }
+        left = left.child(craft_action_btn(
+            cx,
+            can,
+            t(lang, Key::CraftCreateAll),
+            if can { pal.accent } else { pal.panel },
+            if can { pal.accent_text } else { pal.muted },
+            |this, cx| {
+                this.on_click(Click::CraftAll, cx);
+            },
+        ));
         bottom = bottom.child(left);
 
         // Центр: − [поле количества] +.
@@ -1138,28 +1162,19 @@ impl Root {
             );
         bottom = bottom.child(qty_box);
 
-        // Правая сторона: «Создать» или точная причина недоступности.
+        // Правая сторона: «Создать» — при нехватке материалов неактивна,
+        // строку с причиной не показываем (M54b, заказчик).
         let mut right = div().flex_grow_1().flex().justify_end();
-        if can {
-            right = right.child(act_btn(
-                cx,
-                t(lang, Key::CraftCreate),
-                pal.success,
-                pal.accent_text,
-                |this, cx| {
-                    this.on_click(Click::CraftStart, cx);
-                },
-            ));
-        } else {
-            let (danger, reason) = self
-                .craft_block_reason()
-                .unwrap_or_else(|| (true, t(lang, Key::CraftNoMaterials).to_string()));
-            right = right.child(
-                div()
-                    .text_color(rgb(if danger { pal.danger } else { pal.muted }))
-                    .child(reason),
-            );
-        }
+        right = right.child(craft_action_btn(
+            cx,
+            can,
+            t(lang, Key::CraftCreate),
+            if can { pal.success } else { pal.panel },
+            if can { pal.accent_text } else { pal.muted },
+            |this, cx| {
+                this.on_click(Click::CraftStart, cx);
+            },
+        ));
         bottom.child(right)
     }
 
