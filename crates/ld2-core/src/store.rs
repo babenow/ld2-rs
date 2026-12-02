@@ -149,6 +149,7 @@ impl AppStore {
             harvest: None,
             inscribe: None,
             item_cooldowns: BTreeMap::new(),
+            mob_casts: BTreeMap::new(),
             time_offset: 0,
             time_samples: VecDeque::new(),
             lang: Lang::Ru,
@@ -3052,6 +3053,76 @@ mod tests {
             .iter()
             .any(|i| i.uid == "loot_m_3"));
         assert_eq!(store.log.back().unwrap().kind, LogKind::Loot);
+    }
+
+    /// M53 (заказчик): строка «Труп — лута: N» больше не пишется, а
+    /// сам труп появляется в локации.
+    #[test]
+    fn corpse_created_appears_without_loot_log_line() {
+        let mut store = in_game();
+        let before = store.log.len();
+        let corpse = ld2_protocol::evt::CorpseCreated {
+            entity: ld2_protocol::types::Entity {
+                id: "corpse_m_3".into(),
+                kind: ld2_protocol::types::EntityKind::Corpse,
+                name: "Труп: Волк".into(),
+                hp: None,
+                tags: None,
+                was_player: None,
+                aggro: None,
+                boss: None,
+                attacking: None,
+                next_attack_at: None,
+                attack_interval: None,
+                extra: Default::default(),
+            },
+            loot_count: 3,
+        };
+        store.apply(evt(
+            "evt/corpse/created",
+            serde_json::to_value(corpse).unwrap(),
+        ));
+        assert_eq!(store.log.len(), before, "журнал не пополнился");
+        assert!(store
+            .snapshot
+            .as_ref()
+            .unwrap()
+            .location
+            .entities
+            .iter()
+            .any(|e| e.id == "corpse_m_3"));
+    }
+
+    /// M53: `evt/mob/cast` открывает окно каст-бара (начало — локальные
+    /// часы, конец — `ends_at`), `evt/mob/skill` его снимает.
+    #[test]
+    fn mob_cast_event_tracks_cast_window() {
+        let mut store = in_game();
+        let ends = crate::store::local_epoch_ms() + 4_000;
+        store.apply(evt(
+            "evt/mob/cast",
+            serde_json::json!({
+                "entity_id": "m_dragon", "source_name": "Древний дракон",
+                "name": "Пламя", "ends_at": ends
+            }),
+        ));
+        let (started, end) = *store.mob_casts.get("m_dragon").expect("окно каста");
+        assert_eq!(end, ends);
+        assert!(
+            started <= crate::store::local_epoch_ms(),
+            "начало каста — не позже текущего момента"
+        );
+        store.apply(evt(
+            "evt/mob/skill",
+            serde_json::json!({
+                "entity_id": "m_dragon", "source_name": "Древний дракон",
+                "name": "Пламя"
+            }),
+        ));
+        assert!(
+            !store.mob_casts.contains_key("m_dragon"),
+            "навык применён — каст-бар снят"
+        );
     }
 
     #[test]

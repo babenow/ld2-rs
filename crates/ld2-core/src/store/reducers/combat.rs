@@ -137,6 +137,11 @@ impl AppStore {
                     LogKind::CombatIn,
                     format!("{boss_name} готовит: {}", ev.name),
                 );
+                // M53: каст-бар подготовки навыка в блоке цели —
+                // начало отсчёта по локальным часам, конец из события.
+                let started = crate::store::local_epoch_ms() + self.time_offset * 1000;
+                self.mob_casts
+                    .insert(ev.entity_id.clone(), (started, ev.ends_at));
                 vec![]
             }
             names::EVT_MOB_SKILL => {
@@ -155,6 +160,8 @@ impl AppStore {
                         }
                     }
                 }
+                // M53: навык применён — каст-бар блока цели гаснет.
+                self.mob_casts.remove(&ev.entity_id);
                 self.push_log(
                     LogKind::CombatIn,
                     format!("{} использует {}", ev.source_name, ev.name),

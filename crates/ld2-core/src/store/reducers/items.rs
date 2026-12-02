@@ -33,7 +33,6 @@ impl AppStore {
                 // M23: лут/флаги трупа обновились — освежить окно
                 // подятия, если оно открыто.
                 self.pickup_dirty = true;
-                let mut added = false;
                 if let Some(snap) = self.snapshot.as_mut() {
                     match snap
                         .location
@@ -43,14 +42,10 @@ impl AppStore {
                     {
                         // Обновление (M22: лут/флаги разделки) — замена.
                         Some(pos) => snap.location.entities[pos] = corpse.entity,
-                        None => {
-                            added = true;
-                            snap.location.entities.push(corpse.entity);
-                        }
+                        // M53 (заказчик): строка «Труп — лута: N» в
+                        // журнал больше не пишется.
+                        None => snap.location.entities.push(corpse.entity),
                     }
-                }
-                if added {
-                    self.push_log(LogKind::Loot, format!("Труп — лута: {}", corpse.loot_count));
                 }
                 vec![]
             }

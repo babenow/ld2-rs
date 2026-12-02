@@ -285,6 +285,57 @@ impl Root {
                 pal,
             ));
         }
+        // M53 (заказчик): прогресс-бар атаки цели перенесён из карточки
+        // монстра в блок цели.
+        if entity.kind == EntityKind::Monster {
+            if let (Some(next), Some(interval)) = (entity.next_attack_at, entity.attack_interval) {
+                if interval > 0 {
+                    let now = self.now_ms();
+                    let frac = if next <= now {
+                        1.0
+                    } else {
+                        1.0 - (next - now) as f32 / interval as f32
+                    };
+                    block = block.child(bar(frac.clamp(0.0, 1.0), String::new(), pal.accent, pal));
+                }
+            }
+        }
+        // M53 (заказчик): фаза босса и подготовка навыка — в блоке цели
+        // (в карточке монстра их больше нет).
+        if let Some(boss) = &entity.boss {
+            block = block.child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap_1()
+                    .child(crate::rune_glyph::glyph_div_for(
+                        boss.glyph.as_deref(),
+                        &boss.name,
+                    ))
+                    .child(
+                        div()
+                            .text_size(px(crate::ui_tokens::FONT_XS))
+                            .text_color(rgb(pal.muted))
+                            .child(boss.name.clone()),
+                    ),
+            );
+            if let Some(casting) = &boss.casting {
+                block = block.child(
+                    div()
+                        .text_size(px(crate::ui_tokens::FONT_XS))
+                        .text_color(rgb(pal.warn))
+                        .child(tf(lang, Key::MobCasting, &[("{name}", casting.as_str())])),
+                );
+                // M53: каст-бар — как бар атаки, на всё время подготовки
+                // навыка (`evt/mob/cast.ends_at`).
+                if let Some((started, ends)) = self.store.mob_casts.get(&target_id) {
+                    let span = (*ends - *started).max(1) as f32;
+                    let frac = ((self.now_ms() - *started) as f32 / span).clamp(0.0, 1.0);
+                    block = block.child(bar(frac, String::new(), pal.warn, pal));
+                }
+            }
+        }
         if let Some(status) = self.target_status(&entity, lang, pal) {
             block = block.child(status);
         }

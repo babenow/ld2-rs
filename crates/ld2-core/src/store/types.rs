@@ -293,6 +293,9 @@ pub struct AppStore {
     pub target: Option<String>,
     /// Кулдауны активных навыков: skill_id → until epoch (ФР-05).
     pub combat_cooldowns: BTreeMap<String, i64>,
+    /// M53: подготовка навыка моба — entity_id → (начало, конец) в мс
+    /// (из `evt/mob/cast`, поле `ends_at`); каст-бар блока цели.
+    pub mob_casts: BTreeMap<String, (i64, i64)>,
     /// M17/F30g: кулдауны предметов `item:<def_id>` → (until мс,
     /// полная длительность мс) — таймер и прогресс-бар кнопок hotbar.
     pub item_cooldowns: BTreeMap<String, (i64, i64)>,

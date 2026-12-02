@@ -53,6 +53,31 @@ fn station_entries(entity: &Entity) -> Vec<(String, String, Option<String>)> {
     )]
 }
 
+/// M53 (заказчик): свечение карточки в списке монстров — босс как
+/// легендарный предмет, элита как эпик, но слабее (меньше радиус и
+/// прозрачность). Тег элиты — `"elite"` (контент/`docs/data-model.md`).
+fn mob_card_glow(entity: &Entity, pal: &Palette) -> Vec<gpui::BoxShadow> {
+    if entity.boss.is_some() {
+        return crate::root::sheet::rarity_glow_inset(domain::RARITY_LEGENDARY, pal);
+    }
+    let elite = entity
+        .tags
+        .iter()
+        .flatten()
+        .any(|t| t == "elite" || t == "элита");
+    if !elite {
+        return vec![];
+    }
+    let base = crate::root::sheet::rarity_color(domain::RARITY_EPIC, pal) & 0xff_ffff;
+    vec![gpui::BoxShadow {
+        color: gpui::rgba((base << 8) | 0x28).into(),
+        offset: gpui::point(px(0.0), px(0.0)),
+        blur_radius: px(4.0),
+        spread_radius: px(0.0),
+        inset: true,
+    }]
+}
+
 /// M48: подпись категории монстра по `extra.category`; неизвестная
 /// категория — без значка (аддитивно §11).
 fn monster_category_label(entity: &Entity, lang: ld2_core::l10n::Lang) -> Option<String> {
@@ -171,6 +196,9 @@ impl Root {
                 .flex_col()
                 .gap_1()
                 .flex_grow_1();
+            // M53 (заказчик): свечение карточки — босс как легендарка,
+            // элита как эпик, но слабее.
+            card = card.shadow(mob_card_glow(&entity, pal));
             // HP — над именем (заказчик).
             if let Some(hp) = &entity.hp {
                 card = card.child(bar(
@@ -237,8 +265,8 @@ impl Root {
                 mid = mid.child(effects);
             }
             card = card.child(mid);
-            // Низ карточки: фаза/каст босса, статус атаки и её прогресс.
-            card = self.entity_boss_bottom(card, &entity, lang, pal);
+            // M53 (заказчик): фаза/каст босса и прогресс атаки — в
+            // блоке цели (`hud::target_block`), в карточке их нет.
             card = self.entity_mob_status(card, &entity, lang, pal);
             row = row.child(card);
         } else {
@@ -625,48 +653,6 @@ impl Root {
         )
     }
 
-    /// Статус моба в строке: «атакует вас/{имя}» и прогресс атаки
-    /// (RF3m: часть `entity_row`).
-    /// M47 (заказчик): фаза босса и подготовка каста — нижняя строка
-    /// карточки монстра.
-    fn entity_boss_bottom(
-        &mut self,
-        mut card: gpui::Stateful<gpui::Div>,
-        entity: &Entity,
-        lang: ld2_core::l10n::Lang,
-        pal: &Palette,
-    ) -> gpui::Stateful<gpui::Div> {
-        let Some(boss) = &entity.boss else {
-            return card;
-        };
-        card = card.child(
-            div()
-                .flex()
-                .flex_row()
-                .items_center()
-                .gap_1()
-                .child(crate::rune_glyph::glyph_div_for(
-                    boss.glyph.as_deref(),
-                    &boss.name,
-                ))
-                .child(
-                    div()
-                        .text_size(px(crate::ui_tokens::FONT_XS))
-                        .text_color(rgb(pal.muted))
-                        .child(boss.name.clone()),
-                ),
-        );
-        if let Some(casting) = &boss.casting {
-            card = card.child(
-                div()
-                    .text_size(px(crate::ui_tokens::FONT_XS))
-                    .text_color(rgb(pal.warn))
-                    .child(tf(lang, Key::MobCasting, &[("{name}", casting.as_str())])),
-            );
-        }
-        card
-    }
-
     /// M47 (заказчик): баффы/дебаффы моба с таймером — значки правее
     /// имени (`extra["effects"]`, `until` в мс epoch). Истёкшие не
     /// показываются; на последних 3 с — моргание.
@@ -907,21 +893,8 @@ impl Root {
                 }
             }
         }
-        // M25: прогресс-бар атаки монстра — по заполнении атака
-        // (сервер шлёт evt/mob/attack с новым сроком).
-        if entity.kind == EntityKind::Monster {
-            if let (Some(next), Some(interval)) = (entity.next_attack_at, entity.attack_interval) {
-                if interval > 0 {
-                    let now = self.now_ms();
-                    let frac = if next <= now {
-                        1.0
-                    } else {
-                        1.0 - (next - now) as f32 / interval as f32
-                    };
-                    row = row.child(bar(frac.clamp(0.0, 1.0), String::new(), pal.accent, pal));
-                }
-            }
-        }
+        // M53 (заказчик): прогресс-бар атаки перенесён в блок цели
+        // (`hud::target_block`).
         row
     }
 
@@ -1165,5 +1138,33 @@ mod tests {
             "id": "st_old", "kind": "object", "name": "Стол", "station": "workbench"
         }));
         assert!(station_entries(&bare).is_empty());
+    }
+
+    /// M53 (заказчик): обычный моб — без свечения, элита — как эпик
+    /// (blur 4), босс — как легендарка (blur 8).
+    #[test]
+    fn mob_card_glow_marks_boss_and_elite() {
+        let pal = crate::palette::palette("dark");
+        let normal = entity(serde_json::json!({
+            "id": "m_1", "kind": "monster", "name": "Волк"
+        }));
+        assert!(mob_card_glow(&normal, &pal).is_empty(), "без свечения");
+
+        let elite = entity(serde_json::json!({
+            "id": "m_2", "kind": "monster", "name": "Тролль-старейшина",
+            "tags": ["aggro", "elite"]
+        }));
+        let glow = mob_card_glow(&elite, &pal);
+        assert_eq!(glow.len(), 1, "элита светится");
+        assert_eq!(glow[0].blur_radius, gpui::px(4.0), "свечение слабее");
+
+        let boss = entity(serde_json::json!({
+            "id": "m_3", "kind": "monster", "name": "Древний дракон",
+            "tags": ["boss", "elite"],
+            "boss": {"phase": 1, "name": "Пламя", "glyph": "rune_fire"}
+        }));
+        let glow = mob_card_glow(&boss, &pal);
+        assert_eq!(glow.len(), 1, "босс светится");
+        assert_eq!(glow[0].blur_radius, gpui::px(8.0), "свечение легендарки");
     }
 }
