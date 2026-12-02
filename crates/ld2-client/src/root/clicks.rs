@@ -148,10 +148,6 @@ impl Root {
                 }
                 self.save_config();
             }
-            Click::SetBackpackShowAllBags(on) => {
-                self.config.backpack_show_all_bags = on;
-                self.save_config();
-            }
             Click::SetAfarCollapsed(on) => {
                 self.config.afar_groups_collapsed = on;
                 // Новое умолчание — пересобрать состояние групп на

@@ -230,23 +230,6 @@ impl Root {
             })],
         ));
 
-        // M28: рюкзак показывает все надетые сумки (по умолчанию).
-        body = body.child(row(
-            pal,
-            t(lang, Key::SettingsShowAllBags).to_string(),
-            vec![div().child({
-                let this = cx.entity();
-                Switch::new("ld2-show-all-bags", self.config.backpack_show_all_bags).on_change(
-                    move |on, _window, acx| {
-                        this.update(acx, |root, cx| {
-                            root.on_click(Click::SetBackpackShowAllBags(on), cx);
-                            cx.notify();
-                        });
-                    },
-                )
-            })],
-        ));
-
         // M50 (заказчик): журнал мира — первой вкладкой блока чата.
         body = body.child(row(
             pal,

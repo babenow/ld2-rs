@@ -515,11 +515,13 @@ price        = max(round(price_gold × rate), 1)
 `[{kind,id,value,pct?}]`; `rune_sockets` — `NULL` означает дефолт по типу.
 `items.sockets` — JSONB-массив слотов; `sort_order` задаёт порядок в
 инвентаре (`ORDER BY sort_order NULLS LAST, created_at, uid`). M28:
-`items.container` (`backpack`/`bags`/uid сумки) и `items.slot_index`
-задают место; новые выдачи без позиции раскладывает
-`db::items::containers::place_unplaced` (M55): контейнер выбирается по
-наименьшей доле заполнения `занято / ёмкость` (сумки заполняются
-пропорционально ёмкости), сами сумки остаются в рюкзаке; уникальный индекс `items_container_slot_uniq`
+`items.container` (`backpack` — общий инвентарь, `bags` — слоты под
+надетые сумки) и `items.slot_index` задают место. M56: одна общая
+сумка — отдельных контейнеров у сумок нет, `bag_slots` надетых сумок
+прибавляются к ёмкости (`containers::capacity`), а миграция 0046
+переносит старые строки с `container = uid` в `backpack`. Новые
+выдачи без позиции раскладывает `db::items::containers::place_unplaced`:
+первый свободный `slot_index` рюкзака; уникальный индекс `items_container_slot_uniq`
 `(character_id, container, slot_index)` (только при непустом `slot_index`);
 `item_defs.bag_slots` — ёмкость сумки, `item_defs.bag_types` (TEXT[])
 — какие типы предметов она принимает (`NULL`/пусто — любые),

@@ -163,8 +163,6 @@ pub(crate) enum Click {
     SetNotify(bool),
     /// Мат-фильтр исходящих (заказчик 2026-11-20).
     SetMuteFilter(bool),
-    /// M28: показывать в рюкзаке все надетые сумки (настройка).
-    SetBackpackShowAllBags(bool),
     /// M49: «Вдали» — группы свёрнуты по умолчанию (настройка).
     SetAfarCollapsed(bool),
     /// M49: «Вдали» — только живые объекты (настройка).

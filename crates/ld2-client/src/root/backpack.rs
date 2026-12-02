@@ -363,15 +363,9 @@ impl Root {
             },
         );
 
-        // Тело: разделы «Рюкзак» / выбранная сумка (M28/B4) в
-        // прокрутке + строка валюты (всегда видна). Панель слотов
-        // сумок перенесена в статус-бар (M28/B8).
-        let bags = self.equipped_bags();
-        let selected_bag = self
-            .backpack_bag
-            .clone()
-            .filter(|uid| bags.iter().any(|b| &b.uid == uid));
-        self.backpack_bag = selected_bag.clone();
+        // Тело: одна общая сумка (M56) — единственный раздел
+        // «Рюкзак» в прокрутке + строка валюты (всегда видна). Слоты
+        // надетых сумок уже учтены в ёмкости (статус-бар).
         let mut sections = div().flex().flex_col().gap_1();
         let bp_head = self.container_header(
             cx,
@@ -383,30 +377,10 @@ impl Root {
         sections = sections.child(bp_head);
         let bp_grid = self.container_grid(cx, pal, "ld2-bp", None);
         sections = sections.child(bp_grid);
-        // M28/B8: по умолчанию — содержимое всех надетых сумок, без
-        // выбора; в настройках можно вернуть режим «только выбранной».
-        // M55: в режиме «только выбранная» при снятом выборе показываем
-        // всё — иначе содержимое сумок было бы не видно вообще (вкладки
-        // «Сумки» больше нет, и выбрать сумку из неё нельзя).
-        if self.config.backpack_show_all_bags || selected_bag.is_none() {
-            for bag in &bags {
-                let bag_head =
-                    self.container_header(cx, pal, Some(&bag.uid), bag.name.clone(), false);
-                sections = sections.child(bag_head);
-                let bag_grid = self.container_grid(cx, pal, "ld2-bp-in-bag", Some(&bag.uid));
-                sections = sections.child(bag_grid);
-            }
-        } else if let Some(uid) = selected_bag.as_deref() {
-            let bag_name = bags
-                .iter()
-                .find(|b| b.uid == uid)
-                .map(|b| b.name.clone())
-                .unwrap_or_default();
-            let bag_head = self.container_header(cx, pal, Some(uid), bag_name, true);
-            sections = sections.child(bag_head);
-            let bag_grid = self.container_grid(cx, pal, "ld2-bp-in-bag", Some(uid));
-            sections = sections.child(bag_grid);
-        }
+        // M56: одна общая сумка — отдельных разделов надетых сумок
+        // больше нет; рюкзаки только увеличивают количество слотов
+        // (см. `inventory_usage` / ёмкость из сессии). Иконки надетых
+        // сумок остаются в статус-баре как индикатор ёмкости.
         let body = div()
             .flex()
             .flex_col()
@@ -701,11 +675,13 @@ impl Root {
             && Self::in_container(item, container)
     }
 
-    /// M28/B4: предмет лежит в разделе `container` (`None` — рюкзак).
-    /// Надетые сумки (`bags`) не показываются ни в одной сетке.
+    /// M56: одна общая сумка — все предметы, кроме надетых сумок
+    /// (`bags`), лежат в рюкзаке. Старые контейнеры-суммы (uid) после
+    /// миграции 0046 уже перенесены, но если такой попадётся — тоже
+    /// показываем в рюкзаке, а не теряем.
     fn in_container(item: &ItemSnapshot, container: Option<&str>) -> bool {
         match container {
-            None => matches!(item.container.as_deref(), None | Some(CONTAINER_BACKPACK)),
+            None => !matches!(item.container.as_deref(), Some(CONTAINER_BAGS)),
             Some(uid) => item.container.as_deref() == Some(uid),
         }
     }
@@ -1349,37 +1325,28 @@ mod tests {
         assert_eq!(status_slot_order(1), vec![3, 2, 0]);
         assert_eq!(status_slot_order(0), vec![2, 1]);
     }
-    /// M55: надетые сумки не попадают ни в одну сетку рюкзака, а
-    /// содержимое сумки видно только в сетке этой сумки.
+    /// M56: одна общая сумка — надетые сумки в сетках не видны, а
+    /// всё остальное (включая старые контейнеры-суммы) показывается
+    /// в единственном разделе рюкзака.
     #[test]
-    fn grid_hides_equipped_bags_and_scopes_contents() {
+    fn grid_hides_equipped_bags_but_shows_their_former_contents() {
         let mut bag = item("Traveler", "bag", 1);
         bag.uid = "i_traveler".into();
         bag.container = Some("bags".into());
         bag.bag_slots = Some(20);
-        let mut inside = item("Ore", "ore_iron", 3);
-        inside.container = Some("i_traveler".into());
+        let mut legacy_inside = item("Ore", "ore_iron", 3);
+        legacy_inside.container = Some("i_traveler".into());
         let mut backpack_item = item("Sword", "weapon", 1);
         backpack_item.container = Some("backpack".into());
         let equipped = std::collections::HashSet::new();
 
         assert!(
             !Root::grid_visible(&bag, &equipped, BackpackTab::All, None),
-            "M55: надетую сумку не показываем в «Все предметы»"
+            "M56: надетую сумку не показываем в «Все предметы»"
         );
         assert!(
-            !Root::grid_visible(&bag, &equipped, BackpackTab::All, Some("i_traveler")),
-            "M55: надетую сумку не показываем и в сетке сумки"
-        );
-        assert!(Root::grid_visible(
-            &inside,
-            &equipped,
-            BackpackTab::All,
-            Some("i_traveler")
-        ));
-        assert!(
-            !Root::grid_visible(&inside, &equipped, BackpackTab::All, None),
-            "содержимое сумки не дублируется в рюкзаке"
+            Root::grid_visible(&legacy_inside, &equipped, BackpackTab::All, None),
+            "M56: одна общая сумка — вещи из старого контейнера видны в рюкзаке"
         );
         assert!(Root::grid_visible(
             &backpack_item,

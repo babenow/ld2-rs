@@ -315,18 +315,20 @@ pub async fn place(
     Ok(())
 }
 
-/// M55: разложить предметы без позиции (`slot_index IS NULL`) по
-/// рюкзаку и надётым сумкам — **равномерно**, в контейнер с
-/// наибольшим числом свободных ячеек (при равенстве — в менее
-/// заполненный). Сами сумки (`item_type = "bag"`) остаются в рюкзаке:
-/// сумку в сумку класть нельзя.
+/// M56: одна общая сумка — рюкзак, сумки дают только слоты.
+///
+/// Раскладывает предметы без позиции (`slot_index IS NULL`) по ячейкам
+/// рюкзака; ёмкость — база из конфига плюс `bag_slots` всех надетых
+/// сумок. Сумки (`container = 'bags'`) и надетые предметы не трогает.
+/// Обычная позиция — первый свободный `slot_index`; если места нет,
+/// предмет остаётся без позиции (попадёт на следующей выдаче).
 ///
 /// Вызывается при сборке состояния персонажа, поэтому новые выдачи
 /// (лут, крафт, магазины) попадают на свободные места без отдельных
 /// правок в местах выдачи. Если раскладывать нечего — один лёгкий
 /// `SELECT`, транзакция не открывается.
 pub async fn place_unplaced(pool: &PgPool, char_id: &str, base: i64) -> Result<(), sqlx::Error> {
-    let pending: Option<String> = sqlx::query_scalar(
+    let has_pending: Option<String> = sqlx::query_scalar(
         "SELECT uid FROM items WHERE character_id = $1 AND container <> $2 \
            AND equipped_slot IS NULL AND slot_index IS NULL LIMIT 1",
     )
@@ -334,116 +336,42 @@ pub async fn place_unplaced(pool: &PgPool, char_id: &str, base: i64) -> Result<(
     .bind(BAGS)
     .fetch_optional(pool)
     .await?;
-    if pending.is_none() {
+    if has_pending.is_none() {
         return Ok(());
     }
-    if base < 1 {
-        return Ok(());
-    }
+    let cap = capacity(pool, char_id, base).await?.max(0);
     let mut tx = pool.begin().await?;
-    /// M55: строка надетой сумки — uid, ёмкость, слот, допустимые типы.
-    type BagRow = (String, Option<i32>, Option<i32>, Option<serde_json::Value>);
-    let bags: Vec<BagRow> = sqlx::query_as(
-        "SELECT i.uid, d.bag_slots, i.slot_index, d.bag_types FROM items i \
-         JOIN item_defs d ON d.id = i.def_id \
-         WHERE i.character_id = $1 AND i.container = $2 AND i.equipped_slot IS NULL \
-         ORDER BY i.slot_index NULLS LAST, i.uid",
+    let occupied: Vec<i32> = sqlx::query_scalar(
+        "SELECT slot_index FROM items WHERE character_id = $1 AND container <> $2 \
+           AND slot_index IS NOT NULL",
     )
     .bind(char_id)
     .bind(BAGS)
     .fetch_all(&mut *tx)
     .await?;
-    // Контейнеры: рюкзак первым, затем надетые сумки по порядку слотов.
-    // Третий элемент — принимаемые типы (пусто — любые).
-    let mut caps: Vec<(String, i64, Vec<String>)> = vec![(BACKPACK.to_string(), base, Vec::new())];
-    for (uid, slots, _, types) in &bags {
-        let allowed: Vec<String> = types
-            .as_ref()
-            .and_then(|v| serde_json::from_value::<Vec<String>>(v.clone()).ok())
-            .unwrap_or_default();
-        caps.push((uid.clone(), i64::from(slots.unwrap_or(0)), allowed));
-    }
-    let rows: Vec<(String, String, String, Option<i32>)> = sqlx::query_as(
-        "SELECT i.uid, d.item_type, i.container, i.slot_index FROM items i \
-         JOIN item_defs d ON d.id = i.def_id \
-         WHERE i.character_id = $1 AND i.container <> $2 AND i.equipped_slot IS NULL \
-         ORDER BY i.sort_order, i.uid",
+    let taken: std::collections::HashSet<i32> = occupied.into_iter().collect();
+    let mut free: Vec<i32> = (0..cap)
+        .filter(|ix| !taken.contains(&(*ix as i32)))
+        .map(|ix| ix as i32)
+        .collect();
+    let pending: Vec<String> = sqlx::query_scalar(
+        "SELECT uid FROM items WHERE character_id = $1 AND container <> $2 \
+           AND equipped_slot IS NULL AND slot_index IS NULL \
+         ORDER BY sort_order NULLS LAST, created_at, uid",
     )
     .bind(char_id)
     .bind(BAGS)
     .fetch_all(&mut *tx)
     .await?;
-    let mut used: std::collections::HashMap<String, i64> = std::collections::HashMap::new();
-    let mut occupied: std::collections::HashMap<String, std::collections::HashSet<i32>> =
-        std::collections::HashMap::new();
-    let mut bags_pending: Vec<String> = Vec::new();
-    let mut other_pending: Vec<(String, String)> = Vec::new();
-    for (uid, item_type, container, slot) in &rows {
-        if let Some(ix) = slot {
-            occupied.entry(container.clone()).or_default().insert(*ix);
-            *used.entry(container.clone()).or_default() += 1;
-        } else if item_type == "bag" {
-            bags_pending.push(uid.clone());
-        } else {
-            other_pending.push((uid.clone(), item_type.clone()));
-        }
-    }
-    // Сумки — первыми: рюкзак принимает их только когда есть место.
-    let pending = bags_pending
-        .into_iter()
-        .map(|uid| (uid, "bag".to_string()))
-        .chain(other_pending);
-    let mut updates: Vec<(String, String, i32)> = Vec::new();
-    for (uid, item_type) in pending {
-        let is_bag = item_type == "bag";
-        let mut best: Option<(usize, i64, i64)> = None;
-        for (ix, (name, cap, types)) in caps.iter().enumerate() {
-            if is_bag && name != BACKPACK {
-                continue;
-            }
-            // Сумка с ограничением типов принимает только их.
-            if !types.is_empty() && !types.iter().any(|t| t == &item_type) {
-                continue;
-            }
-            let taken = used.get(name).copied().unwrap_or(0);
-            let free = cap - taken;
-            if free <= 0 {
-                continue;
-            }
-            // Равномерно — по доле заполнения `taken / cap`: предмет
-            // идёт в контейнер с наименьшей долей, поэтому сумки и
-            // рюкзак заполняются пропорционально ёмкости. При равных
-            // долях — в менее заполненный, затем в порядке caps.
-            let better = match best {
-                None => true,
-                Some((_, best_taken, best_cap)) => {
-                    taken * best_cap < best_taken * *cap
-                        || (taken * best_cap == best_taken * *cap && taken < best_taken)
-                }
-            };
-            if better {
-                best = Some((ix, taken, *cap));
-            }
-        }
-        let Some((cix, _, _)) = best else { continue };
-        let (name, cap, _) = caps[cix].clone();
-        let occ = occupied.entry(name.clone()).or_default();
-        let mut index = None;
-        for ix in 0..i32::try_from(cap).unwrap_or(i32::MAX) {
-            if !occ.contains(&ix) {
-                index = Some(ix);
-                break;
-            }
-        }
-        let Some(index) = index else { continue };
-        occ.insert(index);
-        *used.entry(name.clone()).or_default() += 1;
-        updates.push((uid, name, index));
-    }
-    for (uid, container, index) in updates {
+    for uid in pending {
+        let Some(index) = free.first().copied() else {
+            // Места нет — оставляем без позиции (как и было).
+            break;
+        };
+        free.remove(0);
         sqlx::query("UPDATE items SET container = $2, slot_index = $3 WHERE uid = $1")
             .bind(&uid)
-            .bind(&container)
+            .bind(BACKPACK)
             .bind(index)
             .execute(&mut *tx)
             .await?;

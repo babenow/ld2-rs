@@ -6,18 +6,18 @@
 
 # --- прод-лимиты (файлы > 600 строк и целевые модули) ---
 crates/ld2-client/src/root/admin.rs 726 167
-crates/ld2-client/src/root/backpack.rs 1193 180
+crates/ld2-client/src/root/backpack.rs 1169 180
 crates/ld2-client/src/root/craft.rs 1323 340
 crates/ld2-client/src/root/game/dialog.rs 924 233
 crates/ld2-client/src/root/game/entities.rs 1096 321
 crates/ld2-client/src/root/game/hud.rs 704 150
 crates/ld2-client/src/root/game.rs 764 150
-crates/ld2-client/src/root/settings.rs 825 251
+crates/ld2-client/src/root/settings.rs 808 234
 crates/ld2-client/src/root/sheet/character.rs 788 150
 crates/ld2-client/src/root/sheet/equip.rs 664 183
 crates/ld2-client/src/root/sheet/widgets.rs 637 150
 crates/ld2-client/src/root/social.rs 629 153
-crates/ld2-client/src/root.rs 1014 193
+crates/ld2-client/src/root.rs 1012 193
 crates/ld2-client/src/text_input.rs 699 150
 crates/ld2-core/src/l10n/en.rs 634 630
 crates/ld2-core/src/l10n/mod.rs 883 150
