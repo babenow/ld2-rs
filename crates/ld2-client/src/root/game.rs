@@ -174,26 +174,15 @@ impl Root {
                     // Заказчик 2026-11-20: чат — в левой колонке, к низу;
                     // высота 30 % (после разворачивания — 50 %), сворачивание
                     // из шапки чата, открытие — кнопкой в статус-баре.
-                    // M49 (заказчик): «Вдали» — под журналом, в том же
-                    // нижнем блоке колонки; свёрнутый чат раздел не
-                    // поднимает к HP-бару (спейсер остаётся над ним).
-                    .child(
+                    .children((!self.config.chat_collapsed).then(|| {
                         div()
                             .flex()
                             .flex_col()
                             .flex_grow_1()
                             .min_h_0()
                             .child(div().flex_grow_1().min_h_0())
-                            .children(
-                                (!self.config.chat_collapsed).then(|| self.journal_block(cx, pal)),
-                            )
-                            .children(self.afar_block(
-                                cx,
-                                pal,
-                                &snap.location,
-                                snap.location.flags.iter().any(|f| f == "safe"),
-                            )),
-                    ),
+                            .child(self.journal_block(cx, pal))
+                    })),
             )
             .child(
                 div()
@@ -210,6 +199,15 @@ impl Root {
                     // Таргет — под описанием (перенос из левой колонки).
                     .child(self.target_block(cx, pal, &snap))
                     .children(self.notice_line(pal))
+                    // M49 (заказчик): раздел «Вдали» — в центральной
+                    // колонке, вверху: между блоком цели и группами
+                    // «Игроки/Монстры/НПС», до журнала в левой колонке.
+                    .children(self.afar_block(
+                        cx,
+                        pal,
+                        &snap.location,
+                        snap.location.flags.iter().any(|f| f == "safe"),
+                    ))
                     .child(self.entities_block(cx, pal, &snap.location))
                     .child(self.hotbar(cx, pal, &snap))
                     .child(self.exits_row(cx, pal, &snap.location))
