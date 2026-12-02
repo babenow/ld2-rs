@@ -28,7 +28,7 @@
     },
     {
       "id": "rec_staff_oak",
-      "name": "Дубовый посох",
+      "name": "Посох подмастерья",
       "profession": "woodcarver",
       "rank": 1,
       "station": "workbench",
@@ -1020,7 +1020,7 @@
     },
     {
       "id": "rec_cut_stone_str_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный пирит",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -1046,7 +1046,7 @@
     },
     {
       "id": "rec_cut_stone_str_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый пирит",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -1072,7 +1072,7 @@
     },
     {
       "id": "rec_cut_stone_str_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный пирит",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -1098,7 +1098,7 @@
     },
     {
       "id": "rec_cut_stone_dex_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный хризопраз",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -1124,7 +1124,7 @@
     },
     {
       "id": "rec_cut_stone_dex_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый хризопраз",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -1150,7 +1150,7 @@
     },
     {
       "id": "rec_cut_stone_dex_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный хризопраз",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -1176,7 +1176,7 @@
     },
     {
       "id": "rec_cut_stone_vit_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный авантюрин",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -1202,7 +1202,7 @@
     },
     {
       "id": "rec_cut_stone_vit_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый авантюрин",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -1228,7 +1228,7 @@
     },
     {
       "id": "rec_cut_stone_vit_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный авантюрин",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -1254,7 +1254,7 @@
     },
     {
       "id": "rec_cut_stone_int_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный флюорит",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -1280,7 +1280,7 @@
     },
     {
       "id": "rec_cut_stone_int_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый флюорит",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -1306,7 +1306,7 @@
     },
     {
       "id": "rec_cut_stone_int_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный флюорит",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -1332,7 +1332,7 @@
     },
     {
       "id": "rec_cut_stone_accuracy_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный циркон",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -1358,7 +1358,7 @@
     },
     {
       "id": "rec_cut_stone_accuracy_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый циркон",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -1384,7 +1384,7 @@
     },
     {
       "id": "rec_cut_stone_accuracy_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный циркон",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -1410,7 +1410,7 @@
     },
     {
       "id": "rec_cut_stone_damage_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный пироп",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -1436,7 +1436,7 @@
     },
     {
       "id": "rec_cut_stone_damage_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый пироп",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -1462,7 +1462,7 @@
     },
     {
       "id": "rec_cut_stone_damage_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный пироп",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -1488,7 +1488,7 @@
     },
     {
       "id": "rec_cut_stone_crit_chance_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный хризолит",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -1514,7 +1514,7 @@
     },
     {
       "id": "rec_cut_stone_crit_chance_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый хризолит",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -1540,7 +1540,7 @@
     },
     {
       "id": "rec_cut_stone_crit_chance_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный хризолит",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -1566,7 +1566,7 @@
     },
     {
       "id": "rec_cut_stone_crit_damage_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный гелиодор",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -1592,7 +1592,7 @@
     },
     {
       "id": "rec_cut_stone_crit_damage_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый гелиодор",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -1618,7 +1618,7 @@
     },
     {
       "id": "rec_cut_stone_crit_damage_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный гелиодор",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -1644,7 +1644,7 @@
     },
     {
       "id": "rec_cut_stone_armor_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный сардоникс",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -1670,7 +1670,7 @@
     },
     {
       "id": "rec_cut_stone_armor_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый сардоникс",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -1696,7 +1696,7 @@
     },
     {
       "id": "rec_cut_stone_armor_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный сардоникс",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -1722,7 +1722,7 @@
     },
     {
       "id": "rec_cut_stone_dodge_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный кунцит",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -1748,7 +1748,7 @@
     },
     {
       "id": "rec_cut_stone_dodge_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый кунцит",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -1774,7 +1774,7 @@
     },
     {
       "id": "rec_cut_stone_dodge_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный кунцит",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -1800,7 +1800,7 @@
     },
     {
       "id": "rec_cut_stone_parry_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный родонит",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -1826,7 +1826,7 @@
     },
     {
       "id": "rec_cut_stone_parry_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый родонит",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -1852,7 +1852,7 @@
     },
     {
       "id": "rec_cut_stone_parry_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный родонит",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -1878,7 +1878,7 @@
     },
     {
       "id": "rec_cut_stone_parry_chance_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный родохрозит",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -1904,7 +1904,7 @@
     },
     {
       "id": "rec_cut_stone_parry_chance_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый родохрозит",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -1930,7 +1930,7 @@
     },
     {
       "id": "rec_cut_stone_parry_chance_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный родохрозит",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -1956,7 +1956,7 @@
     },
     {
       "id": "rec_cut_stone_block_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный диоптаз",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -1982,7 +1982,7 @@
     },
     {
       "id": "rec_cut_stone_block_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый диоптаз",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -2008,7 +2008,7 @@
     },
     {
       "id": "rec_cut_stone_block_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный диоптаз",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -2034,7 +2034,7 @@
     },
     {
       "id": "rec_cut_stone_block_chance_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный сердолик",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -2060,7 +2060,7 @@
     },
     {
       "id": "rec_cut_stone_block_chance_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый сердолик",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -2086,7 +2086,7 @@
     },
     {
       "id": "rec_cut_stone_block_chance_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный сердолик",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -2112,7 +2112,7 @@
     },
     {
       "id": "rec_cut_stone_magic_defense_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный селестин",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -2138,7 +2138,7 @@
     },
     {
       "id": "rec_cut_stone_magic_defense_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый селестин",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -2164,7 +2164,7 @@
     },
     {
       "id": "rec_cut_stone_magic_defense_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный селестин",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -2190,7 +2190,7 @@
     },
     {
       "id": "rec_cut_stone_magic_dodge_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный халцедон",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -2216,7 +2216,7 @@
     },
     {
       "id": "rec_cut_stone_magic_dodge_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый халцедон",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -2242,7 +2242,7 @@
     },
     {
       "id": "rec_cut_stone_magic_dodge_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный халцедон",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -2268,7 +2268,7 @@
     },
     {
       "id": "rec_cut_stone_magic_resist_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный раухтопаз",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -2294,7 +2294,7 @@
     },
     {
       "id": "rec_cut_stone_magic_resist_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый раухтопаз",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -2320,7 +2320,7 @@
     },
     {
       "id": "rec_cut_stone_magic_resist_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный раухтопаз",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -2346,7 +2346,7 @@
     },
     {
       "id": "rec_cut_stone_magic_dispel_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный апофиллит",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -2372,7 +2372,7 @@
     },
     {
       "id": "rec_cut_stone_magic_dispel_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый апофиллит",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -2398,7 +2398,7 @@
     },
     {
       "id": "rec_cut_stone_magic_dispel_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный апофиллит",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -2424,7 +2424,7 @@
     },
     {
       "id": "rec_cut_stone_magic_crit_damage_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный танзанит",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -2450,7 +2450,7 @@
     },
     {
       "id": "rec_cut_stone_magic_crit_damage_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый танзанит",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -2476,7 +2476,7 @@
     },
     {
       "id": "rec_cut_stone_magic_crit_damage_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный танзанит",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -2502,7 +2502,7 @@
     },
     {
       "id": "rec_cut_stone_magic_crit_chance_1",
-      "name": "Гранёный аквамарин",
+      "name": "Гранёный бенитоит",
       "profession": "jeweler",
       "rank": 1,
       "station": "jeweler_table",
@@ -2528,7 +2528,7 @@
     },
     {
       "id": "rec_cut_stone_magic_crit_chance_2",
-      "name": "Огранённый аквамарин",
+      "name": "Огранённый бенитоит",
       "profession": "jeweler",
       "rank": 2,
       "station": "jeweler_table",
@@ -2554,7 +2554,7 @@
     },
     {
       "id": "rec_cut_stone_magic_crit_chance_3",
-      "name": "Совершенный аквамарин",
+      "name": "Совершенный бенитоит",
       "profession": "jeweler",
       "rank": 3,
       "station": "jeweler_table",
@@ -2923,7 +2923,7 @@
     },
     {
       "id": "rec_leather_tan",
-      "name": "Выделка кожи",
+      "name": "Кожа (выделка)",
       "profession": "leatherworking",
       "rank": 1,
       "required_level": 1,

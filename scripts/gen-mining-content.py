@@ -337,7 +337,9 @@ def generated_recipes() -> list[dict]:
             recipes.append(
                 {
                     "id": f"rec_cut_stone_{key}_{v + 1}",
-                    "name": f"{VERSION_NAMES[v]} {name.lower()}",
+                    # M51: имя — по собственному камню (было `name` из
+                    # предыдущего цикла → все рецепты звались «аквамарин»).
+                    "name": f"{VERSION_NAMES[v]} {label.lower()}",
                     "profession": "jeweler",
                     "rank": v + 1,
                     "station": "jeweler_table",
