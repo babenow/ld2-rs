@@ -711,8 +711,9 @@ impl Root {
             let row = div()
                 .id(format!("ld2-craft-recipe-{id}"))
                 .flex()
-                .flex_col()
-                .gap_1()
+                .flex_row()
+                .items_center()
+                .gap_2()
                 .px_2()
                 .py_1()
                 .rounded_md()
@@ -802,38 +803,57 @@ impl Root {
                 }))
                 .child(
                     div()
-                        .w_full()
-                        .min_w_0()
-                        .overflow_hidden()
-                        .text_ellipsis()
-                        .text_color(rgb(name_color))
-                        .child(short_name),
-                )
-                .child(
-                    div()
                         .flex()
-                        .flex_row()
-                        .gap_2()
-                        .text_size(px(crate::ui_tokens::FONT_XS))
-                        .text_color(rgb(pal.muted))
-                        .child(xp_label)
-                        .child(level_label)
-                        .child(time_label)
+                        .flex_col()
+                        .gap_1()
+                        .flex_grow_1()
+                        .min_w_0()
                         .child(
                             div()
-                                .text_color(rgb(if can_make > 0 { pal.success } else { pal.muted }))
-                                .child(can_make_label),
+                                .w_full()
+                                .min_w_0()
+                                .overflow_hidden()
+                                .text_ellipsis()
+                                .text_color(rgb(name_color))
+                                .child(short_name),
                         )
                         .child(
                             div()
-                                .id(format!("ld2-craft-fav-{fav_id}"))
-                                .cursor_pointer()
-                                .text_color(rgb(if favorite { pal.warn } else { pal.muted }))
-                                .child(if favorite { "★" } else { "☆" })
-                                .on_click(cx.listener(move |this, _, _, cx| {
-                                    this.on_click(Click::CraftFav(fav_id.clone()), cx);
-                                })),
+                                .flex()
+                                .flex_row()
+                                .gap_2()
+                                .text_size(px(crate::ui_tokens::FONT_XS))
+                                .text_color(rgb(pal.muted))
+                                .child(xp_label)
+                                .child(level_label)
+                                .child(time_label)
+                                .child(
+                                    div()
+                                        .text_color(rgb(if can_make > 0 {
+                                            pal.success
+                                        } else {
+                                            pal.muted
+                                        }))
+                                        .child(can_make_label),
+                                ),
                         ),
+                )
+                // M54d (заказчик): звёздочка избранного — справа, по
+                // вертикальному центру строки и крупнее.
+                .child(
+                    div()
+                        .id(format!("ld2-craft-fav-{fav_id}"))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .px_1()
+                        .text_size(px(22.0))
+                        .cursor_pointer()
+                        .text_color(rgb(if favorite { pal.warn } else { pal.muted }))
+                        .child(if favorite { "★" } else { "☆" })
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            this.on_click(Click::CraftFav(fav_id.clone()), cx);
+                        })),
                 );
             list = list.child(row);
         }
