@@ -221,6 +221,16 @@ pub(crate) enum Click {
     },
     UseItem(String),
     PowerStrike,
+    /// M64: применить ячейку нижней панели действий (ряд, ячейка).
+    ActionSlotUse {
+        bar: u8,
+        slot: u8,
+    },
+    /// M64: ПКМ по ячейке — открыть список назначения.
+    ActionSlotPick {
+        bar: u8,
+        slot: u8,
+    },
     ConfirmDeath,
     LootTake,
     /// M23: «Взять всё» — партия из лута окна подятия в очередь.
@@ -575,6 +585,8 @@ pub struct Root {
     /// M49: группы «Вдали», для которых уже применено умолчание
     /// «свёрнуто/развёрнуто» (новые локации получают его при появлении).
     afar_seen: std::collections::HashSet<String>,
+    /// M64: открытый список назначения ячейки панели `(ряд, ячейка)`.
+    action_pick: Option<(u8, u8)>,
     last_chat_len: usize,
     /// M10.5: свёрнут ли пати-виджет (ФР-19, из конфига).
     party_collapsed: bool,
@@ -779,6 +791,7 @@ impl Root {
             last_time_sync: None,
             afar_collapsed: std::collections::HashSet::new(),
             afar_seen: std::collections::HashSet::new(),
+            action_pick: None,
             last_chat_len: 0,
             party_collapsed,
             create_name: None,
@@ -1118,12 +1131,21 @@ mod tests {
         let hk = Hotkeys::default();
         assert_eq!((HOTKEY_ROWS[0].get)(&hk), "alt+up", "навигация");
         assert_eq!((HOTKEY_ROWS[4].get)(&hk), "tab", "цикл целей");
-        assert_eq!((HOTKEY_ROWS[5].get)(&hk), "1", "атака");
-        assert_eq!((HOTKEY_ROWS[6].get)(&hk), "2", "мощный удар");
-        assert_eq!((HOTKEY_ROWS[7].get)(&hk), "3", "раскол (зарезервирован)");
-        assert_eq!((HOTKEY_ROWS[8].get)(&hk), "4", "побег (не Esc: диалоги)");
-        assert_eq!((HOTKEY_ROWS[9].get)(&hk), "5", "руна");
-        assert_eq!((HOTKEY_ROWS[10].get)(&hk), "6", "расходник");
+        // M64: атака на пробеле, активки — alt+цифры (1–5 у панели действий).
+        assert_eq!((HOTKEY_ROWS[5].get)(&hk), "space", "атака");
+        assert_eq!((HOTKEY_ROWS[6].get)(&hk), "alt+2", "мощный удар");
+        assert_eq!(
+            (HOTKEY_ROWS[7].get)(&hk),
+            "alt+3",
+            "раскол (зарезервирован)"
+        );
+        assert_eq!(
+            (HOTKEY_ROWS[8].get)(&hk),
+            "alt+4",
+            "побег (не Esc: диалоги)"
+        );
+        assert_eq!((HOTKEY_ROWS[9].get)(&hk), "alt+5", "руна");
+        assert_eq!((HOTKEY_ROWS[10].get)(&hk), "alt+6", "расходник");
         assert_eq!((HOTKEY_ROWS[11].get)(&hk), "c", "окно персонажа (M15/F25)");
         assert_eq!((HOTKEY_ROWS[12].get)(&hk), "i", "окно рюкзака (M16/F29b)");
         assert_eq!((HOTKEY_ROWS[13].get)(&hk), "j", "окно квестов (M18/F36)");
@@ -1134,7 +1156,7 @@ mod tests {
         let mut hk = Hotkeys::default();
         (HOTKEY_ROWS[5].set)(&mut hk, "f5".into());
         assert_eq!(hk.action_attack, "f5");
-        assert_eq!(hk.action_flee, "4", "остальные не тронуты");
+        assert_eq!(hk.action_flee, "alt+4", "остальные не тронуты");
         assert_eq!((HOTKEY_ROWS[5].get)(&hk), "f5");
     }
 

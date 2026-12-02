@@ -92,8 +92,13 @@ impl Root {
         if self.popup_hotkeys(ks, cx) {
             return;
         }
+        // M64: ячейки нижней панели действий — 1…5 (приёмы) и
+        // F1…F5 (действия); пустая ячейка клавишу «съедает».
+        if self.slot_hotkey(ks, cx) {
+            return;
+        }
         // M14/F4: боевые действия панели — те же действия, что кнопки
-        // (цифры 1–6; Esc занят диалогами → «Побег» = 4).
+        // (старые клавиши: атака — пробел, активки — alt+цифры).
         if self.action_hotkey(ks, cx) {
             cx.notify();
         }
@@ -282,6 +287,28 @@ impl Root {
     /// Во время кулдауна действие не отправляется (молча — как
     /// disabled-кнопка с тултипом). Возвращает true, если спецификация
     /// совпала с одним из боевых действий.
+    /// M64: горячие клавиши ячеек панели действий.
+    fn slot_hotkey(&mut self, ks: &gpui::Keystroke, cx: &mut Context<'_, Self>) -> bool {
+        use super::game::action_bar::{BAR_ACTIONS, BAR_SPELLS};
+        let key = ks.key.as_str();
+        let (bar, slot) = if key.len() == 1 && matches!(key, "1" | "2" | "3" | "4" | "5") {
+            (BAR_SPELLS, key.as_bytes()[0] - b'1')
+        } else if key.len() == 2 && key.starts_with('f') {
+            let digit = key.as_bytes()[1];
+            if !(b'1'..=b'5').contains(&digit) {
+                return false;
+            }
+            (BAR_ACTIONS, digit - b'1')
+        } else {
+            return false;
+        };
+        if self.action_binding(bar, slot).is_some() {
+            self.action_slot_use(bar, slot, cx);
+            cx.notify();
+        }
+        true
+    }
+
     fn action_hotkey(&mut self, ks: &gpui::Keystroke, cx: &mut Context<'_, Self>) -> bool {
         #[derive(Clone, Copy)]
         enum Action {

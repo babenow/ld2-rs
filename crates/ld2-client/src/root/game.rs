@@ -40,10 +40,10 @@ const POWER_STRIKE_RANK: u32 = 5;
 const MS_PER_SECOND: i64 = 1000;
 const ROUND_UP_MS: i64 = 999;
 
+pub(crate) mod action_bar;
 mod dialog;
 pub(crate) mod entities;
 mod gather;
-mod hotbar;
 mod map;
 mod shop;
 
@@ -66,7 +66,7 @@ pub(crate) fn power_strike_open(skills: &[ld2_protocol::types::SkillSnapshot]) -
 /// панели и хоткей «руна». Раньше брался только посох (`item_type ==
 /// "staff"`): руны в мече/броне (ADR-012) кнопки не получали —
 /// активная руна «не активировалась» (указание заказчика).
-fn equipped_rune_items(snap: &StateSnapshot) -> Vec<&ItemSnapshot> {
+pub(crate) fn equipped_rune_items(snap: &StateSnapshot) -> Vec<&ItemSnapshot> {
     let equipped: std::collections::HashSet<&str> = snap
         .char
         .equip
@@ -209,7 +209,8 @@ impl Root {
                         snap.location.flags.iter().any(|f| f == "safe"),
                     ))
                     .child(self.entities_block(cx, pal, &snap.location))
-                    .child(self.hotbar(cx, pal, &snap))
+                    // M64: боевые кнопки переехали в нижнюю панель
+                    // действий (отдельный layout).
                     .child(self.exits_row(cx, pal, &snap.location))
                     .children((self.store.target.is_some()).then(|| {
                         div()
@@ -240,6 +241,8 @@ impl Root {
             .flex_col()
             .size_full()
             .child(row)
+            // M64: панель действий — отдельный layout внизу экрана.
+            .child(self.action_bar(cx, pal, &snap))
             .child(self.status_bar(cx, pal))
     }
 }
@@ -355,13 +358,6 @@ fn stat_bar(
         )
 }
 
-/// M14/F4: почему кнопка панели недоступна: требование (цель/мана/
-/// заряды — текст в тултипе) или кулдаун (таймер на кнопке + тултип).
-enum OffReason {
-    Req(String),
-    Cd(i64),
-}
-
 /// M14/F4: недоступная кнопка панели — причина в тултипе (тултипы
 /// используются и для включённых кнопок — egui-паритет M11.4).
 fn action_disabled(id: &str, label: String, reason: String, pal: &Palette) -> Stateful<Div> {
@@ -400,41 +396,6 @@ fn cd_disabled(
         cooldown_reason(lang, left_ms),
         pal,
     )
-}
-
-/// M17/F30g: кнопка в предметном кулдауне — таймер на кнопке и
-/// анимированный прогрессбар под ней (остаток от полной длительности;
-/// анимация — тик 50 мс через cd_active в root).
-fn cd_bar_button(
-    id: &str,
-    label: String,
-    left_ms: i64,
-    total_ms: i64,
-    lang: ld2_core::l10n::Lang,
-    pal: &Palette,
-) -> Div {
-    let secs = ((left_ms.max(0) + ROUND_UP_MS) / MS_PER_SECOND).max(1);
-    let short = tf(lang, Key::HotbarCdShort, &[("{s}", &secs.to_string())]);
-    let frac = (left_ms as f32 / total_ms.max(1) as f32).clamp(0.0, 1.0);
-    div()
-        .flex()
-        .flex_col()
-        .gap_1()
-        .child(action_disabled(
-            id,
-            format!("{label} · {short}"),
-            cooldown_reason(lang, left_ms),
-            pal,
-        ))
-        .child(
-            div().h(px(3.0)).rounded_md().bg(rgb(pal.border)).child(
-                div()
-                    .h_full()
-                    .w(gpui::relative(frac))
-                    .rounded_md()
-                    .bg(rgb(pal.accent)),
-            ),
-        )
 }
 
 /// Цвет severity (палитра §7.4, локальная копия — egui-версия возвращает Color32).

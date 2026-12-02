@@ -8,21 +8,22 @@
 crates/ld2-client/src/root/admin.rs 726 167
 crates/ld2-client/src/root/backpack.rs 1166 180
 crates/ld2-client/src/root/craft.rs 1423 340
+crates/ld2-client/src/root/game/action_bar.rs 646 150
 crates/ld2-client/src/root/game/dialog.rs 924 233
 crates/ld2-client/src/root/game/entities.rs 1115 321
 crates/ld2-client/src/root/game/hud.rs 703 150
-crates/ld2-client/src/root/game.rs 747 150
+crates/ld2-client/src/root/game.rs 708 150
 crates/ld2-client/src/root/popups.rs 665 150
 crates/ld2-client/src/root/settings.rs 808 234
 crates/ld2-client/src/root/sheet/character.rs 788 150
 crates/ld2-client/src/root/sheet/equip.rs 664 183
 crates/ld2-client/src/root/sheet/widgets.rs 637 150
 crates/ld2-client/src/root/social.rs 629 153
-crates/ld2-client/src/root.rs 1026 200
+crates/ld2-client/src/root.rs 1039 201
 crates/ld2-client/src/text_input.rs 699 150
-crates/ld2-core/src/l10n/en.rs 641 637
-crates/ld2-core/src/l10n/mod.rs 895 150
-crates/ld2-core/src/l10n/ru.rs 642 638
+crates/ld2-core/src/l10n/en.rs 651 647
+crates/ld2-core/src/l10n/mod.rs 906 150
+crates/ld2-core/src/l10n/ru.rs 652 648
 crates/ld2-core/src/store/reducers/misc.rs 238 205
 crates/ld2-core/src/store.rs 873 150
 crates/ld2-editor/src/app.rs 8369 653
@@ -52,9 +53,9 @@ crates/ld2-server/src/world/spawn.rs 586 214
 crates/ld2-test-kit/src/fixtures.rs 659 150
 
 # --- минимум тестов по крейтам ---
-tests ld2-client 72
+tests ld2-client 73
 tests ld2-content 27
-tests ld2-core 137
+tests ld2-core 138
 tests ld2-editor 28
 tests ld2-protocol 20
 tests ld2-server 129

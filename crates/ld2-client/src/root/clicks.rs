@@ -243,6 +243,12 @@ impl Root {
             Click::InspectPlayer(id) => self.toggle_inspect(&id, _cx),
             // M23: ЛКМ по трупу — окно подятия (лут слева, рюкзак
             // справа); данные — отдельный `entity.info` → `pickup`.
+            // M64: панель действий — применить/назначить/очистить ячейку.
+            Click::ActionSlotUse { bar, slot } => self.action_slot_use(bar, slot, _cx),
+            Click::ActionSlotPick { bar, slot } => {
+                self.action_pick = Some((bar, slot));
+                _cx.notify();
+            }
             Click::PowerStrike => {
                 let cmd = ld2_protocol::cmd::SkillUse {
                     skill_id: domain::SKILL_POWER_STRIKE.into(),

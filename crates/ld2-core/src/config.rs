@@ -114,6 +114,10 @@ pub struct Config {
     /// фильтр «Избранное» показывает только их.
     #[serde(default)]
     pub craft_favorites: Vec<String>,
+    /// M64: назначенные ячейки нижней панели действий (ряды 0..3,
+    /// ячейки 0..5). Хранится разреженно: незанятых записей нет.
+    #[serde(default)]
+    pub action_bar: Vec<ActionBinding>,
     /// Горячие клавиши — ремаппинг (ФР-19): см. [`Hotkeys`].
     #[serde(default)]
     pub hotkeys: Hotkeys,
@@ -186,22 +190,22 @@ pub struct Hotkeys {
     // ── M14/F4: боевые действия панели (цифры 1–6; Esc занят
     // диалогами, поэтому «Побег» — не Esc, а 4) ──
     /// Обычная атака (всегда первая кнопка панели).
-    #[serde(default = "hk_digit1")]
+    #[serde(default = "hk_space")]
     pub action_attack: String,
     /// Мощный удар (открывается владением мечом 5).
-    #[serde(default = "hk_digit2")]
+    #[serde(default = "hk_alt_digit2")]
     pub action_power_strike: String,
     /// Раскол (зарезервирован под cleave — кнопка скрыта).
-    #[serde(default = "hk_digit3")]
+    #[serde(default = "hk_alt_digit3")]
     pub action_cleave: String,
     /// Побег из боя.
-    #[serde(default = "hk_digit4")]
+    #[serde(default = "hk_alt_digit4")]
     pub action_flee: String,
     /// Руна посоха.
-    #[serde(default = "hk_digit5")]
+    #[serde(default = "hk_alt_digit5")]
     pub action_rune: String,
     /// Свиток/зелье (расходник).
-    #[serde(default = "hk_digit6")]
+    #[serde(default = "hk_alt_digit6")]
     pub action_consumable: String,
     // ── M15/F25: окно персонажа ──
     /// Открыть/закрыть окно персонажа.
@@ -243,20 +247,25 @@ fn hk_tab() -> String {
 fn hk_digit1() -> String {
     "1".into()
 }
-fn hk_digit2() -> String {
-    "2".into()
+/// M64: атака — пробел (цифры 1–5 заняты ячейками панели действий).
+fn hk_space() -> String {
+    "space".into()
 }
-fn hk_digit3() -> String {
-    "3".into()
+/// M64: старые активки — alt+цифра (цифры 1–5 отданы панели).
+fn hk_alt_digit2() -> String {
+    "alt+2".into()
 }
-fn hk_digit4() -> String {
-    "4".into()
+fn hk_alt_digit3() -> String {
+    "alt+3".into()
 }
-fn hk_digit5() -> String {
-    "5".into()
+fn hk_alt_digit4() -> String {
+    "alt+4".into()
 }
-fn hk_digit6() -> String {
-    "6".into()
+fn hk_alt_digit5() -> String {
+    "alt+5".into()
+}
+fn hk_alt_digit6() -> String {
+    "alt+6".into()
 }
 fn hk_char() -> String {
     "c".into()
@@ -283,12 +292,12 @@ impl Default for Hotkeys {
             nav_left: hk_alt_left(),
             nav_right: hk_alt_right(),
             cycle_target: hk_tab(),
-            action_attack: hk_digit1(),
-            action_power_strike: hk_digit2(),
-            action_cleave: hk_digit3(),
-            action_flee: hk_digit4(),
-            action_rune: hk_digit5(),
-            action_consumable: hk_digit6(),
+            action_attack: hk_space(),
+            action_power_strike: hk_alt_digit2(),
+            action_cleave: hk_alt_digit3(),
+            action_flee: hk_alt_digit4(),
+            action_rune: hk_alt_digit5(),
+            action_consumable: hk_alt_digit6(),
             open_character: hk_char(),
             open_backpack: hk_backpack(),
             open_quests: hk_quests(),
@@ -382,6 +391,30 @@ impl Config {
         }
         // НФР: min font scale 12px ≈ 1.0 от базы; потолок — 1.4 (чтение).
         self.font_scale = self.font_scale.clamp(1.0, 1.4);
+        // M64: панель действий — только известные ряды/ячейки/виды,
+        // без дублей (последняя привязка побеждает).
+        self.action_bar.retain(|b| {
+            b.bar < 3 && b.slot < 5 && matches!(b.kind.as_str(), "spell" | "item" | "skill")
+        });
+        let mut seen = std::collections::HashSet::new();
+        self.action_bar.retain(|b| seen.insert((b.bar, b.slot)));
+        // M64: миграция боевых хоткеев — цифры 1–5 отданы ячейкам
+        // нижней панели действий; старые значения переносим на
+        // альтернативные клавиши (атака — пробел).
+        if self.hotkeys.action_attack == hk_digit1() {
+            self.hotkeys.action_attack = hk_space();
+        }
+        for (value, alt) in [
+            (&mut self.hotkeys.action_power_strike, hk_alt_digit2()),
+            (&mut self.hotkeys.action_cleave, hk_alt_digit3()),
+            (&mut self.hotkeys.action_flee, hk_alt_digit4()),
+            (&mut self.hotkeys.action_rune, hk_alt_digit5()),
+            (&mut self.hotkeys.action_consumable, hk_alt_digit6()),
+        ] {
+            if matches!(value.as_str(), "2" | "3" | "4" | "5" | "6") {
+                *value = alt;
+            }
+        }
         // M14/F8: шрифты чата и лога — 10…20 px (за пределами — дефолт
         // диапазона, как у chat_limit).
         self.chat_font_px = self.chat_font_px.clamp(10.0, 20.0);
@@ -443,12 +476,26 @@ impl Default for Config {
             afar_only_living: true,
             afar_show_npcs: true,
             craft_favorites: Vec::new(),
+            action_bar: Vec::new(),
             hotkeys: Hotkeys::default(),
         }
     }
 }
 
 /// Загрузка/сохранение `config.toml`; файл создаётся с дефолтом при первом запуске.
+/// M64: привязка ячейки панели действий.
+/// `bar`: 0 — «Приёмы» (магия), 1 — «Действия» (любое используемое),
+/// 2 — «Зелье 1»/«Зелье 2»; `slot`: 0..5. `kind`: `spell` | `item` |
+/// `skill`; `id` — идентификатор для клика (для `spell` —
+/// `"{staff_uid}:{socket}"`, для `item` — `def_id`, для `skill` — id).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ActionBinding {
+    pub bar: u8,
+    pub slot: u8,
+    pub kind: String,
+    pub id: String,
+}
+
 pub struct ConfigStore {
     path: PathBuf,
 }
@@ -522,6 +569,12 @@ mod tests {
         // M54 (заказчик): избранных рецептов в старом файле нет —
         // список пуст, а не ошибка разбора.
         assert!(parsed.craft_favorites.is_empty());
+        assert!(parsed.action_bar.is_empty(), "M64: панель действий пуста");
+        assert_eq!(
+            parsed.hotkeys.action_attack, "space",
+            "M64: атака на пробеле"
+        );
+        assert_eq!(parsed.hotkeys.action_power_strike, "alt+2");
     }
 
     /// M4-инцидент: пустой last_login вёл к мусорному ключу keyring и
@@ -568,13 +621,14 @@ mod tests {
         assert_eq!(cfg.sheet_tab, "skills");
         assert!(!cfg.party_collapsed);
         assert_eq!(cfg.hotkeys.cycle_target, "tab");
-        // M14/F4: боевые хоткеи в старом конфиге берут дефолты 1–6.
-        assert_eq!(cfg.hotkeys.action_attack, "1");
-        assert_eq!(cfg.hotkeys.action_power_strike, "2");
-        assert_eq!(cfg.hotkeys.action_cleave, "3");
-        assert_eq!(cfg.hotkeys.action_flee, "4");
-        assert_eq!(cfg.hotkeys.action_rune, "5");
-        assert_eq!(cfg.hotkeys.action_consumable, "6");
+        // M64: боевые хоткеи в старом конфиге берут новые дефолты —
+        // атака на пробеле, активки на alt+цифрах (1–5 у панели).
+        assert_eq!(cfg.hotkeys.action_attack, "space");
+        assert_eq!(cfg.hotkeys.action_power_strike, "alt+2");
+        assert_eq!(cfg.hotkeys.action_cleave, "alt+3");
+        assert_eq!(cfg.hotkeys.action_flee, "alt+4");
+        assert_eq!(cfg.hotkeys.action_rune, "alt+5");
+        assert_eq!(cfg.hotkeys.action_consumable, "alt+6");
         // M15/F25: окно персонажа — дефолт в старом конфиге.
         assert_eq!(cfg.hotkeys.open_character, "c");
         // M16/F29b: окно рюкзака и его вкладка — дефолты старого файла.
@@ -714,6 +768,48 @@ mod tests {
             "wsS://evil.example/ws".to_lowercase().as_str(),
             true
         ));
+    }
+
+    /// M64: привязки панели действий — только известные ряды, ячейки,
+    /// виды; дубли ячеек отбрасываются.
+    #[test]
+    fn action_bar_bindings_are_sanitized() {
+        let cfg = Config {
+            action_bar: vec![
+                ActionBinding {
+                    bar: 0,
+                    slot: 2,
+                    kind: "spell".into(),
+                    id: "staff:0".into(),
+                },
+                ActionBinding {
+                    bar: 0,
+                    slot: 2,
+                    kind: "item".into(),
+                    id: "potion_heal".into(),
+                },
+                ActionBinding {
+                    bar: 5,
+                    slot: 0,
+                    kind: "item".into(),
+                    id: "x".into(),
+                },
+                ActionBinding {
+                    bar: 1,
+                    slot: 0,
+                    kind: "junk".into(),
+                    id: "y".into(),
+                },
+            ],
+            ..Config::default()
+        };
+        let clean = cfg.sanitize();
+        assert_eq!(
+            clean.action_bar.len(),
+            1,
+            "остаётся первая валидная привязка"
+        );
+        assert_eq!(clean.action_bar[0].kind, "spell");
     }
 
     #[test]
