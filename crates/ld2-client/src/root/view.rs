@@ -136,6 +136,10 @@ impl Render for Root {
             .when_some(self.drop_confirm_dialog(cx, &pal), |d, dialog| {
                 d.child(dialog)
             })
+            // M57: закрытие окна профессии при активной очереди крафта.
+            .when_some(self.station_close_dialog(cx, &pal), |d, dialog| {
+                d.child(dialog)
+            })
             // M35: карточка осмотра чужого персонажа — поверх игры,
             // под тостами (клик мимо/Esc закрывают).
             .when_some(self.inspect_popup(cx, &pal), |d, layer| d.child(layer))

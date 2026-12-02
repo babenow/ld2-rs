@@ -245,9 +245,7 @@ impl Root {
                                         root.close_game_dialog();
                                     } else if root.professions_popup.open {
                                         tracing::debug!("закрытие окна профессий: скрим");
-                                        root.professions_popup.open = false;
-                                        root.prof_reset_armed = None;
-                                        root.close_craft();
+                                        root.close_professions_window(cx);
                                     } else if root.admin_popup.open {
                                         tracing::debug!("закрытие админ-панели: скрим");
                                         root.close_admin();
@@ -544,6 +542,68 @@ impl Root {
         );
         Some(
             Dialog::new("ld2-drop-confirm", title, close)
+                .child(body)
+                .into_any_element(),
+        )
+    }
+
+    /// M57: предупреждение при закрытии окна профессии, пока идёт
+    /// крафт: «Прервать очередь» отменяет её и закрывает окно,
+    /// «Продолжить» возвращает к работе.
+    pub(super) fn station_close_dialog(
+        &mut self,
+        cx: &mut Context<'_, Self>,
+        pal: &Palette,
+    ) -> Option<AnyElement> {
+        if !self.station_close_confirm {
+            return None;
+        }
+        let lang = self.lang;
+        let title = t(lang, Key::StationCloseTitle).to_string();
+        let close = self.dismiss(cx, |root| root.station_close_confirm = false);
+        let abort = act_btn(
+            cx,
+            t(lang, Key::CraftAbortQueue),
+            pal.danger,
+            0xffffff,
+            |this, cx| {
+                this.station_close_confirm = false;
+                let cmd = ld2_protocol::cmd::CraftCancel {};
+                if this.send_or_notice(&cmd, SendSlot::Notice) {
+                    this.store.on_sheet_sent(Act::Craft);
+                }
+                this.professions_popup.open = false;
+                this.prof_reset_armed = None;
+                this.close_craft();
+                cx.notify();
+            },
+        );
+        let keep = act_btn(
+            cx,
+            t(lang, Key::CancelBtn),
+            pal.panel,
+            pal.text,
+            |this, cx| {
+                this.station_close_confirm = false;
+                cx.notify();
+            },
+        );
+        let body = div()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .child(div().child(t(lang, Key::StationCloseHint)))
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .justify_end()
+                    .gap_2()
+                    .child(keep)
+                    .child(abort),
+            );
+        Some(
+            Dialog::new("ld2-station-close-confirm", title, close)
                 .child(body)
                 .into_any_element(),
         )

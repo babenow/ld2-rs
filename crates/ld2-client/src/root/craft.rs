@@ -242,6 +242,30 @@ impl Root {
         });
     }
 
+    /// M57: нужно ли подтверждение при закрытии окна профессий —
+    /// только пока активна очередь крафта в режиме станции.
+    pub(super) fn close_station_requires_confirm(queue_active: bool, in_station: bool) -> bool {
+        queue_active && in_station
+    }
+
+    /// M57: закрытие окна профессий (Esc/скрим/кнопка-переключатель).
+    /// Если идёт крафт — сначала предупреждение, очередь отменяется
+    /// только после подтверждения (заказчик).
+    pub(super) fn close_professions_window(&mut self, cx: &mut Context<'_, Self>) {
+        if Self::close_station_requires_confirm(
+            self.store.craft_progress.is_some(),
+            self.craft_profession.is_some(),
+        ) {
+            self.station_close_confirm = true;
+            cx.notify();
+            return;
+        }
+        self.professions_popup.open = false;
+        self.prof_reset_armed = None;
+        self.close_craft();
+        cx.notify();
+    }
+
     /// Выход из режима станции в карточки профессий.
     pub(super) fn close_craft(&mut self) {
         self.craft_profession = None;
@@ -1413,5 +1437,14 @@ mod tests {
         assert!(craft_recipe_matches(
             &recipe, "", 0, false, true, false, true, false
         ));
+    }
+    /// M57: подтверждение требуется только при активной очереди
+    /// и только в режиме станции.
+    #[test]
+    fn close_station_requires_confirm_only_with_active_queue() {
+        use crate::root::Root;
+        assert!(Root::close_station_requires_confirm(true, true));
+        assert!(!Root::close_station_requires_confirm(false, true));
+        assert!(!Root::close_station_requires_confirm(true, false));
     }
 }

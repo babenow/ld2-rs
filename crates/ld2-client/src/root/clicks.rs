@@ -89,13 +89,13 @@ impl Root {
             }
             Click::ToggleProfessions => {
                 if self.professions_popup.open {
-                    self.professions_popup.open = false;
+                    self.close_professions_window(cx);
                 } else {
                     self.close_craft();
                     self.open_popup(PopupKind::Professions);
+                    self.prof_reset_armed = None;
+                    cx.notify();
                 }
-                self.prof_reset_armed = None;
-                cx.notify();
             }
             Click::MoveExit(exit_id) => {
                 let cmd = LocationMove { exit_id };

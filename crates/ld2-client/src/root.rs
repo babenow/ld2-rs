@@ -385,6 +385,9 @@ pub struct Root {
     craft_rank_filter: i64,
     /// M43: после craft.start запросить полный снапшот (списанные материалы).
     craft_refresh: bool,
+    /// M57: закрытие окна профессии при активной очереди крафта —
+    /// предупреждение «очередь будет отменена».
+    station_close_confirm: bool,
     /// M23: окно подятия предмета — popup (лут слева, рюкзак справа);
     /// гейт рендера — флаг open + данные `store.pickup`.
     pickup_popup: PopupState,
@@ -668,6 +671,7 @@ impl Root {
             craft_collapsed_ranks: std::collections::HashSet::new(),
             craft_rank_filter: 0,
             craft_refresh: false,
+            station_close_confirm: false,
             // M23: окно подятия — два столбца (лут | рюкзак);
             // правая колонка шире — под вкладки-фильтры рюкзака.
             pickup_popup: PopupState {

@@ -82,7 +82,7 @@ pub(crate) fn prof_label(lang: Lang, id: &str) -> String {
 
 /// Название ранга (1…5): Новичок … Мастер (контент-границы по 50
 /// уровней — M21).
-fn rank_key(rank: u32) -> Key {
+pub(crate) fn rank_key(rank: u32) -> Key {
     match rank {
         0 | 1 => Key::ProfRank1,
         2 => Key::ProfRank2,
@@ -94,7 +94,7 @@ fn rank_key(rank: u32) -> Key {
 
 /// M39: подпись уровня под шкалой ранга — абсолютный уровень и его
 /// граница: 75/100 для ранга 2, 100/150 для ранга 3.
-fn level_caption(lang: Lang, level: u32, rank: u32, span: u32) -> String {
+pub(crate) fn level_caption(lang: Lang, level: u32, rank: u32, span: u32) -> String {
     let boundary = rank.max(1).saturating_mul(span.max(1));
     format!("{} {level}/{boundary}", t(lang, Key::ProfLevelLabel))
 }

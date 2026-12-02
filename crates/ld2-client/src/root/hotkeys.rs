@@ -169,10 +169,7 @@ impl Root {
         // M21: окно профессий (заготовка сброса гаснет вместе).
         if self.professions_popup.open {
             tracing::debug!("закрытие окна профессий: Esc");
-            self.professions_popup.open = false;
-            self.prof_reset_armed = None;
-            self.close_craft();
-            cx.notify();
+            self.close_professions_window(cx);
             return true;
         }
         // M24: админ-панель — ниже диалога/профессий в стеке слоёв.
