@@ -322,3 +322,115 @@ async fn craft_reports_materials_and_broadcasts_item() {
         "личная строка: {journal}"
     );
 }
+
+/// M68: старт второго сервера на общей БД не возвращает материалы
+/// активного крафта первого экземпляра — иначе параллельные тесты
+/// «возвращали» чужие слитки (флейк CI `craft_queue_can_fail_without_item`).
+/// Возврат теперь делается при входе персонажа (см. соседний тест).
+#[tokio::test]
+async fn second_server_start_keeps_foreign_active_craft() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.success_chance_base = 0.0;
+        cfg.gameplay.crafting.success_chance_min = 0.0;
+        // 30 с × 0.5 — крафт гарантированно «в полёте», пока стартует второй.
+        cfg.gameplay.crafting.time_scale = 0.5;
+    })
+    .await;
+    let (mut c, _login, char_id) = in_world(&server.ws).await;
+    learn_blacksmith(&mut c).await;
+    move_to_forge(&mut c).await;
+    grant(&db_url, &char_id, "ingot_copper", 45).await;
+    grant(&db_url, &char_id, "wood_oak", 1).await;
+    grant(&db_url, &char_id, "leather_pad", 1).await;
+    grant(&db_url, &char_id, "hammer", 1).await;
+
+    let seq = c
+        .send(
+            "cmd/craft.queue",
+            json!({ "recipe_id": "rec_forge_sword_copper", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "старт очереди");
+    wait_event(&mut c, "evt/craft/started").await;
+
+    // Второй сервер: его `refund_on_start` не должен трогать чужой крафт.
+    let second = common::start_server_guarded(&db_url, |_| {}).await;
+    let inv = inventory(&mut c).await;
+    let ingots: i64 = inv
+        .iter()
+        .filter(|item| item["def_id"] == "ingot_copper")
+        .filter_map(|item| item["qty"].as_i64())
+        .sum();
+    assert_eq!(ingots, 0, "материалы чужого крафта не возвращены: {inv:?}");
+    drop(second);
+
+    let seq = c.send("cmd/craft.cancel", json!({})).await;
+    assert_eq!(c.ack(seq).await["result"], "ok");
+    wait_event(&mut c, "evt/craft/queue_cleared").await;
+}
+
+/// M68: материалы крафта, прерванного падением сервера, возвращаются при
+/// следующем входе в мир (раньше это делал старт сервера — и трогал чужие).
+#[tokio::test]
+async fn crash_leftover_inputs_refund_on_login() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.success_chance_base = 0.0;
+        cfg.gameplay.crafting.success_chance_min = 0.0;
+        cfg.gameplay.crafting.time_scale = 0.5;
+    })
+    .await;
+    let (mut c, login, char_id) = in_world(&server.ws).await;
+    learn_blacksmith(&mut c).await;
+    move_to_forge(&mut c).await;
+    grant(&db_url, &char_id, "ingot_copper", 45).await;
+    grant(&db_url, &char_id, "wood_oak", 1).await;
+    grant(&db_url, &char_id, "leather_pad", 1).await;
+    grant(&db_url, &char_id, "hammer", 1).await;
+
+    let seq = c
+        .send(
+            "cmd/craft.queue",
+            json!({ "recipe_id": "rec_forge_sword_copper", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "старт очереди");
+    wait_event(&mut c, "evt/craft/started").await;
+
+    // «Падение»: сервер гаснет вместе с очередью, входы остались в БД.
+    drop(c);
+    server.stop().await;
+    let ws2 = common::start_ws_server(&db_url).await;
+    let mut c2 = ld2_test_kit::WsClient::connect(&ws2).await;
+    let seq = c2
+        .send(
+            "cmd/auth.login",
+            json!({ "login": login, "password": "longenough1" }),
+        )
+        .await;
+    assert_eq!(c2.ack(seq).await["result"], "ok");
+    c2.wait_event("evt/session.start").await;
+
+    let inv = inventory(&mut c2).await;
+    let ingots: i64 = inv
+        .iter()
+        .filter(|item| item["def_id"] == "ingot_copper")
+        .filter_map(|item| item["qty"].as_i64())
+        .sum();
+    assert_eq!(ingots, 45, "материалы возвращены при входе: {inv:?}");
+
+    let cfg = common::test_config(&db_url, |_| {});
+    let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    let active = ld2_server::db::craft::active_inputs(&pool, &char_id)
+        .await
+        .expect("активный крафт");
+    pool.close().await;
+    assert!(active.is_none(), "запись активного крафта очищена");
+}

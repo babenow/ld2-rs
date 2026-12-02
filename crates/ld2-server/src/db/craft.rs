@@ -224,10 +224,3 @@ pub async fn clear_active(pool: &PgPool, char_id: &str) -> Result<(), sqlx::Erro
         .await?;
     Ok(())
 }
-
-/// M43: все активные крафты (возврат при старте сервера).
-pub async fn all_active(pool: &PgPool) -> Result<Vec<(String, serde_json::Value)>, sqlx::Error> {
-    sqlx::query_as("SELECT character_id, inputs FROM craft_active")
-        .fetch_all(pool)
-        .await
-}

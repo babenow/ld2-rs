@@ -16,7 +16,7 @@ mod plan;
 mod run;
 
 pub(crate) use combat::{grant_kill_xp, mob_kill_effects};
-pub(crate) use craft_queue::{begin_queue, cancel_queue};
+pub(crate) use craft_queue::{begin_queue, cancel_queue, refund_on_login};
 pub(crate) use jobs::quest_kill_progress;
 pub(crate) use plan::KillXp;
 pub use run::{init, run};

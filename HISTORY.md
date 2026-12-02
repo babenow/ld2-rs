@@ -7,6 +7,17 @@
 
 ## 2026-12-02
 
+- **M68 — материалы крафта возвращаются при входе, а не при старте
+  сервера**: причина флейка CI `craft_queue_can_fail_without_item` —
+  параллельные тестовые серверы на общей БД: старт любого из них
+  (`refund_on_start`) возвращал материалы чужих активных крафтов, и
+  проверка «слитки списаны» видела 45 несъеденных. Теперь
+  `crates/ld2-server/src/tick/craft_queue.rs::refund_on_login` вызывается
+  из `character_state` — возвращает входы только если очередь не живёт в
+  памяти этого экземпляра, то есть после реального падения. Тесты:
+  `second_server_start_keeps_foreign_active_craft` (падал до фикса,
+  воспроизводит CI-инвентарь) и `crash_leftover_inputs_refund_on_login`.
+
 - **M67 — зелёный CI на `develop`**: после M65–M66 проверка
   `refactor budget (RF0)` падала (`game.rs: прод 719 > 708`) — хелперы
   `action_disabled`/`cooldown_reason`/`cd_disabled` перенесены в

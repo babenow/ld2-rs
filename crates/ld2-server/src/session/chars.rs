@@ -453,9 +453,9 @@ impl Session {
         row: &db::characters::CharacterRow,
     ) -> Result<CharacterState, sqlx::Error> {
         let pool = &self.state.pool;
-        // M55: выданные предметы без позиции раскладываем по рюкзаку и
-        // надётым сумкам равномерно — до чтения инвентаря, чтобы снапшот
-        // сразу отдал актуальные контейнеры.
+        // M68: возврат материалов крафта, прерванного падением сервера.
+        crate::tick::refund_on_login(&self.state, &row.id).await;
+        // M55: предметы без позиции раскладываем до чтения инвентаря.
         crate::db::items::place_unplaced(
             pool,
             &row.id,

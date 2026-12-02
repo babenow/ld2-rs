@@ -17,7 +17,7 @@ use tracing::warn;
 use crate::state::SharedState;
 
 use super::combat::{apply_mob_hit, apply_rage_dealt, grant_kill_xp, plan_combat};
-use super::craft_queue::{craft_queue_step, refund_on_start};
+use super::craft_queue::craft_queue_step;
 use super::expire::{
     buff_expire_step, corpse_expire_step, crime_expire_step, ground_expire_step, respawn_step,
 };
@@ -91,7 +91,6 @@ pub async fn init(state: &SharedState) -> Result<(), sqlx::Error> {
     let item_names: Vec<(String, String)> = sqlx::query_as("SELECT id, name FROM item_defs")
         .fetch_all(&state.pool)
         .await?;
-    refund_on_start(state).await;
     {
         let mut world = state.world.lock().expect("мир");
         world.set_item_names(item_names.into_iter().collect());

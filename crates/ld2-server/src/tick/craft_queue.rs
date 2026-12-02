@@ -388,26 +388,28 @@ pub(crate) async fn cancel_queue(
 }
 
 /// Возврат активных крафтов при старте сервера (рестарт).
-pub(crate) async fn refund_on_start(state: &SharedState) {
-    let rows = match db::craft::all_active(&state.pool).await {
-        Ok(rows) => rows,
-        Err(e) => {
-            warn!("крафт-очередь (старт): {e}");
-            return;
-        }
+/// M68: вернуть материалы крафта, прерванного падением сервера, — при входе
+/// персонажа в мир. Очередь, живущую в памяти этого экземпляра, не трогаем:
+/// иначе старт второго сервера на общей БД вернул бы чужие материалы.
+pub(crate) async fn refund_on_login(state: &SharedState, char_id: &str) {
+    if state
+        .world
+        .lock()
+        .expect("мир")
+        .craft_queue_of(char_id)
+        .is_some()
+    {
+        return;
+    }
+    let Ok(Some(inputs)) = db::craft::active_inputs(&state.pool, char_id).await else {
+        return;
     };
-    for (char_id, inputs) in rows {
-        match refund_inputs(state, &char_id, &inputs).await {
-            Ok(events) => {
-                for text in events {
-                    send(state, &char_id, text);
-                }
-            }
-            Err(e) => warn!("крафт-очередь (возврат при старте {char_id}): {e}"),
-        }
-        if let Err(e) = db::craft::clear_active(&state.pool, &char_id).await {
-            warn!("крафт-очередь (очистка при старте {char_id}): {e}");
-        }
+    if let Err(e) = refund_inputs(state, char_id, &inputs).await {
+        warn!("крафт-очередь (возврат при входе {char_id}): {e}");
+        return;
+    }
+    if let Err(e) = db::craft::clear_active(&state.pool, char_id).await {
+        warn!("крафт-очередь (очистка при входе {char_id}): {e}");
     }
 }
 
