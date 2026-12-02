@@ -41,6 +41,37 @@ fn craftable_by_materials(recipe: &Value, have: impl Fn(Option<&str>, &str) -> i
     max.clamp(0, 99)
 }
 
+/// M54c (заказчик): поиск/фильтры окна крафта не отключаются на время
+/// создания — иначе список «распахивается» и колонка прыгает. Единственное
+/// исключение — рецепт, который создаётся сейчас (к нему относится полоса
+/// прогресса), он виден всегда.
+#[allow(clippy::too_many_arguments)]
+fn craft_recipe_matches(
+    recipe: &Value,
+    query: &str,
+    rank_filter: i64,
+    only_favorites: bool,
+    only_available: bool,
+    favorite: bool,
+    materials_ok: bool,
+    crafting: bool,
+) -> bool {
+    if crafting {
+        return true;
+    }
+    if rank_filter > 0 && recipe["rank"].as_i64().unwrap_or(1) != rank_filter {
+        return false;
+    }
+    let name = recipe["name"].as_str().unwrap_or_default().to_lowercase();
+    let output = recipe["output"]["name"]
+        .as_str()
+        .unwrap_or_default()
+        .to_lowercase();
+    (query.is_empty() || name.contains(query) || output.contains(query))
+        && (!only_favorites || favorite)
+        && (!only_available || materials_ok)
+}
+
 /// M54b (заказчик): кнопка действия крафта — при нехватке материалов
 /// остаётся на месте, но неактивна (серый текст, без обработчика),
 /// вместо скрытия кнопок и строки с причиной.
@@ -373,23 +404,26 @@ impl Root {
             .iter()
             .filter(|recipe| recipe["profession"].as_str() == Some(profession.as_str()))
             .filter(|recipe| {
-                // Пока идёт крафт, поиск/фильтр не должны прятать
-                // выбранный рецепт — иначе пропадёт полоса прогресса.
-                if self.store.craft_progress.is_some() {
-                    return true;
-                }
-                if rank_filter > 0 && recipe["rank"].as_i64().unwrap_or(1) != rank_filter {
-                    return false;
-                }
-                let name = recipe["name"].as_str().unwrap_or_default().to_lowercase();
-                let output = recipe["output"]["name"]
-                    .as_str()
-                    .unwrap_or_default()
-                    .to_lowercase();
-                (query.is_empty() || name.contains(&query) || output.contains(&query))
-                    && (!self.craft_only_favorites
-                        || self.is_craft_favorite(recipe["id"].as_str().unwrap_or_default()))
-                    && (!self.craft_only_available || self.recipe_materials_suffice(recipe))
+                // M54c (заказчик): во время крафта поиск и фильтры
+                // продолжают работать — список не «распахивается»;
+                // при этом создаваемый рецепт остаётся видимым.
+                let crafting = self
+                    .store
+                    .craft_progress
+                    .as_ref()
+                    .is_some_and(|p| recipe["id"].as_str() == Some(p.recipe_id.as_str()));
+                let favorite = self.is_craft_favorite(recipe["id"].as_str().unwrap_or_default());
+                let materials_ok = self.recipe_materials_suffice(recipe);
+                craft_recipe_matches(
+                    recipe,
+                    &query,
+                    rank_filter,
+                    self.craft_only_favorites,
+                    self.craft_only_available,
+                    favorite,
+                    materials_ok,
+                    crafting,
+                )
             })
             .cloned()
             .collect();
@@ -412,10 +446,11 @@ impl Root {
                         .cmp(b["name"].as_str().unwrap_or_default())
                 })
         });
-        if self
-            .craft_selected
-            .as_deref()
-            .is_none_or(|id| !recipes.iter().any(|r| r["id"].as_str() == Some(id)))
+        if self.store.craft_progress.is_none()
+            && self
+                .craft_selected
+                .as_deref()
+                .is_none_or(|id| !recipes.iter().any(|r| r["id"].as_str() == Some(id)))
         {
             self.craft_selected = recipes
                 .first()
@@ -442,12 +477,14 @@ impl Root {
             });
         });
 
+        // M54c (заказчик): левая колонка фиксированной ширины — при
+        // старте крафта и смене фильтров она не «прыгает».
         let left = div()
             .flex()
             .flex_col()
             .gap_1()
-            .flex_grow_1()
-            .min_w_0()
+            .w(px(400.0))
+            .flex_shrink_0()
             .min_h_0()
             .child(SearchInput::new(
                 "ld2-craft-search",
@@ -526,11 +563,21 @@ impl Root {
     ) -> Div {
         let mut list = div().flex().flex_col().gap_1();
         let mut last_rank = None;
+        // M54c: ранг создаваемого рецепта не сворачиваем — строка с
+        // полосой прогресса должна оставаться на виду.
+        let crafting_rank = self.store.craft_progress.as_ref().and_then(|progress| {
+            self.store
+                .recipes
+                .iter()
+                .find(|r| r["id"].as_str() == Some(progress.recipe_id.as_str()))
+                .map(|r| r["rank"].as_i64().unwrap_or(1))
+        });
         for recipe in recipes {
             let rank = recipe["rank"].as_i64().unwrap_or(1);
             if last_rank != Some(rank) {
                 last_rank = Some(rank);
-                let collapsed = self.craft_collapsed_ranks.contains(&rank);
+                let collapsed =
+                    self.craft_collapsed_ranks.contains(&rank) && crafting_rank != Some(rank);
                 let count = recipes
                     .iter()
                     .filter(|r| r["rank"].as_i64().unwrap_or(1) == rank)
@@ -798,7 +845,7 @@ impl Root {
             );
         }
         div()
-            .w(px(380.0))
+            .w_full()
             .flex()
             .flex_col()
             .gap_1()
@@ -1188,7 +1235,7 @@ impl Root {
 
 #[cfg(test)]
 mod tests {
-    use super::craftable_by_materials;
+    use super::{craft_recipe_matches, craftable_by_materials};
     use serde_json::json;
     use std::collections::HashMap;
 
@@ -1216,5 +1263,67 @@ mod tests {
 
         let free = json!({"inputs": []});
         assert_eq!(craftable_by_materials(&free, |_, _| 0), 99);
+    }
+
+    /// M54c (заказчик): фильтры не гаснут на время крафта — список
+    /// остаётся прежним; видимым принудительно остаётся только
+    /// создаваемый рецепт (у него полоса прогресса).
+    #[test]
+    fn craft_filters_keep_crafting_recipe_visible() {
+        let recipe = json!({
+            "id": "rec_x",
+            "name": "Гранёный циркон",
+            "rank": 2,
+            "output": {"name": "Гранёный циркон"},
+        });
+        // Во время крафта рецепт виден даже при несовпадении поиска,
+        // ранга и фильтров.
+        assert!(craft_recipe_matches(
+            &recipe,
+            "нет такого",
+            1,
+            true,
+            true,
+            false,
+            false,
+            true
+        ));
+        // Без крафта — обычные правила: поиск и ранг.
+        assert!(!craft_recipe_matches(
+            &recipe,
+            "нет такого",
+            0,
+            false,
+            false,
+            false,
+            false,
+            false
+        ));
+        assert!(!craft_recipe_matches(
+            &recipe, "", 1, false, false, false, false, false
+        ));
+        assert!(craft_recipe_matches(
+            &recipe,
+            "циркон",
+            2,
+            false,
+            false,
+            false,
+            false,
+            false
+        ));
+        // «Избранное» и «только доступные» учитываются.
+        assert!(!craft_recipe_matches(
+            &recipe, "", 0, true, false, false, true, false
+        ));
+        assert!(craft_recipe_matches(
+            &recipe, "", 0, true, false, true, false, false
+        ));
+        assert!(!craft_recipe_matches(
+            &recipe, "", 0, false, true, false, false, false
+        ));
+        assert!(craft_recipe_matches(
+            &recipe, "", 0, false, true, false, true, false
+        ));
     }
 }
