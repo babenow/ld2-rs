@@ -331,6 +331,10 @@ impl Root {
                                     tracing::debug!("закрытие описания предмета: крестик");
                                     root.store.item_detail = None;
                                 }
+                                if kind == PopupKind::Creature {
+                                    tracing::debug!("закрытие описания моба: крестик");
+                                    root.creature_detail = None;
+                                }
                                 if kind == PopupKind::Socketing {
                                     tracing::info!("закрытие окна сокетов: крестик");
                                     root.store.close_socketing();

@@ -16,6 +16,11 @@ impl Root {
         cx: &mut Context<'_, Self>,
         pal: &Palette,
     ) -> Option<AnyElement> {
+        // M65b: окно живёт только при открытом флаге — иначе крестик и
+        // scrim закрывали бы popup, а карточка оставалась на экране.
+        if !self.popup(PopupKind::Creature).open {
+            return None;
+        }
         let entity = self.creature_detail.clone()?;
         let title = entity.name.clone();
         let body = div().flex().flex_col().flex_grow_1().min_h_0().child(
