@@ -177,6 +177,9 @@ pub struct World {
     /// M47: статические сущности контента по локациям (NPC, объекты,
     /// контейнеры) — нужны для раздела «Вдали» в соседних локациях.
     static_entities: HashMap<String, Vec<ld2_protocol::types::Entity>>,
+    /// M59: (откуда, куда) → подпись выхода контента — раздел «Вдали»
+    /// подписывает группу названием выхода, а не локации.
+    exit_labels: HashMap<(String, String), String>,
 }
 
 impl World {
@@ -257,6 +260,18 @@ impl World {
         entities: HashMap<String, Vec<ld2_protocol::types::Entity>>,
     ) {
         self.static_entities = entities;
+    }
+
+    /// M59: подписи выходов контента для «Вдали» ((from, to) → label).
+    pub fn set_exit_labels(&mut self, map: HashMap<(String, String), String>) {
+        self.exit_labels = map;
+    }
+
+    /// M59: подпись выхода `from → to` (None — прямого выхода нет).
+    pub fn exit_label(&self, from: &str, to: &str) -> Option<&str> {
+        self.exit_labels
+            .get(&(from.to_string(), to.to_string()))
+            .map(String::as_str)
     }
 
     /// M47: статические сущности локации (пусто — карта не загружена).
@@ -606,6 +621,46 @@ mod tests {
             .iter()
             .find(|e| e.id == "c_b2")
             .is_some_and(|e| e.extra.get("buffs").is_none()));
+    }
+
+    /// M59 (заказчик): у соседних сущностей — подпись выхода в
+    /// `extra.via_exit`, чтобы клиент подписывал группу «Вдали»
+    /// названием выхода, а не локации.
+    #[test]
+    fn build_location_marks_nearby_with_exit_label() {
+        let mut world = World::default();
+        let names = std::collections::HashMap::from([
+            ("l_village".to_string(), "Деревня".to_string()),
+            ("l_forest".to_string(), "Черный лес".to_string()),
+        ]);
+        world.set_adjacency(
+            names,
+            vec![("l_village".to_string(), "l_forest".to_string())],
+        );
+        world.set_exit_labels(std::collections::HashMap::from([(
+            ("l_village".to_string(), "l_forest".to_string()),
+            "тропа на юг".to_string(),
+        )]));
+        let npc: ld2_protocol::types::Entity = serde_json::from_value(serde_json::json!({
+            "id": "npc_far", "kind": "npc", "name": "Страж леса"
+        }))
+        .expect("NPC из JSON");
+        world.set_static_entities(std::collections::HashMap::from([(
+            "l_forest".to_string(),
+            vec![npc],
+        )]));
+        let entities = loc_entities(&world, "l_village");
+        let far = entities
+            .iter()
+            .find(|e| e.id == "npc_far")
+            .expect("соседняя сущность в снапшоте");
+        assert_eq!(far.extra["via_exit"], "тропа на юг");
+        assert_eq!(far.extra["location_name"], "Черный лес");
+        assert_eq!(
+            world.exit_label("l_village", "l_forest"),
+            Some("тропа на юг")
+        );
+        assert_eq!(world.exit_label("l_forest", "l_village"), None);
     }
 
     /// Присутствие (M29): `build_location` отдаёт онлайн-персонажей

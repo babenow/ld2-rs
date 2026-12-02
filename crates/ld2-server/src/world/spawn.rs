@@ -333,19 +333,19 @@ impl World {
             mark_effects(&mut entity, self.mob_effects(&mob.id, now));
             snapshot.entities.push(entity);
         }
-        // M45/M47: сущности соседних локаций — раздел «Вдали» на клиенте
-        // (NPC, монстры, объекты, ресурсы, предметы; пометка локации).
+        // M45/M47: соседние сущности — раздел «Вдали» (пометка локации).
         let nearby: Vec<String> = self.neighbors(&loc_id).to_vec();
         let mark = |mut entity: Entity, loc: &str, loc_name: &str| {
-            entity
-                .extra
-                .insert("nearby".into(), serde_json::json!(true));
-            entity
-                .extra
-                .insert("location".into(), serde_json::json!(loc));
-            entity
-                .extra
-                .insert("location_name".into(), serde_json::json!(loc_name));
+            // M59: via_exit — подпись выхода (None сериализуется в null,
+            // клиент тогда берёт location_name).
+            for (k, v) in [
+                ("nearby", serde_json::json!(true)),
+                ("location", serde_json::json!(loc)),
+                ("location_name", serde_json::json!(loc_name)),
+                ("via_exit", serde_json::json!(self.exit_label(&loc_id, loc))),
+            ] {
+                entity.extra.insert(k.into(), v);
+            }
             entity
         };
         for loc in &nearby {

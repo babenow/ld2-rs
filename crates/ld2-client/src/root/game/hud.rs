@@ -13,6 +13,17 @@ fn is_nearby(entity: &Entity) -> bool {
 
 /// M49: что попадает в раздел «Вдали» — только «живые» (игроки,
 /// монстры и животные, NPC); показ NPC можно отключить настройкой.
+/// M59: ключ группы «Вдали» — (подпись выхода, id локации).
+fn afar_group(entity: &Entity) -> (String, String) {
+    let get = |k: &str| entity.extra.get(k).and_then(|v| v.as_str());
+    let loc = get("location").unwrap_or_default().to_string();
+    let label = get("via_exit")
+        .or_else(|| get("location_name"))
+        .unwrap_or_default()
+        .to_string();
+    (label, loc)
+}
+
 fn afar_visible(kind: EntityKind, only_living: bool, show_npcs: bool) -> bool {
     if !show_npcs && kind == EntityKind::Npc {
         return false;
@@ -559,8 +570,7 @@ impl Root {
         loc: &LocationSnapshot,
         safe: bool,
     ) -> Option<AnyElement> {
-        // name → сущности (детерминированный порядок по имени локации).
-        let mut groups: std::collections::BTreeMap<String, Vec<Entity>> =
+        let mut groups: std::collections::BTreeMap<(String, String), Vec<Entity>> =
             std::collections::BTreeMap::new();
         let only_living = self.config.afar_only_living;
         let show_npcs = self.config.afar_show_npcs;
@@ -568,20 +578,10 @@ impl Root {
             if !afar_visible(entity.kind, only_living, show_npcs) {
                 continue;
             }
-            let name = entity
-                .extra
-                .get("location_name")
-                .and_then(|v| v.as_str())
-                .map(str::to_string)
-                .or_else(|| {
-                    entity
-                        .extra
-                        .get("location")
-                        .and_then(|v| v.as_str())
-                        .map(str::to_string)
-                })
-                .unwrap_or_default();
-            groups.entry(name).or_default().push(entity.clone());
+            groups
+                .entry(afar_group(entity))
+                .or_default()
+                .push(entity.clone());
         }
         if groups.is_empty() {
             return None;
@@ -593,18 +593,18 @@ impl Root {
                 .text_size(px(crate::ui_tokens::FONT_MD))
                 .child(t(self.lang, Key::AfarLabel)),
         );
-        for (loc_name, mut entities) in groups {
+        for ((label, loc_id), mut entities) in groups {
             entities.sort_by(|a, b| a.name.cmp(&b.name));
             // M49: умолчание — свёрнуто (настройка); применяется к
             // каждой новой локации один раз, дальше — клики игрока.
-            if self.afar_seen.insert(loc_name.clone()) && self.config.afar_groups_collapsed {
-                self.afar_collapsed.insert(loc_name.clone());
+            if self.afar_seen.insert(loc_id.clone()) && self.config.afar_groups_collapsed {
+                self.afar_collapsed.insert(loc_id.clone());
             }
-            let collapsed = self.afar_collapsed.contains(&loc_name);
+            let collapsed = self.afar_collapsed.contains(&loc_id);
             let marker = if collapsed { "▸" } else { "▾" };
-            let key = loc_name.clone();
+            let key = loc_id.clone();
             let header = div()
-                .id(format!("ld2-afar-{}", loc_name))
+                .id(format!("ld2-afar-{}", loc_id))
                 .flex()
                 .flex_row()
                 .items_center()
@@ -622,7 +622,7 @@ impl Root {
                     div()
                         .text_size(px(crate::ui_tokens::FONT_SM))
                         .text_color(rgb(pal.accent))
-                        .child(loc_name.clone()),
+                        .child(label),
                 )
                 .child(
                     div()
@@ -832,6 +832,30 @@ mod tests {
             far.extra.get("location_name").and_then(|v| v.as_str()),
             Some("Черный лес"),
             "группировка по имени локации"
+        );
+    }
+
+    /// M59 (заказчик): заголовок группы — название выхода, которым
+    /// достигается локация; имя локации — запасной вариант.
+    #[test]
+    fn afar_group_uses_exit_label() {
+        let far = entity(serde_json::json!({
+            "id": "m_2", "kind": "monster", "name": "Крыса",
+            "nearby": true, "location": "l_forest",
+            "location_name": "Черный лес", "via_exit": "тропа на юг"
+        }));
+        assert_eq!(
+            afar_group(&far),
+            ("тропа на юг".to_string(), "l_forest".to_string())
+        );
+        let no_exit = entity(serde_json::json!({
+            "id": "m_3", "kind": "monster", "name": "Волк",
+            "nearby": true, "location": "l_forest",
+            "location_name": "Черный лес"
+        }));
+        assert_eq!(
+            afar_group(&no_exit),
+            ("Черный лес".to_string(), "l_forest".to_string())
         );
     }
 }

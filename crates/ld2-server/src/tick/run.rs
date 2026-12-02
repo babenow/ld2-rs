@@ -51,6 +51,8 @@ pub async fn init(state: &SharedState) -> Result<(), sqlx::Error> {
         .await?;
     let mut names = std::collections::HashMap::new();
     let mut edges = Vec::new();
+    // M59: подписи выходов для раздела «Вдали».
+    let mut exit_labels = std::collections::HashMap::new();
     // M45b: охраняемые — локации без флага `pvp` (как `guarded_zone` клиента).
     let mut guarded = std::collections::HashSet::new();
     // M47: статические сущности (NPC/объекты/контейнеры) по локациям —
@@ -64,7 +66,8 @@ pub async fn init(state: &SharedState) -> Result<(), sqlx::Error> {
         let list: Vec<ld2_content::model::ContentExit> =
             serde_json::from_value(exits).unwrap_or_default();
         for e in list {
-            edges.push((id.clone(), e.to));
+            edges.push((id.clone(), e.to.clone()));
+            exit_labels.insert((id.clone(), e.to), e.label);
         }
         let all: Vec<ld2_protocol::types::Entity> =
             serde_json::from_value(entities).unwrap_or_default();
@@ -88,6 +91,7 @@ pub async fn init(state: &SharedState) -> Result<(), sqlx::Error> {
     {
         let mut world = state.world.lock().expect("мир");
         world.set_adjacency(names, edges);
+        world.set_exit_labels(exit_labels);
         world.set_guarded(guarded);
         world.set_static_entities(statics);
         world.seed_mobs(
