@@ -4,7 +4,6 @@
 use ld2_core::domain;
 
 use super::*;
-use crate::root::professions::{level_caption, prof_label, rank_key};
 
 /// M47: сущность в соседней локации (`extra["nearby"]`, M45).
 fn is_nearby(entity: &Entity) -> bool {
@@ -73,77 +72,6 @@ impl Root {
         )
     }
 
-    /// M57: профессия в статус-баре — открытая станция, иначе самая
-    /// прокачанная изученная. Показываем ранг, уровень, опыт с начала
-    /// уровня, полосу и остаток до конца уровня.
-    fn status_profession(&mut self, pal: &Palette) -> Option<Div> {
-        let lang = self.lang;
-        let snap = self.store.snapshot.as_ref()?;
-        let profs = &snap.char.professions;
-        let active = self
-            .craft_profession
-            .as_ref()
-            .and_then(|id| profs.iter().find(|p| &p.id == id))
-            .or_else(|| profs.iter().max_by_key(|p| p.level))?;
-        let span = active
-            .extra
-            .get("rank_span")
-            .and_then(|v| v.as_u64())
-            .map(|v| v as u32)
-            .unwrap_or(50);
-        let total = active.xp + active.xp_to_next;
-        let frac = if total > 0 {
-            active.xp as f32 / total as f32
-        } else {
-            1.0
-        };
-        let caption = format!(
-            "{} · {} · {}",
-            prof_label(lang, &active.id),
-            t(lang, rank_key(active.rank)),
-            level_caption(lang, active.level, active.rank, span),
-        );
-        Some(
-            div()
-                .flex()
-                .flex_row()
-                .items_center()
-                .gap_2()
-                .child(
-                    div()
-                        .text_size(px(crate::ui_tokens::FONT_XS))
-                        .text_color(rgb(pal.muted))
-                        .child(caption),
-                )
-                .child(
-                    div()
-                        .text_size(px(crate::ui_tokens::FONT_SM))
-                        .text_color(rgb(pal.text))
-                        .child(active.xp.to_string()),
-                )
-                .child(
-                    div()
-                        .w(px(140.0))
-                        .h(px(8.0))
-                        .rounded_md()
-                        .bg(rgb(pal.border))
-                        .child(
-                            div()
-                                .h_full()
-                                .w(gpui::relative(frac.clamp(0.0, 1.0)))
-                                .rounded_md()
-                                .bg(rgb(pal.accent)),
-                        ),
-                )
-                .child(
-                    div()
-                        .text_size(px(crate::ui_tokens::FONT_SM))
-                        .text_color(rgb(pal.muted))
-                        .child(active.xp_to_next.to_string()),
-                ),
-        )
-    }
-
     pub(crate) fn status_bar(&mut self, cx: &mut Context<'_, Self>, pal: &Palette) -> Div {
         let lang = self.lang;
         let mut bar = div()
@@ -175,14 +103,7 @@ impl Root {
             );
         }
         bar = bar.child(div().flex_grow_1());
-        // M57: профессия и её опыт — в центре бара (заказчик):
-        // ранг/уровень, опыт с начала уровня, полоса, опыт до конца.
-        if let Some(prof) = self.status_profession(pal) {
-            bar = bar.child(prof);
-        }
-        bar = bar.child(div().flex_grow_1());
-        // Автор и версия клиента — справа от центра (место в центре
-        // занято опытом профессии, M57).
+        // Автор и версия клиента — справа от центра.
         bar = bar.child(
             div()
                 .text_size(px(crate::ui_tokens::FONT_XS))

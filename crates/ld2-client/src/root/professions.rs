@@ -337,6 +337,8 @@ impl Root {
                 .craft_title(lang)
                 .unwrap_or_else(|| t(lang, Key::ProfessionsTab).to_string());
             let body = self.craft_body(cx, pal, lang);
+            // M61: опыт профессии — в статус-баре окна профессии.
+            let footer = self.craft_status_bar(pal);
             return Some(self.popup_window(
                 window,
                 cx,
@@ -345,7 +347,7 @@ impl Root {
                 title,
                 None,
                 body,
-                None,
+                footer,
             ));
         }
 

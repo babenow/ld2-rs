@@ -15,10 +15,21 @@ use ld2_protocol::cmd::{CraftCancel, CraftQueue, CraftRecipes, StateResync};
 use serde_json::Value;
 
 use crate::palette::Palette;
+use crate::root::professions::{level_caption, prof_label, rank_key};
 
 use super::{act_btn, scrollable_tab, Click, Root, SendSlot};
 
 mod craft_qty;
+
+/// M61: доля опыта профессии от начала уровня до следующего.
+fn xp_frac(xp: i64, xp_to_next: i64) -> f32 {
+    let total = xp + xp_to_next;
+    if total > 0 {
+        (xp as f32 / total as f32).clamp(0.0, 1.0)
+    } else {
+        1.0
+    }
+}
 
 /// M54 (заказчик): сколько изделий можно создать по материалам —
 /// минимум по `have / need`, потолок сервера 99. Чистая функция, чтобы
@@ -1323,6 +1334,71 @@ impl Root {
     /// Заголовок окна станции (профессия) или карточек.
     /// M54f (заказчик): в заголовке — ранг и текущий уровень
     /// профессии («Ювелир · Новичок · Уровень 12/50»).
+    /// M61 (заказчик): опыт профессии — в статус-баре окна профессии:
+    /// ранг и уровень, опыт с начала уровня, полоса, остаток до конца.
+    pub(super) fn craft_status_bar(&mut self, pal: &Palette) -> Option<Div> {
+        let lang = self.lang;
+        let profs = &self.store.snapshot.as_ref()?.char.professions;
+        let active = self
+            .craft_profession
+            .as_ref()
+            .and_then(|id| profs.iter().find(|p| &p.id == id))
+            .or_else(|| profs.iter().max_by_key(|p| p.level))?;
+        let span = active
+            .extra
+            .get("rank_span")
+            .and_then(|v| v.as_u64())
+            .map(|v| v as u32)
+            .unwrap_or(50);
+        let caption = format!(
+            "{} · {} · {}",
+            prof_label(lang, &active.id),
+            t(lang, rank_key(active.rank)),
+            level_caption(lang, active.level, active.rank, span),
+        );
+        Some(
+            div()
+                .flex()
+                .flex_row()
+                .items_center()
+                .justify_center()
+                .gap_2()
+                .w_full()
+                .child(
+                    div()
+                        .text_size(px(crate::ui_tokens::FONT_XS))
+                        .text_color(rgb(pal.muted))
+                        .child(caption),
+                )
+                .child(
+                    div()
+                        .text_size(px(crate::ui_tokens::FONT_SM))
+                        .text_color(rgb(pal.text))
+                        .child(active.xp.to_string()),
+                )
+                .child(
+                    div()
+                        .w(px(180.0))
+                        .h(px(8.0))
+                        .rounded_md()
+                        .bg(rgb(pal.border))
+                        .child(
+                            div()
+                                .h_full()
+                                .w(gpui::relative(xp_frac(active.xp, active.xp_to_next)))
+                                .rounded_md()
+                                .bg(rgb(pal.accent)),
+                        ),
+                )
+                .child(
+                    div()
+                        .text_size(px(crate::ui_tokens::FONT_SM))
+                        .text_color(rgb(pal.muted))
+                        .child(active.xp_to_next.to_string()),
+                ),
+        )
+    }
+
     pub(super) fn craft_title(&self, lang: Lang) -> Option<String> {
         let id = self.craft_profession.as_deref()?;
         let label = super::professions::prof_label(lang, id);
@@ -1347,9 +1423,19 @@ impl Root {
 
 #[cfg(test)]
 mod tests {
-    use super::{craft_recipe_matches, craftable_by_materials};
+    use super::{craft_recipe_matches, craftable_by_materials, xp_frac};
     use serde_json::json;
     use std::collections::HashMap;
+
+    /// M61 (заказчик): полоса опыта профессии — от начала уровня до
+    /// следующего; пустой опыт (0/0) показывается заполненной.
+    #[test]
+    fn xp_frac_covers_level_progress_and_empty_case() {
+        assert!((xp_frac(30, 70) - 0.3).abs() < f32::EPSILON);
+        assert!((xp_frac(0, 100) - 0.0).abs() < f32::EPSILON);
+        assert!((xp_frac(100, 0) - 1.0).abs() < f32::EPSILON);
+        assert!((xp_frac(0, 0) - 1.0).abs() < f32::EPSILON);
+    }
 
     /// M54 (заказчик): число изделий по рецепту — минимум `have / need`
     /// по всем материалам, потолок 99 (лимит сервера).

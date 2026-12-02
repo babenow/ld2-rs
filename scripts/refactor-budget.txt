@@ -6,11 +6,11 @@
 
 # --- прод-лимиты (файлы > 600 строк и целевые модули) ---
 crates/ld2-client/src/root/admin.rs 726 167
-crates/ld2-client/src/root/backpack.rs 1169 180
-crates/ld2-client/src/root/craft.rs 1347 340
+crates/ld2-client/src/root/backpack.rs 1166 180
+crates/ld2-client/src/root/craft.rs 1423 340
 crates/ld2-client/src/root/game/dialog.rs 924 233
 crates/ld2-client/src/root/game/entities.rs 1096 321
-crates/ld2-client/src/root/game/hud.rs 782 150
+crates/ld2-client/src/root/game/hud.rs 703 150
 crates/ld2-client/src/root/game.rs 764 150
 crates/ld2-client/src/root/popups.rs 652 150
 crates/ld2-client/src/root/settings.rs 808 234
@@ -22,7 +22,7 @@ crates/ld2-client/src/root.rs 1016 194
 crates/ld2-client/src/text_input.rs 699 150
 crates/ld2-core/src/l10n/en.rs 637 633
 crates/ld2-core/src/l10n/mod.rs 887 150
-crates/ld2-core/src/l10n/ru.rs 639 635
+crates/ld2-core/src/l10n/ru.rs 638 634
 crates/ld2-core/src/store/reducers/misc.rs 238 205
 crates/ld2-core/src/store.rs 873 150
 crates/ld2-editor/src/app.rs 8369 653
@@ -52,10 +52,10 @@ crates/ld2-server/src/world/spawn.rs 511 207
 crates/ld2-test-kit/src/fixtures.rs 659 150
 
 # --- минимум тестов по крейтам ---
-tests ld2-client 69
+tests ld2-client 71
 tests ld2-content 25
-tests ld2-core 136
+tests ld2-core 137
 tests ld2-editor 28
 tests ld2-protocol 20
-tests ld2-server 126
+tests ld2-server 127
 tests ld2-test-kit 0
