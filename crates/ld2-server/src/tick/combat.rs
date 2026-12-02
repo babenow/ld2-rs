@@ -1056,7 +1056,7 @@ pub(crate) fn mob_kill_effects(
     let difficulty = world.mob(target).map(|m| m.difficulty).unwrap_or(1);
     let category = world.mob_category(target).to_string();
     let amount = skills_cfg.kill_xp_base + difficulty * skills_cfg.kill_xp_per_difficulty;
-    let corpse_id = world.kill_mob(target);
+    let corpse_id = world.kill_mob(target, attacker);
     // M45: гибель видят и соседние локации (моб был «рядом» в списке);
     // труп создаётся только в локации моба.
     let watchers: Vec<String> = {

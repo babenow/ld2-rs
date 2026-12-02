@@ -47,6 +47,14 @@ impl Session {
                 }
             }
         };
+        // M62: кэш мира — премиум меняет шанс дропа с мобов.
+        if let Some(char_id) = self.selected_char_id.clone() {
+            self.state
+                .world
+                .lock()
+                .expect("мир")
+                .set_char_premium_until(&char_id, premium_until.map(|s| s * 1000));
+        }
         vec![
             Self::ack_payload(seq, &serde_json::json!({ "premium_until": premium_until })),
             out_event(

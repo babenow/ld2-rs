@@ -73,6 +73,8 @@ impl AppState {
         // M32: ГПСЧ боевых бросков — фиксированное зерно у тестов.
         let mut world = World::default();
         world.seed_rng(config.gameplay.combat.rng_seed);
+        // M62: премиум ×2 к шансу дропа с мобов.
+        world.set_premium_drop_mult(config.gameplay.premium.drop_mult);
         Self {
             config: Arc::new(config),
             pool,

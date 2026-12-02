@@ -61,6 +61,7 @@ flee_chance = 0.5           # шанс cmd/combat.flee, 0..=1
 [gameplay.premium]          # M33: премиум-аккаунт
 xp_mult = 1.5               # +50 % опыта персонажа
 profession_mult = 1.5       # ускоренная прокачка профессий
+drop_mult = 2.0             # шанс дропа с мобов (M62: ×2)
 
 [gameplay.level]            # M15/F24: уровень персонажа (окно персонажа)
 # XP = round(A×level² + B×level + C) — опыт перехода level → level+1

@@ -86,6 +86,13 @@ pub struct PremiumSection {
     /// Множитель опыта профессий (крафт/сбор).
     #[serde(default = "default_premium_mult")]
     pub profession_mult: f64,
+    /// M62 (заказчик): множитель шанса дропа с мобов (2.0 = ×2).
+    #[serde(default = "default_premium_drop_mult")]
+    pub drop_mult: f64,
+}
+
+const fn default_premium_drop_mult() -> f64 {
+    2.0
 }
 
 const fn default_premium_mult() -> f64 {
@@ -97,6 +104,7 @@ impl Default for PremiumSection {
         Self {
             xp_mult: default_premium_mult(),
             profession_mult: default_premium_mult(),
+            drop_mult: default_premium_drop_mult(),
         }
     }
 }

@@ -100,6 +100,30 @@ pub struct CharCombat {
 }
 
 impl World {
+    /// M62: срок премиума персонажа (epoch, мс; `None` — снять).
+    pub fn set_char_premium_until(&mut self, char_id: &str, until_ms: Option<i64>) {
+        match until_ms {
+            Some(until) => {
+                self.premium_until.insert(char_id.to_string(), until);
+            }
+            None => {
+                self.premium_until.remove(char_id);
+            }
+        }
+    }
+
+    /// M62: действует ли премиум персонажа на `now_ms`.
+    pub fn is_char_premium(&self, char_id: &str, now_ms: i64) -> bool {
+        self.premium_until
+            .get(char_id)
+            .is_some_and(|until| *until > now_ms)
+    }
+
+    /// M62: множитель шанса дропа для премиум-персонажа (из конфига).
+    pub fn set_premium_drop_mult(&mut self, mult: f64) {
+        self.premium_drop_mult = mult;
+    }
+
     /// M32: обновить кэш боевых параметров персонажа.
     pub fn set_char_combat(&mut self, char_id: &str, combat: CharCombat) {
         self.char_combat.insert(char_id.to_string(), combat);

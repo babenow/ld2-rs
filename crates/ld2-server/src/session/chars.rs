@@ -613,6 +613,16 @@ impl Session {
             .lock()
             .expect("мир")
             .set_char_buffs(&row.id, buffs.clone());
+        // M62: срок премиума — в кэш мира (×2 к шансу дропа с мобов).
+        let premium_until = db::accounts::premium_until_for_char(pool, &row.id)
+            .await
+            .ok()
+            .flatten();
+        self.state
+            .world
+            .lock()
+            .expect("мир")
+            .set_char_premium_until(&row.id, premium_until.map(|s| s * 1000));
         crate::stats::apply_buffs(
             &mut derived,
             &buff_rows

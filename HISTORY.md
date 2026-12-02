@@ -7,6 +7,17 @@
 
 ## 2026-12-02
 
+- **M62 — премиум ×2 к шансу дропа с мобов (заказчик)**: в
+  `[gameplay.premium]` добавлен `drop_mult = 2.0` (валидация ≥ 1.0,
+  образцы конфига обновлены). `World` хранит срок премиума персонажа
+  (`set_char_premium_until`, `is_char_premium`) — заполняется при входе
+  в мир (`character_state`, `db::accounts::premium_until_for_char`) и
+  при выдаче `/scenario premium`; `kill_mob` принимает убийцу и
+  умножает шанс каждого `DropEntry` (кламп в 1.0). Тесты
+  `world::tests::premium_doubles_drop_chance_and_expires`,
+  `config::bad_premium_drop_mult_names_key`,
+  `config::premium_drop_mult_defaults_to_two`; `docs/deployment.md`
+  (+секция `[gameplay.premium]`), `docs/character-params.md`.
 - **M61 — опыт профессии в статус-баре окна профессии (заказчик)**:
   блок опыта убран из нижнего статус-бара игры; в окне станции под телом
   появился статус-бар `craft_status_bar` — профессия · ранг · уровень,

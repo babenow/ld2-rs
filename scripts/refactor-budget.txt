@@ -30,12 +30,12 @@ crates/ld2-editor/src/project.rs 1982 150
 crates/ld2-protocol/src/cmd.rs 694 150
 crates/ld2-protocol/src/evt.rs 747 150
 crates/ld2-protocol/src/types.rs 676 150
-crates/ld2-server/src/config/validate.rs 646 150
+crates/ld2-server/src/config/validate.rs 649 150
 crates/ld2-server/src/content/mod.rs 272 201
-crates/ld2-server/src/session/chars.rs 821 309
+crates/ld2-server/src/session/chars.rs 831 319
 crates/ld2-server/src/session/combat.rs 891 323
 crates/ld2-server/src/session/craft.rs 1016 189
-crates/ld2-server/src/session/dev.rs 661 294
+crates/ld2-server/src/session/dev.rs 669 294
 crates/ld2-server/src/session/entity.rs 307 238
 crates/ld2-server/src/session/items.rs 1068 250
 crates/ld2-server/src/session/magic.rs 614 334
@@ -47,7 +47,7 @@ crates/ld2-server/src/session/upgrade.rs 479 345
 crates/ld2-server/src/tick/combat.rs 1593 235
 crates/ld2-server/src/tick/jobs.rs 932 163
 crates/ld2-server/src/world/entities.rs 611 150
-crates/ld2-server/src/world/mobs.rs 766 150
+crates/ld2-server/src/world/mobs.rs 773 150
 crates/ld2-server/src/world/spawn.rs 511 207
 crates/ld2-test-kit/src/fixtures.rs 659 150
 
@@ -57,5 +57,5 @@ tests ld2-content 25
 tests ld2-core 137
 tests ld2-editor 28
 tests ld2-protocol 20
-tests ld2-server 127
+tests ld2-server 128
 tests ld2-test-kit 0

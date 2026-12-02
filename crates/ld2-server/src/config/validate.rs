@@ -449,6 +449,9 @@ impl Config {
         if self.gameplay.premium.profession_mult < 1.0 {
             out.push("gameplay.premium.profession_mult: должен быть ≥ 1.0".into());
         }
+        if self.gameplay.premium.drop_mult < 1.0 {
+            out.push("gameplay.premium.drop_mult: должен быть ≥ 1.0".into());
+        }
     }
 
     fn check_resources(&self, out: &mut Vec<String>) {

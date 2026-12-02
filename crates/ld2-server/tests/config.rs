@@ -141,6 +141,24 @@ fn shop_max_discount_out_of_range_names_key() {
 }
 
 /// M18/F54: множитель шансов вне 0..=10 — ошибка валидации.
+/// M62: множитель дропа премиума < 1.0 — ошибка конфига.
+#[test]
+fn bad_premium_drop_mult_names_key() {
+    assert_problem(
+        &edited("drop_mult = 2.0", "drop_mult = 0.5"),
+        "gameplay.premium.drop_mult",
+    );
+}
+
+/// M62: старая секция `[gameplay.premium]` без `drop_mult` получает
+/// дефолт ×2 (обратная совместимость).
+#[test]
+fn premium_drop_mult_defaults_to_two() {
+    let text = edited("profession_mult = 1.5       # ускоренная прокачка профессий\ndrop_mult = 2.0             # шанс дропа с мобов (M62: ×2)", "profession_mult = 1.5       # ускоренная прокачка профессий");
+    let cfg: Config = toml::from_str(&text).expect("TOML должен парситься");
+    assert_eq!(cfg.gameplay.premium.drop_mult, 2.0);
+}
+
 #[test]
 fn bad_rates_chance_names_key() {
     assert_problem(

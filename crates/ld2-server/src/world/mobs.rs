@@ -695,8 +695,15 @@ impl World {
         Some(mob.hp)
     }
     /// Убить моба → динамический труп с его лутом; id трупа.
-    pub fn kill_mob(&mut self, mob_id: &str) -> Option<String> {
+    /// M62: шанс дропа премиум-персонажа умножается на `drop_mult`.
+    pub fn kill_mob(&mut self, mob_id: &str, attacker: &str) -> Option<String> {
         let mob = self.mobs.remove(mob_id)?;
+        let now_ms = crate::time::now_ms();
+        let drop_mult = if self.is_char_premium(attacker, now_ms) {
+            self.premium_drop_mult.max(1.0)
+        } else {
+            1.0
+        };
         self.corpse_seq += 1;
         let corpse_id = format!("cor_d{}", self.corpse_seq);
         // M20: таблица лута — в труп попадают только выпавшие по шансу
@@ -705,7 +712,7 @@ impl World {
         let mut loot: Vec<String> = mob
             .drops
             .iter()
-            .filter(|d| roll_chance(d.chance))
+            .filter(|d| roll_chance((d.chance * drop_mult).clamp(0.0, 1.0)))
             .map(|d| d.def_id.clone())
             .collect();
         loot.extend(mob.bonus_loot.iter().cloned());

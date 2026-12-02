@@ -98,6 +98,11 @@ pub struct World {
     /// M24: «режим бога» — персонажи с неуязвимостью (админ-toggle;
     /// tick::apply_mob_hit не применяет по ним урон вовсе).
     god_chars: HashSet<String>,
+    /// M62: срок премиум-аккаунта персонажа (epoch, мс) — множитель
+    /// дропа; обновляется при входе и выдаче премиума.
+    premium_until: HashMap<String, i64>,
+    /// M62: множитель шанса дропа для премиума (0 — не настроен → 1).
+    premium_drop_mult: f64,
     /// M24: надстройки сундуков (entity_id -> слоты ПОСЛЕ базовых
     /// defs; `None` - взято/удалено; индексы стабильны - только
     /// добавление в конец). In-memory до рестарта.
@@ -521,7 +526,7 @@ mod tests {
         world.schedule_loot_respawn("e_chest");
         world.schedule_loot_respawn("e_chest");
         // Моб убит → запись с трупом; до срока очередь пуста.
-        let corpse = world.kill_mob("m_r").expect("труп создаётся");
+        let corpse = world.kill_mob("m_r", "").expect("труп создаётся");
         assert!(world.mob("m_r").is_none(), "моб мёртв");
         assert!(
             world.due_respawns(base + 1).is_empty(),
@@ -1036,6 +1041,45 @@ mod tests {
         }
     }
 
+    /// M62: премиум-аккаунт удваивает шанс дропа с мобов, срок
+    /// премиума истекает по времени.
+    #[test]
+    fn premium_doubles_drop_chance_and_expires() {
+        let mut world = World::default();
+        world.set_premium_drop_mult(2.0);
+        let now = crate::time::now_ms();
+        assert!(!world.is_char_premium("c_prem", now), "премиума нет");
+        world.set_char_premium_until("c_prem", Some(now + 60_000));
+        assert!(world.is_char_premium("c_prem", now), "премиум действует");
+        assert!(
+            !world.is_char_premium("c_prem", now + 120_000),
+            "срок премиума истёк"
+        );
+        let mobs: Vec<serde_json::Value> = (0..20)
+            .map(|i| {
+                serde_json::json!({
+                    "id": format!("m_prem_{i}"), "kind": "monster", "name": "Гоблин",
+                    "hp": {"cur": 10, "max": 10},
+                    "drops": [{"def_id": "cloth_linen", "chance": 0.5}]
+                })
+            })
+            .collect();
+        world.seed_mobs(
+            &[("l_test".to_string(), serde_json::Value::Array(mobs))],
+            None,
+        );
+        for i in 0..20 {
+            let corpse = world
+                .kill_mob(&format!("m_prem_{i}"), "c_prem")
+                .expect("труп");
+            let loot = &world.dynamic_corpse(&corpse).expect("труп в мире").loot;
+            assert!(
+                loot.iter().flatten().any(|d| d == "cloth_linen"),
+                "шанс 0.5 ×2 = 1.0 (моб {i}): {loot:?}"
+            );
+        }
+    }
+
     /// M39: множитель/прибавка повышают шанс шкуры и трофея.
     #[test]
     fn hide_chance_with_tools_clamps() {
@@ -1061,7 +1105,7 @@ mod tests {
             ]),
         );
         world.seed_mobs(&[row], None);
-        let corpse_id = world.kill_mob("m_bonus").expect("труп");
+        let corpse_id = world.kill_mob("m_bonus", "").expect("труп");
         let (_corpse, skin, _) = world
             .finish_harvest(&corpse_id, "skin", 20, 3, 3.0, 0.0)
             .expect("шкура");
@@ -1097,7 +1141,7 @@ mod tests {
         );
         world.seed_mobs(&[row], None);
 
-        let corpse_id = world.kill_mob("m_pelt").expect("труп");
+        let corpse_id = world.kill_mob("m_pelt", "").expect("труп");
         let (corpse, skin, _) = world
             .finish_harvest(&corpse_id, "skin", 20, 3, 1.0, 0.0)
             .expect("шкура");
@@ -1114,7 +1158,7 @@ mod tests {
             "шанс 0 не выпадает"
         );
 
-        let corpse_id = world.kill_mob("m_no_pelt").expect("труп");
+        let corpse_id = world.kill_mob("m_no_pelt", "").expect("труп");
         let (corpse, skin, _) = world
             .finish_harvest(&corpse_id, "skin", 20, 3, 1.0, 0.0)
             .expect("шкура");

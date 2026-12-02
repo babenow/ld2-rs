@@ -57,6 +57,20 @@ pub async fn premium_until(pool: &PgPool, account_id: i64) -> Result<Option<i64>
         .await
 }
 
+/// M62: срок премиума персонажа (epoch-секунды; `None` — нет).
+pub async fn premium_until_for_char(
+    pool: &PgPool,
+    char_id: &str,
+) -> Result<Option<i64>, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT a.premium_until FROM characters c \
+           JOIN accounts a ON a.id = c.account_id WHERE c.id = $1",
+    )
+    .bind(char_id)
+    .fetch_one(pool)
+    .await
+}
+
 /// M33: активен ли премиум у персонажа (по его аккаунту) на `now`.
 pub async fn premium_for_char(pool: &PgPool, char_id: &str, now: i64) -> Result<bool, sqlx::Error> {
     sqlx::query_scalar(
