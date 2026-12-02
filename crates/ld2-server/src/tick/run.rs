@@ -363,8 +363,18 @@ pub(super) async fn apply_rune_work(state: &SharedState, work: &[RuneWork]) {
         let text = crate::session::event_text(
             names::EVT_CHAR_BUFFS,
             None,
-            serde_json::to_value(ld2_protocol::evt::CharBuffs { buffs }).unwrap_or_default(),
+            serde_json::to_value(ld2_protocol::evt::CharBuffs {
+                buffs: buffs.clone(),
+            })
+            .unwrap_or_default(),
         );
+        // M49: кэш баффов мира — даже при пустом тексте (полная замена,
+        // пустой список снимает прежние баффы).
+        state
+            .world
+            .lock()
+            .expect("мир")
+            .set_char_buffs(&char_id, buffs);
         if text.is_empty() {
             continue;
         }

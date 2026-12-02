@@ -182,7 +182,15 @@ impl Root {
                             .min_h_0()
                             .child(div().flex_grow_1().min_h_0())
                             .child(self.journal_block(cx, pal))
-                    })),
+                    }))
+                    // M49 (заказчик): раздел «Вдали» — вверх, под
+                    // журналом (раньше был в центральной колонке).
+                    .children(self.afar_block(
+                        cx,
+                        pal,
+                        &snap.location,
+                        snap.location.flags.iter().any(|f| f == "safe"),
+                    )),
             )
             .child(
                 div()

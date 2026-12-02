@@ -95,6 +95,17 @@ pub struct Config {
     /// (по умолчанию), а не только выбранной; переключается в настройках.
     #[serde(default = "default_true")]
     pub backpack_show_all_bags: bool,
+    /// M49: раздел «Вдали» — группы локаций свёрнуты по умолчанию
+    /// (заказчик); переключается в настройках.
+    #[serde(default = "default_true")]
+    pub afar_groups_collapsed: bool,
+    /// M49: «Вдали» показывает только «живых» — игроков, монстров и
+    /// животных, NPC; выключено — все объекты соседних локаций.
+    #[serde(default = "default_true")]
+    pub afar_only_living: bool,
+    /// M49: показывать NPC в разделе «Вдали» (можно отключить).
+    #[serde(default = "default_true")]
+    pub afar_show_npcs: bool,
     /// Горячие клавиши — ремаппинг (ФР-19): см. [`Hotkeys`].
     #[serde(default)]
     pub hotkeys: Hotkeys,
@@ -419,6 +430,9 @@ impl Default for Config {
             chat_height_pct: default_chat_height_pct(),
             chat_mute_filter: false,
             backpack_show_all_bags: true,
+            afar_groups_collapsed: true,
+            afar_only_living: true,
+            afar_show_npcs: true,
             hotkeys: Hotkeys::default(),
         }
     }
@@ -482,6 +496,17 @@ impl ConfigStore {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// M49: новые настройки раздела «Вдали» — в старом файле их нет,
+    /// дефолты дают свёрнутые группы и «только живые» с показом NPC.
+    #[test]
+    fn afar_settings_default_to_collapsed_living_with_npcs() {
+        let parsed: Config =
+            toml::from_str("host = \"ws://127.0.0.1:24817/ws\"\nlang = \"ru\"").expect("разбор");
+        assert!(parsed.afar_groups_collapsed);
+        assert!(parsed.afar_only_living);
+        assert!(parsed.afar_show_npcs);
+    }
 
     /// M4-инцидент: пустой last_login вёл к мусорному ключу keyring и
     /// зависанию на диалоге доступа macOS — санитайзим при чтении.

@@ -115,6 +115,22 @@ impl World {
         self.char_vs.insert(char_id.to_string(), vs);
     }
 
+    /// M49: полная замена списка активных баффов персонажа (карточка
+    /// цели у других игроков) — вызывается при входе в мир и на
+    /// каждый `evt/char/buffs`.
+    pub fn set_char_buffs(&mut self, char_id: &str, buffs: Vec<ld2_protocol::types::BuffState>) {
+        if buffs.is_empty() {
+            self.char_buffs.remove(char_id);
+        } else {
+            self.char_buffs.insert(char_id.to_string(), buffs);
+        }
+    }
+
+    /// M49: активные баффы персонажа для снапшота (пусто — нет).
+    pub fn char_buffs(&self, char_id: &str) -> Vec<ld2_protocol::types::BuffState> {
+        self.char_buffs.get(char_id).cloned().unwrap_or_default()
+    }
+
     /// M48: суммарный бонус урона персонажа по категории, %: «все
     /// монстры» + конкретная категория.
     pub fn char_vs(&self, char_id: &str, category: &str) -> i64 {

@@ -301,6 +301,14 @@ pub enum Key {
     MuteFilterLabel,
     /// M28: рюкзак показывает содержимое всех надетых сумок.
     SettingsShowAllBags,
+    /// M49: «Вдали» — группы свёрнуты по умолчанию (настройки).
+    SettingsAfarCollapsed,
+    /// M49: «Вдали» — только живые объекты (настройки).
+    SettingsAfarLiving,
+    /// M49: «Вдали» — показывать NPC (настройки).
+    SettingsAfarNpcs,
+    /// M49: взять цель «вдали» можно только с дальнобойным оружием.
+    AfarNeedRanged,
     /// R-чат (заказчик 2026-11-20): канал группы без группы.
     ChNeedParty,
     /// M40/F40a: рейд-канал недоступен без рейда.
@@ -1088,6 +1096,10 @@ mod tests {
         Key::ChCollapse,
         Key::MuteFilterLabel,
         Key::SettingsShowAllBags,
+        Key::SettingsAfarCollapsed,
+        Key::SettingsAfarLiving,
+        Key::SettingsAfarNpcs,
+        Key::AfarNeedRanged,
         Key::ChNeedParty,
         Key::ChNeedRaid,
         Key::ChNeedGuild,

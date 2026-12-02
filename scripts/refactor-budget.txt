@@ -9,19 +9,19 @@ crates/ld2-client/src/root/admin.rs 726 167
 crates/ld2-client/src/root/backpack.rs 1124 150
 crates/ld2-client/src/root/craft.rs 1106 278
 crates/ld2-client/src/root/game/dialog.rs 924 233
-crates/ld2-client/src/root/game/entities.rs 973 304
-crates/ld2-client/src/root/game/hud.rs 620 150
-crates/ld2-client/src/root/game.rs 755 150
-crates/ld2-client/src/root/settings.rs 757 183
+crates/ld2-client/src/root/game/entities.rs 1123 318
+crates/ld2-client/src/root/game/hud.rs 640 150
+crates/ld2-client/src/root/game.rs 763 150
+crates/ld2-client/src/root/settings.rs 808 234
 crates/ld2-client/src/root/sheet/character.rs 788 150
 crates/ld2-client/src/root/sheet/equip.rs 664 183
 crates/ld2-client/src/root/sheet/widgets.rs 637 150
 crates/ld2-client/src/root/social.rs 629 153
-crates/ld2-client/src/root.rs 990 188
+crates/ld2-client/src/root.rs 1000 189
 crates/ld2-client/src/text_input.rs 699 150
-crates/ld2-core/src/l10n/en.rs 624 620
-crates/ld2-core/src/l10n/mod.rs 865 150
-crates/ld2-core/src/l10n/ru.rs 624 620
+crates/ld2-core/src/l10n/en.rs 628 624
+crates/ld2-core/src/l10n/mod.rs 873 150
+crates/ld2-core/src/l10n/ru.rs 628 624
 crates/ld2-core/src/store/reducers/misc.rs 238 205
 crates/ld2-core/src/store.rs 872 150
 crates/ld2-editor/src/app.rs 8369 653
@@ -31,7 +31,7 @@ crates/ld2-protocol/src/evt.rs 747 150
 crates/ld2-protocol/src/types.rs 676 150
 crates/ld2-server/src/config/validate.rs 646 150
 crates/ld2-server/src/content/mod.rs 272 201
-crates/ld2-server/src/session/chars.rs 806 294
+crates/ld2-server/src/session/chars.rs 812 300
 crates/ld2-server/src/session/combat.rs 891 323
 crates/ld2-server/src/session/craft.rs 989 189
 crates/ld2-server/src/session/dev.rs 661 294
@@ -47,14 +47,14 @@ crates/ld2-server/src/tick/combat.rs 1593 235
 crates/ld2-server/src/tick/jobs.rs 932 163
 crates/ld2-server/src/world/entities.rs 611 150
 crates/ld2-server/src/world/mobs.rs 766 150
-crates/ld2-server/src/world/spawn.rs 503 207
+crates/ld2-server/src/world/spawn.rs 511 207
 crates/ld2-test-kit/src/fixtures.rs 659 150
 
 # --- минимум тестов по крейтам ---
-tests ld2-client 62
+tests ld2-client 63
 tests ld2-content 25
-tests ld2-core 133
+tests ld2-core 134
 tests ld2-editor 28
 tests ld2-protocol 20
-tests ld2-server 124
+tests ld2-server 126
 tests ld2-test-kit 0

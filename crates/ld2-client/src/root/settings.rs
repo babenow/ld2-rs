@@ -247,6 +247,57 @@ impl Root {
             })],
         ));
 
+        // M49: раздел «Вдали» — группы свёрнуты по умолчанию.
+        body = body.child(row(
+            pal,
+            t(lang, Key::SettingsAfarCollapsed).to_string(),
+            vec![div().child({
+                let this = cx.entity();
+                Switch::new("ld2-afar-collapsed", self.config.afar_groups_collapsed).on_change(
+                    move |on, _window, acx| {
+                        this.update(acx, |root, cx| {
+                            root.on_click(Click::SetAfarCollapsed(on), cx);
+                            cx.notify();
+                        });
+                    },
+                )
+            })],
+        ));
+
+        // M49: «Вдали» — только живые объекты.
+        body = body.child(row(
+            pal,
+            t(lang, Key::SettingsAfarLiving).to_string(),
+            vec![div().child({
+                let this = cx.entity();
+                Switch::new("ld2-afar-living", self.config.afar_only_living).on_change(
+                    move |on, _window, acx| {
+                        this.update(acx, |root, cx| {
+                            root.on_click(Click::SetAfarLiving(on), cx);
+                            cx.notify();
+                        });
+                    },
+                )
+            })],
+        ));
+
+        // M49: «Вдали» — показывать NPC.
+        body = body.child(row(
+            pal,
+            t(lang, Key::SettingsAfarNpcs).to_string(),
+            vec![div().child({
+                let this = cx.entity();
+                Switch::new("ld2-afar-npcs", self.config.afar_show_npcs).on_change(
+                    move |on, _window, acx| {
+                        this.update(acx, |root, cx| {
+                            root.on_click(Click::SetAfarNpcs(on), cx);
+                            cx.notify();
+                        });
+                    },
+                )
+            })],
+        ));
+
         // Путь конфига (ФР-19: импорт/экспорт — правка файла вручную).
         if let Ok(dirs) = ld2_core::config::project_dirs() {
             body = body.child(

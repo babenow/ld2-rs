@@ -145,6 +145,22 @@ impl Root {
                 self.config.backpack_show_all_bags = on;
                 self.save_config();
             }
+            Click::SetAfarCollapsed(on) => {
+                self.config.afar_groups_collapsed = on;
+                // Новое умолчание — пересобрать состояние групп на
+                // следующей отрисовке (M49).
+                self.afar_collapsed.clear();
+                self.afar_seen.clear();
+                self.save_config();
+            }
+            Click::SetAfarLiving(on) => {
+                self.config.afar_only_living = on;
+                self.save_config();
+            }
+            Click::SetAfarNpcs(on) => {
+                self.config.afar_show_npcs = on;
+                self.save_config();
+            }
             Click::EditHost => {
                 // Предзаполнение текущим адресом (как при открытии
                 // настроек) и раскрытие ввода.

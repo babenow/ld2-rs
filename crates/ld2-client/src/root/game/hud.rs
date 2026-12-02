@@ -10,6 +10,21 @@ fn is_nearby(entity: &Entity) -> bool {
     entity.extra.get("nearby").and_then(|v| v.as_bool()) == Some(true)
 }
 
+/// M49: что попадает в раздел «Вдали» — только «живые» (игроки,
+/// монстры и животные, NPC); показ NPC можно отключить настройкой.
+fn afar_visible(kind: EntityKind, only_living: bool, show_npcs: bool) -> bool {
+    if !show_npcs && kind == EntityKind::Npc {
+        return false;
+    }
+    if only_living {
+        return matches!(
+            kind,
+            EntityKind::Player | EntityKind::Monster | EntityKind::Npc
+        );
+    }
+    true
+}
+
 const MS_PER_SECOND: i64 = 1000;
 const ROUND_UP_MS: i64 = 999;
 const CHAT_DEFAULT_PCT: f32 = 0.5;
@@ -225,11 +240,12 @@ impl Root {
         col
     }
 
-    /// Блок таргета (M14/F2: перенесён из левой колонки — под описание
-    /// локации): имя, HP и кнопки «Атака»/«Побег».
+    /// Блок таргета (M14/F2: под описанием локации). M49 (заказчик):
+    /// кнопки убраны — показываются баффы/дебаффы цели, моргающие за
+    /// 3 с до окончания.
     pub(crate) fn target_block(
         &mut self,
-        cx: &mut Context<'_, Self>,
+        _cx: &mut Context<'_, Self>,
         pal: &Palette,
         snap: &StateSnapshot,
     ) -> Div {
@@ -237,12 +253,15 @@ impl Root {
         let Some(target_id) = self.store.target.clone() else {
             return div();
         };
-        let Some(entity) = snap.location.entities.iter().find(|e| e.id == target_id) else {
+        let Some(entity) = snap
+            .location
+            .entities
+            .iter()
+            .find(|e| e.id == target_id)
+            .cloned()
+        else {
             return div();
         };
-        let name = entity.name.clone();
-        let id = entity.id.clone();
-        let hp = entity.hp;
         let mut block = div()
             .flex()
             .flex_col()
@@ -253,12 +272,12 @@ impl Root {
             .bg(rgb(pal.panel))
             .border_1()
             .border_color(rgb(pal.border))
-            .child(
-                div()
-                    .font_weight(gpui::FontWeight::BOLD)
-                    .child(format!("{}: {name}", t(lang, Key::TargetLabel))),
-            );
-        if let Some(hp) = hp {
+            .child(div().font_weight(gpui::FontWeight::BOLD).child(format!(
+                "{}: {}",
+                t(lang, Key::TargetLabel),
+                entity.name
+            )));
+        if let Some(hp) = entity.hp {
             block = block.child(bar(
                 hp.cur as f32 / hp.max.max(1) as f32,
                 format!("{}/{}", hp.cur, hp.max),
@@ -266,26 +285,9 @@ impl Root {
                 pal,
             ));
         }
-        block = block.child(
-            div()
-                .flex()
-                .flex_row()
-                .gap_2()
-                .child(btn(
-                    cx,
-                    t(lang, Key::Attack).to_string(),
-                    pal.danger,
-                    0xffffff,
-                    Click::Attack(id.clone()),
-                ))
-                .child(btn(
-                    cx,
-                    t(lang, Key::BtnFlee).to_string(),
-                    pal.panel,
-                    pal.text,
-                    Click::Flee,
-                )),
-        );
+        if let Some(status) = self.target_status(&entity, lang, pal) {
+            block = block.child(status);
+        }
         block
     }
 
@@ -403,28 +405,33 @@ impl Root {
                     .child(t(self.lang, title)),
             );
             for entity in group {
-                block = block.child(self.entity_row(cx, pal, entity, safe));
+                block = block.child(self.entity_row(cx, pal, entity, safe, false));
             }
-        }
-        if let Some(afar) = self.afar_block(cx, pal, loc, safe) {
-            block = block.child(afar);
         }
         block
     }
 
-    /// M47 (заказчик): раздел «Вдали» — NPC/монстры/объекты соседних
-    /// локаций, сгруппированные по локации; группы сворачиваются.
-    fn afar_block(
+    /// M47 (заказчик): раздел «Вдали» — сущности соседних локаций,
+    /// сгруппированные по локации; группы сворачиваются. M49: раздел
+    /// вынесен под журнал, фильтры «только живые»/«скрыть NPC» —
+    /// настройки, группы свёрнуты по умолчанию; цель берётся только с
+    /// дальнобойным оружием.
+    pub(crate) fn afar_block(
         &mut self,
         cx: &mut Context<'_, Self>,
         pal: &Palette,
         loc: &LocationSnapshot,
         safe: bool,
-    ) -> Option<Div> {
+    ) -> Option<AnyElement> {
         // name → сущности (детерминированный порядок по имени локации).
         let mut groups: std::collections::BTreeMap<String, Vec<Entity>> =
             std::collections::BTreeMap::new();
+        let only_living = self.config.afar_only_living;
+        let show_npcs = self.config.afar_show_npcs;
         for entity in loc.entities.iter().filter(|e| is_nearby(e)) {
+            if !afar_visible(entity.kind, only_living, show_npcs) {
+                continue;
+            }
             let name = entity
                 .extra
                 .get("location_name")
@@ -452,6 +459,11 @@ impl Root {
         );
         for (loc_name, mut entities) in groups {
             entities.sort_by(|a, b| a.name.cmp(&b.name));
+            // M49: умолчание — свёрнуто (настройка); применяется к
+            // каждой новой локации один раз, дальше — клики игрока.
+            if self.afar_seen.insert(loc_name.clone()) && self.config.afar_groups_collapsed {
+                self.afar_collapsed.insert(loc_name.clone());
+            }
             let collapsed = self.afar_collapsed.contains(&loc_name);
             let marker = if collapsed { "▸" } else { "▾" };
             let key = loc_name.clone();
@@ -493,10 +505,18 @@ impl Root {
                 continue;
             }
             for entity in entities {
-                block = block.child(self.entity_row(cx, pal, entity, safe));
+                block = block.child(self.entity_row(cx, pal, entity, safe, true));
             }
         }
-        Some(block)
+        // M49: длинный список не выдавливает колонку — прокрутка.
+        Some(
+            div()
+                .id("ld2-afar-scroll")
+                .max_h(px(260.0))
+                .overflow_y_scroll()
+                .child(block)
+                .into_any_element(),
+        )
     }
 
     // ── журнал мира (ФР-17) ───────────────────────────────────────────────
@@ -624,6 +644,32 @@ mod tests {
 
     fn entity(value: serde_json::Value) -> Entity {
         serde_json::from_value(value).expect("сущность из JSON")
+    }
+
+    /// M49 (заказчик): «Вдали» показывает только живых — игроков,
+    /// монстров и животных, NPC; предметы, объекты, трупы и ресурсы
+    /// скрыты, пока не включён фильтр «все объекты». NPC отключаются
+    /// отдельной настройкой.
+    #[test]
+    fn afar_shows_living_only_and_hides_npcs() {
+        use ld2_protocol::types::EntityKind;
+        for kind in [EntityKind::Player, EntityKind::Monster, EntityKind::Npc] {
+            assert!(afar_visible(kind, true, true), "живое видно: {kind:?}");
+        }
+        for kind in [
+            EntityKind::Object,
+            EntityKind::Container,
+            EntityKind::Corpse,
+            EntityKind::Resource,
+        ] {
+            assert!(!afar_visible(kind, true, true), "неживое скрыто: {kind:?}");
+            assert!(afar_visible(kind, false, true), "все объекты: {kind:?}");
+        }
+        assert!(!afar_visible(EntityKind::Npc, true, false), "NPC скрыт");
+        assert!(
+            afar_visible(EntityKind::Monster, true, false),
+            "NPC-фильтр не трогает монстров"
+        );
     }
 
     /// M47: сущности соседних локаций (extra.nearby) идут в раздел

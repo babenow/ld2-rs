@@ -598,6 +598,12 @@ impl Session {
                 },
             )
             .collect();
+        // M49: баффы — в кэш мира (карточка цели у других игроков).
+        self.state
+            .world
+            .lock()
+            .expect("мир")
+            .set_char_buffs(&row.id, buffs.clone());
         crate::stats::apply_buffs(
             &mut derived,
             &buff_rows

@@ -131,6 +131,10 @@ pub struct World {
     /// `all` — все монстры). Считается в `character_state` из навыков
     /// «Знание монстров»/«Знание животных» и бонусов надетых предметов.
     char_vs: HashMap<String, HashMap<String, i64>>,
+    /// M49: активные баффы персонажей — для карточки цели у других
+    /// игроков (снапшот `extra.buffs`). Полная замена из входа в мир и
+    /// `evt/char/buffs` (тик/истечение).
+    char_buffs: HashMap<String, Vec<ld2_protocol::types::BuffState>>,
     /// M32: ГПСЧ боевых бросков (xorshift64*); 0 — не засеян.
     rng_state: u64,
     corpse_seq: u64,
@@ -561,6 +565,47 @@ mod tests {
                 extra: Default::default(),
             })
             .entities
+    }
+
+    /// M49: у игроков в снапшоте — активные баффы в `extra.buffs`
+    /// (карточка цели: название, стаки, срок); нет баффов — нет поля.
+    #[test]
+    fn build_location_carries_player_buffs() {
+        let mut world = World::default();
+        let (tx, _rx) = tokio::sync::mpsc::channel(4);
+        assert!(world.bind_char("c_b1", "Ира", tx, "p1"));
+        world.set_char_location("c_b1", "l_village");
+        world.set_char_buffs(
+            "c_b1",
+            vec![ld2_protocol::types::BuffState {
+                kind: "rune".into(),
+                title: "Каменная кожа".into(),
+                stacks: 3,
+                expires_at: 1_800_000_000,
+                extra: Default::default(),
+            }],
+        );
+        let entities = loc_entities(&world, "l_village");
+        let player = entities
+            .iter()
+            .find(|e| e.id == "c_b1")
+            .expect("игрок в снапшоте");
+        let buffs = player.extra["buffs"].as_array().expect("массив баффов");
+        assert_eq!(buffs.len(), 1);
+        assert_eq!(buffs[0]["title"], "Каменная кожа");
+        assert_eq!(buffs[0]["stacks"], 3);
+        assert_eq!(buffs[0]["expires_at"], 1_800_000_000);
+
+        // Без баффов поля нет вовсе (аддитивность §11).
+        let mut plain = World::default();
+        let (tx2, _rx2) = tokio::sync::mpsc::channel(4);
+        assert!(plain.bind_char("c_b2", "Олег", tx2, "p2"));
+        plain.set_char_location("c_b2", "l_village");
+        let entities = loc_entities(&plain, "l_village");
+        assert!(entities
+            .iter()
+            .find(|e| e.id == "c_b2")
+            .is_some_and(|e| e.extra.get("buffs").is_none()));
     }
 
     /// Присутствие (M29): `build_location` отдаёт онлайн-персонажей
@@ -1023,5 +1068,27 @@ mod tests {
                 && !skin.contains(&"pelt_white_wolf".to_string()),
             "без шанса трофея нет"
         );
+    }
+
+    /// M49: баффы персонажа кладутся в кэш мира (карточка цели у
+    /// других игроков) и снимаются пустым списком.
+    #[test]
+    fn char_buffs_cache_roundtrip() {
+        let mut world = World::default();
+        assert!(world.char_buffs("c1").is_empty(), "пусто по умолчанию");
+        let buff = ld2_protocol::types::BuffState {
+            kind: "rune".into(),
+            title: "Каменная кожа".into(),
+            stacks: 2,
+            expires_at: 1_800_000_000,
+            extra: Default::default(),
+        };
+        world.set_char_buffs("c1", vec![buff.clone()]);
+        let cached = world.char_buffs("c1");
+        assert_eq!(cached.len(), 1);
+        assert_eq!(cached[0].title, "Каменная кожа");
+        assert_eq!(cached[0].stacks, 2);
+        world.set_char_buffs("c1", Vec::new());
+        assert!(world.char_buffs("c1").is_empty(), "пустой список — снято");
     }
 }

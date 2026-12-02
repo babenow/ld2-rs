@@ -69,6 +69,7 @@ impl Root {
         pal: &Palette,
         entity: Entity,
         safe: bool,
+        afar: bool,
     ) -> AnyElement {
         let lang = self.lang;
         let player_corpse = entity.kind == EntityKind::Corpse && entity.was_player.unwrap_or(false);
@@ -100,6 +101,19 @@ impl Root {
                 cx.listener({
                     let id = id.clone();
                     move |this, _, _, cx| {
+                        // M49 (заказчик): из «Вдали» цель берётся
+                        // только с дальнобойным оружием в руках;
+                        // диалоги/лут на расстоянии недоступны.
+                        if afar {
+                            if this.ranged_in_hands() {
+                                this.store.select_target(id.clone());
+                            } else {
+                                this.store.notice =
+                                    Some(t(this.lang, Key::AfarNeedRanged).to_string());
+                            }
+                            cx.notify();
+                            return;
+                        }
                         let found = this
                             .store
                             .snapshot
@@ -718,6 +732,142 @@ impl Root {
             out = out.child(badge);
         }
         Some(out)
+    }
+
+    /// M49: в руках дальнобойное оружие (посох/жезл или лук) — из
+    /// экипированного предмета правой руки (зеркало серверного
+    /// `stats::weapon_is_ranged`).
+    pub(crate) fn ranged_in_hands(&self) -> bool {
+        let Some(snap) = self.store.snapshot.as_ref() else {
+            return false;
+        };
+        let Some(uid) = snap
+            .char
+            .equip
+            .get(domain::SLOT_MAIN_HAND)
+            .cloned()
+            .flatten()
+        else {
+            return false;
+        };
+        let Some(item) = snap.char.inventory.iter().find(|i| i.uid == uid) else {
+            return false;
+        };
+        matches!(
+            item.item_type.as_str(),
+            domain::ITEM_STAFF | domain::ITEM_WAND
+        ) || (item.item_type == domain::ITEM_WEAPON
+            && item.extra.get("skill").and_then(|v| v.as_str()) == Some("bow"))
+    }
+
+    /// M49 (заказчик): баффы/дебаффы цели в блоке таргета — у монстров
+    /// `extra.effects` (стан/рут/кровотечение/горение, M47), у игроков
+    /// `extra.buffs` (BuffState); за 3 с до конца плашка моргает.
+    pub(crate) fn target_status(
+        &self,
+        entity: &Entity,
+        lang: ld2_core::l10n::Lang,
+        pal: &Palette,
+    ) -> Option<gpui::Div> {
+        let now_ms = self.now_ms();
+        let mut badges: Vec<gpui::AnyElement> = Vec::new();
+        if let Some(list) = entity.extra.get("effects").and_then(|v| v.as_array()) {
+            for effect in list {
+                let (Some(kind), Some(until)) = (
+                    effect.get("kind").and_then(|v| v.as_str()),
+                    effect.get("until").and_then(|v| v.as_i64()),
+                ) else {
+                    continue;
+                };
+                let (key, color) = match kind {
+                    "stun" => (Key::EffectStun, pal.warn),
+                    "root" => (Key::EffectRoot, pal.warn),
+                    "bleed" => (Key::EffectBleed, pal.danger),
+                    "burn" => (Key::EffectBurn, pal.danger),
+                    _ => continue,
+                };
+                if let Some(badge) =
+                    self.status_badge(t(lang, key).to_string(), until - now_ms, color, pal, lang)
+                {
+                    badges.push(badge);
+                }
+            }
+        }
+        if let Some(list) = entity.extra.get("buffs").and_then(|v| v.as_array()) {
+            for buff in list {
+                let Some(title) = buff.get("title").and_then(|v| v.as_str()) else {
+                    continue;
+                };
+                let Some(expires_at) = buff.get("expires_at").and_then(|v| v.as_i64()) else {
+                    continue;
+                };
+                let stacks = buff.get("stacks").and_then(|v| v.as_i64()).unwrap_or(0);
+                let label = if stacks > 1 {
+                    format!("{title} ×{stacks}")
+                } else {
+                    title.to_string()
+                };
+                if let Some(badge) = self.status_badge(
+                    label,
+                    expires_at * MS_PER_SECOND - now_ms,
+                    pal.accent,
+                    pal,
+                    lang,
+                ) {
+                    badges.push(badge);
+                }
+            }
+        }
+        if badges.is_empty() {
+            return None;
+        }
+        let mut out = div().flex().flex_row().items_center().gap_1().flex_wrap();
+        for badge in badges {
+            out = out.child(badge);
+        }
+        Some(out)
+    }
+
+    /// M49: плашка статуса цели — название (цвет по виду), остаток
+    /// времени; за §BUFF_BLINK_LEFT_S до конца моргает.
+    fn status_badge(
+        &self,
+        label: String,
+        left_ms: i64,
+        color: u32,
+        pal: &Palette,
+        lang: ld2_core::l10n::Lang,
+    ) -> Option<gpui::AnyElement> {
+        if left_ms <= 0 {
+            return None;
+        }
+        let now_ms = self.now_ms();
+        let left_s = (left_ms + MS_PER_SECOND - 1) / MS_PER_SECOND;
+        let dim = left_s <= BUFF_BLINK_LEFT_S && (now_ms / BUFF_BLINK_PERIOD_MS) % 2 == 1;
+        Some(
+            div()
+                .flex()
+                .flex_row()
+                .items_center()
+                .gap_1()
+                .px_1()
+                .rounded_sm()
+                .bg(rgb(pal.panel))
+                .opacity(if dim { 0.35 } else { 1.0 })
+                .child(
+                    div()
+                        .text_size(px(crate::ui_tokens::FONT_XS))
+                        .text_color(rgb(color))
+                        .child(label),
+                )
+                .child(
+                    div()
+                        .text_size(px(crate::ui_tokens::FONT_XS))
+                        .text_color(rgb(pal.muted))
+                        .child(format_duration(lang, left_s)),
+                )
+                .into_any_element(),
+        )
     }
 
     fn entity_mob_status(

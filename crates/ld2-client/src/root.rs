@@ -165,6 +165,12 @@ pub(crate) enum Click {
     SetMuteFilter(bool),
     /// M28: показывать в рюкзаке все надетые сумки (настройка).
     SetBackpackShowAllBags(bool),
+    /// M49: «Вдали» — группы свёрнуты по умолчанию (настройка).
+    SetAfarCollapsed(bool),
+    /// M49: «Вдали» — только живые объекты (настройка).
+    SetAfarLiving(bool),
+    /// M49: «Вдали» — показывать NPC (настройка).
+    SetAfarNpcs(bool),
     ApplyHost,
     /// M14/F11: раскрыть ввод нового адреса сервера.
     EditHost,
@@ -551,6 +557,9 @@ pub struct Root {
     last_time_sync: Option<std::time::Instant>,
     /// M47: свёрнутые группы раздела «Вдали» (по имени локации).
     afar_collapsed: std::collections::HashSet<String>,
+    /// M49: группы «Вдали», для которых уже применено умолчание
+    /// «свёрнуто/развёрнуто» (новые локации получают его при появлении).
+    afar_seen: std::collections::HashSet<String>,
     last_chat_len: usize,
     /// M10.5: свёрнут ли пати-виджет (ФР-19, из конфига).
     party_collapsed: bool,
@@ -743,6 +752,7 @@ impl Root {
             journal_seen: 0,
             last_time_sync: None,
             afar_collapsed: std::collections::HashSet::new(),
+            afar_seen: std::collections::HashSet::new(),
             last_chat_len: 0,
             party_collapsed,
             create_name: None,

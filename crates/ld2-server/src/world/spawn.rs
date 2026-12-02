@@ -401,6 +401,14 @@ impl World {
             if snapshot.entities.iter().any(|e| e.id == **id) {
                 continue;
             }
+            // M49: активные баффы — для карточки цели (баффы/дебаффы).
+            let mut extra = ld2_protocol::types::JsonMap::default();
+            let buffs = self.char_buffs(id);
+            if !buffs.is_empty() {
+                if let Ok(value) = serde_json::to_value(&buffs) {
+                    extra.insert("buffs".to_string(), value);
+                }
+            }
             snapshot.entities.push(Entity {
                 id: id.clone(),
                 kind: EntityKind::Player,
@@ -413,7 +421,7 @@ impl World {
                 attacking: None,
                 next_attack_at: None,
                 attack_interval: None,
-                extra: Default::default(),
+                extra,
             });
         }
         // M20: предметы, лежащие в локации (выбросы) — как объекты с

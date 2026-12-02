@@ -234,6 +234,11 @@ pub(super) async fn buff_expire_step(state: &SharedState) {
                 },
             )
             .collect();
+        state
+            .world
+            .lock()
+            .expect("мир")
+            .set_char_buffs(&char_id, buffs.clone());
         let text = crate::session::event_text(
             names::EVT_CHAR_BUFFS,
             None,
