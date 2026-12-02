@@ -40,6 +40,8 @@ pub enum Act {
     ShopList,
     /// `shop.buy` — изменения приходят событиями (M18/F39).
     ShopBuy,
+    /// M69: продажа предмета торговцу (`cmd/shop.sell`).
+    ShopSell,
     /// `char.xp_invest` → `pool_left` в снапшоте.
     Invest,
     /// `item.equip`/`item.unequip` — ack несёт обновлённый `char` (§7).

@@ -141,6 +141,9 @@ pub(crate) fn item_snapshot(
         name: def.name.clone(),
         description: (!def.description.trim().is_empty()).then(|| def.description.clone()),
         personal: item.personal,
+        // M69: владелец и история изготовления (крафтовые вещи).
+        owner: item.owner.clone(),
+        history: serde_json::from_value(item.history.clone()).unwrap_or_default(),
         rarity: def.rarity.clone(),
         quality: (def.quality > 0).then_some(def.quality as u8),
         upgrade: def.upgrade + item.upgrade,
@@ -324,6 +327,8 @@ mod tests {
             qty: 2,
             upgrade: 2,
             personal: false,
+            owner: None,
+            history: serde_json::json!([]),
             equipped_slot: None,
             sockets,
             bonuses,

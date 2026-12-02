@@ -434,3 +434,77 @@ async fn crash_leftover_inputs_refund_on_login() {
     pool.close().await;
     assert!(active.is_none(), "запись активного крафта очищена");
 }
+
+/// M69: у выкованной вещи — история мастера и дата; при первом
+/// надевании предмет становится персональным с ником владельца.
+#[tokio::test]
+async fn crafted_item_has_history_and_binds_on_equip() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.quality_chances = vec![0.0, 0.0, 0.0, 0.0];
+        cfg.gameplay.crafting.quality_chance_min = 0.0;
+        cfg.gameplay.crafting.quality_chance_max = 1.0;
+        cfg.gameplay.crafting.time_scale = 0.01;
+    })
+    .await;
+    let (mut c, _login, char_id) = in_world(&server.ws).await;
+    learn_blacksmith(&mut c).await;
+    move_to_forge(&mut c).await;
+    grant(&db_url, &char_id, "ingot_copper", 45).await;
+    grant(&db_url, &char_id, "wood_oak", 1).await;
+    grant(&db_url, &char_id, "leather_pad", 1).await;
+    grant(&db_url, &char_id, "hammer", 1).await;
+
+    let seq = c
+        .send(
+            "cmd/craft.queue",
+            json!({ "recipe_id": "rec_forge_sword_copper", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok");
+    wait_event(&mut c, "evt/craft/started").await;
+    let result = wait_event(&mut c, "evt/craft/result").await;
+    assert_eq!(result["payload"]["ok"], true, "{result}");
+    let uid = result["payload"]["made"][0]["uid"]
+        .as_str()
+        .expect("uid")
+        .to_string();
+
+    let inv = inventory(&mut c).await;
+    let sword = inv
+        .iter()
+        .find(|item| item["uid"] == uid)
+        .expect("выкованный меч");
+    let history = sword["history"].as_array().expect("история");
+    assert_eq!(history.len(), 1, "один шаг: {sword}");
+    assert_eq!(history[0]["kind"], "anvil", "станок наковальня");
+    let actor = history[0]["actor"].as_str().unwrap_or_default().to_string();
+    assert!(!actor.is_empty(), "ник мастера: {sword}");
+    assert!(
+        history[0]["at"].as_i64().unwrap_or(0) > 0,
+        "дата шага: {sword}"
+    );
+    assert!(
+        !sword["personal"].as_bool().unwrap_or(false),
+        "до надевания не персональный: {sword}"
+    );
+
+    // Надеваем — bind on equip + владелец.
+    let seq = c
+        .send(
+            "cmd/item.equip",
+            json!({ "item_uid": uid, "slot": "main_hand" }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "надевание");
+    let inv = inventory(&mut c).await;
+    let sword = inv
+        .iter()
+        .find(|item| item["uid"] == uid)
+        .expect("меч после надевания");
+    assert_eq!(sword["personal"], true, "печать при надевании: {sword}");
+    assert_eq!(sword["owner"], actor, "владелец — мастер: {sword}");
+}

@@ -762,8 +762,12 @@ pub enum Key {
     // M18/F39: магазин NPC.
     BtnShop,
     BtnBuy,
+    /// M69: продажа предмета торговцу.
+    BtnSell,
     ShopBack,
     ShopOwned,
+    /// M69: в режиме продажи нечего предложить.
+    ShopSellEmpty,
     ShopEmpty,
     // M18/F41: надпись над вкладками магазина — вкладка это валюта.
     ShopCurrency,
@@ -771,6 +775,12 @@ pub enum Key {
     ItemBonuses,
     /// M39: персональный предмет (нельзя передавать).
     ItemPersonal,
+    /// M69: ник владельца персонального предмета (`{name}`).
+    ItemOwner,
+    /// M69: строки истории изготовления (`{name}` мастер, `{date}`).
+    ItemCraftAnvil,
+    ItemCraftSmelter,
+    ItemCraftOther,
     // M18/F44: обучение навыков в диалоге тренера (ADR-009).
     BtnTrain,
     SkillReady,
@@ -1511,12 +1521,18 @@ mod tests {
         Key::BtnTraining,
         Key::BtnShop,
         Key::BtnBuy,
+        Key::BtnSell,
         Key::ShopBack,
         Key::ShopOwned,
+        Key::ShopSellEmpty,
         Key::ShopEmpty,
         Key::ShopCurrency,
         Key::ItemBonuses,
         Key::ItemPersonal,
+        Key::ItemOwner,
+        Key::ItemCraftAnvil,
+        Key::ItemCraftSmelter,
+        Key::ItemCraftOther,
         Key::BtnTrain,
         Key::SkillReady,
         Key::TrainingPoints,

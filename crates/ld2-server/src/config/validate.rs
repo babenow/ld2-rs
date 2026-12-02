@@ -213,6 +213,11 @@ impl Config {
         if !(0..=10_000).contains(&self.gameplay.shop.max_discount_bp) {
             out.push("gameplay.shop.max_discount_bp: должен быть 0..=10000".into());
         }
+        // M69: доля выкупа предмета торговцем.
+        let sell_ratio = self.gameplay.shop.sell_ratio;
+        if !sell_ratio.is_finite() || !(0.0..=1.0).contains(&sell_ratio) {
+            out.push("gameplay.shop.sell_ratio: должен быть 0..=1".into());
+        }
         for (skill, per_rank) in &self.gameplay.shop.skill_discounts {
             if *per_rank < 0.0 || *per_rank >= 1.0 {
                 out.push(format!(

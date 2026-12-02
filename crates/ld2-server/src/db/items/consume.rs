@@ -207,6 +207,47 @@ pub async fn consume_money(
 // награды квестов и обучение исполняются одной транзакцией
 // (эталон — trade_execute); ошибка любого шага откатывает всё. ═══
 
+/// M69: списать `qty` из конкретного стака по `uid` на внешней
+/// транзакции (продажа торговцу). `None` — нет стака или меньше qty;
+/// `Some(новая_qty | None = стак удалён)`.
+pub async fn consume_by_uid_tx(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    char_id: &str,
+    uid: &str,
+    qty: i64,
+) -> Result<Option<Option<i64>>, sqlx::Error> {
+    let row: Option<(i32,)> = sqlx::query_as(
+        "SELECT qty FROM items WHERE uid = $1 AND character_id = $2 AND equipped_slot IS NULL \
+         FOR UPDATE",
+    )
+    .bind(uid)
+    .bind(char_id)
+    .fetch_optional(&mut **tx)
+    .await?;
+    let Some((have,)) = row else {
+        return Ok(None);
+    };
+    if i64::from(have) < qty.max(1) {
+        return Ok(None);
+    }
+    let rest = i32::try_from(qty.max(1)).unwrap_or(i32::MAX);
+    let left = have - rest;
+    if left <= 0 {
+        sqlx::query("DELETE FROM items WHERE uid = $1")
+            .bind(uid)
+            .execute(&mut **tx)
+            .await?;
+        Ok(Some(None))
+    } else {
+        sqlx::query("UPDATE items SET qty = $2 WHERE uid = $1")
+            .bind(uid)
+            .bind(left)
+            .execute(&mut **tx)
+            .await?;
+        Ok(Some(Some(i64::from(left))))
+    }
+}
+
 /// R6: consume_by_def на внешней транзакции (shop.buy, skill.train).
 pub async fn consume_by_def_tx(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,

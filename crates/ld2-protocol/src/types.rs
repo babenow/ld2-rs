@@ -197,6 +197,19 @@ fn is_false(v: &bool) -> bool {
     !*v
 }
 
+/// M69: шаг изготовления/доработки инстанса — строка карточки
+/// («Выковал Иван 03.12.2026»). `kind` — вид работы (станция):
+/// `anvil` — выкован, `smelter` — выплавлен, `other` — создан;
+/// открытая строка (новые виды шагов — аддитивно §6/§11).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CraftStep {
+    pub kind: String,
+    /// Ник мастера на момент работы.
+    pub actor: String,
+    /// Unix-время шага, мс.
+    pub at: i64,
+}
+
 /// Предмет инвентаря/экипировки/трупа (§6).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ItemSnapshot {
@@ -212,6 +225,14 @@ pub struct ItemSnapshot {
     /// уничтожается; аддитивно §11.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub personal: bool,
+    /// M69: ник владельца персонального предмета (ставится вместе с
+    /// печатью); аддитивно §11.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner: Option<String>,
+    /// M69: история изготовления крафтового предмета (по строке на шаг);
+    /// аддитивно §11 — старый клиент поле игнорирует.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub history: Vec<CraftStep>,
     /// Rarity: открытая строка (common…legendary + расширения сервера).
     pub rarity: String,
     /// M42: ступень качества crafted-предмета (1–4); `None` — обычный.

@@ -161,6 +161,17 @@ pub struct ShopBuy {
     pub def_id: String,
 }
 
+/// M69: продажа торговцу: `qty` — сколько штук из стака (`None` — весь
+/// стак). Персональные предметы продавать можно (передача игроку и
+/// аукцион запрещены).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct ShopSell {
+    pub entity_id: String,
+    pub item_uid: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub qty: Option<i64>,
+}
+
 // ─── бой (ФР-05) ─────────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -624,6 +635,7 @@ impl_commands!(
     (NpcReply, "cmd/npc.reply", false),
     (ShopList, "cmd/shop.list", true),
     (ShopBuy, "cmd/shop.buy", false),
+    (ShopSell, "cmd/shop.sell", false),
     (CombatAttack, "cmd/combat.attack", false),
     (CombatStop, "cmd/combat.stop", true),
     (CombatFlee, "cmd/combat.flee", false),

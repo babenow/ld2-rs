@@ -79,12 +79,20 @@ fn shop_item_qty() -> i64 {
     1
 }
 
+/// M69: дефолт курса вкладки — 1:1 (золото).
+fn shop_tab_rate() -> f64 {
+    1.0
+}
+
 /// M18/F39: валютная вкладка магазина.
 #[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 pub struct NpcShopTab {
     /// `def_id` валюты (для баланса и `cmd/shop.buy`).
     pub currency: String,
     pub currency_name: String,
+    /// M69: единиц валюты за золото (для цены продажи в этой вкладке).
+    #[serde(default = "shop_tab_rate")]
+    pub rate: f64,
     #[serde(default)]
     pub items: Vec<NpcShopItem>,
 }
@@ -95,6 +103,15 @@ pub struct NpcShopTab {
 pub struct NpcShopView {
     #[serde(default)]
     pub tabs: Vec<NpcShopTab>,
+    /// M69: доля `gold_value`, которую торговец платит при продаже
+    /// (`[gameplay.shop].sell_ratio`; 0.5 по умолчанию).
+    #[serde(default = "default_sell_ratio")]
+    pub sell_ratio: f64,
+}
+
+/// M69: дефолт доли выкупа (паритет серверного дефолта).
+pub fn default_sell_ratio() -> f64 {
+    0.5
 }
 
 /// M18/F35/F37/F42: открытое окно диалога NPC — payload ack

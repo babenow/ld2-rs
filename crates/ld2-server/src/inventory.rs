@@ -93,6 +93,38 @@ pub async fn give(
     Ok(Some((row, def)))
 }
 
+/// M69: история изготовления инстанса — первый шаг `{kind, actor, at}`.
+pub fn craft_history(kind: &str, actor: &str, at_ms: i64) -> serde_json::Value {
+    serde_json::json!([{ "kind": kind, "actor": actor, "at": at_ms }])
+}
+
+/// M69: выдать крафтовый предмет с историей изготовления — отдельным
+/// инстансом (без склейки в стак: у каждого изделия свой мастер/дата) и
+/// сразу отправить `evt/item/added` владельцу.
+pub async fn give_crafted(
+    state: &SharedState,
+    char_id: &str,
+    item_ref: &str,
+    qty: i64,
+    history: &serde_json::Value,
+) -> Result<Option<(db::items::ItemRow, db::items::ItemDefRow)>, sqlx::Error> {
+    let Some(def_id) = db::items::resolve_def_id(&state.pool, item_ref).await? else {
+        return Ok(None);
+    };
+    let Some(def) = db::items::def(&state.pool, &def_id).await? else {
+        return Ok(None);
+    };
+    let row = db::items::insert_crafted(&state.pool, char_id, &def_id, qty.max(1), history).await?;
+    let text = event(
+        names::EVT_ITEM_ADDED,
+        &ItemAdded {
+            item: item_snapshot(&row, &def),
+        },
+    );
+    send(state, char_id, text);
+    Ok(Some((row, def)))
+}
+
 /// Списать `qty` предметов по `id` определения или типу и вернуть
 /// события (`evt/item/state|removed`) для адресной отправки.
 ///

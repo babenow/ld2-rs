@@ -6,7 +6,7 @@
 
 use ld2_protocol::names;
 
-use ld2_protocol::cmd::{ShopBuy, ShopList};
+use ld2_protocol::cmd::{ShopBuy, ShopList, ShopSell};
 use ld2_protocol::envelope::Envelope;
 use ld2_protocol::evt::{ItemAdded, ItemRemovalReason, ItemRemoved, ItemState};
 use ld2_protocol::ErrorCode;
@@ -174,6 +174,8 @@ impl Session {
                     qty: unit.clamp(1, i64::from(i32::MAX)) as i32,
                     upgrade: 0,
                     personal: false,
+                    owner: None,
+                    history: serde_json::json!([]),
                     equipped_slot: None,
                     sockets: serde_json::json!([]),
                     container: "backpack".into(),
@@ -195,12 +197,13 @@ impl Session {
             tabs.push(serde_json::json!({
                 "currency": currency.currency,
                 "currency_name": cur_def.name,
+                "rate": currency.rate,
                 "items": items,
             }));
         }
         vec![Self::ack_payload(
             seq,
-            &serde_json::json!({ "shop": { "tabs": tabs } }),
+            &serde_json::json!({ "shop": { "tabs": tabs, "sell_ratio": self.state.config.gameplay.shop.sell_ratio } }),
         )]
     }
 
@@ -350,6 +353,164 @@ impl Session {
                 names::EVT_ITEM_ADDED,
                 None,
                 serde_json::to_value(ItemAdded { item }).unwrap_or_default(),
+            ));
+        }
+        outs
+    }
+    /// M69: продажа предмета торговцу — доля `gold_value`
+    /// (`[gameplay.shop].sell_ratio`) в валюте золотой вкладки магазина.
+    /// Персональные предметы продавать можно (передача/аукцион — нет).
+    pub(super) async fn shop_sell(&mut self, env: &Envelope, seq: u32) -> Vec<Out> {
+        if let Some(err) = self.require_auth(seq) {
+            return vec![err];
+        }
+        let Ok(cmd) = Self::payload_of::<ShopSell>(env, seq) else {
+            return vec![Self::err(seq, ErrorCode::Internal, "некорректный payload")];
+        };
+        let char_id = match self.require_char_id(seq) {
+            Ok(id) => id,
+            Err(out) => return vec![out],
+        };
+        let entity = match self.require_npc(seq, &cmd.entity_id).await {
+            Ok(entity) => entity,
+            Err(out) => return vec![out],
+        };
+        let Some(shop) = self.state.content().shops.get(&entity.id).cloned() else {
+            return vec![Self::err(seq, ErrorCode::TargetGone, "нет магазина")];
+        };
+        let Some(tab) = shop.currencies.first().cloned() else {
+            return vec![Self::err(seq, ErrorCode::TargetGone, "нет валюты")];
+        };
+        let pool = &self.state.pool;
+        let currency_def = match db::items::def(pool, &tab.currency).await {
+            Ok(Some(def)) => def,
+            Ok(None) => {
+                return vec![Self::err(
+                    seq,
+                    ErrorCode::Internal,
+                    "нет определения валюты",
+                )];
+            }
+            Err(e) => {
+                warn!("shop.sell (валюта): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+        };
+        let item = match db::items::find(pool, &cmd.item_uid, &char_id).await {
+            Ok(Some(item)) => item,
+            Ok(None) => return vec![Self::err(seq, ErrorCode::ItemGone, "нет предмета")],
+            Err(e) => {
+                warn!("shop.sell (предмет): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+        };
+        if item.equipped_slot.is_some() {
+            return vec![Self::err(seq, ErrorCode::ItemGone, "снимите предмет")];
+        }
+        let def = match db::items::def(pool, &item.def_id).await {
+            Ok(Some(def)) => def,
+            Ok(None) => return vec![Self::err(seq, ErrorCode::ItemGone, "нет определения")],
+            Err(e) => {
+                warn!("shop.sell (определение): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+        };
+        // M69: цену продажи задаёт сервер; 0 — предмет не покупают
+        // (валюта/квестовые/материалы с нулевой ценой).
+        let unit_gold = crate::shops::sell_price_gold(
+            i64::from(def.gold_value),
+            self.state.config.gameplay.shop.sell_ratio,
+        );
+        if unit_gold <= 0 {
+            return vec![Self::err(
+                seq,
+                ErrorCode::ItemGone,
+                "этот предмет не покупают",
+            )];
+        }
+        let qty = cmd
+            .qty
+            .unwrap_or(i64::from(item.qty))
+            .clamp(1, i64::from(item.qty));
+        let unit = crate::shops::price_in_currency(unit_gold, tab.rate);
+        let total = unit * qty;
+
+        let (change, gold_row, stacked) = {
+            let mut tx = match pool.begin().await {
+                Ok(tx) => tx,
+                Err(e) => {
+                    warn!("shop.sell (tx): {e}");
+                    return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+                }
+            };
+            let change =
+                match db::items::consume_by_uid_tx(&mut tx, &char_id, &cmd.item_uid, qty).await {
+                    Ok(Some(change)) => change,
+                    _ => {
+                        return vec![Self::err(seq, ErrorCode::ItemGone, "нет предмета")];
+                    }
+                };
+            let (gold_row, stacked) =
+                match db::items::grant_stacking_tx(&mut tx, &char_id, &tab.currency, total).await {
+                    Ok(pair) => pair,
+                    Err(e) => {
+                        warn!("shop.sell (валюта): {e}");
+                        return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+                    }
+                };
+            if let Err(e) = tx.commit().await {
+                warn!("shop.sell (commit): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+            (change, gold_row, stacked)
+        };
+
+        let mut outs = vec![Self::ack_payload(
+            seq,
+            &serde_json::json!({ "gold": total }),
+        )];
+        match change {
+            Some(left) => {
+                let patch = serde_json::json!({ "qty": left });
+                outs.push(out_event(
+                    names::EVT_ITEM_STATE,
+                    None,
+                    serde_json::to_value(ItemState {
+                        uid: cmd.item_uid.clone(),
+                        patch: patch.as_object().cloned().unwrap_or_default(),
+                    })
+                    .unwrap_or_default(),
+                ));
+            }
+            None => outs.push(out_event(
+                names::EVT_ITEM_REMOVED,
+                None,
+                serde_json::to_value(ItemRemoved {
+                    uid: cmd.item_uid.clone(),
+                    reason: ItemRemovalReason::Sold,
+                })
+                .unwrap_or_default(),
+            )),
+        }
+        if stacked {
+            let patch = serde_json::json!({ "qty": gold_row.qty });
+            outs.push(out_event(
+                names::EVT_ITEM_STATE,
+                None,
+                serde_json::to_value(ItemState {
+                    uid: gold_row.uid.clone(),
+                    patch: patch.as_object().cloned().unwrap_or_default(),
+                })
+                .unwrap_or_default(),
+            ));
+        } else {
+            outs.push(out_event(
+                names::EVT_ITEM_ADDED,
+                None,
+                serde_json::to_value(ItemAdded {
+                    item: item_snapshot(&gold_row, &currency_def),
+                })
+                .unwrap_or_default(),
             ));
         }
         outs

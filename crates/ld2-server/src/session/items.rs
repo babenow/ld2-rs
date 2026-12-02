@@ -800,7 +800,13 @@ impl Session {
             warn!("item.equip (надевание): {e}");
             return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
         }
-        if def.personal && !item.personal {
+        // M69: крафтовая вещь персональна при первом надевании, даже если
+        // у определения печати нет (bind on equip).
+        let crafted = item
+            .history
+            .as_array()
+            .is_some_and(|steps| !steps.is_empty());
+        if (def.personal || crafted) && !item.personal {
             if let Err(e) = db::items::set_personal(&pool, &item.uid).await {
                 warn!("item.equip (печать): {e}");
                 return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];

@@ -366,6 +366,8 @@ mod tests {
             name: "Тест".into(),
             description: None,
             personal: false,
+            owner: None,
+            history: Vec::new(),
             rarity: "common".into(),
             quality: None,
             upgrade: 0,

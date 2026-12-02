@@ -268,6 +268,10 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
   "quality": 2,                              // M42: качество crafted-предмета 1–4; нет поля — обычный
   "description": "Посох огня: +2 к магии.",  // M39: текст для карточки/тултипа; нет поля — без описания
   "personal": true,                          // M39: печать (нельзя передавать; выброс уничтожает); нет поля — обычный
+  "owner": "Иван",                           // M69: ник владельца печати; нет поля — нет печати
+  "history": [ {"kind": "anvil", "actor": "Иван", "at": 1733356800000} ],
+                                             // M69: история изготовления (kind: anvil|smelter|other, at — мс);
+                                             // пусто/no field — не крафтовый; bind on equip, если history непуст
   "upgrade": 2,                              // +N, 0 если не улучшен
   "stats": { "dmg": "3..5", "magic": 2 },
   "requires": { "attr": { "int": 12 }, "profession": null, "level": null },
@@ -335,8 +339,9 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `entity.info` | `{entity_id}` | `{entity_detail}` | + | осмотр сущности/трупа; M22: у динамического трупа поле `inner[]` — лут освежевания (отдельный блок «Внутри», uid `inner:<corpse>:<idx>`) |
 | `npc.talk` | `{entity_id}` | `{dialog: {id, name}, node, quests[], actions[], training[]}` | + | диалог NPC: **корень ветки** (`node`: `{id, text, quest?, replies: [{id, text, wait_s?, action?}]}`; `wait_s` — секунды до конца кулдауна целевой строки: ответ показывается **неактивным** с таймером, без поля — активен; `action` — действие вместо перехода (`"shop"` → панель магазина, `"train"` → панель обучения; клиент шлёт `shop.list`/`skill.train`); ответы с не выполненными условиями скрыты; `node: null` — нет записи), доступные квесты, `actions`, `training: [{skill, points, gold, items?}]` — чему NPC учит и по какой цене; `professions: [{id, gold}]` — профессии NPC с ценой (M21, изучение — `craft.learn`); `recipes: [{id, name, rank, gold, learned}]` — редкие рецепты тренера (M43e, покупка — `craft.learn_recipe`); `orders: [{quest_id, title, started_ms, until_ms}]` — заказы-ремонты в работе (M43e, прогресс-бар внизу диалога у всех) (M18/F35, ветки F37/F42/F43/F44; `greeting` убран — ADR-008, обучение — ADR-009) |
 | `npc.reply` | `{entity_id, node_id, reply_id}` | `{node: {...}\|null, quests[], orders[]}` | − | ответ персонажа — переход по ветке (`node` — форма из `npc.talk`, включая `wait_s`); реплики с `accept_quest`/`complete_quest` берут/сдают поручение, `orders` — заказы в работе (M43e); `node: null` — конец диалога (M18/F37, ADR-008) |
-| `shop.list` | `{entity_id}` | `{shop: {tabs: [{currency, currency_name, items[]}]}}` | + | товары NPC с ценами (база `gold_value` × наценка сервера × наценка торговца × скидка; `actions` в `npc.talk` содержит `shop`) (M18/F39) |
+| `shop.list` | `{entity_id}` | `{shop: {tabs: [{currency, currency_name, rate, items[]}], sell_ratio}}` | + | товары NPC с ценами (база `gold_value` × наценка сервера × наценка торговца × скидка; `actions` в `npc.talk` содержит `shop`); M69: `rate` — курс вкладки, `sell_ratio` — доля выкупа предмета торговцем (M18/F39) |
 | `shop.buy` | `{entity_id, currency, def_id}` | `{}` | − | покупка: списание валюты (события) + выдача предмета; `E_NOT_ENOUGH_MONEY` / `E_INVENTORY_FULL` (M18/F39) |
+| `shop.sell` | `{entity_id, item_uid, qty?}` | `{gold}` | − | M69: продажа торговцу — `qty` штук из стака (`null` — весь стак) в валюте золотой вкладки по `floor(gold_value × sell_ratio)` (минимум 1 за предмет); `E_ITEM_GONE` (нет предмета/надет/цена 0); персональные продаются |
 | `combat.attack` | `{target_id}` | `{}` | − | удар |
 | `combat.stop` | `{}` | `{}` | + | выйти из боя |
 | `combat.flee` | `{}` | `{}` | − | попытка сбежать |
@@ -449,7 +454,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | Событие | Payload | Назначение |
 |---|---|---|
 | `evt/item/added` | `{ item: ItemSnapshot }` | предмет получен |
-| `evt/item/removed` | `{ uid, reason }` | потерян/израсходован (`reason` = consumed\|traded\|dropped\|lost_on_death\|destroyed; M39: персональный предмет при выбросе) |
+| `evt/item/removed` | `{ uid, reason }` | потерян/израсходован (`reason` = consumed\|traded\|dropped\|lost_on_death\|destroyed\|sold; M39: персональный предмет при выбросе; M69: `sold` — продан торговцу) |
 | `evt/item/state` | `{ uid, patch }` | патч предмета (upgrade, sockets, qty) |
 | `evt/item/dropped` | `{ char_id, by_name, gender, qty, item_name }` | M20: выброс — журнал «{by} выбросил(а)…» / «Вы выбросили…» (всем в локации) |
 | `evt/item/expired` | `{ uid, name }` | M20: предмет в локации исчез по TTL — «{name} исчез» |

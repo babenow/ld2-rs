@@ -155,6 +155,7 @@ impl AppStore {
                         ItemRemovalReason::Consumed => "использовали",
                         ItemRemovalReason::Traded => "обменяли",
                         ItemRemovalReason::Destroyed => "уничтожили",
+                        ItemRemovalReason::Sold => "продали",
                         _ => "потеряли",
                     };
                     let upg = if rupg > 0 {

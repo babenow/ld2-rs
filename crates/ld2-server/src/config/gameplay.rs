@@ -134,8 +134,17 @@ impl Default for QuestsSection {
 pub struct ShopSection {
     pub server_markup: f64,
     pub max_discount_bp: i64,
+    /// M69: доля цены предмета, которую платит торговец при продаже
+    /// (`0..=1`; 0.5 — половина `gold_value`).
+    #[serde(default = "default_sell_ratio")]
+    pub sell_ratio: f64,
     #[serde(default)]
     pub skill_discounts: HashMap<String, f64>,
+}
+
+/// M69: дефолт доли выкупа — половина цены.
+const fn default_sell_ratio() -> f64 {
+    0.5
 }
 
 impl Default for ShopSection {
@@ -145,6 +154,7 @@ impl Default for ShopSection {
         Self {
             server_markup: 1.0,
             max_discount_bp: 5000,
+            sell_ratio: default_sell_ratio(),
             skill_discounts,
         }
     }

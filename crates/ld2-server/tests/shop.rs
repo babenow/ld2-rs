@@ -215,3 +215,100 @@ async fn shop_account_discount_lowers_price() {
         "скидка аккаунта применена"
     );
 }
+
+/// M69: выдать предмет напрямую в БД (пул из тестового конфига).
+async fn grant_item(db_url: &str, char_id: &str, def_id: &str, qty: i64) {
+    let cfg = common::test_config(db_url, |_| {});
+    let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    ld2_server::db::items::insert_by_type(&pool, char_id, def_id, qty)
+        .await
+        .expect("grant")
+        .unwrap_or_else(|| panic!("нет предмета {def_id}"));
+    pool.close().await;
+}
+
+/// M69: продажа торговцу — половина `gold_value` в золоте, стак
+/// списывается, персональный предмет тоже продаётся.
+#[tokio::test]
+async fn shop_sells_items_for_half_price() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let ws = common::start_ws_server(&db_url).await;
+    let (mut c, _login, char_id) = in_world(&ws).await;
+    assert_eq!(talk(&mut c, "npc_elder").await["result"], "ok");
+    let ack = shop_list(&mut c, "npc_elder").await;
+    assert_eq!(
+        ack["payload"]["shop"]["sell_ratio"], 0.5,
+        "доля выкупа в ack: {ack}"
+    );
+    assert_eq!(
+        ack["payload"]["shop"]["tabs"][0]["rate"], 1.0,
+        "курс золотой вкладки"
+    );
+
+    // Зелье 25 г → торговец платит 12; стак из 2 → 24 золота.
+    grant_item(&db_url, &char_id, "potion_heal", 2).await;
+    let (_, potions) = money_and_qty(&db_url, &char_id, "potion_heal").await;
+    assert_eq!(potions, 2, "зелья в рюкзаке");
+    let pool = ld2_server::db::pool(&common::test_config(&db_url, |_| {}).database)
+        .await
+        .expect("pool");
+    let uid: String = sqlx::query_scalar(
+        "SELECT uid FROM items WHERE character_id = $1 AND def_id = 'potion_heal'",
+    )
+    .bind(&char_id)
+    .fetch_one(&pool)
+    .await
+    .expect("uid зелья");
+    pool.close().await;
+    let seq = c
+        .send(
+            "cmd/shop.sell",
+            json!({ "entity_id": "npc_elder", "item_uid": uid }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "продажа: {ack}");
+    assert_eq!(ack["payload"]["gold"], 24, "цена продажи: {ack}");
+    let (money, potions) = money_and_qty(&db_url, &char_id, "potion_heal").await;
+    assert_eq!(money, 24, "золото получено");
+    assert_eq!(potions, 0, "стак списан");
+
+    // Персональный предмет тоже продаётся (запрещена только передача).
+    grant_item(&db_url, &char_id, "armor_bronze", 1).await;
+    let pool = ld2_server::db::pool(&common::test_config(&db_url, |_| {}).database)
+        .await
+        .expect("pool");
+    let uid: String = sqlx::query_scalar(
+        "SELECT uid FROM items WHERE character_id = $1 AND def_id = 'armor_bronze'",
+    )
+    .bind(&char_id)
+    .fetch_one(&pool)
+    .await
+    .expect("uid брони");
+    ld2_server::db::items::set_personal(&pool, &uid)
+        .await
+        .expect("печать");
+    pool.close().await;
+    let seq = c
+        .send(
+            "cmd/shop.sell",
+            json!({ "entity_id": "npc_elder", "item_uid": uid }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "персональный продаётся: {ack}");
+    assert_eq!(ack["payload"]["gold"], 60, "броня 120 → 60: {ack}");
+
+    // Неизвестный предмет — ошибка, а не паника.
+    let seq = c
+        .send(
+            "cmd/shop.sell",
+            json!({ "entity_id": "npc_elder", "item_uid": "no-such-uid" }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["error"]["code"], "E_ITEM_GONE", "нет предмета: {ack}");
+}

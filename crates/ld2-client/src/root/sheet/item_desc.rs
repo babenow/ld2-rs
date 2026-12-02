@@ -83,6 +83,34 @@ pub(crate) fn item_description_body(
                 .child(t(lang, Key::ItemPersonal)),
         );
     }
+    // M69: владелец печати — под строкой «Персональный».
+    if let Some(owner) = detail["owner"].as_str().filter(|name| !name.is_empty()) {
+        col = col.child(
+            div()
+                .text_size(px(crate::ui_tokens::FONT_XS))
+                .text_color(rgb(pal.accent))
+                .child(tf(lang, Key::ItemOwner, &[("name", owner)])),
+        );
+    }
+    // M69: история изготовления — строка на шаг (у крафтовых вещей).
+    if let Ok(history) =
+        serde_json::from_value::<Vec<ld2_protocol::types::CraftStep>>(detail["history"].clone())
+    {
+        for step in &history {
+            let key = match step.kind.as_str() {
+                "anvil" => Key::ItemCraftAnvil,
+                "smelter" => Key::ItemCraftSmelter,
+                _ => Key::ItemCraftOther,
+            };
+            let date = utc_date(step.at);
+            col = col.child(
+                div()
+                    .text_size(px(crate::ui_tokens::FONT_XS))
+                    .text_color(rgb(pal.muted))
+                    .child(tf(lang, key, &[("name", &step.actor), ("date", &date)])),
+            );
+        }
+    }
     // M18/F58f: слоты — вторая строка под «редкость · тип · +N»,
     // руна-слот первым; иконки различают руны и самоцветы.
     if let Ok(sockets) =
@@ -107,6 +135,21 @@ pub(crate) fn item_description_body(
         );
     }
     col
+}
+
+/// M69: дата шага истории — «ДД.ММ.ГГГГ» (UTC; крейт `time` без
+/// local-offset, поэтому гражданский алгоритм из epoch-дней).
+fn utc_date(ms: i64) -> String {
+    let z = ms.div_euclid(86_400_000) + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    format!("{day:02}.{month:02}.{year:04}")
 }
 
 impl Root {
@@ -508,4 +551,17 @@ fn item_extra_block(
         }
     }
     col
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// M69: дата истории — гражданская дата UTC «ДД.ММ.ГГГГ».
+    #[test]
+    fn utc_date_formats_civil_date() {
+        assert_eq!(utc_date(0), "01.01.1970");
+        assert_eq!(utc_date(1_704_067_200_000), "01.01.2024");
+        assert_eq!(utc_date(1_733_356_800_000), "05.12.2024");
+    }
 }

@@ -70,6 +70,16 @@ pub fn price_in_currency(price_gold: i64, rate: f64) -> i64 {
     ((price_gold as f64) * rate).round().max(1.0) as i64
 }
 
+/// M69: золото, которое торговец платит за предмет, — доля
+/// `gold_value` (`sell_ratio` 0..=1); минимум 1 за предмет с ценой > 0.
+pub fn sell_price_gold(base: i64, sell_ratio: f64) -> i64 {
+    if base <= 0 {
+        return 0;
+    }
+    let ratio = sell_ratio.clamp(0.0, 1.0);
+    (base as f64 * ratio).floor().max(1.0) as i64
+}
+
 /// Скидка навыков в bp: Σ(rank × множитель_за_ранг × 10 000) —
 /// множители из `[gameplay.shop].skill_discounts` (напр. haggle 0.02
 /// = 2% за ранг). Чистая функция (юнит-тесты).
@@ -136,6 +146,21 @@ mod tests {
         assert_eq!(price_in_currency(10, 0.04), 1);
         // Дробная цена валюты не опускается ниже 1.
         assert_eq!(price_in_currency(1, 0.01), 1);
+    }
+
+    /// M69: выкуп — доля `gold_value`, минимум 1; цена 0 — не покупают.
+    #[test]
+    fn sell_price_is_half_and_never_free() {
+        assert_eq!(sell_price_gold(120, 0.5), 60);
+        // 25 × 0.5 = 12.5 → 12 (floor, как «половина» витрины).
+        assert_eq!(sell_price_gold(25, 0.5), 12);
+        // Минимум 1 за предмет с положительной ценой.
+        assert_eq!(sell_price_gold(1, 0.5), 1);
+        // Полная цена и бесплатный выкуп.
+        assert_eq!(sell_price_gold(80, 1.0), 80);
+        assert_eq!(sell_price_gold(80, 0.0), 1);
+        // Нулевая цена — торговец не покупает.
+        assert_eq!(sell_price_gold(0, 0.5), 0);
     }
 
     /// M18/F39: скидка навыков — bp за ранг по каждому навыку из

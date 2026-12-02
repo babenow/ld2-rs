@@ -286,6 +286,8 @@ impl Session {
             // M18/F39: магазин NPC
             names::CMD_SHOP_LIST => self.shop_list(env, seq).await,
             names::CMD_SHOP_BUY => self.shop_buy(env, seq).await,
+            // M69: продажа предмета торговцу
+            names::CMD_SHOP_SELL => self.shop_sell(env, seq).await,
             names::CMD_STATE_RESYNC => self.state_resync(env, seq).await,
             // бой (ФР-05, M12.5)
             names::CMD_COMBAT_ATTACK => self.combat_attack(env, seq).await,

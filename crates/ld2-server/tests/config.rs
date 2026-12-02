@@ -140,6 +140,15 @@ fn shop_max_discount_out_of_range_names_key() {
     );
 }
 
+/// M69: доля выкупа вне 0..=1 — ошибка валидации.
+#[test]
+fn shop_sell_ratio_out_of_range_names_key() {
+    assert_problem(
+        &edited("sell_ratio = 0.5", "sell_ratio = 1.5"),
+        "gameplay.shop.sell_ratio",
+    );
+}
+
 /// M18/F54: множитель шансов вне 0..=10 — ошибка валидации.
 /// M63: множитель дропа может и уменьшать (штраф), и увеличивать
 /// (премиум); отрицательный — ошибка конфига.

@@ -258,7 +258,27 @@ async fn finish_one(state: &SharedState, char_id: &str, queue: CraftQueue) {
     let mut made = Vec::new();
     let mut made_name = None;
     if success {
-        match crate::inventory::give(state, char_id, &output_type, 1).await {
+        // M69: у экипируемого изделия — история мастера (ник + дата);
+        // материалы и расходники копятся в стаки без истории.
+        let equippable = db::items::def(&state.pool, &output_type)
+            .await
+            .ok()
+            .flatten()
+            .filter(|def| def.slot.is_some());
+        let granted = if equippable.is_some() {
+            let actor = db::characters::get(&state.pool, char_id)
+                .await
+                .ok()
+                .flatten()
+                .map(|row| row.name)
+                .unwrap_or_default();
+            let history =
+                crate::inventory::craft_history(craft_kind(&recipe), &actor, crate::time::now_ms());
+            crate::inventory::give_crafted(state, char_id, &output_type, 1, &history).await
+        } else {
+            crate::inventory::give(state, char_id, &output_type, 1).await
+        };
+        match granted {
             Ok(Some((row, def))) => {
                 made.push(serde_json::json!({ "uid": row.uid, "qty": 1 }));
                 made_name = Some(def.name);
@@ -428,6 +448,15 @@ fn craft_verb(recipe: &db::craft::RecipeRow) -> (&'static str, &'static str) {
         Some("smelter") => ("выплавил", "выплавили"),
         Some("anvil") => ("выковал", "выковали"),
         _ => ("создал", "создали"),
+    }
+}
+
+/// M69: вид работы для истории изготовления (станция).
+fn craft_kind(recipe: &db::craft::RecipeRow) -> &'static str {
+    match recipe.station.as_deref() {
+        Some("smelter") => "smelter",
+        Some("anvil") => "anvil",
+        _ => "other",
     }
 }
 

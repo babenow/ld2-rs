@@ -330,6 +330,8 @@ pub enum ItemRemovalReason {
     LostOnDeath,
     /// M39: персональный предмет уничтожен при выбросе.
     Destroyed,
+    /// M69: предмет продан торговцу (`cmd/shop.sell`).
+    Sold,
     #[serde(other)]
     Unknown,
 }

@@ -480,8 +480,17 @@ price        = max(round(price_gold × rate), 1)
 
 `server_markup = 1.0`, `max_discount_bp = 5000`; скидка навыка `haggle` —
 2% за ранг (`[gameplay.shop.skill_discounts]`). `rate` — единиц валюты за
-золото; для `gold_coin` — 1.0. Продажа NPC идёт по `gold_value` без
-наценки, если не указано иное.
+золото; для `gold_coin` — 1.0.
+
+Продажа торговцу (M69, `cmd/shop.sell`):
+
+```text
+sell_gold = max(floor(gold_value × sell_ratio), 1)   # 0 — не покупают
+total     = max(round(sell_gold × rate), 1) × qty
+```
+
+`sell_ratio` — `[gameplay.shop].sell_ratio` (0..=1, дефолт 0.5). Продавать
+можно персональные предметы (запрещена только передача игроку/аукцион).
 
 ---
 
@@ -512,7 +521,7 @@ price        = max(round(price_gold × rate), 1)
 | Таблица | Колонки | Смысл |
 |---|---|---|
 | `item_defs` | `id`, `item_type`, `name`, `description`, `personal`, `rarity`, `quality`, `upgrade`, `stats`, `requires`, `gold_value`, `qty`, `skill`, `sockets`, `rune_sockets`, `slot`, `hands`, `cooldown_s`, `bonuses` | определения предметов; `quality` (M42, 0–4) |
-| `items` | `uid`, `character_id?`, `def_id FK`, `qty`, `upgrade`, `personal`, `equipped_slot`, `created_at`, `sockets`, `sort_order`, `bonuses` | инстансы; `upgrade` — дельта к `item_defs.upgrade`; `personal` — печать персональности (M39) |
+| `items` | `uid`, `character_id?`, `def_id FK`, `qty`, `upgrade`, `personal`, `owner`, `history`, `equipped_slot`, `created_at`, `sockets`, `sort_order`, `bonuses` | инстансы; `upgrade` — дельта к `item_defs.upgrade`; `personal` — печать персональности (M39); `owner` — ник владельца печати, `history` — JSONB `[{kind, actor, at}]` истории изготовления (M69, миграция 0047) |
 | `loot_taken` | `uid`, `character_id`, `taken_at`; PK `(uid, character_id)` | отметки взятого лута; сбрасываются при респавне сущности |
 | `character_skills` | `character_id`, `skill_id`, `xp`, `rank`; PK пара | прогресс навыков |
 | `skills` | `id`, `name`, `skill_group`, `description` | справочник навыков |
@@ -724,8 +733,8 @@ CharacterState {
 
 ```rust
 ItemSnapshot {
-  uid, type, name, description?, personal?, rarity, upgrade, stats,
-  requires?, sockets?, def_id?, slot?, hands?,
+  uid, type, name, description?, personal?, owner?, history?,
+  rarity, upgrade, stats, requires?, sockets?, def_id?, slot?, hands?,
   qty?, gold_value?, bonuses?, extra
 }
 ```
@@ -734,7 +743,11 @@ ItemSnapshot {
 - `description` — текст из контента для карточки/тултипа; нет поля — без описания.
 - `personal` — на предмете стоит печать: нельзя передавать, при выбросе
   уничтожается. Печать ставится при первом надевании (для инструментов —
-  первом применении); нет поля — обычный.
+  первом применении); M69: крафтовые вещи персональны при надевании даже
+  без флага в определении (bind on equip), продажа торговцу разрешена.
+- `owner` — ник владельца печати (денормализовано, M69); `history` —
+  `[{kind, actor, at}]` — история изготовления (kind: `anvil`|`smelter`|
+  `other`, `at` — мс). Пустая история — предмет не крафтовый.
 - `stats` — открытая карта; `requires` — `{attr, level?, profession?}`.
 - `sockets: Vec<Socket>` — `{index, rune?: RuneInfo, accepts?: "rune"|"gem"}`;
   `RuneInfo {name, spell, charges, max, damage?, def_id?, glyph?, class?,

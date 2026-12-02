@@ -181,6 +181,8 @@ pub const CMD_NPC_REPLY: &str = <super::cmd::NpcReply as Command>::TYPE;
 pub const CMD_SHOP_LIST: &str = <super::cmd::ShopList as Command>::TYPE;
 /// `cmd/shop.buy`
 pub const CMD_SHOP_BUY: &str = <super::cmd::ShopBuy as Command>::TYPE;
+/// `cmd/shop.sell`
+pub const CMD_SHOP_SELL: &str = <super::cmd::ShopSell as Command>::TYPE;
 /// `cmd/combat.attack`
 pub const CMD_COMBAT_ATTACK: &str = <super::cmd::CombatAttack as Command>::TYPE;
 /// `cmd/combat.stop`
