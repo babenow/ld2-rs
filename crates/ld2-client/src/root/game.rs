@@ -174,23 +174,26 @@ impl Root {
                     // Заказчик 2026-11-20: чат — в левой колонке, к низу;
                     // высота 30 % (после разворачивания — 50 %), сворачивание
                     // из шапки чата, открытие — кнопкой в статус-баре.
-                    .children((!self.config.chat_collapsed).then(|| {
+                    // M49 (заказчик): «Вдали» — под журналом, в том же
+                    // нижнем блоке колонки; свёрнутый чат раздел не
+                    // поднимает к HP-бару (спейсер остаётся над ним).
+                    .child(
                         div()
                             .flex()
                             .flex_col()
                             .flex_grow_1()
                             .min_h_0()
                             .child(div().flex_grow_1().min_h_0())
-                            .child(self.journal_block(cx, pal))
-                    }))
-                    // M49 (заказчик): раздел «Вдали» — вверх, под
-                    // журналом (раньше был в центральной колонке).
-                    .children(self.afar_block(
-                        cx,
-                        pal,
-                        &snap.location,
-                        snap.location.flags.iter().any(|f| f == "safe"),
-                    )),
+                            .children(
+                                (!self.config.chat_collapsed).then(|| self.journal_block(cx, pal)),
+                            )
+                            .children(self.afar_block(
+                                cx,
+                                pal,
+                                &snap.location,
+                                snap.location.flags.iter().any(|f| f == "safe"),
+                            )),
+                    ),
             )
             .child(
                 div()
