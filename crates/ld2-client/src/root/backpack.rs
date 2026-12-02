@@ -455,9 +455,6 @@ impl Root {
         ))
     }
 
-    /// Сетка предметов активной вкладки: плитка + ПКМ-меню — те же
-    /// действия, что были во вкладке «Инвентарь» окна персонажа
-    /// (M15/F3/F7; тело переехало сюда, M16/F29b).
     /// Сетка предметов активной вкладки: плитка + контекстное меню
     /// (ЛКМ и ПКМ), перетаскивание меняет предметы местами (Reorder →
     /// `cmd/item.move`). Надетое сюда не попадает (M16/F29f).
@@ -505,8 +502,7 @@ impl Root {
             .iter()
             .filter(|item| Self::grid_visible(item, &equipped, tab, container))
             .collect();
-        // M55: перенос между контейнерами — свободная ячейка этого
-        // раздела (рюкзак или сумки), на неё кладётся чужой предмет.
+        // M55: свободная ячейка раздела — туда кладётся чужой предмет.
         let cap: u32 = match container {
             None => self
                 .store
@@ -636,6 +632,7 @@ impl Root {
                             if hold.index != hold.target {
                                 if let Some(target_uid) = order_drop.get(hold.target) {
                                     tracing::info!("dnd: drop в списке → reorder");
+                                    root.store.swap_inventory(&hold.uid, target_uid);
                                     let cmd = ItemMove {
                                         item_uid: hold.uid.clone(),
                                         target_uid: target_uid.clone(),

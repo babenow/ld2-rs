@@ -3034,6 +3034,22 @@ mod tests {
         assert_eq!(last.text, "Вы выбросили 1 Зелье лечения", "{}", last.text);
     }
 
+    /// M58 (заказчик): перетаскивание внутри рюкзака — локальный
+    /// обмен позициями сразу (сервер меняет sort_order тем же
+    /// `cmd/item.move`).
+    #[test]
+    fn swap_inventory_reorders_items_immediately() {
+        let mut store = in_game();
+        let (a, b) = {
+            let inv = &store.snapshot.as_ref().unwrap().char.inventory;
+            (inv[0].uid.clone(), inv[2].uid.clone())
+        };
+        store.swap_inventory(&a, &b);
+        let inv = &store.snapshot.as_ref().unwrap().char.inventory;
+        assert_eq!(inv[0].uid, b, "первый слот занял перетащенный предмет");
+        assert_eq!(inv[2].uid, a, "вытесненный предмет уехал на его место");
+    }
+
     #[test]
     fn item_added_appends_to_inventory() {
         let mut store = in_game();
