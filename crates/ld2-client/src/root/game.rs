@@ -465,10 +465,19 @@ fn entity_tooltip(entity: &Entity) -> String {
         .cloned()
         .collect::<Vec<_>>()
         .join(" ");
+    // M65: описание монстра из контента (`extra.description`, M63).
+    let desc = entity
+        .extra
+        .get("description")
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|s| format!(" — {s}"))
+        .unwrap_or_default();
     if tags.is_empty() {
-        format!("{}{hp}", entity.name)
+        format!("{}{hp}{desc}", entity.name)
     } else {
-        format!("{}{hp} · {tags}", entity.name)
+        format!("{}{hp} · {tags}{desc}", entity.name)
     }
 }
 
