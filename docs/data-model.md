@@ -36,11 +36,22 @@
 | `quests.json` | 1 квест | `quests` |
 | `dialogs.json` | 5 NPC | только память |
 | `shops.json` | 5 NPC | только память |
+| `creatures.json` | 71 определение НПС/монстров (M63) | подмешивается в `locations` |
 
-`CONTENT_FILES` в `crates/ld2-content/src/load.rs` — ровно эти восемь
-файлов. `load()` читает шесть обязательных в `GameContent`; пустой
-`locations` — `ContentError::Empty`. Диалоги и магазины грузятся отдельно
+`CONTENT_FILES` в `crates/ld2-content/src/load.rs` — эти девять файлов.
+`load()` читает шесть обязательных в `GameContent`; пустой `locations` —
+`ContentError::Empty`. Диалоги и магазины грузятся отдельно
 (`Dialogs`/`Shops`) и в БД не сеются.
+
+**M63: НПС и монстры — отдельно.** Полные определения существ живут в
+`creatures.json` (`{"creatures": [{ id, kind, name, hp, combat, harvest,
+description, boss_ai, … }]}`). В `locations.json` у сущности остаются
+только `id`, `kind`, `def_id`, `respawn` и `drops` (таблица лута
+локации). `load()` подмешивает определение в локацию до десериализации:
+локальные поля важнее определения, `def_id` в снапшот не попадает;
+неизвестный `def_id` — `ContentError::Invalid`. Версия контента
+(`version_raw`) учитывает и `creatures.json`. Редактор читает слитые
+сущности для валидации, но сохраняет `locations.json` в тонком виде.
 
 `locations.json` — активная карта: 9 учебных локаций (`locations_main.json`)
 + 1180 Ренмарка (`locations_renmark.json`). `locations_ad.json` (1702
@@ -60,7 +71,7 @@
 сравнивает её с `meta.content_version`; при совпадении БД не трогается
 (M12.3), при изменении — пересид. Заголовок `/healthz`:
 `x-ld2-content-version`. Проверка контента:
-`target/debug/ld2-editor --check content` (8 файлов, ошибки/предупреждения).
+`target/debug/ld2-editor --check content` (9 файлов, ошибки/предупреждения).
 
 **Открытая схема.** У всех структур контента есть
 `#[serde(flatten)] extra: Map<String, Value>`: неизвестные поля

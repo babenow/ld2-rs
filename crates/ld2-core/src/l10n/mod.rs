@@ -272,6 +272,14 @@ pub enum Key {
     MobAttacks,
     /// M25: босс готовит навык — `{name}`.
     MobCasting,
+    /// M63: заголовок таблицы лута в описании монстра.
+    CreatureLoot,
+    /// M63: «Лута нет» — пустая таблица.
+    CreatureNoLoot,
+    /// M63: заголовок раздела снятия шкуры.
+    CreatureSkin,
+    /// M63: «Нужен кожевник, уровень {level}».
+    CreatureSkinLevel,
     /// M47: заголовок раздела сущностей соседних локаций.
     AfarLabel,
     InnerLabel,
@@ -1087,6 +1095,10 @@ mod tests {
         Key::MobAttacksYou,
         Key::MobAttacks,
         Key::MobCasting,
+        Key::CreatureLoot,
+        Key::CreatureNoLoot,
+        Key::CreatureSkin,
+        Key::CreatureSkinLevel,
         Key::AfarLabel,
         Key::InnerLabel,
         Key::DialogHistory,

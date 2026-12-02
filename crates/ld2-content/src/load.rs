@@ -12,9 +12,11 @@ use crate::ContentError;
 
 /// Файлы каталога, участвующие в hot reload/верстке контента: 6
 /// обязательных файлов сида + диалоги/магазины (читаются сервером/редактором
-/// отдельно, но входят в «каталог контента» как единое целое).
-pub const CONTENT_FILES: [&str; 8] = [
+/// отдельно, но входят в «каталог контента» как единое целое) +
+/// `creatures.json` (M63: определения НПС/монстров).
+pub const CONTENT_FILES: [&str; 9] = [
     "locations.json",
+    "creatures.json",
     "skills.json",
     "items.json",
     "professions.json",
@@ -54,6 +56,66 @@ pub(crate) struct QuestsRoot {
     pub(crate) quests: Vec<ContentQuest>,
 }
 
+/// M63: определения существ (`creatures.json`): НПС и монстры живут
+/// отдельно от локаций; в локации — `def_id`, `respawn` и `drops`.
+pub const CREATURES_FILE: &str = "creatures.json";
+
+/// Подмешать определения существ в локации: локальные поля важнее
+/// определения (`respawn`/`drops`/`description`-переопределения),
+/// `def_id` — ссылка, в снапшот не попадает.
+pub(crate) fn merge_creature_defs(
+    locations: &mut serde_json::Value,
+    defs: &serde_json::Value,
+) -> Result<(), ContentError> {
+    let Some(defs) = defs.get("creatures").and_then(|v| v.as_array()) else {
+        return Ok(());
+    };
+    let by_id: std::collections::HashMap<&str, &serde_json::Value> = defs
+        .iter()
+        .filter_map(|d| d.get("id").and_then(|v| v.as_str()).map(|id| (id, d)))
+        .collect();
+    let Some(locs) = locations
+        .get_mut("locations")
+        .and_then(|v| v.as_array_mut())
+    else {
+        return Ok(());
+    };
+    for loc in locs {
+        let loc_id = loc
+            .get("id")
+            .and_then(|v| v.as_str())
+            .unwrap_or("?")
+            .to_string();
+        let Some(entities) = loc.get_mut("entities").and_then(|v| v.as_array_mut()) else {
+            continue;
+        };
+        for ent in entities {
+            let kind = ent.get("kind").and_then(|v| v.as_str()).unwrap_or("");
+            if kind != "monster" && kind != "npc" {
+                continue;
+            }
+            let Some(def_id) = ent.get("def_id").and_then(|v| v.as_str()) else {
+                continue;
+            };
+            let Some(def) = by_id.get(def_id) else {
+                return Err(ContentError::Invalid(format!(
+                    "локация {loc_id}: неизвестное определение существа {def_id}"
+                )));
+            };
+            let mut merged = (*def).clone();
+            if let (Some(dst), Some(src)) = (merged.as_object_mut(), ent.as_object()) {
+                for (key, value) in src {
+                    if key != "def_id" {
+                        dst.insert(key.clone(), value.clone());
+                    }
+                }
+            }
+            *ent = merged;
+        }
+    }
+    Ok(())
+}
+
 /// Загрузка обязательных файлов каталога (M27: `pub` — hot reload и
 /// подкоманда `seed` переиспользуют её).
 pub fn load(dir: &Path) -> Result<GameContent, ContentError> {
@@ -62,7 +124,16 @@ pub fn load(dir: &Path) -> Result<GameContent, ContentError> {
         std::fs::read_to_string(&path).map_err(|e| ContentError::Io(path, e))
     };
 
-    let locations: LocationsRoot = serde_json::from_str(&read("locations.json")?)
+    // M63: определения НПС/монстров подмешиваются в локации до
+    // десериализации (в locations.json остаются `def_id`/`respawn`/`drops`).
+    let mut locations_value: serde_json::Value = serde_json::from_str(&read("locations.json")?)
+        .map_err(|e| ContentError::Json(dir.join("locations.json"), e))?;
+    if let Ok(text) = read(CREATURES_FILE) {
+        let defs: serde_json::Value = serde_json::from_str(&text)
+            .map_err(|e| ContentError::Json(dir.join(CREATURES_FILE), e))?;
+        merge_creature_defs(&mut locations_value, &defs)?;
+    }
+    let locations: LocationsRoot = serde_json::from_value(locations_value)
         .map_err(|e| ContentError::Json(dir.join("locations.json"), e))?;
     let skills: SkillsRoot = serde_json::from_str(&read("skills.json")?)
         .map_err(|e| ContentError::Json(dir.join("skills.json"), e))?;

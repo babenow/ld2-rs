@@ -449,8 +449,10 @@ impl Config {
         if self.gameplay.premium.profession_mult < 1.0 {
             out.push("gameplay.premium.profession_mult: должен быть ≥ 1.0".into());
         }
-        if self.gameplay.premium.drop_mult < 1.0 {
-            out.push("gameplay.premium.drop_mult: должен быть ≥ 1.0".into());
+        // M63 (заказчик): множитель дропа — и на увеличение (премиум),
+        // и на уменьшение вплоть до 0 (штрафы/отключение дропа).
+        if !self.gameplay.premium.drop_mult.is_finite() || self.gameplay.premium.drop_mult < 0.0 {
+            out.push("gameplay.premium.drop_mult: должен быть ≥ 0".into());
         }
     }
 

@@ -54,6 +54,7 @@ impl Root {
             PopupKind::LootPickup => (40.0, -30.0),
             PopupKind::AdminPanel => (0.0, -20.0),
             PopupKind::Map => (0.0, -30.0),
+            PopupKind::Creature => (0.0, -30.0),
         };
         let st = self.popup_mut(kind);
         st.open = true;
@@ -93,6 +94,8 @@ impl Root {
             // M26: карта — при каждом открытии перецентрироваться
             // на текущей локации (pan сбрасывается).
             PopupKind::Map => self.map_pan = None,
+            // M63: описание моба — данные уже установлены вызывающим.
+            PopupKind::Creature => {}
         }
     }
 
@@ -112,6 +115,7 @@ impl Root {
             PopupKind::LootPickup => &self.pickup_popup,
             PopupKind::AdminPanel => &self.admin_popup,
             PopupKind::Map => &self.map_popup,
+            PopupKind::Creature => &self.creature_popup,
         }
     }
 
@@ -132,6 +136,7 @@ impl Root {
             PopupKind::LootPickup => &mut self.pickup_popup,
             PopupKind::AdminPanel => &mut self.admin_popup,
             PopupKind::Map => &mut self.map_popup,
+            PopupKind::Creature => &mut self.creature_popup,
         }
     }
 
@@ -161,6 +166,7 @@ impl Root {
             PopupKind::LootPickup => (1040.0, 600.0),
             PopupKind::AdminPanel => (1040.0, 640.0),
             PopupKind::Map => (980.0, 660.0),
+            PopupKind::Creature => ((vw * 0.30).clamp(360.0, 520.0), 520.0),
         }
     }
 
@@ -175,6 +181,7 @@ impl Root {
         let admin_open = self.admin_popup.open;
         let pickup_open = self.pickup_popup.open;
         let map_open = self.map_popup.open;
+        let creature_open = self.creature_popup.open;
         if !self.char_popup.open
             && !self.backpack_popup.open
             && !self.quests_popup.open
@@ -184,6 +191,7 @@ impl Root {
             && !admin_open
             && !pickup_open
             && !map_open
+            && !creature_open
         {
             return None;
         }
@@ -238,6 +246,11 @@ impl Root {
                                         root.store.sharpen_stone = None;
                                         root.store.sharpen_list = false;
                                         root.upgrade_progress = None;
+                                    } else if root.creature_popup.open {
+                                        tracing::debug!("закрытие описания моба: скрим");
+                                        root.creature_detail = None;
+                                        root.creature_popup.open = false;
+                                        cx.notify();
                                     } else if root.store.item_detail.is_some() {
                                         root.store.item_detail = None;
                                     } else if root.store.dialog.is_some() {

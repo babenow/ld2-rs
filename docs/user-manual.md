@@ -216,7 +216,7 @@ curl http://127.0.0.1:24817/healthz                   # → 200 ok, заголо
 ```
 
 PostgreSQL поднимается контейнером; миграции применяются автоматически. Контент —
-`content/*.json` (8 файлов); сервер замечает правки каталога сам (hot reload, `content_poll_s`)
+`content/*.json` (9 файлов; M63: НПС/монстры — в `creatures.json`); сервер замечает правки каталога сам (hot reload, `content_poll_s`)
 или по `SIGHUP`/`cmd/admin.content.reload`; `ld2-server seed` применяет контент в БД.
 
 ### Админ-панель (только `role=admin`)

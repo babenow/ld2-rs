@@ -23,32 +23,32 @@ fn content_with_item_price() -> PathBuf {
         let entry = entry.expect("запись");
         std::fs::copy(entry.path(), dst.join(entry.file_name())).expect("копия файла");
     }
-    let loc_path = dst.join("locations.json");
+    // M63: НПС — определение в `creatures.json`; в локациях только
+    // `def_id`, поэтому цену тренера правим в определении.
+    let def_path = dst.join("creatures.json");
     let mut root: serde_json::Value =
-        serde_json::from_str(&std::fs::read_to_string(&loc_path).expect("читаем")).expect("json");
+        serde_json::from_str(&std::fs::read_to_string(&def_path).expect("читаем")).expect("json");
     let mut touched = false;
-    for loc in root["locations"].as_array_mut().expect("locations") {
-        for entity in loc["entities"].as_array_mut().expect("entities") {
-            if entity["id"] == "npc_elder" {
-                entity["trainer"]["price"]["items"] = json!([
-                    { "type": "herb", "qty": 1 }
-                ]);
-                // M21: у профессий своя цена (`price_profession`) — в
-                // этом тесте она же + предмет (иначе фолбэк на500).
-                entity["trainer"]["price_profession"] = json!({
-                    "gold_base": 100,
-                    "items": [{ "type": "herb", "qty": 1 }]
-                });
-                touched = true;
-            }
+    for creature in root["creatures"].as_array_mut().expect("creatures") {
+        if creature["id"] == "npc_elder" {
+            creature["trainer"]["price"]["items"] = json!([
+                { "type": "herb", "qty": 1 }
+            ]);
+            // M21: у профессий своя цена (`price_profession`) — в
+            // этом тесте она же + предмет (иначе фолбэк на500).
+            creature["trainer"]["price_profession"] = json!({
+                "gold_base": 100,
+                "items": [{ "type": "herb", "qty": 1 }]
+            });
+            touched = true;
         }
     }
-    assert!(touched, "npc_elder найден в копии контента");
+    assert!(touched, "npc_elder найден в определениях");
     std::fs::write(
-        &loc_path,
+        &def_path,
         serde_json::to_string_pretty(&root).expect("serialize"),
     )
-    .expect("пишем locations.json");
+    .expect("пишем creatures.json");
     dst
 }
 

@@ -141,12 +141,26 @@ fn shop_max_discount_out_of_range_names_key() {
 }
 
 /// M18/F54: множитель шансов вне 0..=10 — ошибка валидации.
-/// M62: множитель дропа премиума < 1.0 — ошибка конфига.
+/// M63: множитель дропа может и уменьшать (штраф), и увеличивать
+/// (премиум); отрицательный — ошибка конфига.
 #[test]
 fn bad_premium_drop_mult_names_key() {
     assert_problem(
-        &edited("drop_mult = 2.0", "drop_mult = 0.5"),
+        &edited("drop_mult = 2.0", "drop_mult = -0.1"),
         "gameplay.premium.drop_mult",
+    );
+}
+
+/// M63: уменьшающий множитель (штраф вплоть до 0) — валиден.
+#[test]
+fn penalty_drop_mult_below_one_is_allowed() {
+    let text = edited("drop_mult = 2.0", "drop_mult = 0.0");
+    let problems = problems_of(&text);
+    assert!(
+        !problems
+            .iter()
+            .any(|p| p.contains("gameplay.premium.drop_mult")),
+        "0.0 — валидный штраф (нет дропа), получено: {problems:#?}"
     );
 }
 
@@ -154,7 +168,10 @@ fn bad_premium_drop_mult_names_key() {
 /// дефолт ×2 (обратная совместимость).
 #[test]
 fn premium_drop_mult_defaults_to_two() {
-    let text = edited("profession_mult = 1.5       # ускоренная прокачка профессий\ndrop_mult = 2.0             # шанс дропа с мобов (M62: ×2)", "profession_mult = 1.5       # ускоренная прокачка профессий");
+    let text = edited(
+        "profession_mult = 1.5       # ускоренная прокачка профессий\ndrop_mult = 2.0             # шанс дропа: >1 — бонус, <1 — штраф до 0 (M63)",
+        "profession_mult = 1.5       # ускоренная прокачка профессий",
+    );
     let cfg: Config = toml::from_str(&text).expect("TOML должен парситься");
     assert_eq!(cfg.gameplay.premium.drop_mult, 2.0);
 }

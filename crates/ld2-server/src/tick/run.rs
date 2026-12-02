@@ -87,9 +87,14 @@ pub async fn init(state: &SharedState) -> Result<(), sqlx::Error> {
         }
         names.insert(id, name);
     }
+    // M63: имена предметов — таблица лута в окне «Описание» моба.
+    let item_names: Vec<(String, String)> = sqlx::query_as("SELECT id, name FROM item_defs")
+        .fetch_all(&state.pool)
+        .await?;
     refund_on_start(state).await;
     {
         let mut world = state.world.lock().expect("мир");
+        world.set_item_names(item_names.into_iter().collect());
         world.set_adjacency(names, edges);
         world.set_exit_labels(exit_labels);
         world.set_guarded(guarded);

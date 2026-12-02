@@ -45,7 +45,7 @@
 - **UI:** [gpui](https://gpui.rs/) (Zed) + [Ely](https://elygpui.com/) — единственный UI-слой (ADR-004); редактор — тот же стек
 - **Асинхронность и сеть:** `tokio` + WebSocket (push-события в реальном времени)
 - **Сервер:** `ld2-server` — PostgreSQL (sqlx, авто-миграции 0001–0028), настройки в `server.toml`, hot reload контента (poll/SIGHUP)
-- **Контент:** `ld2-content` — общая схема/валидация 8 JSON для сервера и редактора
+- **Контент:** `ld2-content` — общая схема/валидация 9 JSON для сервера и редактора (M63: НПС/монстры — в `creatures.json`)
 - **Тесты:** golden-тесты контракта, unit/reducer-тесты, контрактные/e2e-тесты против реального сервера с БД (тестовая БД `ld2_test`)
 - **CI/CD:** GitHub Actions, матрица Windows / macOS / Linux, релизные артефакты по тегу + SHA256SUMS
 
@@ -61,7 +61,7 @@ ld2-rs/
 │   ├── ld2-server/         # сервер: PostgreSQL, server.toml, WS §1/§2 (бинарь ld2-server)
 │   ├── ld2-editor/         # редактор контента (gpui + Ely, бинарь ld2-editor)
 │   └── ld2-test-kit/       # тестовая поддержка: WS-харнесс, проверки, фикстуры (dev-only)
-├── content/                # рантайм-контент: 8 JSON (locations, skills, items, …)
+├── content/                # рантайм-контент: 9 JSON (locations, creatures, skills, items, …)
 ├── deploy/                 # server.toml для контейнера
 ├── docs/                   # tz.md · protocol.md · skills.md · data-model.md · deployment.md · user-manual.md · decisions/ · sources/
 ├── scripts/                # аудит рефакторинга, иконки, бэкап

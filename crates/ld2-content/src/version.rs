@@ -50,6 +50,16 @@ pub fn version_raw(raw: &RawContent) -> Result<String, ContentError> {
         let key = file.name().trim_end_matches(".json").to_string();
         files.insert(key, raw.get(file).clone());
     }
+    // M63: определения НПС/монстров — отдельный файл, но тоже часть
+    // контента (его правка обязана менять версию hot reload).
+    if raw
+        .creature_defs
+        .get("creatures")
+        .and_then(|v| v.as_array())
+        .is_some_and(|list| !list.is_empty())
+    {
+        files.insert("creatures".to_string(), raw.creature_defs.clone());
+    }
     hash_value(serde_json::Value::Object(files))
 }
 

@@ -80,7 +80,10 @@ fn mob_card_glow(entity: &Entity, pal: &Palette) -> Vec<gpui::BoxShadow> {
 
 /// M48: подпись категории монстра по `extra.category`; неизвестная
 /// категория — без значка (аддитивно §11).
-fn monster_category_label(entity: &Entity, lang: ld2_core::l10n::Lang) -> Option<String> {
+pub(crate) fn monster_category_label(
+    entity: &Entity,
+    lang: ld2_core::l10n::Lang,
+) -> Option<String> {
     let category = entity.extra.get("category")?.as_str()?;
     let key = ld2_core::l10n::monster_category_key(category)?;
     Some(ld2_core::l10n::t(lang, key).to_string())
@@ -957,6 +960,22 @@ impl Root {
                     Click::LootOpen(id.clone())
                 } else {
                     Click::Examine(id.clone())
+                },
+            ));
+        }
+        // M63 (заказчик): «Описание» монстра — текст и таблица лута
+        // в отдельном окне (в тултипе описание больше не показываем).
+        if entity.kind == EntityKind::Monster {
+            let ent = entity.clone();
+            let this = cx.entity();
+            menu = menu.item(MenuItem::new(t(lang, Key::MenuDesc).to_string()).on_click(
+                move |_window, acx| {
+                    let ent = ent.clone();
+                    this.update(acx, |root, cx| {
+                        root.creature_detail = Some(ent.clone());
+                        root.open_popup(PopupKind::Creature);
+                        cx.notify();
+                    });
                 },
             ));
         }

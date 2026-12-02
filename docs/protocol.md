@@ -245,6 +245,11 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 // M48: у мобов в extra.category — категория (humanoid/animal/undead/orc/
 // troll/goblin/dragon/ogre), клиент рисует значок в карточке; категория
 // определяет дроп шерсти/ткани и скрытый бонус урона (damage_vs).
+// M63: у мобов в extra.description — текст контента (окно «Описание»,
+// в тултипе его нет), extra.loot — таблица лута [{ name, chance: 0..1 }]
+// (повторы сгруппированы: «выпадет хотя бы раз»), extra.skin — материалы
+// снятия шкуры { level, materials: [{ name, chance|null }] } (клиент
+// показывает раздел только изученной профессии «Кожевник»).
 // M49: у игроков (kind: player) в extra.buffs — активные баффы
 // [{ kind, title, stacks, expires_at: <epoch, с> }] из кэша мира
 // (обновляется при входе и каждым evt/char/buffs); клиент показывает

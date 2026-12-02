@@ -98,6 +98,10 @@ impl Render for Root {
             .when_some(self.item_window(window, cx, &pal), |d, layer| {
                 d.child(layer)
             })
+            // M63: окно описания монстра (текст + таблица лута).
+            .when_some(self.creature_window(window, cx, &pal), |d, layer| {
+                d.child(layer)
+            })
             .when_some(self.upgrade_window(window, cx, &pal), |d, layer| {
                 d.child(layer)
             })

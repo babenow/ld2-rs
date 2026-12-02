@@ -347,6 +347,10 @@ pub struct Root {
     /// `store.npc_dialog`, см. `npc_window`).
     npc_popup: PopupState,
     item_popup: PopupState,
+    /// M63: окно описания монстра (текст + таблица лута).
+    creature_popup: PopupState,
+    /// M63: снимок моба для окна описания (заполняется из меню карточки).
+    creature_detail: Option<ld2_protocol::types::Entity>,
     /// M18: окно сокетов (инкрустация через меню оружия) — popup.
     socket_popup: PopupState,
     /// M20: окно выбора количества — popup.
@@ -638,6 +642,12 @@ impl Root {
                 // «резиновой» ширины (320..480).
                 ..PopupState::new((400.0, 420.0))
             },
+            // M63: описание моба — компактная карточка по центру.
+            creature_popup: PopupState {
+                delta: (0.0, -30.0),
+                ..PopupState::new((420.0, 520.0))
+            },
+            creature_detail: None,
             // M18: окно сокетов — карточка по центру (как заточка).
             socket_popup: PopupState {
                 delta: (0.0, -40.0),

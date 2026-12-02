@@ -7,6 +7,25 @@
 
 ## 2026-12-02
 
+- **M63 — описания существ, таблица лута и вынос определений (заказчик)**:
+  в меню карточки моба появился пункт «Описание» (окно
+  `ld2-creature`): текст из контента, таблица лута с шансами
+  (`extra.loot`; повторы сгруппированы «выпадет хотя бы раз») и
+  материалы снятия шкуры (`extra.skin`) — раздел виден только
+  изученной профессии «Кожевник». Из тултипа моба убраны подробное
+  описание и статы. `content/creatures.json` — 71 определение НПС и
+  монстров, в `locations.json` остались `id`/`kind`/`def_id`/`respawn`/
+  `drops`; `load()` подмешивает определения до десериализации
+  (локальные поля важнее), версия контента учитывает новый файл.
+  Валидация `drop_mult` ослаблена до `≥ 0` — множитель работает и на
+  уменьшение (штраф вплоть до 0). Тесты
+  `world::tests::build_location_carries_mob_loot_and_skin`,
+  `ld2_content::tests::creature_definitions_merge_into_locations`,
+  `unknown_creature_definition_is_an_error`,
+  `client sheet::creature_desc::tests::loot_row_formats_percent_by_scale`,
+  `config::penalty_drop_mult_below_one_is_allowed`; генератор
+  `scripts/gen-m63-mob-desc.py`, сплиттер `scripts/split-creature-defs.py`;
+  `docs/protocol.md`, `docs/data-model.md`, `docs/deployment.md`.
 - **M62 — премиум ×2 к шансу дропа с мобов (заказчик)**: в
   `[gameplay.premium]` добавлен `drop_mult = 2.0` (валидация ≥ 1.0,
   образцы конфига обновлены). `World` хранит срок премиума персонажа

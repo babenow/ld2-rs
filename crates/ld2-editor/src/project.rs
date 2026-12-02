@@ -2006,6 +2006,13 @@ mod tests {
             std::fs::copy(repo_content().join(file.name()), content.join(file.name()))
                 .expect("копия контента");
         }
+        // M63: определения НПС/монстров — отдельный файл каталога,
+        // редактор читает его для валидации слитых сущностей.
+        std::fs::copy(
+            repo_content().join("creatures.json"),
+            content.join("creatures.json"),
+        )
+        .expect("копия определений существ");
         root
     }
 

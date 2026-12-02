@@ -524,26 +524,23 @@ async fn master_skinning_knife_boosts_hide_and_pelt() {
         let entry = entry.expect("entry");
         std::fs::copy(entry.path(), tmp.join(entry.file_name())).expect("copy");
     }
-    let path = tmp.join("locations.json");
-    let mut locs: serde_json::Value =
-        serde_json::from_str(&std::fs::read_to_string(&path).expect("locations")).expect("parse");
-    for loc in locs["locations"].as_array_mut().expect("locations") {
-        if loc["id"] != "l_forest" {
-            continue;
-        }
-        for entity in loc["entities"].as_array_mut().expect("entities") {
-            if entity["id"] == "m_3" {
-                entity["hp"] = json!({"cur": 1, "max": 1});
-                entity["damage"] = json!(0);
-                entity["harvest"]["level"] = json!(1);
-                entity["harvest"]["skin_extra"] = json!([
-                    {"def_id": "pelt_white_wolf", "chance": 0.5}
-                ]);
-            }
+    // M63: в locations.json у моба только `def_id` — переопределения
+    // (HP/урон/разделка) пишутся в определение `creatures.json`.
+    let path = tmp.join("creatures.json");
+    let mut defs: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&path).expect("creatures")).expect("parse");
+    for creature in defs["creatures"].as_array_mut().expect("creatures") {
+        if creature["id"] == "m_3" {
+            creature["hp"] = json!({"cur": 1, "max": 1});
+            creature["damage"] = json!(0);
+            creature["harvest"]["level"] = json!(1);
+            creature["harvest"]["skin_extra"] = json!([
+                {"def_id": "pelt_white_wolf", "chance": 0.5}
+            ]);
         }
     }
-    std::fs::write(&path, serde_json::to_string_pretty(&locs).expect("ser"))
-        .expect("write locations");
+    std::fs::write(&path, serde_json::to_string_pretty(&defs).expect("ser"))
+        .expect("write creatures");
 
     let ws = format!(
         "ws://{}/ws",

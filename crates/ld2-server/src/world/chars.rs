@@ -124,6 +124,19 @@ impl World {
         self.premium_drop_mult = mult;
     }
 
+    /// M63: имена предметов для таблицы лута (окно «Описание» моба).
+    pub fn set_item_names(&mut self, names: HashMap<String, String>) {
+        self.item_names = names;
+    }
+
+    /// M63: имя предмета по `def_id` (нет в контенте → сам id).
+    pub(super) fn item_name(&self, def_id: &str) -> String {
+        self.item_names
+            .get(def_id)
+            .cloned()
+            .unwrap_or_else(|| def_id.to_string())
+    }
+
     /// M32: обновить кэш боевых параметров персонажа.
     pub fn set_char_combat(&mut self, char_id: &str, combat: CharCombat) {
         self.char_combat.insert(char_id.to_string(), combat);

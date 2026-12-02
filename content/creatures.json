@@ -1,0 +1,951 @@
+{
+  "creatures": [
+    {
+      "name": "Волк",
+      "hp": {
+        "cur": 18,
+        "max": 18
+      },
+      "tags": [
+        "aggro"
+      ],
+      "aggro": true,
+      "difficulty": 3,
+      "harvest": {
+        "level": 20,
+        "skin": true,
+        "gut": true
+      },
+      "category": "animal",
+      "description": "Серый волк держится у кромки леса и редко подходит к дороге. Охотится стаей, но на людей нападает лишь голодным. С него можно снять шкуру и мясо.",
+      "id": "m_3",
+      "kind": "monster"
+    },
+    {
+      "name": "Разбойник",
+      "hp": {
+        "cur": 32,
+        "max": 32
+      },
+      "tags": [
+        "aggro"
+      ],
+      "aggro": true,
+      "difficulty": 2,
+      "damage": 3,
+      "category": "humanoid",
+      "description": "Разбойник из лесного лагеря: потрёпанный кафтан, заточенный клинок и готовность поживиться чужим.",
+      "id": "m_bandit",
+      "kind": "monster"
+    },
+    {
+      "name": "Атаман разбойников",
+      "hp": {
+        "cur": 78,
+        "max": 78
+      },
+      "tags": [
+        "aggro",
+        "elite"
+      ],
+      "aggro": true,
+      "difficulty": 4,
+      "damage": 6,
+      "category": "humanoid",
+      "combat": {
+        "armor": 4,
+        "dodge": 6,
+        "parry": 5,
+        "accuracy": 82
+      },
+      "description": "Атаман разбойников — крепкий, обвешанный трофеями. Держит лагерь в страхе и делит добычу сам.",
+      "id": "m_bandit_leader",
+      "kind": "monster"
+    },
+    {
+      "name": "Древний дракон",
+      "hp": {
+        "cur": 400,
+        "max": 400
+      },
+      "tags": [
+        "boss",
+        "aggro"
+      ],
+      "aggro": true,
+      "difficulty": 50,
+      "damage": 10,
+      "attack_speed": 3000,
+      "boss_ai": {
+        "phases": [
+          {
+            "after_s": 0,
+            "name": "Пробуждение",
+            "glyph": "a",
+            "damage_mult": 1.0,
+            "interval_mult": 1.0
+          },
+          {
+            "after_s": 30,
+            "name": "Ярость",
+            "glyph": "b",
+            "damage_mult": 1.5,
+            "interval_mult": 0.85
+          },
+          {
+            "after_s": 60,
+            "name": "Разрушение",
+            "glyph": "c",
+            "damage_mult": 2.0,
+            "interval_mult": 0.7
+          }
+        ],
+        "skills": [
+          {
+            "id": "flame_breath",
+            "name": "Огненное дыхание",
+            "glyph": "f",
+            "cooldown_s": 20,
+            "damage": 25,
+            "cast_s": 2,
+            "effect": {
+              "kind": "blind",
+              "duration_s": 4
+            }
+          },
+          {
+            "id": "tail_swipe",
+            "name": "Удар хвостом",
+            "glyph": "t",
+            "cooldown_s": 12,
+            "damage": 15,
+            "cast_s": 1,
+            "effect": {
+              "kind": "stun",
+              "duration_s": 3
+            }
+          },
+          {
+            "id": "dragon_fury",
+            "name": "Ярость дракона",
+            "glyph": "r",
+            "cooldown_s": 45,
+            "damage": 0,
+            "cast_s": 3,
+            "self_buff": {
+              "damage_mult": 1.5,
+              "interval_mult": 0.85,
+              "duration_s": 15
+            }
+          }
+        ]
+      },
+      "combat": {
+        "ranged": true
+      },
+      "category": "dragon",
+      "description": "Древний дракон — легенда этих земель. Чешуя не берёт обычное оружие, а дыхание плавит камень. Встреча с ним не сулит ничего хорошего.",
+      "id": "m_dragon",
+      "kind": "monster"
+    },
+    {
+      "name": "Огромная крыса",
+      "hp": {
+        "cur": 60,
+        "max": 60
+      },
+      "tags": [
+        "aggro"
+      ],
+      "aggro": true,
+      "difficulty": 6,
+      "harvest": {
+        "level": 4,
+        "skin": true,
+        "gut": true
+      },
+      "category": "animal",
+      "description": "Огромная крыса размером с собаку — гроза складов. Прокусывает сапоги и не отступает.",
+      "id": "m_giant_rat",
+      "kind": "monster"
+    },
+    {
+      "name": "Гоблин",
+      "hp": {
+        "cur": 22,
+        "max": 22
+      },
+      "tags": [
+        "aggro"
+      ],
+      "aggro": true,
+      "difficulty": 2,
+      "damage": 2,
+      "category": "goblin",
+      "description": "Гоблин-вор: мелкий, вертлявый, с ножом за поясом. Шума не любит, но чужое добро любит сильно.",
+      "id": "m_goblin",
+      "kind": "monster"
+    },
+    {
+      "name": "Гоблин-шаман",
+      "hp": {
+        "cur": 46,
+        "max": 46
+      },
+      "tags": [
+        "aggro"
+      ],
+      "aggro": true,
+      "difficulty": 4,
+      "damage": 4,
+      "category": "goblin",
+      "combat": {
+        "resist": 8,
+        "accuracy": 80,
+        "ranged": true
+      },
+      "description": "Гоблинский шаман в костяных амулетах. Бросает слабые проклятия и зовёт сородичей на помощь.",
+      "id": "m_goblin_shaman",
+      "kind": "monster"
+    },
+    {
+      "name": "Огр",
+      "hp": {
+        "cur": 152,
+        "max": 152
+      },
+      "tags": [
+        "aggro"
+      ],
+      "aggro": true,
+      "difficulty": 7,
+      "damage": 10,
+      "category": "ogre",
+      "description": "Огр из пещеры: гора мышц и дубинка. Понимает мало, ломает много.",
+      "id": "m_ogre",
+      "kind": "monster"
+    },
+    {
+      "name": "Огр-вождь",
+      "hp": {
+        "cur": 224,
+        "max": 224
+      },
+      "tags": [
+        "aggro",
+        "elite"
+      ],
+      "aggro": true,
+      "difficulty": 9,
+      "damage": 13,
+      "category": "ogre",
+      "combat": {
+        "armor": 15,
+        "dodge": 4,
+        "parry": 10,
+        "resist": 12,
+        "accuracy": 88
+      },
+      "description": "Вождь огров — огромный, украшенный костяными трофеями. Держит пещеру и амулет тёмной власти, который делает его удары страшнее.",
+      "id": "m_ogre_chief",
+      "kind": "monster"
+    },
+    {
+      "name": "Орк-новобранец",
+      "hp": {
+        "cur": 62,
+        "max": 62
+      },
+      "tags": [
+        "aggro"
+      ],
+      "aggro": true,
+      "difficulty": 5,
+      "damage": 5,
+      "category": "orc",
+      "description": "Орк-новобранец из степного лагеря: зелёный, но злой. Держит строй и ждёт приказа вождя.",
+      "id": "m_orc_grunt",
+      "kind": "monster"
+    },
+    {
+      "name": "Орк-воин",
+      "hp": {
+        "cur": 104,
+        "max": 104
+      },
+      "tags": [
+        "aggro",
+        "elite"
+      ],
+      "aggro": true,
+      "difficulty": 7,
+      "damage": 8,
+      "category": "orc",
+      "combat": {
+        "armor": 10,
+        "dodge": 5,
+        "parry": 7,
+        "accuracy": 86
+      },
+      "description": "Орк-воин из степного лагеря. Тяжёлый, но прямой; бьёт так, что щит трещит. Элитный боец.",
+      "id": "m_orc_warrior",
+      "kind": "monster"
+    },
+    {
+      "name": "Крыса",
+      "hp": {
+        "cur": 6,
+        "max": 6
+      },
+      "difficulty": 1,
+      "harvest": {
+        "level": 1,
+        "skin": true,
+        "gut": true
+      },
+      "category": "animal",
+      "description": "Крыса с городской свалки: мелкая, быстрая и всегда голодная. Опасна разве что для новичка без оружия.",
+      "id": "m_rat_1",
+      "kind": "monster"
+    },
+    {
+      "name": "Крыса",
+      "hp": {
+        "cur": 6,
+        "max": 6
+      },
+      "difficulty": 1,
+      "harvest": {
+        "level": 1,
+        "skin": true,
+        "gut": true
+      },
+      "category": "animal",
+      "description": "Крыса покрупнее, уже не боится людей. Держится мусорных куч и подвалов.",
+      "id": "m_rat_2",
+      "kind": "monster"
+    },
+    {
+      "name": "Крыса",
+      "hp": {
+        "cur": 7,
+        "max": 7
+      },
+      "difficulty": 1,
+      "harvest": {
+        "level": 1,
+        "skin": true,
+        "gut": true
+      },
+      "category": "animal",
+      "description": "Матёрая крыса с пожелтевшими зубами. В одиночку нападает редко, но стаей может загнать в угол.",
+      "id": "m_rat_3",
+      "kind": "monster"
+    },
+    {
+      "name": "Скелет",
+      "hp": {
+        "cur": 26,
+        "max": 26
+      },
+      "tags": [
+        "aggro"
+      ],
+      "aggro": true,
+      "difficulty": 2,
+      "damage": 3,
+      "category": "undead",
+      "description": "Скелет, поднятый из безымянной могилы. Кости держатся на остатках воли некроманта; удар разбросает их, но ненадолго.",
+      "id": "m_skeleton",
+      "kind": "monster"
+    },
+    {
+      "name": "Скелет-рыцарь",
+      "hp": {
+        "cur": 84,
+        "max": 84
+      },
+      "tags": [
+        "aggro",
+        "elite"
+      ],
+      "aggro": true,
+      "difficulty": 5,
+      "damage": 7,
+      "category": "undead",
+      "combat": {
+        "armor": 7,
+        "dodge": 4,
+        "parry": 8,
+        "resist": 12,
+        "accuracy": 84
+      },
+      "description": "Скелет-рыцарь в проржавевшей броне. Элита кладбища: держит строй даже без плоти, а на пальце мерцает кольцо упокоения.",
+      "id": "m_skeleton_knight",
+      "kind": "monster"
+    },
+    {
+      "name": "Тролль",
+      "hp": {
+        "cur": 124,
+        "max": 124
+      },
+      "tags": [
+        "aggro"
+      ],
+      "aggro": true,
+      "difficulty": 7,
+      "damage": 9,
+      "category": "troll",
+      "description": "Тролль с болотной топи. Медленный, но живучий: раны затягиваются, а пахнет так, что сбивает с толку.",
+      "id": "m_troll",
+      "kind": "monster"
+    },
+    {
+      "name": "Тролль-старейшина",
+      "hp": {
+        "cur": 168,
+        "max": 168
+      },
+      "tags": [
+        "aggro",
+        "elite"
+      ],
+      "aggro": true,
+      "difficulty": 8,
+      "damage": 11,
+      "category": "troll",
+      "combat": {
+        "armor": 12,
+        "dodge": 4,
+        "parry": 9,
+        "resist": 10,
+        "accuracy": 86
+      },
+      "description": "Старейшина троллей — элита топи. Кожа покрыта мхом, а в узловатых пальцах иногда остаётся кусок магической ткани.",
+      "id": "m_troll_elder",
+      "kind": "monster"
+    },
+    {
+      "name": "Белый волк",
+      "hp": {
+        "cur": 90,
+        "max": 90
+      },
+      "tags": [
+        "aggro",
+        "elite"
+      ],
+      "aggro": false,
+      "difficulty": 6,
+      "damage": 7,
+      "combat": {
+        "armor": 8,
+        "dodge": 8,
+        "parry": 8,
+        "resist": 10,
+        "accuracy": 85
+      },
+      "harvest": {
+        "level": 45,
+        "skin": true,
+        "gut": true,
+        "skin_extra": [
+          {
+            "def_id": "pelt_white_wolf",
+            "chance": 0.03
+          }
+        ]
+      },
+      "boss_ai": {
+        "phases": [
+          {
+            "after_s": 0,
+            "name": "Белый волк",
+            "glyph": "W",
+            "damage_mult": 1.0,
+            "interval_mult": 1.0
+          }
+        ],
+        "skills": [
+          {
+            "id": "bite",
+            "name": "Укус",
+            "glyph": "b",
+            "cooldown_s": 7,
+            "damage": 7,
+            "effect": {
+              "kind": "bleed",
+              "duration_s": 6,
+              "value": 2
+            }
+          },
+          {
+            "id": "howl",
+            "name": "Громкий вой",
+            "glyph": "h",
+            "cooldown_s": 20,
+            "damage": 0,
+            "summon": {
+              "mob": "m_3",
+              "count": 2
+            }
+          },
+          {
+            "id": "growl",
+            "name": "Рык",
+            "glyph": "g",
+            "cooldown_s": 15,
+            "damage": 0,
+            "self_buff": {
+              "damage_mult": 1.5,
+              "interval_mult": 1.0,
+              "duration_s": 10
+            }
+          }
+        ]
+      },
+      "category": "animal",
+      "description": "Белый волк — вожак стаи, крупнее и злее обычного. Считается элитным зверем: крепкая шкура идёт на редкие изделия, а на шее иногда остаётся белый мех.",
+      "id": "m_white_wolf",
+      "kind": "monster"
+    },
+    {
+      "name": "Алхимик",
+      "id": "npc_alchemist",
+      "kind": "npc"
+    },
+    {
+      "name": "Торговец бронёй",
+      "id": "npc_armorer",
+      "kind": "npc"
+    },
+    {
+      "name": "Староста города",
+      "description": "Староста городского квартала — вершит мелкие тяжбы и торгует полезной мелочью.",
+      "id": "npc_city_elder",
+      "kind": "npc"
+    },
+    {
+      "name": "Староста",
+      "trainer": {
+        "price_profession": {
+          "gold_base": 500
+        },
+        "professions": [
+          "blacksmith",
+          "alchemist",
+          "scribe",
+          "woodcarver",
+          "tailor",
+          "cook",
+          "herbalist",
+          "woodcutting",
+          "mining",
+          "skinning",
+          "leatherworking",
+          "jeweler",
+          "fishing",
+          "medic"
+        ],
+        "skills": [
+          "sword",
+          "axe",
+          "polearm",
+          "bow",
+          "dagger",
+          "twohand",
+          "unarmed",
+          "armor_heavy",
+          "armor_light",
+          "block",
+          "shield_block",
+          "evasion",
+          "parring",
+          "m_evasion",
+          "m_armor",
+          "m_dispel",
+          "fire",
+          "frost",
+          "storm",
+          "healing",
+          "arcana",
+          "stealth",
+          "lockpicking",
+          "pickpocket",
+          "disarm",
+          "mining",
+          "woodcutting",
+          "survival",
+          "bestiary",
+          "haggle",
+          "lore",
+          "leadership"
+        ],
+        "price": {
+          "gold_base": 100,
+          "gold_per_rank": 50,
+          "items": []
+        }
+      },
+      "description": "Староста деревни: знает всех жителей и выдаёт первые поручения новичкам.",
+      "id": "npc_elder",
+      "kind": "npc"
+    },
+    {
+      "name": "Наблюдатель воды Охот",
+      "id": "npc_irven_bellless_tower_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Смотритель газа Гнилозуб",
+      "id": "npc_irven_black_peat_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Лодочник Мокрый Вейн",
+      "id": "npc_irven_bone_pier_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Распорядитель лагеря Лесник",
+      "id": "npc_irven_border_path_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Мертвец, помнящий улицу",
+      "id": "npc_irven_old_irven_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Рабочий торфяника Сухарь",
+      "id": "npc_irven_silence_mire_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Дворецкий без имени",
+      "id": "npc_irven_sunken_palace_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Староста пепелища Дана",
+      "id": "npc_meadows_alder_ford_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Травница Улита",
+      "id": "npc_meadows_bilberry_yard_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Смотритель заставы Гвоздь",
+      "id": "npc_meadows_capital_approach_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Перевозчик Кузьма",
+      "id": "npc_meadows_crooked_bridge_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Сборщик пошлин Мелеха",
+      "id": "npc_meadows_mill_pass_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Верстовой dozорщик Палёный",
+      "id": "npc_meadows_royal_road_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Скотник Ермолай",
+      "id": "npc_meadows_three_sheaves_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Палент",
+      "tags": [
+        "Мастер-кузнец"
+      ],
+      "id": "npc_palent",
+      "kind": "npc"
+    },
+    {
+      "name": "Ракс",
+      "tags": [
+        "Кузнец"
+      ],
+      "trainer": {
+        "price_profession": {
+          "gold_base": 500
+        },
+        "professions": [
+          "blacksmith"
+        ],
+        "skills": [
+          "sword",
+          "axe",
+          "armor_heavy",
+          "twohand",
+          "parring"
+        ],
+        "price": {
+          "gold_base": 100,
+          "gold_per_rank": 50,
+          "items": []
+        },
+        "recipes": [
+          {
+            "id": "rec_forge_armor_bronze_forged",
+            "gold": 250
+          },
+          {
+            "id": "rec_forge_armor_bronze_forged_q1",
+            "gold": 250
+          },
+          {
+            "id": "rec_forge_armor_bronze_forged_q2",
+            "gold": 250
+          },
+          {
+            "id": "rec_forge_armor_bronze_forged_q3",
+            "gold": 250
+          },
+          {
+            "id": "rec_forge_hammer",
+            "gold": 100
+          },
+          {
+            "id": "rec_forge_shield_iron_forged",
+            "gold": 250
+          },
+          {
+            "id": "rec_forge_shield_iron_forged_q1",
+            "gold": 250
+          },
+          {
+            "id": "rec_forge_shield_iron_forged_q2",
+            "gold": 250
+          },
+          {
+            "id": "rec_forge_shield_iron_forged_q3",
+            "gold": 250
+          },
+          {
+            "id": "rec_forge_sword_copper_q1",
+            "gold": 100
+          },
+          {
+            "id": "rec_forge_sword_copper_q2",
+            "gold": 250
+          },
+          {
+            "id": "rec_forge_sword_copper_q3",
+            "gold": 500
+          },
+          {
+            "id": "rec_smelt_adamantite",
+            "gold": 900
+          },
+          {
+            "id": "rec_smelt_bronze",
+            "gold": 250
+          },
+          {
+            "id": "rec_smelt_gold",
+            "gold": 500
+          },
+          {
+            "id": "rec_smelt_iron",
+            "gold": 250
+          },
+          {
+            "id": "rec_smelt_mithril",
+            "gold": 1500
+          },
+          {
+            "id": "rec_smelt_platinum",
+            "gold": 900
+          },
+          {
+            "id": "rec_smelt_silver",
+            "gold": 500
+          },
+          {
+            "id": "rec_smelt_steel",
+            "gold": 500
+          },
+          {
+            "id": "rec_smelt_tin",
+            "gold": 100
+          }
+        ]
+      },
+      "id": "npc_rax",
+      "kind": "npc"
+    },
+    {
+      "name": "Словен",
+      "tags": [
+        "Торговец"
+      ],
+      "id": "npc_sloven",
+      "kind": "npc"
+    },
+    {
+      "name": "Копатель Чорх",
+      "id": "npc_steppe_barrows_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Переправщик Аслук",
+      "id": "npc_steppe_black_ford_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Хранитель круга Таргу",
+      "id": "npc_steppe_bone_circle_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Советник стана Булут",
+      "id": "npc_steppe_red_camp_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Вождь Ультан Одноухий",
+      "id": "npc_steppe_red_clay_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Помнящая Ярга",
+      "id": "npc_steppe_salt_bone_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Смотритель колодца Желток",
+      "id": "npc_steppe_seven_winds_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Судья переговоров Эсдей",
+      "id": "npc_steppe_treaty_stone_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Машинист лебёдки Дорн",
+      "id": "npc_teeth_copper_spire_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Старатель, вернувшийся один",
+      "id": "npc_teeth_deaf_mine_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Литейный мастер Орвик",
+      "id": "npc_teeth_foundry_yard_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Инженер водосброса Хальд",
+      "id": "npc_teeth_halder_dam_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Караванный вождь Рош",
+      "id": "npc_teeth_mountain_path_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Гильдейский писец Кайзен",
+      "id": "npc_teeth_stone_tooth_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Заставный капрал Вайс",
+      "id": "npc_teeth_upper_wedge_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Смотритель крипты, без имени",
+      "id": "npc_under_candle_crypt_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Келарь сосуд брат Арвель",
+      "id": "npc_under_cathedral_stores_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Крысолов Пеп",
+      "id": "npc_under_city_drains_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Водила хода Метла",
+      "id": "npc_under_contraband_ways_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Архивариус Томас Рей",
+      "id": "npc_under_irven_vaults_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Спускной Креп",
+      "id": "npc_under_lower_mines_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Лаборант Селия",
+      "id": "npc_under_old_labs_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Сержант Гунт Кривой",
+      "id": "npc_velgard_barracks_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Брат Эстен",
+      "id": "npc_velgard_cathedral_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Слуга канцелярии Вейра",
+      "id": "npc_velgard_crown_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Преподаватель Эйр",
+      "id": "npc_velgard_island_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Изготовитель печатей Савва Тиль",
+      "id": "npc_velgard_market_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Смотритель причала Холм",
+      "id": "npc_velgard_port_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Сборщик долгов Ровен",
+      "id": "npc_velgard_rotten_row_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Писарь Олден Рисс",
+      "id": "npc_velgard_sloboda_anchor",
+      "kind": "npc"
+    },
+    {
+      "name": "Оружейник",
+      "id": "npc_weaponsmith",
+      "kind": "npc"
+    }
+  ]
+}

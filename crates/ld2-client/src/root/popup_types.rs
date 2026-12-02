@@ -31,6 +31,8 @@ pub(crate) enum PopupKind {
     AdminPanel,
     /// M26: окно карты мира (весь мир, зум/панорама) — заказчик.
     Map,
+    /// M63: описание монстра — текст и таблица лута (заказчик).
+    Creature,
 }
 
 impl PopupKind {
@@ -50,6 +52,7 @@ impl PopupKind {
             PopupKind::LootPickup => "ld2-pickup",
             PopupKind::AdminPanel => "ld2-admin",
             PopupKind::Map => "ld2-map",
+            PopupKind::Creature => "ld2-creature",
         }
     }
 }

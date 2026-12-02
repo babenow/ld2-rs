@@ -230,6 +230,9 @@ pub struct LiveMob {
     /// `undead`, `orc`, `troll`, `goblin`, `dragon`, `ogre`) — бонус
     /// урона по категории и значок в карточке.
     pub category: String,
+    /// M63: текстовое описание из контента (`description`) — окно
+    /// «Описание» в карточке монстра.
+    pub description: String,
     /// Таблица лута (M20): строки контента = шанс1.0, объекты с
     /// `chance` 0..1 — по шансу; в труп попадают только выпавшие.
     pub drops: Vec<DropEntry>,
@@ -315,6 +318,10 @@ impl LiveMob {
         // M48: категория — для значка в карточке и подсказок.
         if !self.category.is_empty() {
             extra.insert("category".into(), serde_json::json!(self.category));
+        }
+        // M63: описание — окно «Описание» (тултип его не показывает).
+        if !self.description.is_empty() {
+            extra.insert("description".into(), serde_json::json!(self.description));
         }
         Entity {
             id: self.id.clone(),

@@ -214,6 +214,12 @@ impl World {
                     .and_then(|v| v.as_str())
                     .unwrap_or("")
                     .to_string();
+                // M63: текстовое описание — окно «Описание».
+                let description = extra
+                    .get("description")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string();
                 let mob = LiveMob {
                     id: e.id.clone(),
                     location_id: location_id.clone(),
@@ -222,6 +228,7 @@ impl World {
                     hp_max: e.hp.map(|hp| hp.max).unwrap_or(1),
                     difficulty,
                     category,
+                    description,
                     drops,
                     tags: e.tags.clone().unwrap_or_default(),
                     aggro: e.aggro.unwrap_or(false),
@@ -267,6 +274,72 @@ impl World {
             }
         }
     }
+    /// M63: таблица лута и материалы разделки — в снапшот моба
+    /// (`extra.loot` / `extra.skin`) для окна «Описание». Шансы
+    /// группируются по предмету: для повторов — «хотя бы один»,
+    /// `1 − ∏(1 − p)`; клиент рисует проценты.
+    fn fill_mob_info(&self, entity: &mut Entity, mob: &LiveMob) {
+        if !mob.drops.is_empty() {
+            let mut order: Vec<(String, f64)> = Vec::new();
+            for drop in &mob.drops {
+                let p = drop.chance.clamp(0.0, 1.0);
+                match order.iter_mut().find(|(id, _)| *id == drop.def_id) {
+                    Some((_, q)) => *q = 1.0 - (1.0 - *q) * (1.0 - p),
+                    None => order.push((drop.def_id.clone(), p)),
+                }
+            }
+            let rows: Vec<serde_json::Value> = order
+                .iter()
+                .map(|(def_id, chance)| {
+                    serde_json::json!({"name": self.item_name(def_id), "chance": chance})
+                })
+                .collect();
+            entity
+                .extra
+                .insert("loot".into(), serde_json::Value::Array(rows));
+        }
+        let Some(harvest) = &mob.harvest else {
+            return;
+        };
+        if harvest.get("skin").and_then(|v| v.as_bool()) != Some(true) {
+            return;
+        }
+        let level = harvest.get("level").and_then(|v| v.as_i64()).unwrap_or(1);
+        // Базовая добыча — шкура либо обрезки (зависит от ранга
+        // профессии), поэтому конкретного предмета/шанса нет.
+        let mut materials = vec![serde_json::json!({
+            "name": "Шкура или обрезки",
+            "chance": serde_json::Value::Null,
+        })];
+        let mut extras: Vec<(String, f64)> = Vec::new();
+        for row in harvest
+            .get("skin_extra")
+            .and_then(|v| v.as_array())
+            .into_iter()
+            .flatten()
+        {
+            let Some(def_id) = row.get("def_id").and_then(|v| v.as_str()) else {
+                continue;
+            };
+            let p = row.get("chance").and_then(|v| v.as_f64()).unwrap_or(0.0);
+            let p = p.clamp(0.0, 1.0);
+            match extras.iter_mut().find(|(id, _)| id == def_id) {
+                Some((_, q)) => *q = 1.0 - (1.0 - *q) * (1.0 - p),
+                None => extras.push((def_id.to_string(), p)),
+            }
+        }
+        for (def_id, chance) in extras {
+            materials.push(serde_json::json!({
+                "name": self.item_name(&def_id),
+                "chance": chance,
+            }));
+        }
+        entity.extra.insert(
+            "skin".into(),
+            serde_json::json!({"level": level, "materials": materials}),
+        );
+    }
+
     /// M37: призыв мобов приёмом босса: клоны шаблона сида с
     /// уникальными id, без респавна и без наследования босса.
     pub fn summon_mobs(
@@ -331,6 +404,7 @@ impl World {
         for mob in mobs {
             let mut entity = mob.entity();
             mark_effects(&mut entity, self.mob_effects(&mob.id, now));
+            self.fill_mob_info(&mut entity, mob);
             snapshot.entities.push(entity);
         }
         // M45/M47: соседние сущности — раздел «Вдали» (пометка локации).
@@ -357,6 +431,7 @@ impl World {
             for mob in self.mobs_in(loc) {
                 let mut entity = mob.entity();
                 mark_effects(&mut entity, self.mob_effects(&mob.id, now));
+                self.fill_mob_info(&mut entity, mob);
                 snapshot.entities.push(mark(entity, loc, &loc_name));
             }
             let mut nodes: Vec<&crate::world::ResourceNode> = self

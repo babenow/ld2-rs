@@ -57,6 +57,44 @@ mod tests {
         assert!(validate(&repo_content()).is_ok());
     }
 
+    /// M63: определения НПС/монстров подмешиваются в локации; локальные
+    /// поля (`respawn`, `drops`) важнее определения, `def_id` исчезает.
+    #[test]
+    fn creature_definitions_merge_into_locations() {
+        let mut locs = serde_json::json!({"locations": [{
+            "id": "l1", "name": "Лес", "text": "",
+            "entities": [{
+                "id": "m_x", "kind": "monster", "def_id": "m_x",
+                "respawn": {"min_s": 5}, "drops": ["wool"]
+            }]
+        }]});
+        let defs = serde_json::json!({"creatures": [{
+            "id": "m_x", "kind": "monster", "name": "Волк",
+            "hp": {"cur": 10, "max": 10}, "category": "animal",
+            "drops": ["potion_heal"]
+        }]});
+        load::merge_creature_defs(&mut locs, &defs).expect("слияние");
+        let e = &locs["locations"][0]["entities"][0];
+        assert_eq!(e["name"], "Волк");
+        assert_eq!(e["hp"]["cur"], 10);
+        assert_eq!(e["category"], "animal");
+        assert_eq!(e["drops"][0], "wool", "таблица лута локации важнее");
+        assert_eq!(e["respawn"]["min_s"], 5);
+        assert!(e.get("def_id").is_none(), "ссылка не уходит в снапшот");
+    }
+
+    /// M63: ссылка на несуществующее определение — ошибка загрузки.
+    #[test]
+    fn unknown_creature_definition_is_an_error() {
+        let mut locs = serde_json::json!({"locations": [{
+            "id": "l1", "name": "Лес", "text": "",
+            "entities": [{"id": "m_y", "kind": "monster", "def_id": "m_missing"}]
+        }]});
+        let defs = serde_json::json!({"creatures": []});
+        let err = load::merge_creature_defs(&mut locs, &defs).expect_err("ошибка");
+        assert!(err.to_string().contains("m_missing"), "текст: {err}");
+    }
+
     /// E1 (открытая схема): неизвестные поля сохраняются при
     /// пересохранении — редактор не теряет данные сервера.
     #[test]

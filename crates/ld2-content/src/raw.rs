@@ -93,6 +93,11 @@ pub struct RawContent {
     pub quests: Value,
     pub dialogs: Value,
     pub shops: Value,
+    /// M63: определения НПС/монстров (`creatures.json`); в локациях —
+    /// ссылки `def_id`. Редактор файл не сохраняет (не редактируется),
+    /// но `typed()` подмешивает определения, чтобы валидация видела
+    /// полные сущности.
+    pub creature_defs: Value,
 }
 
 impl RawContent {
@@ -107,6 +112,7 @@ impl RawContent {
             quests: read_value(dir, ContentFile::Quests)?,
             dialogs: read_value(dir, ContentFile::Dialogs)?,
             shops: read_value(dir, ContentFile::Shops)?,
+            creature_defs: read_optional_value(dir, crate::load::CREATURES_FILE),
         })
     }
 
@@ -140,7 +146,12 @@ impl RawContent {
 
     /// Типизированное представление (для валидации/UI/версии).
     pub fn typed(&self) -> Result<GameContent, ContentError> {
-        let locations: LocationsRoot = parse_root(&self.locations, ContentFile::Locations)?;
+        // M63: как и в `load()`, определения существ подмешиваются в
+        // локации (редактор видит полные сущности, сохраняет — тонкие).
+        let mut locations_value = self.locations.clone();
+        crate::load::merge_creature_defs(&mut locations_value, &self.creature_defs)?;
+        let locations: LocationsRoot = serde_json::from_value(locations_value)
+            .map_err(|e| ContentError::Json(PathBuf::from(ContentFile::Locations.name()), e))?;
         let skills: SkillsRoot = parse_root(&self.skills, ContentFile::Skills)?;
         let items: ItemsRoot = parse_root(&self.items, ContentFile::Items)?;
         let professions: ProfessionsRoot = parse_root(&self.professions, ContentFile::Professions)?;
@@ -186,6 +197,15 @@ pub fn render(value: &Value, dir: &Path, file: ContentFile) -> Result<String, Co
         .map_err(|e| ContentError::Json(dir.join(file.name()), e))?;
     text.push('\n');
     Ok(text)
+}
+
+/// M63: необязательный файл каталога (нет — пустой объект: старый
+/// контент без `creatures.json` продолжает грузиться).
+fn read_optional_value(dir: &Path, name: &str) -> Value {
+    std::fs::read_to_string(dir.join(name))
+        .ok()
+        .and_then(|raw| serde_json::from_str(&raw).ok())
+        .unwrap_or_else(|| Value::Object(serde_json::Map::new()))
 }
 
 fn read_value(dir: &Path, file: ContentFile) -> Result<Value, ContentError> {

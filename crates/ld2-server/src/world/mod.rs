@@ -103,6 +103,9 @@ pub struct World {
     premium_until: HashMap<String, i64>,
     /// M62: множитель шанса дропа для премиума (0 — не настроен → 1).
     premium_drop_mult: f64,
+    /// M63: имена предметов (`item_defs.id → name`) — таблица лута в
+    /// окне «Описание» монстра (клиент не знает контент).
+    item_names: HashMap<String, String>,
     /// M24: надстройки сундуков (entity_id -> слоты ПОСЛЕ базовых
     /// defs; `None` - взято/удалено; индексы стабильны - только
     /// добавление в конец). In-memory до рестарта.
@@ -585,6 +588,64 @@ mod tests {
                 extra: Default::default(),
             })
             .entities
+    }
+
+    /// M63: снапшот моба несёт описание, таблицу лута (с группировкой
+    /// повторов «хотя бы раз») и материалы шкуры (только если её можно
+    /// снять); имена предметов берутся из `World::item_names`.
+    #[test]
+    fn build_location_carries_mob_loot_and_skin() {
+        let mut world = World::default();
+        world.set_item_names(
+            [
+                ("wool".to_string(), "Шерсть".to_string()),
+                ("pelt_white_wolf".to_string(), "Белая шкура".to_string()),
+            ]
+            .into_iter()
+            .collect(),
+        );
+        let row = (
+            "l_test".to_string(),
+            serde_json::json!([
+                {"id": "m_w", "kind": "monster", "name": "Волк",
+                 "hp": {"cur": 10, "max": 10},
+                 "description": "Серый волк.",
+                 "drops": ["potion_heal",
+                           {"def_id": "wool", "chance": 1.0},
+                           {"def_id": "wool", "chance": 0.05}],
+                 "harvest": {"skin": true, "level": 30,
+                             "skin_extra": [{"def_id": "pelt_white_wolf", "chance": 0.03}]}},
+                {"id": "m_n", "kind": "monster", "name": "Крыса",
+                 "hp": {"cur": 1, "max": 1},
+                 "harvest": {"skin": false, "level": 1}}
+            ]),
+        );
+        world.seed_mobs(&[row], None);
+        let ents = loc_entities(&world, "l_test");
+        let wolf = ents.iter().find(|e| e.id == "m_w").expect("волк");
+        assert_eq!(wolf.extra["description"], "Серый волк.");
+        let loot = wolf.extra["loot"].as_array().expect("таблица лута");
+        assert_eq!(loot.len(), 2, "potion_heal + wool (повторы сгруппированы)");
+        let wool = loot.iter().find(|r| r["name"] == "Шерсть").expect("шерсть");
+        assert!(
+            (wool["chance"].as_f64().unwrap() - 1.0).abs() < 1e-9,
+            "1.0 + 0.05 → шанс 100%"
+        );
+        assert_eq!(loot[0]["chance"], 1.0, "строковый дроп — шанс 1.0");
+        assert_eq!(wolf.extra["skin"]["level"], 30);
+        let mats = wolf.extra["skin"]["materials"].as_array().expect("шкуры");
+        assert_eq!(mats[0]["name"], "Шкура или обрезки");
+        assert!(mats[0]["chance"].is_null());
+        assert_eq!(mats[1]["name"], "Белая шкура");
+        let rat = ents.iter().find(|e| e.id == "m_n").expect("крыса");
+        assert!(
+            rat.extra.get("skin").is_none(),
+            "без снятия шкуры раздела нет"
+        );
+        assert!(
+            rat.extra.get("loot").is_none(),
+            "без дропа таблица не пустует полем"
+        );
     }
 
     /// M49: у игроков в снапшоте — активные баффы в `extra.buffs`

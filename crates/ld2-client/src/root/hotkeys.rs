@@ -152,6 +152,14 @@ impl Root {
             cx.notify();
             return true;
         }
+        // M63: описание моба — как описание предмета.
+        if self.creature_popup.open {
+            tracing::debug!("закрытие описания моба: Esc");
+            self.creature_detail = None;
+            self.creature_popup.open = false;
+            cx.notify();
+            return true;
+        }
         // M18/F53: описание предмета — поверх окна заточки.
         if self.store.item_detail.is_some() {
             tracing::debug!("закрытие описания предмета: Esc");

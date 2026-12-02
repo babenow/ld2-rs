@@ -22,7 +22,7 @@ crates/
 ├── ld2-server/      # сервер: PostgreSQL/sqlx, WS §1/§2 (бинарь ld2-server), migrations/
 ├── ld2-editor/      # редактор контента gpui+Ely (бинарь ld2-editor)
 └── ld2-test-kit/    # тестовая поддержка: WS-харнесс, проверки, фикстуры (dev-only)
-content/             # рантайм-контент: 8 JSON (locations, items, skills, …)
+content/             # рантайм-контент: 9 JSON (locations, creatures, items, skills, …)
 docs/                # tz.md, protocol.md, data-model.md, decisions/ (ADR), plans/ (PLAN-M*.md)
 scripts/             # refactor-audit.sh, backup.sh, иконки, подпись, бенчи
 deploy/              # server.toml для контейнера
@@ -102,7 +102,7 @@ curl http://127.0.0.1:24817/healthz                    # → 200 ok (верси�
 - Порт `24817`: docker-сервер и локальный сервер одновременно **не запускать**.
 - Миграции — `crates/ld2-server/migrations/` (0001–0028); sqlx собирается без `DATABASE_URL`
   (runtime-запросы).
-- Контент: 8 JSON в `content/`, валидация — `ld2-content`; сервер поддерживает hot reload
+- Контент: 9 JSON в `content/` (M63: НПС/монстры — `creatures.json`), валидация — `ld2-content`; сервер поддерживает hot reload
   (poll/SIGHUP/`cmd/admin.content.reload`).
 - gpui/Ely — жёсткий пин `gpui-pre =0.3.10` / `ely-gpui-component =0.1.1` (ADR-004) — не поднимать
   без обоснования.

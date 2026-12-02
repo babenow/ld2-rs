@@ -36,67 +36,7 @@
         {
           "id": "npc_elder",
           "kind": "npc",
-          "name": "Староста",
-          "trainer": {
-            "price_profession": {
-              "gold_base": 500
-            },
-            "professions": [
-              "blacksmith",
-              "alchemist",
-              "scribe",
-              "woodcarver",
-              "tailor",
-              "cook",
-              "herbalist",
-              "woodcutting",
-              "mining",
-              "skinning",
-              "leatherworking",
-              "jeweler",
-              "fishing",
-              "medic"
-            ],
-            "skills": [
-              "sword",
-              "axe",
-              "polearm",
-              "bow",
-              "dagger",
-              "twohand",
-              "unarmed",
-              "armor_heavy",
-              "armor_light",
-              "block",
-              "shield_block",
-              "evasion",
-              "parring",
-              "m_evasion",
-              "m_armor",
-              "m_dispel",
-              "fire",
-              "frost",
-              "storm",
-              "healing",
-              "arcana",
-              "stealth",
-              "lockpicking",
-              "pickpocket",
-              "disarm",
-              "mining",
-              "woodcutting",
-              "survival",
-              "bestiary",
-              "haggle",
-              "lore",
-              "leadership"
-            ],
-            "price": {
-              "gold_base": 100,
-              "gold_per_rank": 50,
-              "items": []
-            }
-          }
+          "def_id": "npc_elder"
         },
         {
           "id": "st_alchemy",
@@ -187,25 +127,11 @@
         {
           "id": "m_3",
           "kind": "monster",
-          "name": "Волк",
-          "hp": {
-            "cur": 18,
-            "max": 18
-          },
-          "tags": [
-            "aggro"
-          ],
-          "aggro": true,
-          "difficulty": 3,
+          "def_id": "m_3",
           "respawn": {
             "min_s": 60,
             "max_s": 120
           },
-          "harvest": {
-            "level": 20,
-            "skin": true,
-            "gut": true
-          },
           "drops": [
             "potion_heal",
             "gold_coin",
@@ -217,45 +143,15 @@
               "def_id": "wool",
               "chance": 0.05
             }
-          ],
-          "category": "animal"
+          ]
         },
         {
           "id": "m_white_wolf",
           "kind": "monster",
-          "name": "Белый волк",
-          "hp": {
-            "cur": 90,
-            "max": 90
-          },
-          "tags": [
-            "aggro",
-            "elite"
-          ],
-          "aggro": false,
-          "difficulty": 6,
-          "damage": 7,
-          "combat": {
-            "armor": 8,
-            "dodge": 8,
-            "parry": 8,
-            "resist": 10,
-            "accuracy": 85
-          },
+          "def_id": "m_white_wolf",
           "respawn": {
             "min_s": 180,
             "max_s": 300
-          },
-          "harvest": {
-            "level": 45,
-            "skin": true,
-            "gut": true,
-            "skin_extra": [
-              {
-                "def_id": "pelt_white_wolf",
-                "chance": 0.03
-              }
-            ]
           },
           "drops": [
             "potion_heal",
@@ -268,56 +164,7 @@
               "def_id": "wool",
               "chance": 0.05
             }
-          ],
-          "boss_ai": {
-            "phases": [
-              {
-                "after_s": 0,
-                "name": "Белый волк",
-                "glyph": "W",
-                "damage_mult": 1.0,
-                "interval_mult": 1.0
-              }
-            ],
-            "skills": [
-              {
-                "id": "bite",
-                "name": "Укус",
-                "glyph": "b",
-                "cooldown_s": 7,
-                "damage": 7,
-                "effect": {
-                  "kind": "bleed",
-                  "duration_s": 6,
-                  "value": 2
-                }
-              },
-              {
-                "id": "howl",
-                "name": "Громкий вой",
-                "glyph": "h",
-                "cooldown_s": 20,
-                "damage": 0,
-                "summon": {
-                  "mob": "m_3",
-                  "count": 2
-                }
-              },
-              {
-                "id": "growl",
-                "name": "Рык",
-                "glyph": "g",
-                "cooldown_s": 15,
-                "damage": 0,
-                "self_buff": {
-                  "damage_mult": 1.5,
-                  "interval_mult": 1.0,
-                  "duration_s": 10
-                }
-              }
-            ]
-          },
-          "category": "animal"
+          ]
         },
         {
           "id": "cor_9",
@@ -465,7 +312,7 @@
         {
           "id": "npc_armorer",
           "kind": "npc",
-          "name": "Торговец бронёй"
+          "def_id": "npc_armorer"
         }
       ],
       "flags": []
@@ -504,20 +351,17 @@
         {
           "id": "npc_city_elder",
           "kind": "npc",
-          "name": "Староста города"
+          "def_id": "npc_city_elder"
         },
         {
           "id": "npc_weaponsmith",
           "kind": "npc",
-          "name": "Оружейник"
+          "def_id": "npc_weaponsmith"
         },
         {
           "id": "npc_sloven",
           "kind": "npc",
-          "name": "Словен",
-          "tags": [
-            "Торговец"
-          ]
+          "def_id": "npc_sloven"
         }
       ],
       "flags": []
@@ -565,116 +409,7 @@
         {
           "id": "npc_rax",
           "kind": "npc",
-          "name": "Ракс",
-          "tags": [
-            "Кузнец"
-          ],
-          "trainer": {
-            "price_profession": {
-              "gold_base": 500
-            },
-            "professions": [
-              "blacksmith"
-            ],
-            "skills": [
-              "sword",
-              "axe",
-              "armor_heavy",
-              "twohand",
-              "parring"
-            ],
-            "price": {
-              "gold_base": 100,
-              "gold_per_rank": 50,
-              "items": []
-            },
-            "recipes": [
-              {
-                "id": "rec_forge_armor_bronze_forged",
-                "gold": 250
-              },
-              {
-                "id": "rec_forge_armor_bronze_forged_q1",
-                "gold": 250
-              },
-              {
-                "id": "rec_forge_armor_bronze_forged_q2",
-                "gold": 250
-              },
-              {
-                "id": "rec_forge_armor_bronze_forged_q3",
-                "gold": 250
-              },
-              {
-                "id": "rec_forge_hammer",
-                "gold": 100
-              },
-              {
-                "id": "rec_forge_shield_iron_forged",
-                "gold": 250
-              },
-              {
-                "id": "rec_forge_shield_iron_forged_q1",
-                "gold": 250
-              },
-              {
-                "id": "rec_forge_shield_iron_forged_q2",
-                "gold": 250
-              },
-              {
-                "id": "rec_forge_shield_iron_forged_q3",
-                "gold": 250
-              },
-              {
-                "id": "rec_forge_sword_copper_q1",
-                "gold": 100
-              },
-              {
-                "id": "rec_forge_sword_copper_q2",
-                "gold": 250
-              },
-              {
-                "id": "rec_forge_sword_copper_q3",
-                "gold": 500
-              },
-              {
-                "id": "rec_smelt_adamantite",
-                "gold": 900
-              },
-              {
-                "id": "rec_smelt_bronze",
-                "gold": 250
-              },
-              {
-                "id": "rec_smelt_gold",
-                "gold": 500
-              },
-              {
-                "id": "rec_smelt_iron",
-                "gold": 250
-              },
-              {
-                "id": "rec_smelt_mithril",
-                "gold": 1500
-              },
-              {
-                "id": "rec_smelt_platinum",
-                "gold": 900
-              },
-              {
-                "id": "rec_smelt_silver",
-                "gold": 500
-              },
-              {
-                "id": "rec_smelt_steel",
-                "gold": 500
-              },
-              {
-                "id": "rec_smelt_tin",
-                "gold": 100
-              }
-            ]
-          }
+          "def_id": "npc_rax"
         },
         {
           "id": "st_smelter",
@@ -695,10 +430,7 @@
         {
           "id": "npc_palent",
           "kind": "npc",
-          "name": "Палент",
-          "tags": [
-            "Мастер-кузнец"
-          ]
+          "def_id": "npc_palent"
         }
       ],
       "flags": []
@@ -751,7 +483,7 @@
         {
           "id": "npc_alchemist",
           "kind": "npc",
-          "name": "Алхимик"
+          "def_id": "npc_alchemist"
         }
       ],
       "flags": []
@@ -772,20 +504,10 @@
         {
           "id": "m_rat_1",
           "kind": "monster",
-          "name": "Крыса",
-          "hp": {
-            "cur": 6,
-            "max": 6
-          },
-          "difficulty": 1,
+          "def_id": "m_rat_1",
           "respawn": {
             "min_s": 30,
             "max_s": 60
-          },
-          "harvest": {
-            "level": 1,
-            "skin": true,
-            "gut": true
           },
           "drops": [
             "gold_coin",
@@ -797,26 +519,15 @@
               "def_id": "wool",
               "chance": 0.05
             }
-          ],
-          "category": "animal"
+          ]
         },
         {
           "id": "m_rat_2",
           "kind": "monster",
-          "name": "Крыса",
-          "hp": {
-            "cur": 6,
-            "max": 6
-          },
-          "difficulty": 1,
+          "def_id": "m_rat_2",
           "respawn": {
             "min_s": 30,
             "max_s": 60
-          },
-          "harvest": {
-            "level": 1,
-            "skin": true,
-            "gut": true
           },
           "drops": [
             "gold_coin",
@@ -828,26 +539,15 @@
               "def_id": "wool",
               "chance": 0.05
             }
-          ],
-          "category": "animal"
+          ]
         },
         {
           "id": "m_rat_3",
           "kind": "monster",
-          "name": "Крыса",
-          "hp": {
-            "cur": 7,
-            "max": 7
-          },
-          "difficulty": 1,
+          "def_id": "m_rat_3",
           "respawn": {
             "min_s": 30,
             "max_s": 60
-          },
-          "harvest": {
-            "level": 1,
-            "skin": true,
-            "gut": true
           },
           "drops": [
             "gold_coin",
@@ -860,30 +560,15 @@
               "def_id": "wool",
               "chance": 0.05
             }
-          ],
-          "category": "animal"
+          ]
         },
         {
           "id": "m_giant_rat",
           "kind": "monster",
-          "name": "Огромная крыса",
-          "hp": {
-            "cur": 60,
-            "max": 60
-          },
-          "tags": [
-            "aggro"
-          ],
-          "aggro": true,
-          "difficulty": 6,
+          "def_id": "m_giant_rat",
           "respawn": {
             "min_s": 60,
             "max_s": 120
-          },
-          "harvest": {
-            "level": 4,
-            "skin": true,
-            "gut": true
           },
           "drops": [
             "potion_heal",
@@ -897,97 +582,16 @@
               "def_id": "wool",
               "chance": 0.05
             }
-          ],
-          "category": "animal"
+          ]
         },
         {
           "id": "m_dragon",
           "kind": "monster",
-          "name": "Древний дракон",
-          "hp": {
-            "cur": 400,
-            "max": 400
-          },
-          "tags": [
-            "boss",
-            "aggro"
-          ],
-          "aggro": true,
-          "difficulty": 50,
-          "damage": 10,
-          "attack_speed": 3000,
+          "def_id": "m_dragon",
           "respawn": {
             "min_s": 300,
             "max_s": 600
-          },
-          "boss_ai": {
-            "phases": [
-              {
-                "after_s": 0,
-                "name": "Пробуждение",
-                "glyph": "a",
-                "damage_mult": 1.0,
-                "interval_mult": 1.0
-              },
-              {
-                "after_s": 30,
-                "name": "Ярость",
-                "glyph": "b",
-                "damage_mult": 1.5,
-                "interval_mult": 0.85
-              },
-              {
-                "after_s": 60,
-                "name": "Разрушение",
-                "glyph": "c",
-                "damage_mult": 2.0,
-                "interval_mult": 0.7
-              }
-            ],
-            "skills": [
-              {
-                "id": "flame_breath",
-                "name": "Огненное дыхание",
-                "glyph": "f",
-                "cooldown_s": 20,
-                "damage": 25,
-                "cast_s": 2,
-                "effect": {
-                  "kind": "blind",
-                  "duration_s": 4
-                }
-              },
-              {
-                "id": "tail_swipe",
-                "name": "Удар хвостом",
-                "glyph": "t",
-                "cooldown_s": 12,
-                "damage": 15,
-                "cast_s": 1,
-                "effect": {
-                  "kind": "stun",
-                  "duration_s": 3
-                }
-              },
-              {
-                "id": "dragon_fury",
-                "name": "Ярость дракона",
-                "glyph": "r",
-                "cooldown_s": 45,
-                "damage": 0,
-                "cast_s": 3,
-                "self_buff": {
-                  "damage_mult": 1.5,
-                  "interval_mult": 0.85,
-                  "duration_s": 15
-                }
-              }
-            ]
-          },
-          "combat": {
-            "ranged": true
-          },
-          "category": "dragon"
+          }
         }
       ],
       "flags": []
@@ -1029,7 +633,7 @@
         {
           "id": "npc_velgard_sloboda_anchor",
           "kind": "npc",
-          "name": "Писарь Олден Рисс"
+          "def_id": "npc_velgard_sloboda_anchor"
         },
         {
           "id": "obj_velgard_sloboda_landmark",
@@ -1768,7 +1372,7 @@
         {
           "id": "npc_velgard_port_anchor",
           "kind": "npc",
-          "name": "Смотритель причала Холм"
+          "def_id": "npc_velgard_port_anchor"
         },
         {
           "id": "obj_velgard_port_landmark",
@@ -2630,7 +2234,7 @@
         {
           "id": "npc_velgard_market_anchor",
           "kind": "npc",
-          "name": "Изготовитель печатей Савва Тиль"
+          "def_id": "npc_velgard_market_anchor"
         },
         {
           "id": "obj_velgard_market_landmark",
@@ -3307,7 +2911,7 @@
         {
           "id": "npc_velgard_rotten_row_anchor",
           "kind": "npc",
-          "name": "Сборщик долгов Ровен"
+          "def_id": "npc_velgard_rotten_row_anchor"
         },
         {
           "id": "obj_velgard_rotten_row_landmark",
@@ -4131,7 +3735,7 @@
         {
           "id": "npc_velgard_barracks_anchor",
           "kind": "npc",
-          "name": "Сержант Гунт Кривой"
+          "def_id": "npc_velgard_barracks_anchor"
         },
         {
           "id": "obj_velgard_barracks_landmark",
@@ -4808,7 +4412,7 @@
         {
           "id": "npc_velgard_cathedral_anchor",
           "kind": "npc",
-          "name": "Брат Эстен"
+          "def_id": "npc_velgard_cathedral_anchor"
         },
         {
           "id": "obj_velgard_cathedral_landmark",
@@ -5544,7 +5148,7 @@
         {
           "id": "npc_velgard_island_anchor",
           "kind": "npc",
-          "name": "Преподаватель Эйр"
+          "def_id": "npc_velgard_island_anchor"
         },
         {
           "id": "obj_velgard_island_landmark",
@@ -6160,7 +5764,7 @@
         {
           "id": "npc_velgard_crown_anchor",
           "kind": "npc",
-          "name": "Слуга канцелярии Вейра"
+          "def_id": "npc_velgard_crown_anchor"
         },
         {
           "id": "obj_velgard_crown_landmark",
@@ -6887,7 +6491,7 @@
         {
           "id": "npc_meadows_capital_approach_anchor",
           "kind": "npc",
-          "name": "Смотритель заставы Гвоздь"
+          "def_id": "npc_meadows_capital_approach_anchor"
         },
         {
           "id": "obj_meadows_capital_approach_landmark",
@@ -7378,7 +6982,7 @@
         {
           "id": "npc_meadows_alder_ford_anchor",
           "kind": "npc",
-          "name": "Староста пепелища Дана"
+          "def_id": "npc_meadows_alder_ford_anchor"
         },
         {
           "id": "obj_meadows_alder_ford_landmark",
@@ -8011,7 +7615,7 @@
         {
           "id": "npc_meadows_mill_pass_anchor",
           "kind": "npc",
-          "name": "Сборщик пошлин Мелеха"
+          "def_id": "npc_meadows_mill_pass_anchor"
         },
         {
           "id": "obj_meadows_mill_pass_landmark",
@@ -8694,7 +8298,7 @@
         {
           "id": "npc_meadows_three_sheaves_anchor",
           "kind": "npc",
-          "name": "Скотник Ермолай"
+          "def_id": "npc_meadows_three_sheaves_anchor"
         },
         {
           "id": "obj_meadows_three_sheaves_landmark",
@@ -9371,7 +8975,7 @@
         {
           "id": "npc_meadows_crooked_bridge_anchor",
           "kind": "npc",
-          "name": "Перевозчик Кузьма"
+          "def_id": "npc_meadows_crooked_bridge_anchor"
         },
         {
           "id": "obj_meadows_crooked_bridge_landmark",
@@ -9950,7 +9554,7 @@
         {
           "id": "npc_meadows_bilberry_yard_anchor",
           "kind": "npc",
-          "name": "Травница Улита"
+          "def_id": "npc_meadows_bilberry_yard_anchor"
         },
         {
           "id": "obj_meadows_bilberry_yard_landmark",
@@ -10535,7 +10139,7 @@
         {
           "id": "npc_meadows_royal_road_anchor",
           "kind": "npc",
-          "name": "Верстовой dozорщик Палёный"
+          "def_id": "npc_meadows_royal_road_anchor"
         },
         {
           "id": "obj_meadows_royal_road_landmark",
@@ -11264,7 +10868,7 @@
         {
           "id": "npc_steppe_salt_bone_anchor",
           "kind": "npc",
-          "name": "Помнящая Ярга"
+          "def_id": "npc_steppe_salt_bone_anchor"
         },
         {
           "id": "obj_steppe_salt_bone_landmark",
@@ -11997,7 +11601,7 @@
         {
           "id": "npc_steppe_red_clay_anchor",
           "kind": "npc",
-          "name": "Вождь Ультан Одноухий"
+          "def_id": "npc_steppe_red_clay_anchor"
         },
         {
           "id": "obj_steppe_red_clay_landmark",
@@ -12858,7 +12462,7 @@
         {
           "id": "npc_steppe_black_ford_anchor",
           "kind": "npc",
-          "name": "Переправщик Аслук"
+          "def_id": "npc_steppe_black_ford_anchor"
         },
         {
           "id": "obj_steppe_black_ford_landmark",
@@ -13673,7 +13277,7 @@
         {
           "id": "npc_steppe_bone_circle_anchor",
           "kind": "npc",
-          "name": "Хранитель круга Таргу"
+          "def_id": "npc_steppe_bone_circle_anchor"
         },
         {
           "id": "obj_steppe_bone_circle_landmark",
@@ -14252,7 +13856,7 @@
         {
           "id": "npc_steppe_red_camp_anchor",
           "kind": "npc",
-          "name": "Советник стана Булут"
+          "def_id": "npc_steppe_red_camp_anchor"
         },
         {
           "id": "obj_steppe_red_camp_landmark",
@@ -14884,7 +14488,7 @@
         {
           "id": "npc_steppe_treaty_stone_anchor",
           "kind": "npc",
-          "name": "Судья переговоров Эсдей"
+          "def_id": "npc_steppe_treaty_stone_anchor"
         },
         {
           "id": "obj_steppe_treaty_stone_landmark",
@@ -15285,7 +14889,7 @@
         {
           "id": "npc_steppe_barrows_anchor",
           "kind": "npc",
-          "name": "Копатель Чорх"
+          "def_id": "npc_steppe_barrows_anchor"
         },
         {
           "id": "obj_steppe_barrows_landmark",
@@ -15732,7 +15336,7 @@
         {
           "id": "npc_steppe_seven_winds_anchor",
           "kind": "npc",
-          "name": "Смотритель колодца Желток"
+          "def_id": "npc_steppe_seven_winds_anchor"
         },
         {
           "id": "obj_steppe_seven_winds_landmark",
@@ -16123,7 +15727,7 @@
         {
           "id": "npc_irven_silence_mire_anchor",
           "kind": "npc",
-          "name": "Рабочий торфяника Сухарь"
+          "def_id": "npc_irven_silence_mire_anchor"
         },
         {
           "id": "obj_irven_silence_mire_landmark",
@@ -16962,7 +16566,7 @@
         {
           "id": "npc_irven_old_irven_anchor",
           "kind": "npc",
-          "name": "Мертвец, помнящий улицу"
+          "def_id": "npc_irven_old_irven_anchor"
         },
         {
           "id": "obj_irven_old_irven_landmark",
@@ -17960,7 +17564,7 @@
         {
           "id": "npc_irven_bone_pier_anchor",
           "kind": "npc",
-          "name": "Лодочник Мокрый Вейн"
+          "def_id": "npc_irven_bone_pier_anchor"
         },
         {
           "id": "obj_irven_bone_pier_landmark",
@@ -18539,7 +18143,7 @@
         {
           "id": "npc_irven_black_peat_anchor",
           "kind": "npc",
-          "name": "Смотритель газа Гнилозуб"
+          "def_id": "npc_irven_black_peat_anchor"
         },
         {
           "id": "obj_irven_black_peat_landmark",
@@ -19224,7 +18828,7 @@
         {
           "id": "npc_irven_sunken_palace_anchor",
           "kind": "npc",
-          "name": "Дворецкий без имени"
+          "def_id": "npc_irven_sunken_palace_anchor"
         },
         {
           "id": "obj_irven_sunken_palace_landmark",
@@ -20015,7 +19619,7 @@
         {
           "id": "npc_irven_bellless_tower_anchor",
           "kind": "npc",
-          "name": "Наблюдатель воды Охот"
+          "def_id": "npc_irven_bellless_tower_anchor"
         },
         {
           "id": "obj_irven_bellless_tower_landmark",
@@ -20551,7 +20155,7 @@
         {
           "id": "npc_irven_border_path_anchor",
           "kind": "npc",
-          "name": "Распорядитель лагеря Лесник"
+          "def_id": "npc_irven_border_path_anchor"
         },
         {
           "id": "obj_irven_border_path_landmark",
@@ -21120,7 +20724,7 @@
         {
           "id": "npc_teeth_stone_tooth_anchor",
           "kind": "npc",
-          "name": "Гильдейский писец Кайзен"
+          "def_id": "npc_teeth_stone_tooth_anchor"
         },
         {
           "id": "obj_teeth_stone_tooth_landmark",
@@ -21982,7 +21586,7 @@
         {
           "id": "npc_teeth_copper_spire_anchor",
           "kind": "npc",
-          "name": "Машинист лебёдки Дорн"
+          "def_id": "npc_teeth_copper_spire_anchor"
         },
         {
           "id": "obj_teeth_copper_spire_landmark",
@@ -22667,7 +22271,7 @@
         {
           "id": "npc_teeth_deaf_mine_anchor",
           "kind": "npc",
-          "name": "Старатель, вернувшийся один"
+          "def_id": "npc_teeth_deaf_mine_anchor"
         },
         {
           "id": "obj_teeth_deaf_mine_landmark",
@@ -23404,7 +23008,7 @@
         {
           "id": "npc_teeth_halder_dam_anchor",
           "kind": "npc",
-          "name": "Инженер водосброса Хальд"
+          "def_id": "npc_teeth_halder_dam_anchor"
         },
         {
           "id": "obj_teeth_halder_dam_landmark",
@@ -24113,7 +23717,7 @@
         {
           "id": "npc_teeth_upper_wedge_anchor",
           "kind": "npc",
-          "name": "Заставный капрал Вайс"
+          "def_id": "npc_teeth_upper_wedge_anchor"
         },
         {
           "id": "obj_teeth_upper_wedge_landmark",
@@ -24644,7 +24248,7 @@
         {
           "id": "npc_teeth_foundry_yard_anchor",
           "kind": "npc",
-          "name": "Литейный мастер Орвик"
+          "def_id": "npc_teeth_foundry_yard_anchor"
         },
         {
           "id": "obj_teeth_foundry_yard_landmark",
@@ -25440,7 +25044,7 @@
         {
           "id": "npc_teeth_mountain_path_anchor",
           "kind": "npc",
-          "name": "Караванный вождь Рош"
+          "def_id": "npc_teeth_mountain_path_anchor"
         },
         {
           "id": "obj_teeth_mountain_path_landmark",
@@ -25728,7 +25332,7 @@
         {
           "id": "npc_under_candle_crypt_anchor",
           "kind": "npc",
-          "name": "Смотритель крипты, без имени"
+          "def_id": "npc_under_candle_crypt_anchor"
         },
         {
           "id": "obj_under_candle_crypt_landmark",
@@ -26650,7 +26254,7 @@
         {
           "id": "npc_under_cathedral_stores_anchor",
           "kind": "npc",
-          "name": "Келарь сосуд брат Арвель"
+          "def_id": "npc_under_cathedral_stores_anchor"
         },
         {
           "id": "obj_under_cathedral_stores_landmark",
@@ -27293,7 +26897,7 @@
         {
           "id": "npc_under_old_labs_anchor",
           "kind": "npc",
-          "name": "Лаборант Селия"
+          "def_id": "npc_under_old_labs_anchor"
         },
         {
           "id": "obj_under_old_labs_landmark",
@@ -28095,7 +27699,7 @@
         {
           "id": "npc_under_contraband_ways_anchor",
           "kind": "npc",
-          "name": "Водила хода Метла"
+          "def_id": "npc_under_contraband_ways_anchor"
         },
         {
           "id": "obj_under_contraband_ways_landmark",
@@ -28777,7 +28381,7 @@
         {
           "id": "npc_under_irven_vaults_anchor",
           "kind": "npc",
-          "name": "Архивариус Томас Рей"
+          "def_id": "npc_under_irven_vaults_anchor"
         },
         {
           "id": "obj_under_irven_vaults_landmark",
@@ -29535,7 +29139,7 @@
         {
           "id": "npc_under_lower_mines_anchor",
           "kind": "npc",
-          "name": "Спускной Креп"
+          "def_id": "npc_under_lower_mines_anchor"
         },
         {
           "id": "obj_under_lower_mines_landmark",
@@ -30097,7 +29701,7 @@
         {
           "id": "npc_under_city_drains_anchor",
           "kind": "npc",
-          "name": "Крысолов Пеп"
+          "def_id": "npc_under_city_drains_anchor"
         },
         {
           "id": "obj_under_city_drains_landmark",
@@ -31690,18 +31294,7 @@
         {
           "id": "m_bandit",
           "kind": "monster",
-          "name": "Разбойник",
-          "hp": {
-            "cur": 32,
-            "max": 32
-          },
-          "tags": [
-            "aggro"
-          ],
-          "aggro": true,
-          "difficulty": 2,
-          "damage": 3,
-          "category": "humanoid",
+          "def_id": "m_bandit",
           "respawn": {
             "min_s": 90,
             "max_s": 180
@@ -31722,19 +31315,7 @@
         {
           "id": "m_bandit_leader",
           "kind": "monster",
-          "name": "Атаман разбойников",
-          "hp": {
-            "cur": 78,
-            "max": 78
-          },
-          "tags": [
-            "aggro",
-            "elite"
-          ],
-          "aggro": true,
-          "difficulty": 4,
-          "damage": 6,
-          "category": "humanoid",
+          "def_id": "m_bandit_leader",
           "respawn": {
             "min_s": 90,
             "max_s": 180
@@ -31751,13 +31332,7 @@
               "chance": 0.05
             },
             "potion_heal"
-          ],
-          "combat": {
-            "armor": 4,
-            "dodge": 6,
-            "parry": 5,
-            "accuracy": 82
-          }
+          ]
         }
       ]
     },
@@ -31780,18 +31355,7 @@
         {
           "id": "m_skeleton",
           "kind": "monster",
-          "name": "Скелет",
-          "hp": {
-            "cur": 26,
-            "max": 26
-          },
-          "tags": [
-            "aggro"
-          ],
-          "aggro": true,
-          "difficulty": 2,
-          "damage": 3,
-          "category": "undead",
+          "def_id": "m_skeleton",
           "respawn": {
             "min_s": 90,
             "max_s": 180
@@ -31811,19 +31375,7 @@
         {
           "id": "m_skeleton_knight",
           "kind": "monster",
-          "name": "Скелет-рыцарь",
-          "hp": {
-            "cur": 84,
-            "max": 84
-          },
-          "tags": [
-            "aggro",
-            "elite"
-          ],
-          "aggro": true,
-          "difficulty": 5,
-          "damage": 7,
-          "category": "undead",
+          "def_id": "m_skeleton_knight",
           "respawn": {
             "min_s": 90,
             "max_s": 180
@@ -31844,14 +31396,7 @@
               "def_id": "ring_repose",
               "chance": 0.1
             }
-          ],
-          "combat": {
-            "armor": 7,
-            "dodge": 4,
-            "parry": 8,
-            "resist": 12,
-            "accuracy": 84
-          }
+          ]
         }
       ]
     },
@@ -31874,18 +31419,7 @@
         {
           "id": "m_goblin",
           "kind": "monster",
-          "name": "Гоблин",
-          "hp": {
-            "cur": 22,
-            "max": 22
-          },
-          "tags": [
-            "aggro"
-          ],
-          "aggro": true,
-          "difficulty": 2,
-          "damage": 2,
-          "category": "goblin",
+          "def_id": "m_goblin",
           "respawn": {
             "min_s": 90,
             "max_s": 180
@@ -31905,18 +31439,7 @@
         {
           "id": "m_goblin_shaman",
           "kind": "monster",
-          "name": "Гоблин-шаман",
-          "hp": {
-            "cur": 46,
-            "max": 46
-          },
-          "tags": [
-            "aggro"
-          ],
-          "aggro": true,
-          "difficulty": 4,
-          "damage": 4,
-          "category": "goblin",
+          "def_id": "m_goblin_shaman",
           "respawn": {
             "min_s": 90,
             "max_s": 180
@@ -31932,12 +31455,7 @@
               "chance": 0.05
             },
             "potion_heal"
-          ],
-          "combat": {
-            "resist": 8,
-            "accuracy": 80,
-            "ranged": true
-          }
+          ]
         }
       ]
     },
@@ -31966,18 +31484,7 @@
         {
           "id": "m_orc_grunt",
           "kind": "monster",
-          "name": "Орк-новобранец",
-          "hp": {
-            "cur": 62,
-            "max": 62
-          },
-          "tags": [
-            "aggro"
-          ],
-          "aggro": true,
-          "difficulty": 5,
-          "damage": 5,
-          "category": "orc",
+          "def_id": "m_orc_grunt",
           "respawn": {
             "min_s": 90,
             "max_s": 180
@@ -31997,19 +31504,7 @@
         {
           "id": "m_orc_warrior",
           "kind": "monster",
-          "name": "Орк-воин",
-          "hp": {
-            "cur": 104,
-            "max": 104
-          },
-          "tags": [
-            "aggro",
-            "elite"
-          ],
-          "aggro": true,
-          "difficulty": 7,
-          "damage": 8,
-          "category": "orc",
+          "def_id": "m_orc_warrior",
           "respawn": {
             "min_s": 90,
             "max_s": 180
@@ -32025,13 +31520,7 @@
               "def_id": "cloth_silk",
               "chance": 0.05
             }
-          ],
-          "combat": {
-            "armor": 10,
-            "dodge": 5,
-            "parry": 7,
-            "accuracy": 86
-          }
+          ]
         }
       ]
     },
@@ -32060,18 +31549,7 @@
         {
           "id": "m_troll",
           "kind": "monster",
-          "name": "Тролль",
-          "hp": {
-            "cur": 124,
-            "max": 124
-          },
-          "tags": [
-            "aggro"
-          ],
-          "aggro": true,
-          "difficulty": 7,
-          "damage": 9,
-          "category": "troll",
+          "def_id": "m_troll",
           "respawn": {
             "min_s": 150,
             "max_s": 240
@@ -32091,19 +31569,7 @@
         {
           "id": "m_troll_elder",
           "kind": "monster",
-          "name": "Тролль-старейшина",
-          "hp": {
-            "cur": 168,
-            "max": 168
-          },
-          "tags": [
-            "aggro",
-            "elite"
-          ],
-          "aggro": true,
-          "difficulty": 8,
-          "damage": 11,
-          "category": "troll",
+          "def_id": "m_troll_elder",
           "respawn": {
             "min_s": 240,
             "max_s": 360
@@ -32119,14 +31585,7 @@
               "def_id": "cloth_magic",
               "chance": 0.05
             }
-          ],
-          "combat": {
-            "armor": 12,
-            "dodge": 4,
-            "parry": 9,
-            "resist": 10,
-            "accuracy": 86
-          }
+          ]
         }
       ]
     },
@@ -32149,18 +31608,7 @@
         {
           "id": "m_ogre",
           "kind": "monster",
-          "name": "Огр",
-          "hp": {
-            "cur": 152,
-            "max": 152
-          },
-          "tags": [
-            "aggro"
-          ],
-          "aggro": true,
-          "difficulty": 7,
-          "damage": 10,
-          "category": "ogre",
+          "def_id": "m_ogre",
           "respawn": {
             "min_s": 150,
             "max_s": 240
@@ -32180,19 +31628,7 @@
         {
           "id": "m_ogre_chief",
           "kind": "monster",
-          "name": "Огр-вождь",
-          "hp": {
-            "cur": 224,
-            "max": 224
-          },
-          "tags": [
-            "aggro",
-            "elite"
-          ],
-          "aggro": true,
-          "difficulty": 9,
-          "damage": 13,
-          "category": "ogre",
+          "def_id": "m_ogre_chief",
           "respawn": {
             "min_s": 300,
             "max_s": 420
@@ -32212,14 +31648,7 @@
               "def_id": "amulet_dark_power",
               "chance": 0.15
             }
-          ],
-          "combat": {
-            "armor": 15,
-            "dodge": 4,
-            "parry": 10,
-            "resist": 12,
-            "accuracy": 88
-          }
+          ]
         }
       ]
     }

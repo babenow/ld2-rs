@@ -84,18 +84,18 @@ fn white_wolf_content_skinning_and_skills() {
     let locs: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(root.join("locations.json")).expect("locs"))
             .expect("parse");
-    let forest = locs["locations"]
+    let _ = locs;
+    // M63: определение белого волка — в `creatures.json` (в локации
+    // остался `def_id`).
+    let defs: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(root.join("creatures.json")).expect("defs"))
+            .expect("parse creatures");
+    let wolf = defs["creatures"]
         .as_array()
-        .expect("locations")
-        .iter()
-        .find(|l| l["id"] == "l_forest")
-        .expect("Чёрный лес");
-    let wolf = forest["entities"]
-        .as_array()
-        .expect("entities")
+        .expect("creatures")
         .iter()
         .find(|e| e["id"] == "m_white_wolf")
-        .expect("белый волк в лесу");
+        .expect("белый волк в определениях");
     assert_eq!(wolf["name"], "Белый волк");
     assert!(
         wolf["tags"]
