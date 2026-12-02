@@ -191,8 +191,10 @@ async fn harvest_gates_gut_and_skin_flow() {
     // Ранг персонажа1 → только обычное качество q1 (фикс: из-за
     // перепутанных level/rank в тике падала «Великолепная»).
     assert!(
+        // Снятие шкуры может дать и целую шкуру (`hide_q1`), и обрезки —
+        // любой предмет семейства `hide*` годится (флейк CI M62).
         tier.iter()
-            .any(|d| d.starts_with("hide_scraps") || d == "meat" || d == "offal"),
+            .any(|d| d.starts_with("hide") || d == "meat" || d == "offal"),
         "шкура/обрезки есть: {tier:?}"
     );
     assert!(

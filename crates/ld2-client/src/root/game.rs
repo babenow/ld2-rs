@@ -360,46 +360,6 @@ fn stat_bar(
         )
 }
 
-/// M14/F4: недоступная кнопка панели — причина в тултипе (тултипы
-/// используются и для включённых кнопок — egui-паритет M11.4).
-fn action_disabled(id: &str, label: String, reason: String, pal: &Palette) -> Stateful<Div> {
-    div()
-        .id(id.to_string())
-        .tooltip(Tooltip::text(reason))
-        .px_3()
-        .py_1()
-        .rounded_md()
-        .bg(rgb(pal.border))
-        .text_color(rgb(pal.muted))
-        .child(label)
-}
-
-/// M14/F4: текст причины «кулдаун» — остаток округляется вверх
-/// (100 мс до конца → «1 с»), чтобы значение не мигало в 0.
-fn cooldown_reason(lang: ld2_core::l10n::Lang, left_ms: i64) -> String {
-    let secs = ((left_ms.max(0) + ROUND_UP_MS) / MS_PER_SECOND).max(1);
-    tf(lang, Key::HotbarCooldown, &[("{s}", &secs.to_string())])
-}
-
-/// M14/F4: кнопка на кулдауне (собственный/глобальный): таймер остатка
-/// прямо на кнопке (перерисовка тиком 50 мс) + причина в тултипе.
-fn cd_disabled(
-    id: &str,
-    label: String,
-    left_ms: i64,
-    lang: ld2_core::l10n::Lang,
-    pal: &Palette,
-) -> Stateful<Div> {
-    let secs = ((left_ms.max(0) + ROUND_UP_MS) / MS_PER_SECOND).max(1);
-    let short = tf(lang, Key::HotbarCdShort, &[("{s}", &secs.to_string())]);
-    action_disabled(
-        id,
-        format!("{label} · {short}"),
-        cooldown_reason(lang, left_ms),
-        pal,
-    )
-}
-
 /// Цвет severity (палитра §7.4, локальная копия — egui-версия возвращает Color32).
 fn severity_rgb(severity: Severity) -> u32 {
     match severity {
@@ -449,37 +409,6 @@ fn log_color(kind: LogKind, dark: bool) -> u32 {
         ChatGuild => 0xc6_78_dd,
         ChatWhisper => 0xe8_7a_93,
         ChatSystem => 0xe5_c0_7b,
-    }
-}
-
-/// Подсказка строки сущности: имя, HP и теги. M63 (заказчик):
-/// подробные статы моба убраны из тултипа — они и описание вида
-/// живут в окне «Описание» (пункт меню карточки).
-fn entity_tooltip(entity: &Entity) -> String {
-    let hp = entity
-        .hp
-        .map(|hp| format!(" · {}/{}", hp.cur, hp.max))
-        .unwrap_or_default();
-    let tags = entity
-        .tags
-        .iter()
-        .flatten()
-        .cloned()
-        .collect::<Vec<_>>()
-        .join(" ");
-    // M65: описание монстра из контента (`extra.description`, M63).
-    let desc = entity
-        .extra
-        .get("description")
-        .and_then(|v| v.as_str())
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(|s| format!(" — {s}"))
-        .unwrap_or_default();
-    if tags.is_empty() {
-        format!("{}{hp}{desc}", entity.name)
-    } else {
-        format!("{}{hp} · {tags}{desc}", entity.name)
     }
 }
 

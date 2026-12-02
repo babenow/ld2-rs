@@ -7,6 +7,14 @@
 
 ## 2026-12-02
 
+- **M67 — зелёный CI на `develop`**: после M65–M66 проверка
+  `refactor budget (RF0)` падала (`game.rs: прод 719 > 708`) — хелперы
+  `action_disabled`/`cooldown_reason`/`cd_disabled` перенесены в
+  `game/action_bar.rs`, `entity_tooltip` — в `game/entities.rs`, бюджет
+  пересчитан. Плюс убран флейк `harvest_gates_gut_and_skin_flow`
+  (`crates/ld2-server/tests/harvest.rs`): снятие шкуры может дать целую
+  `hide_q1`, а не только `hide_scraps`, — проверка расширена до `hide*`.
+
 - **M66 — панель действий по ширине центральной колонки**: полоса
   действий больше не растягивается на весь экран, а встроена в низ
   центральной колонки (заказчик: «сожми панель на центральную колонку»).
