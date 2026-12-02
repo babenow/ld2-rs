@@ -209,6 +209,10 @@ pub(crate) enum Click {
     CraftCancel,
     /// M43e: фильтр «только доступные» в окне крафта.
     CraftFilter,
+    /// M54 (заказчик): фильтр «Избранное» и переключатель избранного
+    /// рецепта (id).
+    CraftFavFilter,
+    CraftFav(String),
     /// M43e: свернуть/развернуть группу рецептов ранга.
     CraftToggleRank(i64),
     PartyInvite(String),
@@ -376,6 +380,8 @@ pub struct Root {
     /// M43e: поиск рецептов в окне станции.
     craft_search: Option<Entity<TextInput>>,
     craft_only_available: bool,
+    /// M54: фильтр «Избранное» (только избранные рецепты).
+    craft_only_favorites: bool,
     /// M43e: свёрнутые группы рецептов и фильтр по рангу (0 — все).
     craft_collapsed_ranks: std::collections::HashSet<i64>,
     craft_rank_filter: i64,
@@ -660,6 +666,7 @@ impl Root {
             craft_scroll: ScrollHandle::new(),
             craft_search: None,
             craft_only_available: false,
+            craft_only_favorites: false,
             craft_collapsed_ranks: std::collections::HashSet::new(),
             craft_rank_filter: 0,
             craft_refresh: false,

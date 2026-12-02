@@ -110,6 +110,10 @@ pub struct Config {
     /// M49: показывать NPC в разделе «Вдали» (можно отключить).
     #[serde(default = "default_true")]
     pub afar_show_npcs: bool,
+    /// M54 (заказчик): избранные рецепты окна станции (id рецептов);
+    /// фильтр «Избранное» показывает только их.
+    #[serde(default)]
+    pub craft_favorites: Vec<String>,
     /// Горячие клавиши — ремаппинг (ФР-19): см. [`Hotkeys`].
     #[serde(default)]
     pub hotkeys: Hotkeys,
@@ -438,6 +442,7 @@ impl Default for Config {
             afar_groups_collapsed: true,
             afar_only_living: true,
             afar_show_npcs: true,
+            craft_favorites: Vec::new(),
             hotkeys: Hotkeys::default(),
         }
     }
@@ -514,6 +519,9 @@ mod tests {
         // M50 (заказчик): «Журнал в чате» — по умолчанию выключен:
         // мир-лог остаётся под описанием локации.
         assert!(!parsed.journal_in_chat);
+        // M54 (заказчик): избранных рецептов в старом файле нет —
+        // список пуст, а не ошибка разбора.
+        assert!(parsed.craft_favorites.is_empty());
     }
 
     /// M4-инцидент: пустой last_login вёл к мусорному ключу keyring и

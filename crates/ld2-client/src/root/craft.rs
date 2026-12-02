@@ -20,6 +20,27 @@ use super::{act_btn, scrollable_tab, Click, Root, SendSlot};
 
 mod craft_qty;
 
+/// M54 (заказчик): сколько изделий можно создать по материалам —
+/// минимум по `have / need`, потолок сервера 99. Чистая функция, чтобы
+/// её можно было проверить без `Root`.
+fn craftable_by_materials(recipe: &Value, have: impl Fn(Option<&str>, &str) -> i64) -> i64 {
+    let mut max = 99i64;
+    if let Some(inputs) = recipe["inputs"].as_array() {
+        for input in inputs {
+            let need = input["qty"].as_i64().unwrap_or(1);
+            if need <= 0 {
+                continue;
+            }
+            let have = have(
+                input["id"].as_str(),
+                input["type"].as_str().unwrap_or_default(),
+            );
+            max = max.min(have / need);
+        }
+    }
+    max.clamp(0, 99)
+}
+
 impl Root {
     /// Открыть/закрыть станционный режим окна `P`.
     pub(super) fn open_station(
@@ -58,6 +79,7 @@ impl Root {
         self.craft_selected = None;
         self.craft_qty = 1;
         self.craft_only_available = false;
+        self.craft_only_favorites = false;
         self.craft_collapsed_ranks.clear();
         self.craft_rank_filter = 0;
         if let Some(input) = self.craft_search.as_ref() {
@@ -158,6 +180,24 @@ impl Root {
                 self.craft_only_available = !self.craft_only_available;
                 cx.notify();
             }
+            Click::CraftFavFilter => {
+                self.craft_only_favorites = !self.craft_only_favorites;
+                cx.notify();
+            }
+            Click::CraftFav(id) => {
+                if let Some(pos) = self
+                    .config
+                    .craft_favorites
+                    .iter()
+                    .position(|fav| fav == &id)
+                {
+                    self.config.craft_favorites.remove(pos);
+                } else {
+                    self.config.craft_favorites.push(id);
+                }
+                self.save_config();
+                cx.notify();
+            }
             Click::CraftToggleRank(rank) => {
                 if !self.craft_collapsed_ranks.remove(&rank) {
                     self.craft_collapsed_ranks.insert(rank);
@@ -210,58 +250,21 @@ impl Root {
             .sum()
     }
 
-    /// M43e: доступен ли рецепт сейчас (для фильтра «только доступные»).
-    fn recipe_available(&self, recipe: &Value) -> bool {
-        if self.store.craft_progress.is_some() {
-            return false;
-        }
-        let Some(snap) = self.store.snapshot.as_ref() else {
-            return false;
-        };
-        let (prof_rank, prof_level) = snap
-            .char
-            .professions
-            .iter()
-            .find(|p| Some(&p.id) == self.craft_profession.as_ref())
-            .map(|p| (i64::from(p.rank), i64::from(p.level)))
-            .unwrap_or((0, 0));
-        if recipe["rank"].as_i64().unwrap_or(1) > prof_rank {
-            return false;
-        }
-        if recipe["required_level"]
-            .as_i64()
-            .unwrap_or(1)
-            .saturating_sub(prof_level.max(1))
-            >= 25
-        {
-            return false;
-        }
-        if let Some(station) = recipe["station"].as_str() {
-            if self.craft_station.as_deref() != Some(station) {
-                return false;
-            }
-        }
-        if let Some(tool) = recipe["tool"]["type"].as_str() {
-            if self.inv_have(None, tool) == 0 {
-                return false;
-            }
-        }
-        if let Some(inputs) = recipe["inputs"].as_array() {
-            for input in inputs {
-                let need = input["qty"].as_i64().unwrap_or(1);
-                if need <= 0 {
-                    continue;
-                }
-                let have = self.inv_have(
-                    input["id"].as_str(),
-                    input["type"].as_str().unwrap_or_default(),
-                );
-                if have < need {
-                    return false;
-                }
-            }
-        }
-        true
+    /// M54 (заказчик): сколько изделий по рецепту можно сделать из
+    /// текущих материалов (0 — материалов не хватает).
+    fn recipe_materials_count(&self, recipe: &Value) -> i64 {
+        craftable_by_materials(recipe, |def_id, item_type| self.inv_have(def_id, item_type))
+    }
+
+    /// M54: фильтр «Только доступные» — у заказчика это «хватает
+    /// материалов», без учёта ранга/уровня/станка/инструмента.
+    fn recipe_materials_suffice(&self, recipe: &Value) -> bool {
+        self.recipe_materials_count(recipe) > 0
+    }
+
+    /// M54: рецепт в избранном (список хранится в `config.toml`).
+    fn is_craft_favorite(&self, id: &str) -> bool {
+        self.config.craft_favorites.iter().any(|fav| fav == id)
     }
 
     /// Сколько изделий можно создать по текущим материалам (0 — нельзя).
@@ -292,20 +295,7 @@ impl Root {
                 return 0;
             }
         }
-        let mut max = 99i64;
-        if let Some(inputs) = recipe["inputs"].as_array() {
-            for input in inputs {
-                let need = input["qty"].as_i64().unwrap_or(1);
-                if need <= 0 {
-                    continue;
-                }
-                let def_id = input["id"].as_str();
-                let item_type = input["type"].as_str().unwrap_or_default();
-                let have = self.inv_have(def_id, item_type);
-                max = max.min(have / need);
-            }
-        }
-        max.clamp(0, 99)
+        self.recipe_materials_count(&recipe)
     }
 
     fn send_craft(&mut self, cx: &mut Context<'_, Self>) {
@@ -373,7 +363,9 @@ impl Root {
                     .unwrap_or_default()
                     .to_lowercase();
                 (query.is_empty() || name.contains(&query) || output.contains(&query))
-                    && (!self.craft_only_available || self.recipe_available(recipe))
+                    && (!self.craft_only_favorites
+                        || self.is_craft_favorite(recipe["id"].as_str().unwrap_or_default()))
+                    && (!self.craft_only_available || self.recipe_materials_suffice(recipe))
             })
             .cloned()
             .collect();
@@ -438,23 +430,46 @@ impl Root {
                 self.ti(&self.craft_search),
             ))
             .child(rank_tabs)
-            .child(act_btn(
-                cx,
-                t(lang, Key::CraftOnlyAvailable),
-                if self.craft_only_available {
-                    pal.accent
-                } else {
-                    pal.panel
-                },
-                if self.craft_only_available {
-                    pal.accent_text
-                } else {
-                    pal.text
-                },
-                |this, cx| {
-                    this.on_click(Click::CraftFilter, cx);
-                },
-            ))
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .gap_1()
+                    .child(act_btn(
+                        cx,
+                        t(lang, Key::CraftOnlyAvailable),
+                        if self.craft_only_available {
+                            pal.accent
+                        } else {
+                            pal.panel
+                        },
+                        if self.craft_only_available {
+                            pal.accent_text
+                        } else {
+                            pal.text
+                        },
+                        |this, cx| {
+                            this.on_click(Click::CraftFilter, cx);
+                        },
+                    ))
+                    .child(act_btn(
+                        cx,
+                        t(lang, Key::CraftFavoritesOnly),
+                        if self.craft_only_favorites {
+                            pal.accent
+                        } else {
+                            pal.panel
+                        },
+                        if self.craft_only_favorites {
+                            pal.accent_text
+                        } else {
+                            pal.text
+                        },
+                        |this, cx| {
+                            this.on_click(Click::CraftFavFilter, cx);
+                        },
+                    )),
+            )
             .child(self.craft_recipe_list(cx, pal, lang, &recipes));
         let right = match self.selected_recipe() {
             Some(recipe) => self.craft_details(cx, pal, lang, &recipe),
@@ -521,6 +536,10 @@ impl Root {
                 }
             }
             let id = recipe["id"].as_str().unwrap_or_default().to_string();
+            let fav_id = id.clone();
+            let favorite = self.is_craft_favorite(&id);
+            let can_make = self.recipe_materials_count(recipe);
+            let can_make_label = tf(lang, Key::CraftCanMake, &[("{n}", &can_make.to_string())]);
             let selected = self.craft_selected.as_deref() == Some(id.as_str());
             let name = recipe["name"].as_str().unwrap_or(&id).to_string();
             let short_name = Self::ellipsize(&name, 32);
@@ -728,7 +747,22 @@ impl Root {
                         .text_color(rgb(pal.muted))
                         .child(xp_label)
                         .child(level_label)
-                        .child(time_label),
+                        .child(time_label)
+                        .child(
+                            div()
+                                .text_color(rgb(if can_make > 0 { pal.success } else { pal.muted }))
+                                .child(can_make_label),
+                        )
+                        .child(
+                            div()
+                                .id(format!("ld2-craft-fav-{fav_id}"))
+                                .cursor_pointer()
+                                .text_color(rgb(if favorite { pal.warn } else { pal.muted }))
+                                .child(if favorite { "★" } else { "☆" })
+                                .on_click(cx.listener(move |this, _, _, cx| {
+                                    this.on_click(Click::CraftFav(fav_id.clone()), cx);
+                                })),
+                        ),
                 );
             list = list.child(row);
         }
@@ -819,6 +853,38 @@ impl Root {
                                 "{rank_label} · {level_label} · {time_label} · {xp} XP"
                             )),
                     ),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .gap_2()
+                    .items_center()
+                    .text_size(px(crate::ui_tokens::FONT_SM))
+                    .child(div().text_color(rgb(pal.muted)).child(tf(
+                        lang,
+                        Key::CraftCanMake,
+                        &[("{n}", &self.recipe_materials_count(recipe).to_string())],
+                    )))
+                    .child(act_btn(
+                        cx,
+                        t(
+                            lang,
+                            if self.is_craft_favorite(recipe["id"].as_str().unwrap_or_default()) {
+                                Key::CraftFavRemove
+                            } else {
+                                Key::CraftFavAdd
+                            },
+                        ),
+                        pal.panel,
+                        pal.text,
+                        {
+                            let id = recipe["id"].as_str().unwrap_or_default().to_string();
+                            move |this, cx| {
+                                this.on_click(Click::CraftFav(id.clone()), cx);
+                            }
+                        },
+                    )),
             )
             .child(
                 div()
@@ -1102,5 +1168,38 @@ impl Root {
         self.craft_profession
             .as_deref()
             .map(|prof| super::professions::prof_label(lang, prof))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::craftable_by_materials;
+    use serde_json::json;
+    use std::collections::HashMap;
+
+    /// M54 (заказчик): число изделий по рецепту — минимум `have / need`
+    /// по всем материалам, потолок 99 (лимит сервера).
+    #[test]
+    fn craft_count_by_materials_takes_minimum_and_caps() {
+        let recipe = json!({"inputs": [
+            {"id": "ore_copper", "qty": 2},
+            {"type": "herb", "qty": 3},
+        ]});
+        let mut have: HashMap<&str, i64> = HashMap::new();
+        have.insert("ore_copper", 9);
+        have.insert("herb", 9);
+        let count = craftable_by_materials(&recipe, |def_id, item_type| {
+            *have.get(def_id.unwrap_or(item_type)).unwrap_or(&0)
+        });
+        assert_eq!(count, 3, "ore 9/2=4, herb 9/3=3 → минимум 3");
+
+        let scarce = json!({"inputs": [{"id": "ore_copper", "qty": 10}]});
+        let zero = craftable_by_materials(&scarce, |def_id, _| {
+            *have.get(def_id.unwrap_or_default()).unwrap_or(&0)
+        });
+        assert_eq!(zero, 0, "9 из 10 не хватает на изделие");
+
+        let free = json!({"inputs": []});
+        assert_eq!(craftable_by_materials(&free, |_, _| 0), 99);
     }
 }

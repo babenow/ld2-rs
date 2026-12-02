@@ -411,6 +411,12 @@ pub enum Key {
     /// M43e: поиск и фильтр рецептов в окне станции.
     CraftSearch,
     CraftOnlyAvailable,
+    /// M54 (заказчик): фильтр «Избранное», счётчик по материалам и
+    /// переключатель избранного рецепта.
+    CraftFavoritesOnly,
+    CraftCanMake,
+    CraftFavAdd,
+    CraftFavRemove,
     CraftProgressLabel,
     CraftClearQueue,
     CraftCritLog,
@@ -1183,6 +1189,10 @@ mod tests {
         Key::CraftSelectHint,
         Key::CraftSearch,
         Key::CraftOnlyAvailable,
+        Key::CraftFavoritesOnly,
+        Key::CraftCanMake,
+        Key::CraftFavAdd,
+        Key::CraftFavRemove,
         Key::CraftProgressLabel,
         Key::CraftClearQueue,
         Key::CraftCritLog,
