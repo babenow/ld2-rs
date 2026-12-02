@@ -301,19 +301,22 @@ impl AppStore {
                         }
                     }
                 }
+                // M52 (заказчик): в журнале — название навыка из
+                // контента, а не внутренний id («unarmed» → «Рукопашный бой»).
+                let skill_name = self.skill_display_name(&xp.skill_id);
                 let text = if xp.amount < 0 {
                     // M18/F44: повышение ранга у тренера — очки пула
                     // списаны (amount отрицательный), шкала обнулена.
                     match xp.rank {
                         Some(rank) => {
-                            format!("{} — ранг {rank}! (−{} очков)", xp.skill_id, -xp.amount)
+                            format!("{skill_name} — ранг {rank}! (−{} очков)", -xp.amount)
                         }
-                        None => format!("{} (−{} очков)", xp.skill_id, -xp.amount),
+                        None => format!("{skill_name} (−{} очков)", -xp.amount),
                     }
                 } else {
                     match xp.rank {
-                        Some(rank) => format!("+{} XP → {} — ранг {rank}!", xp.amount, xp.skill_id),
-                        None => format!("+{} XP → {}", xp.amount, xp.skill_id),
+                        Some(rank) => format!("+{} XP → {skill_name} — ранг {rank}!", xp.amount),
+                        None => format!("+{} XP → {skill_name}", xp.amount),
                     }
                 };
                 self.push_log(LogKind::Xp, text);
@@ -378,5 +381,15 @@ impl AppStore {
             }
             _ => vec![],
         }
+    }
+
+    /// M52 (заказчик): отображаемое имя навыка — название из контента
+    /// (в снапшоте §3 есть все навыки, включая невыученные); нет — id.
+    fn skill_display_name(&self, id: &str) -> String {
+        self.snapshot
+            .as_ref()
+            .and_then(|snap| snap.char.skills.iter().find(|skill| skill.id == id))
+            .and_then(|skill| skill.name.clone())
+            .unwrap_or_else(|| id.to_string())
     }
 }

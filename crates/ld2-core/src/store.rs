@@ -3122,7 +3122,33 @@ mod tests {
         let sword = snap.char.skills.iter().find(|s| s.id == "sword").unwrap();
         assert_eq!(sword.xp, 662, "прогресс навыка обновлён (ФР-04)");
         assert_eq!(snap.char.xp_pool, 70);
-        assert_eq!(store.log.back().unwrap().kind, LogKind::Xp);
+        let entry = store.log.back().unwrap();
+        assert_eq!(entry.kind, LogKind::Xp);
+        // M52 (заказчик): в журнале — название навыка из контента,
+        // а не внутренний id.
+        assert_eq!(entry.text, "+50 XP → Владение мечом — ранг 3!");
+
+        // M52: повышение ранга у тренера — тоже название, не id.
+        store.apply(evt(
+            "evt/char/xp",
+            serde_json::json!({
+                "skill_id": "sword", "amount": -120, "skill_xp": 0,
+                "rank": 4, "xp_to_next": 1471
+            }),
+        ));
+        assert_eq!(
+            store.log.back().unwrap().text,
+            "Владение мечом — ранг 4! (−120 очков)"
+        );
+
+        // Неизвестный id (нет в снапшоте) — запасной вариант: id как есть.
+        store.apply(evt(
+            "evt/char/xp",
+            serde_json::json!({
+                "skill_id": "unknown_skill", "amount": 5, "skill_xp": 5
+            }),
+        ));
+        assert_eq!(store.log.back().unwrap().text, "+5 XP → unknown_skill");
     }
 
     // ─── M5: улучшение, инкрустация, патчи предметов ────────────────────────
