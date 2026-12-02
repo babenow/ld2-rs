@@ -385,7 +385,10 @@ impl Root {
         sections = sections.child(bp_grid);
         // M28/B8: по умолчанию — содержимое всех надетых сумок, без
         // выбора; в настройках можно вернуть режим «только выбранной».
-        if self.config.backpack_show_all_bags {
+        // M55: в режиме «только выбранная» при снятом выборе показываем
+        // всё — иначе содержимое сумок было бы не видно вообще (вкладки
+        // «Сумки» больше нет, и выбрать сумку из неё нельзя).
+        if self.config.backpack_show_all_bags || selected_bag.is_none() {
             for bag in &bags {
                 let bag_head =
                     self.container_header(cx, pal, Some(&bag.uid), bag.name.clone(), false);
@@ -526,18 +529,7 @@ impl Root {
             .char
             .inventory
             .iter()
-            .filter(|item| {
-                let is_bag = item.container.as_deref() == Some(CONTAINER_BAGS);
-                tab.matches(item)
-                    && !equipped.contains(item.uid.as_str())
-                    && if is_bag {
-                        // M55: надетые сумки — только во «Все предметы»
-                        // (отдельной вкладки «Сумки» нет).
-                        container.is_none() && tab == BackpackTab::All
-                    } else {
-                        Self::in_container(item, container)
-                    }
-            })
+            .filter(|item| Self::grid_visible(item, &equipped, tab, container))
             .collect();
         // M55: перенос между контейнерами — свободная ячейка этого
         // раздела (рюкзак или сумки), на неё кладётся чужой предмет.
@@ -694,6 +686,21 @@ impl Root {
     /// Плитка предмета в сетке рюкзака: фон, подпись в две строки,
     /// ПКМ-меню и переливание редкости на наведении. Вынесено из
     /// `backpack_grid` (RF3q), тело перенесено как есть.
+    /// M55: видимость предмета в сетке раздела. Надетые сумки
+    /// (`bags`) не показываются ни в одной сетке рюкзака — их место в
+    /// статус-баре; иначе их строки попадали в список вещей.
+    fn grid_visible(
+        item: &ItemSnapshot,
+        equipped: &std::collections::HashSet<&str>,
+        tab: BackpackTab,
+        container: Option<&str>,
+    ) -> bool {
+        item.container.as_deref() != Some(CONTAINER_BAGS)
+            && !equipped.contains(item.uid.as_str())
+            && tab.matches(item)
+            && Self::in_container(item, container)
+    }
+
     /// M28/B4: предмет лежит в разделе `container` (`None` — рюкзак).
     /// Надетые сумки (`bags`) не показываются ни в одной сетке.
     fn in_container(item: &ItemSnapshot, container: Option<&str>) -> bool {
@@ -1341,5 +1348,44 @@ mod tests {
         assert_eq!(status_slot_order(4), vec![6, 5, 0, 1, 2, 3]);
         assert_eq!(status_slot_order(1), vec![3, 2, 0]);
         assert_eq!(status_slot_order(0), vec![2, 1]);
+    }
+    /// M55: надетые сумки не попадают ни в одну сетку рюкзака, а
+    /// содержимое сумки видно только в сетке этой сумки.
+    #[test]
+    fn grid_hides_equipped_bags_and_scopes_contents() {
+        let mut bag = item("Traveler", "bag", 1);
+        bag.uid = "i_traveler".into();
+        bag.container = Some("bags".into());
+        bag.bag_slots = Some(20);
+        let mut inside = item("Ore", "ore_iron", 3);
+        inside.container = Some("i_traveler".into());
+        let mut backpack_item = item("Sword", "weapon", 1);
+        backpack_item.container = Some("backpack".into());
+        let equipped = std::collections::HashSet::new();
+
+        assert!(
+            !Root::grid_visible(&bag, &equipped, BackpackTab::All, None),
+            "M55: надетую сумку не показываем в «Все предметы»"
+        );
+        assert!(
+            !Root::grid_visible(&bag, &equipped, BackpackTab::All, Some("i_traveler")),
+            "M55: надетую сумку не показываем и в сетке сумки"
+        );
+        assert!(Root::grid_visible(
+            &inside,
+            &equipped,
+            BackpackTab::All,
+            Some("i_traveler")
+        ));
+        assert!(
+            !Root::grid_visible(&inside, &equipped, BackpackTab::All, None),
+            "содержимое сумки не дублируется в рюкзаке"
+        );
+        assert!(Root::grid_visible(
+            &backpack_item,
+            &equipped,
+            BackpackTab::All,
+            None
+        ));
     }
 }
