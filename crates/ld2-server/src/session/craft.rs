@@ -152,9 +152,12 @@ impl Session {
             }
         };
         let cfg = &self.state.config.gameplay.crafting;
-        let name_of = |key: &str| {
+        let def_of = |key: &str| {
             defs.iter()
                 .find(|item| item.id == key || item.item_type == key)
+        };
+        let name_of = |key: &str| {
+            def_of(key)
                 .map(|item| item.name.clone())
                 .unwrap_or_else(|| key.to_string())
         };
@@ -163,8 +166,32 @@ impl Session {
             .map(|recipe| {
                 let mut payload = recipe_payload(recipe);
                 if let Some(output) = payload.get_mut("output") {
-                    if let Some(item_type) = output.get("type").and_then(|v| v.as_str()) {
+                    let output_type = output
+                        .get("type")
+                        .and_then(|v| v.as_str())
+                        .map(str::to_string);
+                    if let Some(item_type) = output_type {
+                        let item_type = item_type.as_str();
                         output["name"] = serde_json::json!(name_of(item_type));
+                        // M54e (заказчик): полная карточка результата для
+                        // тултипа в правой колонке — тот же вид, что у
+                        // предмета в рюкзаке.
+                        if let Some(def) = def_of(item_type) {
+                            output["detail"] = serde_json::json!({
+                                "def_id": def.id,
+                                "type": def.item_type,
+                                "name": def.name,
+                                "rarity": def.rarity,
+                                "quality": def.quality,
+                                "upgrade": def.upgrade,
+                                "description": def.description,
+                                "personal": def.personal,
+                                "stats": def.stats,
+                                "requires": def.requires,
+                                "gold_value": def.gold_value,
+                                "bonuses": def.bonuses,
+                            });
+                        }
                     }
                 }
                 if let Some(inputs) = payload.get_mut("inputs").and_then(|v| v.as_array_mut()) {

@@ -72,6 +72,54 @@ fn craft_recipe_matches(
         && (!only_available || materials_ok)
 }
 
+/// M54e (заказчик): результат крафта в правой колонке — с тултипом
+/// описания предмета (тот же виджет, что в рюкзаке), если сервер
+/// прислал полную карточку в `output.detail`.
+fn craft_output_row(
+    root: &mut Root,
+    pal: &Palette,
+    lang: Lang,
+    recipe: &Value,
+    fallback_name: &str,
+) -> gpui::AnyElement {
+    let output_name = recipe["output"]["name"]
+        .as_str()
+        .unwrap_or(fallback_name)
+        .to_string();
+    let label = div()
+        .text_size(px(crate::ui_tokens::FONT_SM))
+        .text_color(rgb(pal.accent))
+        .child(output_name.clone());
+    let Some(detail_obj) = recipe["output"]["detail"].as_object() else {
+        return label.into_any_element();
+    };
+    let detail = Value::Object(detail_obj.clone());
+    let rarity = detail["rarity"]
+        .as_str()
+        .unwrap_or(ld2_core::domain::RARITY_COMMON)
+        .to_string();
+    let skills = root.skill_names_for(&detail);
+    let tip_name = format!(
+        "{} · {} · +{}",
+        detail["name"].as_str().unwrap_or(&output_name),
+        crate::root::sheet::rarity_label(lang, &rarity),
+        detail["upgrade"].as_i64().unwrap_or(0)
+    );
+    let key = recipe["id"].as_str().unwrap_or_default().to_string();
+    crate::root::sheet::item_tooltip_trigger(
+        format!("ld2-craft-out-tip-{key}"),
+        label,
+        detail,
+        skills,
+        root.config.theme.clone(),
+        lang,
+        rarity,
+        tip_name,
+        key,
+    )
+    .into_any_element()
+}
+
 /// M54b (заказчик): кнопка действия крафта — при нехватке материалов
 /// остаётся на месте, но неактивна (серый текст, без обработчика),
 /// вместо скрытия кнопок и строки с причиной.
@@ -724,7 +772,20 @@ impl Root {
                     this.on_click(Click::CraftSelect(id.clone()), cx);
                 }))
                 .tooltip(Tooltip::rich(move |_, _| {
-                    let mut tip = div().flex().flex_col().gap_1().w(px(320.0));
+                    // M54e (заказчик): тултип рецепта — в цветах темы,
+                    // со своей подложкой и рамкой (а не дефолтный).
+                    let mut tip = div()
+                        .flex()
+                        .flex_col()
+                        .gap_1()
+                        .w(px(320.0))
+                        .p_2()
+                        .rounded_md()
+                        .bg(rgb(tip_pal.panel))
+                        .border_1()
+                        .border_color(rgb(tip_pal.border))
+                        .text_color(rgb(tip_pal.text))
+                        .text_size(px(crate::ui_tokens::FONT_SM));
                     tip = tip.child(
                         div()
                             .font_weight(gpui::FontWeight::BOLD)
@@ -977,17 +1038,7 @@ impl Root {
                         },
                     )),
             )
-            .child(
-                div()
-                    .text_size(px(crate::ui_tokens::FONT_SM))
-                    .text_color(rgb(pal.accent))
-                    .child(
-                        recipe["output"]["name"]
-                            .as_str()
-                            .unwrap_or(&name)
-                            .to_string(),
-                    ),
-            );
+            .child(craft_output_row(self, pal, lang, recipe, &name));
         if let Some(chance) = recipe["success_chance"].as_f64() {
             right = right.child(
                 div()

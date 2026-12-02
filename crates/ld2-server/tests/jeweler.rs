@@ -107,6 +107,12 @@ async fn jeweler_crits_and_recrafts_to_q2() {
         .find(|recipe| recipe["id"] == "rec_jewel_ring_copper")
         .expect("рецепт медного кольца");
     assert_eq!(ring["output"]["name"], "Медное кольцо", "{ring}");
+    // M54e: карточка результата для тултипа в правой колонке окна.
+    let detail = &ring["output"]["detail"];
+    assert_eq!(detail["name"], "Медное кольцо", "{ring}");
+    assert_eq!(detail["type"], "armor", "{ring}");
+    assert_eq!(detail["rarity"], "common", "{ring}");
+    assert!(detail["description"].is_string(), "{ring}");
     assert_eq!(ring["tool"]["name"], "Резец", "{ring}");
     assert!(
         ring["inputs"]
