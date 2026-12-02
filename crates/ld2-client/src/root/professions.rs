@@ -99,6 +99,23 @@ fn level_caption(lang: Lang, level: u32, rank: u32, span: u32) -> String {
     format!("{} {level}/{boundary}", t(lang, Key::ProfLevelLabel))
 }
 
+/// M54f (заказчик): заголовок окна станции — профессия, ранг и
+/// текущий уровень профессии с границей ранга
+/// («Ювелир · Новичок · Уровень 12/50»).
+pub(crate) fn prof_window_title(
+    lang: Lang,
+    label: &str,
+    rank: u32,
+    level: u32,
+    span: u32,
+) -> String {
+    format!(
+        "{label} · {} · {}",
+        t(lang, rank_key(rank)),
+        level_caption(lang, level, rank, span)
+    )
+}
+
 /// Карточка изученной профессии: заголовок (название + ранг), две
 /// шкалы (уровень и граница ранга), кнопки ранга/сброса.
 fn prof_card(
@@ -417,7 +434,7 @@ fn col_gap() -> Div {
 
 #[cfg(test)]
 mod tests {
-    use super::level_caption;
+    use super::{level_caption, prof_window_title};
     use ld2_core::l10n::Lang;
 
     #[test]
@@ -425,5 +442,16 @@ mod tests {
         assert_eq!(level_caption(Lang::Ru, 75, 2, 50), "Уровень 75/100");
         assert_eq!(level_caption(Lang::Ru, 100, 3, 50), "Уровень 100/150");
         assert_eq!(level_caption(Lang::Ru, 250, 5, 50), "Уровень 250/250");
+    }
+
+    /// M54f (заказчик): в заголовке окна станции — ранг и текущий
+    /// уровень профессии с границей ранга.
+    #[test]
+    fn window_title_shows_rank_and_level() {
+        let title = prof_window_title(Lang::Ru, "Ювелир", 1, 12, 50);
+        assert_eq!(title, "Ювелир · Новичок · Уровень 12/50", "{title}");
+        let title = prof_window_title(Lang::Ru, "Кузнец", 3, 120, 50);
+        assert!(title.contains("Кузнец"), "{title}");
+        assert!(title.contains("Уровень 120/150"), "{title}");
     }
 }

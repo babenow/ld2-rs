@@ -7,7 +7,7 @@
 # --- прод-лимиты (файлы > 600 строк и целевые модули) ---
 crates/ld2-client/src/root/admin.rs 726 167
 crates/ld2-client/src/root/backpack.rs 1124 150
-crates/ld2-client/src/root/craft.rs 1306 340
+crates/ld2-client/src/root/craft.rs 1323 340
 crates/ld2-client/src/root/game/dialog.rs 924 233
 crates/ld2-client/src/root/game/entities.rs 1096 321
 crates/ld2-client/src/root/game/hud.rs 704 150
@@ -51,7 +51,7 @@ crates/ld2-server/src/world/spawn.rs 511 207
 crates/ld2-test-kit/src/fixtures.rs 659 150
 
 # --- минимум тестов по крейтам ---
-tests ld2-client 66
+tests ld2-client 67
 tests ld2-content 25
 tests ld2-core 136
 tests ld2-editor 28

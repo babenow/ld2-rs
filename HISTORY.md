@@ -37,6 +37,10 @@
   `bonuses`, … `crates/ld2-server/src/session/craft.rs`), клиент
   оборачивает строку общим `item_tooltip_trigger`; тест-ассерт
   `rec_jewel_ring_copper` в `crates/ld2-server/tests/jeweler.rs`.
+  M54f (заказчик): в заголовке окна станции — профессия, ранг и
+  текущий уровень с границей ранга («Ювелир · Новичок · Уровень
+  12/50»), `prof_window_title` в `crates/ld2-client/src/root/professions.rs`,
+  тест `window_title_shows_rank_and_level`.
 
 - **M53 — журнал, свечение монстров и блок цели (заказчик)**: пять
   пунктов. (1) Строка «Труп — лута: N» больше не пишется в журнал

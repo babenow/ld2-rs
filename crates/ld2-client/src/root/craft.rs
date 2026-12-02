@@ -1297,10 +1297,27 @@ impl Root {
     }
 
     /// Заголовок окна станции (профессия) или карточек.
+    /// M54f (заказчик): в заголовке — ранг и текущий уровень
+    /// профессии («Ювелир · Новичок · Уровень 12/50»).
     pub(super) fn craft_title(&self, lang: Lang) -> Option<String> {
-        self.craft_profession
-            .as_deref()
-            .map(|prof| super::professions::prof_label(lang, prof))
+        let id = self.craft_profession.as_deref()?;
+        let label = super::professions::prof_label(lang, id);
+        let Some(prof) = self
+            .store
+            .snapshot
+            .as_ref()
+            .and_then(|snap| snap.char.professions.iter().find(|p| p.id == id))
+        else {
+            return Some(label);
+        };
+        let span = prof
+            .extra
+            .get("rank_span")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(50) as u32;
+        Some(super::professions::prof_window_title(
+            lang, &label, prof.rank, prof.level, span,
+        ))
     }
 }
 
