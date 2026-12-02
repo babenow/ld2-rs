@@ -274,7 +274,6 @@ pub enum Key {
     MobCasting,
     /// M47: заголовок раздела сущностей соседних локаций.
     AfarLabel,
-    /// M24: руна чужого класса — кнопка каста недоступна.
     InnerLabel,
     DialogHistory,
     ProfRank1,
@@ -425,6 +424,7 @@ pub enum Key {
     CraftAbortQueue,
     CraftCritLog,
     CraftQueueClearedLog,
+    CraftInterruptedLog,
     PartyCreateBtn,
     PartyInviteBtn,
     PartyKickBtn,
@@ -1204,6 +1204,7 @@ mod tests {
         Key::CraftAbortQueue,
         Key::CraftCritLog,
         Key::CraftQueueClearedLog,
+        Key::CraftInterruptedLog,
         Key::PartyCreateBtn,
         Key::PartyInviteBtn,
         Key::PartyKickBtn,

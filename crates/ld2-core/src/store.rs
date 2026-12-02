@@ -1784,11 +1784,27 @@ mod tests {
             })),
         );
         assert!(store.craft_progress.as_ref().expect("крит").gold);
+        // M60 (заказчик): отмена — «Изготовление {имя} прервано».
+        store.apply_event(
+            "evt/craft/queue_cleared",
+            Some(serde_json::json!({
+                "reason": "cancelled", "item_name": "Медный меч"
+            })),
+        );
+        assert!(store.craft_progress.is_none());
+        assert_eq!(
+            store.log.back().expect("строка журнала").text,
+            "Изготовление Медный меч прервано"
+        );
+        // Без имени (старый сервер) — прежняя строка с причиной.
         store.apply_event(
             "evt/craft/queue_cleared",
             Some(serde_json::json!({ "reason": "cancelled" })),
         );
-        assert!(store.craft_progress.is_none());
+        assert_eq!(
+            store.log.back().expect("строка журнала").text,
+            "Очередь крафта очищена: cancelled"
+        );
     }
 
     #[test]

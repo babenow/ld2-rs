@@ -457,7 +457,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `evt/craft/result` | `{ recipe_id, ok, made: [{uid, qty}], consumed [] }` | итог крафта |
 | `evt/craft/started` | `{ recipe_id, started_ms, finishes_ms, index, total, quality }` | M43: старт очередного предмета (прогресс-бар) |
 | `evt/craft/crit` | `{ recipe_id, quality, started_ms, finishes_ms }` | M43: крит в процессе — золотая полоса, новая ступень |
-| `evt/craft/queue_cleared` | `{ reason: "cancelled"\|"left_station"\|"damage"\|"logout"\|"restart"\|"ingredients" }` | M43: очередь очищена, текущие входы возвращены |
+| `evt/craft/queue_cleared` | `{ reason: "cancelled"\|"left_station"\|"damage"\|"logout"\|"restart"\|"ingredients", item_name? }` | M43: очередь очищена, текущие входы возвращены; M60: `item_name` — название прерванного изделия (журнал: «Изготовление … прервано») |
 | `evt/craft/profession` | `{ profession: { id, rank, level, xp, xp_to_next }, name?, gain? }` | профессия изучена / уровень растёт / ранг повышен (M21: `level` — вторая шкала; M22: `name` — рус. имя и `gain` — полученный опыт → журнал «{name}: опыт +{n}»/«Уровень профессии {name}: {level}») |
 | `evt/craft/recipe_learned` | `{ recipe_id, name, profession }` | M43e: редкий рецепт выучен (тренер/свиток) → журнал и обновление окна крафта |
 | `evt/quest/progress` | `{ quest: QuestState }` | прогресс цели |

@@ -40,14 +40,23 @@ impl AppStore {
         if msg_type == names::EVT_CRAFT_QUEUE_CLEARED {
             let reason = payload["reason"].as_str().unwrap_or("").to_string();
             self.craft_progress = None;
-            self.push_log(
-                LogKind::Loot,
+            // M60 (заказчик): при отмене — «Изготовление {имя} прервано»;
+            // без имени (старый сервер) — прежняя строка с причиной.
+            let item_name = payload["item_name"].as_str().unwrap_or("").to_string();
+            let line = if item_name.is_empty() {
                 tf(
                     self.lang,
                     Key::CraftQueueClearedLog,
                     &[("{reason}", &reason)],
-                ),
-            );
+                )
+            } else {
+                tf(
+                    self.lang,
+                    Key::CraftInterruptedLog,
+                    &[("{name}", &item_name)],
+                )
+            };
+            self.push_log(LogKind::Loot, line);
         }
         vec![]
     }

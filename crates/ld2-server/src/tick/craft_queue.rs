@@ -340,7 +340,10 @@ async fn finish_one(state: &SharedState, char_id: &str, queue: CraftQueue) {
                     char_id,
                     event(
                         ld2_protocol::names::EVT_CRAFT_QUEUE_CLEARED,
-                        &ld2_protocol::evt::CraftQueueCleared { reason },
+                        &ld2_protocol::evt::CraftQueueCleared {
+                            reason,
+                            item_name: None,
+                        },
                     ),
                 );
             }
@@ -361,6 +364,11 @@ pub(crate) async fn cancel_queue(
         world.take_craft_queue(char_id)
     };
     let queue = queue?;
+    // M60: имя изделия — для строки журнала об отмене.
+    let item_name = db::craft::output_name(&state.pool, &queue.recipe_id)
+        .await
+        .ok()
+        .flatten();
     let mut events = match refund_inputs(state, char_id, &queue.refund).await {
         Ok(events) => events,
         Err(e) => {
@@ -373,6 +381,7 @@ pub(crate) async fn cancel_queue(
         ld2_protocol::names::EVT_CRAFT_QUEUE_CLEARED,
         &ld2_protocol::evt::CraftQueueCleared {
             reason: reason.to_string(),
+            item_name: item_name.clone(),
         },
     ));
     Some(events)

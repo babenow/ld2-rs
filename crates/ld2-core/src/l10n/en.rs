@@ -324,6 +324,7 @@ pub(super) fn t(key: Key) -> &'static str {
         CraftAbortQueue => "Abort queue",
         CraftCritLog => "Crit! Next quality tier.",
         CraftQueueClearedLog => "Craft queue cleared: {reason}",
+        CraftInterruptedLog => "Crafting {name} was interrupted",
         PartyCreateBtn => "Create party",
         PartyInviteBtn => "+ Invite",
         PartyKickBtn => "Kick",
@@ -478,7 +479,6 @@ pub(super) fn t(key: Key) -> &'static str {
         SettingsLogDamageColor => "Damage color",
         SettingsLogAttackColor => "Attack color",
         SettingsDamageBold => "Bold",
-        // M14 F14: tab
         SettingsFonts => "Fonts",
         // M16/F29g: backpack all-items tab (first)
         BpTabAll => "All items",

@@ -63,6 +63,18 @@ pub async fn recipes(
 }
 
 /// Один рецепт; `None` — неизвестный id.
+/// M60: название выходного предмета рецепта — для строки журнала
+/// «Изготовление … прервано» (`None` — рецепт/предмет неизвестен).
+pub async fn output_name(pool: &PgPool, recipe_id: &str) -> Result<Option<String>, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT d.name FROM recipes r JOIN item_defs d ON d.id = r.output_type \
+         WHERE r.id = $1",
+    )
+    .bind(recipe_id)
+    .fetch_optional(pool)
+    .await
+}
+
 pub async fn recipe(pool: &PgPool, recipe_id: &str) -> Result<Option<RecipeRow>, sqlx::Error> {
     sqlx::query_as::<_, RecipeRow>(
         "SELECT id, name, profession, rank, required_level, station, tool_type, requires, inputs, \

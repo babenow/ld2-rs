@@ -191,6 +191,8 @@ async fn craft_cancel_refunds_inputs() {
     assert_eq!(c.ack(seq).await["result"], "ok");
     let cleared = wait_event(&mut c, "evt/craft/queue_cleared").await;
     assert_eq!(cleared["payload"]["reason"], "cancelled");
+    // M60 (заказчик): имя изделия для строки «Изготовление … прервано».
+    assert_eq!(cleared["payload"]["item_name"], "Медный меч");
 
     let inv = inventory(&mut c).await;
     let ingots: i64 = inv

@@ -31,4 +31,8 @@ pub struct CraftCrit {
 pub struct CraftQueueCleared {
     /// `cancelled` | `left_station` | `damage` | `logout` | `restart` | `ingredients`.
     pub reason: String,
+    /// M60: название прерванного изделия — строка журнала
+    /// «Изготовление {имя} прервано» (нет — старое «Очередь очищена»).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub item_name: Option<String>,
 }

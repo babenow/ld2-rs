@@ -320,12 +320,11 @@ pub(super) fn t(key: Key) -> &'static str {
         CraftProgressLabel => "Крафт {index}/{total}",
         CraftClearQueue => "Очистить очередь",
         StationCloseTitle => "Закрыть окно профессии?",
-        StationCloseHint => {
-            "Очередь крафта будет отменена — начатые изделия не будут созданы."
-        }
+        StationCloseHint => "Очередь крафта будет отменена — начатые изделия не будут созданы.",
         CraftAbortQueue => "Прервать очередь",
         CraftCritLog => "Крит! Следующая ступень качества.",
         CraftQueueClearedLog => "Очередь крафта очищена: {reason}",
+        CraftInterruptedLog => "Изготовление {name} прервано",
         PartyCreateBtn => "Создать группу",
         PartyInviteBtn => "+ Пригласить",
         PartyKickBtn => "Исключить",
