@@ -217,7 +217,11 @@ impl Root {
                             .text_size(px(crate::ui_tokens::FONT_SM))
                             .text_color(rgb(pal.muted))
                             .child(t(self.lang, Key::AltNavHint))
-                    })),
+                    }))
+                    // M66: панель действий — по ширине центральной
+                    // колонки и у её нижнего края.
+                    .child(div().flex_grow_1())
+                    .child(self.action_bar(cx, pal, &snap)),
             )
             // M26: правая колонка —20 %: карта-граф мира (верх,
             // вместо истории посещений — заказчик) и трекер квестов.
@@ -241,8 +245,6 @@ impl Root {
             .flex_col()
             .size_full()
             .child(row)
-            // M64: панель действий — отдельный layout внизу экрана.
-            .child(self.action_bar(cx, pal, &snap))
             .child(self.status_bar(cx, pal))
     }
 }
