@@ -516,7 +516,10 @@ price        = max(round(price_gold × rate), 1)
 `items.sockets` — JSONB-массив слотов; `sort_order` задаёт порядок в
 инвентаре (`ORDER BY sort_order NULLS LAST, created_at, uid`). M28:
 `items.container` (`backpack`/`bags`/uid сумки) и `items.slot_index`
-задают место; уникальный индекс `items_container_slot_uniq`
+задают место; новые выдачи без позиции раскладывает
+`db::items::containers::place_unplaced` (M55): контейнер выбирается по
+наименьшей доле заполнения `занято / ёмкость` (сумки заполняются
+пропорционально ёмкости), сами сумки остаются в рюкзаке; уникальный индекс `items_container_slot_uniq`
 `(character_id, container, slot_index)` (только при непустом `slot_index`);
 `item_defs.bag_slots` — ёмкость сумки, `item_defs.bag_types` (TEXT[])
 — какие типы предметов она принимает (`NULL`/пусто — любые),

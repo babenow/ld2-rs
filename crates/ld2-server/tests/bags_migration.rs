@@ -136,3 +136,83 @@ async fn ensure_bags_migrates_existing_character_without_losing_items() {
     assert_eq!(bag_count(&pool, &char_id).await, 4);
     assert_eq!(loot(&pool, &char_id, &bag_def).await.len(), 30);
 }
+
+/// M55: выданные предметы без позиции раскладываются по рюкзаку и
+/// надётым сумкам равномерно (по доле заполнения), а не копятся в
+/// базовом рюкзаке; повторный вызов ничего не меняет.
+#[tokio::test]
+async fn place_unplaced_spreads_items_evenly_across_containers() {
+    let Some(url) = test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let pool = db::connect(&DatabaseSection {
+        url,
+        max_connections: 4,
+    })
+    .await
+    .expect("connect");
+    let uniq = format!("spread_{}", std::process::id());
+    let (char_id, bag_def, item_def) = setup(&pool, &uniq).await;
+    // Четыре сумки по 20 слотов — как стартовый набор.
+    for slot in 0..4 {
+        sqlx::query(
+            "INSERT INTO items (character_id, def_id, qty, container, slot_index) \
+             VALUES ($1, $2, 1, 'bags', $3)",
+        )
+        .bind(&char_id)
+        .bind(&bag_def)
+        .bind(slot)
+        .execute(&pool)
+        .await
+        .expect("bag");
+    }
+    for _ in 0..8 {
+        db::items::insert(&pool, &char_id, &item_def, 1)
+            .await
+            .expect("insert item");
+    }
+    db::items::place_unplaced(&pool, &char_id, 20)
+        .await
+        .expect("place_unplaced");
+
+    let unplaced: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM items WHERE character_id = $1 AND container <> 'bags' \
+           AND slot_index IS NULL",
+    )
+    .bind(&char_id)
+    .fetch_one(&pool)
+    .await
+    .expect("count");
+    assert_eq!(unplaced, 0, "все предметы получили контейнер и позицию");
+
+    let spread: Vec<(String, i64)> = sqlx::query_as(
+        "SELECT container, COUNT(*) FROM items WHERE character_id = $1 AND container <> 'bags' \
+         GROUP BY container ORDER BY container",
+    )
+    .bind(&char_id)
+    .fetch_all(&pool)
+    .await
+    .expect("spread");
+    assert_eq!(spread.len(), 5, "задействованы рюкзак и все четыре сумки");
+    for (container, count) in &spread {
+        assert!(
+            (1..=2).contains(count),
+            "контейнер {container}: {count} предметов — ожидалась равномерная раскладка"
+        );
+    }
+
+    // Повторный вызов не двигает разложенное.
+    db::items::place_unplaced(&pool, &char_id, 20)
+        .await
+        .expect("place again");
+    let again: Vec<(String, i64)> = sqlx::query_as(
+        "SELECT container, COUNT(*) FROM items WHERE character_id = $1 AND container <> 'bags' \
+         GROUP BY container ORDER BY container",
+    )
+    .bind(&char_id)
+    .fetch_all(&pool)
+    .await
+    .expect("spread again");
+    assert_eq!(again, spread, "повторная раскладка идемпотентна");
+}

@@ -453,6 +453,15 @@ impl Session {
         row: &db::characters::CharacterRow,
     ) -> Result<CharacterState, sqlx::Error> {
         let pool = &self.state.pool;
+        // M55: выданные предметы без позиции раскладываем по рюкзаку и
+        // надётым сумкам равномерно — до чтения инвентаря, чтобы снапшот
+        // сразу отдал актуальные контейнеры.
+        crate::db::items::place_unplaced(
+            pool,
+            &row.id,
+            i64::from(self.state.config.gameplay.inventory.slots),
+        )
+        .await?;
         let mut attrs: BTreeMap<String, i64> =
             serde_json::from_value(row.attrs.clone()).unwrap_or_default();
 

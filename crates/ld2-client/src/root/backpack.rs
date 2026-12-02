@@ -155,7 +155,9 @@ pub(crate) enum BackpackTab {
     Material,
     /// Инструменты (flask, chisel, quill).
     Tool,
-    /// M28/B1: сумки-контейнеры (bag) — своя вкладка.
+    /// M28/B1: сумки-контейнеры (bag). M55: своей вкладки у них больше
+    /// нет (заказчик: «убери раздел сумки») — сами сумки видны только
+    /// во вкладке «Все предметы», а надетые — иконками в статус-баре.
     Bag,
     /// Неизвестные типы контента — будущие новые типы.
     Other,
@@ -168,7 +170,7 @@ pub(crate) enum BackpackTab {
 }
 
 impl BackpackTab {
-    pub(crate) fn all() -> [(BackpackTab, Key); 12] {
+    pub(crate) fn all() -> [(BackpackTab, Key); 11] {
         [
             (BackpackTab::All, Key::BpTabAll),
             (BackpackTab::Weapon, Key::BpTabWeapon),
@@ -177,7 +179,6 @@ impl BackpackTab {
             (BackpackTab::Magic, Key::BpTabMagic),
             (BackpackTab::Material, Key::BpTabMaterial),
             (BackpackTab::Tool, Key::BpTabTool),
-            (BackpackTab::Bag, Key::BpTabBag),
             (BackpackTab::Other, Key::BpTabOther),
             (BackpackTab::Artifact, Key::BpTabArtifact),
             (BackpackTab::Gem, Key::BpTabGem),
@@ -227,7 +228,9 @@ impl BackpackTab {
             TAB_MAGIC => BackpackTab::Magic,
             TAB_MATERIAL => BackpackTab::Material,
             TAB_TOOL => BackpackTab::Tool,
-            TAB_BAG => BackpackTab::Bag,
+            // M55: вкладки «Сумки» больше нет — старый конфиг открывает
+            // «Все предметы».
+            TAB_BAG => BackpackTab::All,
             TAB_OTHER => BackpackTab::Other,
             TAB_ARTIFACT => BackpackTab::Artifact,
             TAB_GEM => BackpackTab::Gem,
@@ -528,19 +531,63 @@ impl Root {
                 tab.matches(item)
                     && !equipped.contains(item.uid.as_str())
                     && if is_bag {
-                        // Сами сумки — только во вкладке «Сумки».
-                        container.is_none() && tab == BackpackTab::Bag
+                        // M55: надетые сумки — только во «Все предметы»
+                        // (отдельной вкладки «Сумки» нет).
+                        container.is_none() && tab == BackpackTab::All
                     } else {
                         Self::in_container(item, container)
                     }
             })
             .collect();
+        // M55: перенос между контейнерами — свободная ячейка этого
+        // раздела (рюкзак или сумки), на неё кладётся чужой предмет.
+        let cap: u32 = match container {
+            None => self
+                .store
+                .session
+                .as_ref()
+                .map(|s| s.inventory.slots)
+                .unwrap_or(0),
+            Some(uid) => snap
+                .char
+                .inventory
+                .iter()
+                .find(|i| i.uid == uid)
+                .and_then(|i| i.bag_slots)
+                .unwrap_or(0),
+        };
+        let free_slot = Self::first_free_slot(&snap.char.inventory, container, cap);
+        let drop_target = container
+            .map(str::to_string)
+            .unwrap_or_else(|| CONTAINER_BACKPACK.to_string());
         if items.is_empty() {
+            let this_empty = cx.entity();
+            let target_empty = drop_target.clone();
             return div()
                 .px_2()
                 .py_1()
                 .text_color(rgb(pal.muted))
-                .child(t(lang, Key::InventoryEmpty));
+                .child(t(lang, Key::InventoryEmpty))
+                .on_drop::<ItemDrag>(move |drag: &ItemDrag, _, cx| {
+                    if matches!(drag.from, DragSource::Equip(_)) {
+                        return;
+                    }
+                    let Some(ix) = free_slot else {
+                        return;
+                    };
+                    let cmd = ItemMove {
+                        item_uid: drag.uid.clone(),
+                        target_uid: String::new(),
+                        to_container: Some(target_empty.clone()),
+                        to_index: Some(ix),
+                    };
+                    this_empty.update(cx, |root, cx| {
+                        let _ = root.send_or_notice(&cmd, SendSlot::Notice);
+                        root.drag_item = None;
+                        root.bp_hold = None;
+                        cx.notify();
+                    });
+                });
         }
 
         // R-dnd: список на ItemDrag — drag внутри списка меняет порядок
@@ -558,6 +605,8 @@ impl Root {
         let order_drop = order.clone();
         let list_uids: std::collections::HashSet<String> = order.iter().cloned().collect();
         let this_drop = this.clone();
+        let free_drop = free_slot;
+        let target_drop = drop_target.clone();
         let list = div()
             .id("ld2-bp-list")
             .flex()
@@ -597,7 +646,20 @@ impl Root {
                 this_drop.update(cx, |root, cx| {
                     // M28/B4: предмет из другого контейнера кладётся
                     // зонами разделов/слотов, а не reorder-ом списка.
+                    // M55: но на сетку другой сумки/рюкзака — переносим
+                    // в её свободную ячейку, если место есть.
                     if !list_uids.contains(&drag.uid) {
+                        if !matches!(drag.from, DragSource::Equip(_)) {
+                            if let Some(ix) = free_drop {
+                                let cmd = ItemMove {
+                                    item_uid: drag.uid.clone(),
+                                    target_uid: String::new(),
+                                    to_container: Some(target_drop.clone()),
+                                    to_index: Some(ix),
+                                };
+                                let _ = root.send_or_notice(&cmd, SendSlot::Notice);
+                            }
+                        }
                         root.drag_item = None;
                         root.bp_hold = None;
                         cx.notify();
@@ -1182,6 +1244,16 @@ mod tests {
     #[test]
     fn backpack_tabs_order_and_round_trip() {
         let all = BackpackTab::all();
+        assert_eq!(all.len(), 11, "M55: вкладки «Сумки» больше нет");
+        assert!(
+            all.iter().all(|(tab, _)| *tab != BackpackTab::Bag),
+            "M55: «Сумки» убраны из ленты вкладок"
+        );
+        assert_eq!(
+            BackpackTab::parse("bag"),
+            BackpackTab::All,
+            "старый конфиг с вкладкой «Сумки» открывает «Все предметы»"
+        );
         assert_eq!(all[0].0, BackpackTab::All, "«Все предметы» — первая");
         assert_eq!(
             all[all.len() - 1].0,
