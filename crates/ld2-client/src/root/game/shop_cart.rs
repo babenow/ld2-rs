@@ -1,5 +1,6 @@
 //! M70: корзина магазина и таймер склада (часть окна магазина).
 
+use super::shop::ShopCartDrag;
 use super::*;
 use crate::root::quantity::{QuantityAction, QuantityPick};
 
@@ -76,6 +77,44 @@ impl Root {
         cart_add(&mut self.shop_cart, currency, def_id, name, price, qty, max);
     }
 
+    /// M74: приём перетащенного товара — то же, что клик по витрине.
+    pub(crate) fn shop_drop_cart(
+        &mut self,
+        cx: &mut Context<'_, Self>,
+        currency: &str,
+        def_id: &str,
+    ) {
+        let Some(shop) = self.store.npc_dialog.as_ref().and_then(|d| d.shop.clone()) else {
+            return;
+        };
+        let Some(tab) = shop.tabs.iter().find(|t| t.currency == currency) else {
+            return;
+        };
+        let Some(item) = tab.items.iter().find(|i| i.def_id == def_id) else {
+            return;
+        };
+        let reserved: i64 = self
+            .shop_cart
+            .iter()
+            .filter(|line| line.def_id == def_id && line.currency == currency)
+            .map(|line| line.qty)
+            .sum();
+        let available = available_stock(item.stock, reserved);
+        if available <= 0 {
+            return;
+        }
+        let (name, price, stock) = (item.name.clone(), item.price, item.stock);
+        self.shop_pick_cart(
+            currency.to_string(),
+            def_id.to_string(),
+            name,
+            price,
+            stock,
+            available,
+        );
+        cx.notify();
+    }
+
     /// M70: панель корзины — строки, итог и «Купить всё».
     pub(crate) fn shop_cart_panel(
         &mut self,
@@ -101,6 +140,17 @@ impl Root {
             .bg(rgb(pal.panel))
             .px_2()
             .py_1();
+        // M74: корзина — зона приёма перетаскиваемого товара.
+        let drop_this = cx.entity();
+        let accent = pal.accent;
+        panel = panel
+            .drag_over::<ShopCartDrag>(move |style, _, _, _| {
+                style.border_1().border_color(rgb(accent))
+            })
+            .on_drop::<ShopCartDrag>(move |drag, _, acx| {
+                let (currency, def_id) = (drag.currency.clone(), drag.def_id.clone());
+                drop_this.update(acx, |root, cx| root.shop_drop_cart(cx, &currency, &def_id));
+            });
         panel = panel.child(
             div()
                 .text_size(px(crate::ui_tokens::FONT_SM))

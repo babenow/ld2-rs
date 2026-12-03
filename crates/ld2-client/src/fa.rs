@@ -32,6 +32,13 @@ pub(crate) fn fa_icon(path: &str, size: Pixels, color: impl Into<Hsla>) -> Svg {
 mod tests {
     use super::*;
 
+    /// M74: валютные иконки магазина — монеты и самоцвет (без «$»).
+    #[test]
+    fn currency_icons_are_present() {
+        assert!(get("solid/coins").is_some(), "нет solid/coins");
+        assert!(get("solid/gem").is_some(), "нет solid/gem");
+    }
+
     /// Набор подключён: три стиля, тысячи иконок, без дублей путей.
     #[test]
     fn fa_table_covers_three_styles() {

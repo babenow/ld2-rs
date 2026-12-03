@@ -2,8 +2,7 @@
 
 use super::shop_cart::restock_clock;
 use super::*;
-use ely::buttons::{ButtonVariant, IconButton};
-use ely::primitives::Icon;
+use ely::primitives::{DragGhost, Icon};
 use ely::theme::IconSize;
 
 /// M70b: вкладка окна магазина.
@@ -16,6 +15,13 @@ pub(crate) enum ShopMode {
     Sell,
     /// Выкуп ранее проданных вещей (с наценкой торговца).
     Buyback,
+}
+
+/// M74: перетаскивание товара из витрины в корзину.
+#[derive(Clone)]
+pub(crate) struct ShopCartDrag {
+    pub currency: String,
+    pub def_id: String,
 }
 
 impl Root {
@@ -297,7 +303,11 @@ impl Root {
                     div()
                         .text_size(px(crate::ui_tokens::FONT_XS))
                         .text_color(rgb(pal.muted))
-                        .child(restock_clock(left_s)),
+                        .child(tf(
+                            self.lang,
+                            Key::ShopRestockIn,
+                            &[("{t}", &restock_clock(left_s))],
+                        )),
                 )
                 .into_any_element(),
         )
@@ -308,7 +318,7 @@ impl Root {
     fn shop_currency_row(
         &mut self,
         cx: &mut Context<'_, Self>,
-        _pal: &Palette,
+        pal: &Palette,
         dialog: &NpcDialogView,
         active: &NpcShopTab,
     ) -> Div {
@@ -319,24 +329,28 @@ impl Root {
         for tab in &shop.tabs {
             let selected = tab.currency == active.currency;
             let currency = tab.currency.clone();
-            let button = IconButton::new(
-                format!("ld2-shop-cur-{}", tab.currency),
-                currency_icon(&tab.currency),
-            )
-            .variant(if selected {
-                ButtonVariant::Secondary
-            } else {
-                ButtonVariant::Ghost
-            })
-            .tooltip(tab.currency_name.clone())
-            .on_click(cx.listener(move |root, _, _, cx| {
-                if let Some(view) = root.store.npc_dialog.as_mut() {
-                    view.shop_currency = Some(currency.clone());
-                }
-                // M70: корзина живёт в валюте активной вкладки.
-                root.shop_cart.clear();
-                cx.notify();
-            }));
+            let tint = if selected { pal.text } else { pal.muted };
+            let button = div()
+                .id(format!("ld2-shop-cur-{}", tab.currency))
+                .flex()
+                .items_center()
+                .justify_center()
+                .w(px(30.0))
+                .h(px(22.0))
+                .rounded_md()
+                .bg(rgb(if selected { pal.selection } else { pal.panel }))
+                .cursor_pointer()
+                .hover(|style| style.bg(rgb(pal.selection)))
+                .tooltip(Tooltip::text(tab.currency_name.clone()))
+                .on_click(cx.listener(move |root, _, _, cx| {
+                    if let Some(view) = root.store.npc_dialog.as_mut() {
+                        view.shop_currency = Some(currency.clone());
+                    }
+                    // M70: корзина живёт в валюте активной вкладки.
+                    root.shop_cart.clear();
+                    cx.notify();
+                }))
+                .child(fa_icon(currency_icon(&tab.currency), px(15.0), rgb(tint)));
             row = row.child(button);
         }
         row
@@ -480,6 +494,10 @@ impl Root {
             .on_mouse_up(
                 MouseButton::Left,
                 cx.listener(move |this, _, _, cx| {
+                    // M74: после drag клик подавлен самим gpui.
+                    if cx.has_active_drag() {
+                        return;
+                    }
                     this.shop_pick_cart(
                         row_currency.clone(),
                         row_def.clone(),
@@ -493,6 +511,15 @@ impl Root {
             )
             .child(left)
             .child(right);
+        // M74: перетаскивание строки в корзину (альтернатива клику).
+        let ghost_name = name.clone();
+        let row = row.on_drag(
+            ShopCartDrag {
+                currency: currency.clone(),
+                def_id: def_id.clone(),
+            },
+            move |_, _, _, cx| DragGhost::new(ghost_name.clone().into(), None, cx),
+        );
         let mut menu = Menu::new();
         let (add_def, add_name) = (def_id.clone(), name.clone());
         let add_currency = currency.clone();
@@ -536,12 +563,12 @@ impl Root {
     }
 }
 
-/// M73: иконка валютной вкладки (золото/самоцветы/прочее).
-fn currency_icon(currency: &str) -> IconName {
+/// M73/M74: иконка валютной вкладки — монеты и самоцветы (FA),
+/// никаких «долларов»: мир — фэнтези, а не шутер.
+fn currency_icon(currency: &str) -> &'static str {
     match currency {
-        "gold_coin" => IconName::DollarSign,
-        "gem_str" => IconName::Sparkles,
-        _ => IconName::Wallet,
+        "gem_str" => "solid/gem",
+        _ => "solid/coins",
     }
 }
 
