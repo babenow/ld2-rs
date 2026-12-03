@@ -104,6 +104,15 @@ impl Session {
             Ok(bp) => bp,
             Err(out) => return vec![out],
         };
+        // M70: остатки склада торговца (респавн — лениво при обращении).
+        let (restock_in_s, stock) = {
+            let mut world = self.state.world.lock().expect("мир");
+            let (left, items, restocked) = world.shop_stock(&entity.id, crate::time::now_ms());
+            if restocked {
+                crate::journal::to_char(&world, &char_id, "Товар торговца обновлён");
+            }
+            (left, items)
+        };
         let cfg = &self.state.config.gameplay.shop;
         let pool = &self.state.pool;
 
@@ -147,6 +156,11 @@ impl Session {
                 entries.extend(extra_slots.iter().flatten().cloned());
             }
             for item_id in entries {
+                // M70: распроданный товар в списке не показываем.
+                let left = stock.get(&item_id).copied().unwrap_or(1);
+                if left <= 0 {
+                    continue;
+                }
                 let Some(def) = (match db::items::def(pool, &item_id).await {
                     Ok(Some(def)) => Some(def),
                     Ok(None) => None,
@@ -191,6 +205,7 @@ impl Session {
                     "rarity": def.rarity,
                     "price": crate::shops::price_in_currency(gold, currency.rate),
                     "qty": unit,
+                    "stock": left,
                     "item": item_value,
                 }));
             }
@@ -203,7 +218,12 @@ impl Session {
         }
         vec![Self::ack_payload(
             seq,
-            &serde_json::json!({ "shop": { "tabs": tabs, "sell_ratio": self.state.config.gameplay.shop.sell_ratio } }),
+            &serde_json::json!({ "shop": {
+                "tabs": tabs,
+                "sell_ratio": self.state.config.gameplay.shop.sell_ratio,
+                "restock_in_s": restock_in_s,
+                "restock_at": crate::time::now_ms() + restock_in_s * 1000,
+            } }),
         )]
     }
 
@@ -269,6 +289,21 @@ impl Session {
             cfg.max_discount_bp,
         );
         let price = crate::shops::price_in_currency(gold, tab.rate);
+        // M70: количество партий (None — одна) и проверка остатка.
+        let qty = cmd.qty.unwrap_or(1).clamp(1, 99);
+        let (available, restocked) = {
+            let mut world = self.state.world.lock().expect("мир");
+            let (_, items, restocked) = world.shop_stock(&entity.id, crate::time::now_ms());
+            (items.get(&cmd.def_id).copied().unwrap_or(1), restocked)
+        };
+        if available < qty {
+            return vec![Self::err(
+                seq,
+                ErrorCode::TargetGone,
+                format!("товар распродан: в наличии {available}"),
+            )];
+        }
+        let total = price * qty;
 
         // Лимит слотов (паритет socket.extract: полный рюкзак — отказ).
         if !db::items::has_space(
@@ -298,7 +333,7 @@ impl Session {
                     }
                 };
                 let changes =
-                    match db::items::consume_by_def_tx(&mut tx, &char_id, &cmd.currency, price)
+                    match db::items::consume_by_def_tx(&mut tx, &char_id, &cmd.currency, total)
                         .await
                     {
                         Ok(Some(changes)) => changes,
@@ -306,7 +341,7 @@ impl Session {
                             return vec![Self::err(
                                 seq,
                                 ErrorCode::NotEnoughMoney,
-                                format!("не хватает {}: {price}", currency_def.name),
+                                format!("не хватает {}: {total}", currency_def.name),
                             )];
                         }
                         Err(e) => {
@@ -315,7 +350,7 @@ impl Session {
                         }
                     };
                 // Выдача товара (партия = qty стака из контента).
-                let unit_qty = i64::from(item_def.qty).max(1);
+                let unit_qty = i64::from(item_def.qty).max(1) * qty;
                 let (row, stacked) =
                     match db::items::grant_stacking_tx(&mut tx, &char_id, &cmd.def_id, unit_qty)
                         .await
@@ -333,7 +368,19 @@ impl Session {
                 (Self::money_events(changes), row, stacked)
             };
 
-        let mut outs = vec![Self::ack_payload(seq, &serde_json::json!({}))];
+        // M70: списать партии со склада (гонка не критична: остаток
+        // проверен до транзакции, списание — после успешной покупки).
+        {
+            let mut world = self.state.world.lock().expect("мир");
+            world.shop_take(&entity.id, &cmd.def_id, qty);
+            if restocked {
+                crate::journal::to_char(&world, &char_id, "Товар торговца обновлён");
+            }
+        }
+        let mut outs = vec![Self::ack_payload(
+            seq,
+            &serde_json::json!({ "qty": qty, "price": total }),
+        )];
         outs.extend(money_events);
         if stacked {
             let mut patch = serde_json::Map::new();

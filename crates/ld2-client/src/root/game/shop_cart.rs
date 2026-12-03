@@ -1,0 +1,236 @@
+//! M70: корзина магазина и таймер склада (часть окна магазина).
+
+use super::*;
+use crate::root::quantity::{QuantityAction, QuantityPick};
+
+/// M70: строка корзины — партия товара (цена за партию в валюте вкладки).
+#[derive(Debug, Clone)]
+pub(crate) struct ShopCartLine {
+    pub currency: String,
+    pub def_id: String,
+    pub name: String,
+    pub price: i64,
+    pub qty: i64,
+}
+
+impl Root {
+    /// M70: ЛКМ по товару — сразу в корзину, а при запасе >1 — окно количества.
+    pub(crate) fn shop_pick_cart(
+        &mut self,
+        currency: String,
+        def_id: String,
+        name: String,
+        price: i64,
+        stock: i64,
+    ) {
+        if stock > 1 {
+            self.quantity_pick = Some(QuantityPick {
+                item_name: name.clone(),
+                max: stock,
+                qty: 1,
+                action: QuantityAction::CartAdd {
+                    currency,
+                    def_id,
+                    name,
+                    price,
+                    max: stock,
+                },
+            });
+            self.open_popup(PopupKind::Quantity);
+        } else {
+            self.shop_cart_add(&currency, &def_id, &name, price, 1, stock);
+        }
+    }
+
+    /// M70: добавить в корзину (склейка по товару валюты вкладки).
+    pub(crate) fn shop_cart_add(
+        &mut self,
+        currency: &str,
+        def_id: &str,
+        name: &str,
+        price: i64,
+        qty: i64,
+        max: i64,
+    ) {
+        cart_add(&mut self.shop_cart, currency, def_id, name, price, qty, max);
+    }
+
+    /// M70: панель корзины — строки, итог и «Купить всё».
+    pub(crate) fn shop_cart_panel(
+        &mut self,
+        cx: &mut Context<'_, Self>,
+        pal: &Palette,
+        dialog: &NpcDialogView,
+        tab: &NpcShopTab,
+    ) -> Div {
+        let lang = self.lang;
+        let lines: Vec<ShopCartLine> = self
+            .shop_cart
+            .iter()
+            .filter(|line| line.currency == tab.currency)
+            .cloned()
+            .collect();
+        let mut panel = div()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .w(px(210.0))
+            .flex_shrink_0()
+            .rounded_md()
+            .bg(rgb(pal.panel))
+            .px_2()
+            .py_1();
+        panel = panel.child(
+            div()
+                .text_size(px(crate::ui_tokens::FONT_SM))
+                .text_color(rgb(pal.muted))
+                .child(t(lang, Key::ShopCartTitle)),
+        );
+        if lines.is_empty() {
+            panel = panel.child(
+                div()
+                    .text_size(px(crate::ui_tokens::FONT_XS))
+                    .text_color(rgb(pal.muted))
+                    .child(t(lang, Key::ShopCartEmpty)),
+            );
+        }
+        let mut total = 0_i64;
+        let mut rows = div().flex().flex_col().gap_1();
+        for line in &lines {
+            total += line.price * line.qty;
+            let line = line.clone();
+            rows = rows.child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .justify_between()
+                    .gap_1()
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .min_w_0()
+                            .child(
+                                div()
+                                    .text_size(px(crate::ui_tokens::FONT_XS))
+                                    .child(line.name.clone()),
+                            )
+                            .child(
+                                div()
+                                    .text_size(px(crate::ui_tokens::FONT_XS))
+                                    .text_color(rgb(pal.muted))
+                                    .child(format!(
+                                        "{} × {} = {}",
+                                        line.qty,
+                                        line.price,
+                                        line.price * line.qty
+                                    )),
+                            ),
+                    )
+                    .child(act_btn_hover(
+                        cx,
+                        "×".to_string(),
+                        pal.panel,
+                        pal.danger,
+                        pal.text,
+                        move |root, cx| {
+                            root.shop_cart.retain(|l| l.def_id != line.def_id);
+                            cx.notify();
+                        },
+                    )),
+            );
+        }
+        panel = panel.child(rows);
+        panel = panel.child(
+            div()
+                .text_size(px(crate::ui_tokens::FONT_MD))
+                .font_weight(gpui::FontWeight::BOLD)
+                .child(format!("{total}")),
+        );
+        let buy_entity = dialog.id.clone();
+        let buy_currency = tab.currency.clone();
+        let lines_for_buy = lines.clone();
+        panel = panel.child(act_btn_hover(
+            cx,
+            t(lang, Key::ShopBuyAll),
+            pal.accent,
+            pal.accent_text,
+            pal.text,
+            move |root, cx| {
+                for line in &lines_for_buy {
+                    let cmd = ld2_protocol::cmd::ShopBuy {
+                        entity_id: buy_entity.clone(),
+                        currency: buy_currency.clone(),
+                        def_id: line.def_id.clone(),
+                        qty: Some(line.qty),
+                    };
+                    root.send_cmd(&cmd, Act::ShopBuy);
+                }
+                root.shop_cart.clear();
+                let cmd = ld2_protocol::cmd::ShopList {
+                    entity_id: buy_entity.clone(),
+                };
+                root.send_cmd(&cmd, Act::ShopList);
+                cx.notify();
+            },
+        ));
+        panel
+    }
+}
+
+/// M70: чистая логика корзины — в корзине товары одной валюты (вкладки).
+pub(crate) fn cart_add(
+    lines: &mut Vec<ShopCartLine>,
+    currency: &str,
+    def_id: &str,
+    name: &str,
+    price: i64,
+    qty: i64,
+    max: i64,
+) {
+    lines.retain(|line| line.currency == currency);
+    if let Some(line) = lines.iter_mut().find(|line| line.def_id == def_id) {
+        line.qty = (line.qty + qty).clamp(1, max);
+        return;
+    }
+    lines.push(ShopCartLine {
+        currency: currency.to_string(),
+        def_id: def_id.to_string(),
+        name: name.to_string(),
+        price,
+        qty: qty.clamp(1, max),
+    });
+}
+
+/// M70: подпись таймера склада мм:сс.
+pub(crate) fn restock_clock(left_s: i64) -> String {
+    let left = left_s.max(0);
+    format!("{:02}:{:02}", left / 60, left % 60)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// M70: корзина склеивает одинаковые товары и не превышает остаток.
+    #[test]
+    fn cart_merges_clamps_and_keeps_one_currency() {
+        let mut lines = Vec::new();
+        cart_add(&mut lines, "gold_coin", "potion_heal", "Зелье", 25, 2, 5);
+        cart_add(&mut lines, "gold_coin", "potion_heal", "Зелье", 25, 9, 5);
+        assert_eq!(lines.len(), 1);
+        assert_eq!(lines[0].qty, 5, "не больше остатка склада");
+        cart_add(&mut lines, "gem_str", "rune_fire", "Руна", 4, 1, 2);
+        assert_eq!(lines.len(), 1, "другая валюта вытесняет прежние строки");
+        assert_eq!(lines[0].def_id, "rune_fire");
+    }
+
+    /// M70: таймер — минуты и секунды с ведущими нулями.
+    #[test]
+    fn restock_clock_formats_minutes_and_seconds() {
+        assert_eq!(restock_clock(0), "00:00");
+        assert_eq!(restock_clock(65), "01:05");
+        assert_eq!(restock_clock(3600), "60:00");
+    }
+}

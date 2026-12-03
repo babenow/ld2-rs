@@ -17,6 +17,7 @@ mod craft;
 mod entities;
 mod loot;
 mod mobs;
+mod shop;
 mod spawn;
 
 pub use chars::*;
@@ -143,6 +144,10 @@ pub struct World {
     /// игроков (снапшот `extra.buffs`). Полная замена из входа в мир и
     /// `evt/char/buffs` (тик/истечение).
     char_buffs: HashMap<String, Vec<ld2_protocol::types::BuffState>>,
+    /// M70: настройки респавна магазинов (npc_id → интервал сек, разброс).
+    shop_configs: HashMap<String, (u64, HashMap<String, [i64; 2]>)>,
+    /// M70: склад торговцев (npc_id → момент респавна, остатки партий).
+    shop_state: HashMap<String, (i64, HashMap<String, i64>)>,
     /// M32: ГПСЧ боевых бросков (xorshift64*); 0 — не засеян.
     rng_state: u64,
     corpse_seq: u64,

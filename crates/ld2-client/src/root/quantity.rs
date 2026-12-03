@@ -9,12 +9,21 @@ use ld2_core::l10n::{t, Key};
 
 use crate::root::{act_btn, Palette, PopupKind, Root};
 
-/// Что делать после подтверждения (заготовка: расширять вариантами —
-/// Buy и т.п.).
+/// Что делать после подтверждения (M70: покупка и продажа).
 #[derive(Debug, Clone)]
-#[allow(dead_code)] // окно количества больше не открывается (dnd-подтверждение)
-pub enum QuantityAction {
-    Drop { uid: String },
+pub(crate) enum QuantityAction {
+    /// M70: положить партию в корзину магазина.
+    CartAdd {
+        currency: String,
+        def_id: String,
+        name: String,
+        price: i64,
+        max: i64,
+    },
+    Sell {
+        entity_id: String,
+        item_uid: String,
+    },
 }
 
 /// Состояние открытого окна.
@@ -38,6 +47,10 @@ impl Root {
         };
         let max = pick.max.max(1) as f64;
         let qty = pick.qty.clamp(1, pick.max) as f64;
+        let (label, accent) = match pick.action {
+            QuantityAction::CartAdd { .. } => (Key::CartAdd, pal.accent),
+            QuantityAction::Sell { .. } => (Key::BtnSell, pal.accent),
+        };
 
         let mut col = div().flex().flex_col().gap_3().px_3().py_3();
         col = col.child(
@@ -84,19 +97,32 @@ impl Root {
         let mut buttons = div().flex().flex_row().gap_2().items_center();
         buttons = buttons.child(act_btn(
             cx,
-            t(lang, Key::MenuDrop).to_string(),
-            pal.accent,
+            t(lang, label).to_string(),
+            accent,
             pal.accent_text,
             |root, cx| {
                 let pick = root.quantity_pick.take();
                 let Some(pick) = pick else { return };
                 match pick.action {
-                    QuantityAction::Drop { uid } => {
-                        let cmd = ld2_protocol::cmd::ItemDrop {
-                            item_uid: uid,
+                    QuantityAction::CartAdd {
+                        currency,
+                        def_id,
+                        name,
+                        price,
+                        max,
+                    } => {
+                        root.shop_cart_add(&currency, &def_id, &name, price, pick.qty, max);
+                    }
+                    QuantityAction::Sell {
+                        entity_id,
+                        item_uid,
+                    } => {
+                        let cmd = ld2_protocol::cmd::ShopSell {
+                            entity_id,
+                            item_uid,
                             qty: Some(pick.qty),
                         };
-                        root.send_cmd(&cmd, crate::root::Act::Drop);
+                        root.send_cmd(&cmd, crate::root::Act::ShopSell);
                     }
                 }
                 root.popup_mut(PopupKind::Quantity).open = false;

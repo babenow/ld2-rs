@@ -159,6 +159,9 @@ pub struct ShopBuy {
     pub entity_id: String,
     pub currency: String,
     pub def_id: String,
+    /// M70: сколько партий товара купить (`None` — одна).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub qty: Option<i64>,
 }
 
 /// M69: продажа торговцу: `qty` — сколько штук из стака (`None` — весь

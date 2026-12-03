@@ -16,7 +16,7 @@ use gpui::{
 use ld2_core::l10n::{format_duration, t, tf, Key};
 use ld2_core::store::{
     crime_kind_title, filter_active_buffs, filter_active_statuses, local_epoch, local_epoch_ms,
-    Act, AppStore, LogKind, NpcDialogView, NpcProfession, NpcShopTab, Screen,
+    Act, AppStore, LogKind, NpcDialogView, NpcProfession, NpcShopItem, NpcShopTab, Screen,
 };
 use ld2_protocol::evt::StateSnapshot;
 use ld2_protocol::types::{Entity, EntityKind, ItemSnapshot, LocationSnapshot, Severity};
@@ -45,7 +45,9 @@ mod dialog;
 pub(crate) mod entities;
 mod gather;
 mod map;
-mod shop;
+pub(crate) mod shop;
+pub(crate) mod shop_cart;
+mod shop_sell;
 
 mod hud;
 

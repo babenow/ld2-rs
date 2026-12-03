@@ -41,6 +41,9 @@ pub async fn reload_state(state: &SharedState) -> Result<ReloadOutcome, ContentE
         dialogs: report.dialogs,
         shops: report.shops,
     });
+    // M70: настройки респавна магазинов живут в мире — обновляем их.
+    let shops = state.content().shops.clone();
+    state.world.lock().expect("мир").set_shop_configs(&shops);
     state.invalidate_map_cache().await;
     info!(
         "контент: hot reload {} → {} (БД: {}, локаций {}, предметов {})",

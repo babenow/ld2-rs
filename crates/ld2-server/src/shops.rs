@@ -25,6 +25,12 @@ pub struct ShopNpc {
     pub id: String,
     /// Наценка торговца (1.15 = +15% к базовой цене предмета).
     pub markup: f64,
+    /// M70: интервал обновления ассортимента, секунды.
+    #[serde(default = "crate::shops::default_restock_s")]
+    pub restock_s: u64,
+    /// M70: разброс количества партий товара `def_id -> [min, max]`.
+    #[serde(default)]
+    pub stock: HashMap<String, [i64; 2]>,
     /// Валютные вкладки: чем и за что торгует.
     #[serde(default)]
     pub currencies: Vec<ShopCurrency>,
@@ -46,6 +52,11 @@ pub struct ShopCurrency {
 
 fn default_rate() -> f64 {
     1.0
+}
+
+/// M70: респавн магазина по умолчанию — 10 минут.
+pub fn default_restock_s() -> u64 {
+    600
 }
 
 /// M18/F39: цена покупки в золотом эквиваленте: база × наценка сервера

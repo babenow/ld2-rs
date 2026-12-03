@@ -91,9 +91,12 @@ pub async fn init(state: &SharedState) -> Result<(), sqlx::Error> {
     let item_names: Vec<(String, String)> = sqlx::query_as("SELECT id, name FROM item_defs")
         .fetch_all(&state.pool)
         .await?;
+    // M70: склады торговцев — остатки и таймеры респавна из контента.
+    let shops = state.content().shops.clone();
     {
         let mut world = state.world.lock().expect("мир");
         world.set_item_names(item_names.into_iter().collect());
+        world.set_shop_configs(&shops);
         world.set_adjacency(names, edges);
         world.set_exit_labels(exit_labels);
         world.set_guarded(guarded);

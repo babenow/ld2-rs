@@ -312,3 +312,73 @@ async fn shop_sells_items_for_half_price() {
     let ack = c.ack(seq).await;
     assert_eq!(ack["error"]["code"], "E_ITEM_GONE", "нет предмета: {ack}");
 }
+
+/// M70: склад торговца — остаток партий, покупка нескольких партий,
+/// отказ при распроданном товаре и таймер респавна в ack.
+#[tokio::test]
+async fn shop_stock_limits_and_qty_purchase() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let ws = common::start_ws_server(&db_url).await;
+    let (mut c, _login, char_id) = in_world(&ws).await;
+    give_gold(&mut c, 500).await;
+
+    let ack = shop_list(&mut c, "npc_elder").await;
+    assert_eq!(ack["result"], "ok", "shop.list: {ack}");
+    let restock = ack["payload"]["shop"]["restock_in_s"]
+        .as_i64()
+        .expect("таймер респавна");
+    assert!((1..=600).contains(&restock), "до респавна: {restock}");
+    let entry = ack["payload"]["shop"]["tabs"][0]["items"]
+        .as_array()
+        .expect("товары")
+        .iter()
+        .find(|item| item["def_id"] == "potion_heal")
+        .expect("зелье в списке");
+    let stock = entry["stock"].as_i64().expect("остаток");
+    assert!(
+        (2..=5).contains(&stock),
+        "остаток зелий в диапазоне: {stock}"
+    );
+
+    // Покупаем две партии одним запросом.
+    let first = stock.min(2);
+    let seq = c
+        .send(
+            "cmd/shop.buy",
+            json!({ "entity_id": "npc_elder", "currency": "gold_coin",
+                    "def_id": "potion_heal", "qty": first }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "покупка партии: {ack}");
+    assert_eq!(ack["payload"]["qty"], first, "списано партий: {ack}");
+
+    // Остаток исчерпан — следующий запрос отклонён.
+    if stock > first {
+        let seq = c
+            .send(
+                "cmd/shop.buy",
+                json!({ "entity_id": "npc_elder", "currency": "gold_coin",
+                        "def_id": "potion_heal", "qty": stock - first }),
+            )
+            .await;
+        assert_eq!(c.ack(seq).await["result"], "ok");
+    }
+    let seq = c
+        .send(
+            "cmd/shop.buy",
+            json!({ "entity_id": "npc_elder", "currency": "gold_coin",
+                    "def_id": "potion_heal", "qty": 1 }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "error", "распродан: {ack}");
+    assert_eq!(ack["error"]["code"], "E_TARGET_GONE", "код: {ack}");
+
+    // Товар получен ровно в купленном количестве (партия = qty дефа).
+    let (_, potions) = money_and_qty(&db_url, &char_id, "potion_heal").await;
+    assert_eq!(potions, stock, "зелий в рюкзаке: {potions}");
+}

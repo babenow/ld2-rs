@@ -456,17 +456,22 @@ woodcutting, `axe`), `r_forest_ore` (`ore_copper`, 3, 90–180, mining,
 `l_errand` (квест `q_wolf_hunt`), `l_pack`, `l_female`, `l_veteran`, а
 также `action: "shop"` / `"train"`.
 
-### 1.8 `shops.json` → магазины (5 NPC, только память)
+### 1.8 `shops.json` → магазины (7 NPC, только память)
 
 | Поле | Тип | Смысл |
 |---|---|---|
 | `id` | str | id NPC |
 | `markup` | float | наценка NPC (дефолт 1.0) |
+| `restock_s` | int | секунд до респавна склада (M70, дефолт 600) |
+| `stock` | map | `def_id → [min, max]` партий на складе (M70; нет записи — 1 партия) |
 | `currencies` | list | `[{currency, rate, items: [def_id]}]` |
 
-Пять NPC: `npc_elder` (1.15; золото и `gem_str` по 0.05), `npc_city_elder`
+Семь NPC: `npc_elder` (1.15; золото и `gem_str` по 0.05), `npc_city_elder`
 (1.1), `npc_weaponsmith` (1.15), `npc_armorer` (1.12), `npc_alchemist`
-(1.05). Списки предметов заданы для каждой валюты отдельно.
+(1.05), `npc_rax` (1.0), `npc_sloven` (1.05). Списки предметов заданы для
+каждой валюты отдельно. Количество партий M70 разыгрывается при первом
+обращении и после `restock_s` секунд (ленивый респавн в памяти сервера,
+каждый товар в диапазоне `stock`); изменения живут до перезапуска.
 
 Цена:
 

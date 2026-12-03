@@ -394,6 +394,11 @@ pub struct Root {
     craft_only_available: bool,
     /// M69: режим панели магазина — продажа (true) вместо покупки.
     shop_sell_mode: bool,
+    /// M70: корзина магазина (строки — партии товаров).
+    shop_cart: Vec<crate::root::game::shop_cart::ShopCartLine>,
+    /// M70: не чаще раза в 3 с перезапрашивать склад после респавна.
+    shop_refresh_at: i64,
+    shop_cart_npc: String,
     /// M54: фильтр «Избранное» (только избранные рецепты).
     craft_only_favorites: bool,
     /// M43e: свёрнутые группы рецептов и фильтр по рангу (0 — все).
@@ -692,6 +697,9 @@ impl Root {
             craft_search: None,
             craft_only_available: false,
             shop_sell_mode: false,
+            shop_cart: Vec::new(),
+            shop_refresh_at: 0,
+            shop_cart_npc: String::new(),
             craft_only_favorites: false,
             craft_collapsed_ranks: std::collections::HashSet::new(),
             craft_rank_filter: 0,

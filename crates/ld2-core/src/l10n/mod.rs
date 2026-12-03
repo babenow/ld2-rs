@@ -771,6 +771,14 @@ pub enum Key {
     ShopEmpty,
     // M18/F41: надпись над вкладками магазина — вкладка это валюта.
     ShopCurrency,
+    // M70: вкладки магазина, корзина и таймер склада.
+    ShopTabGoods,
+    ShopTabSell,
+    ShopRestockIn,
+    ShopCartTitle,
+    ShopCartEmpty,
+    ShopBuyAll,
+    CartAdd,
     // M18/F47: бонусы предмета в карточке (ADR-010).
     ItemBonuses,
     /// M39: персональный предмет (нельзя передавать).
@@ -1527,6 +1535,13 @@ mod tests {
         Key::ShopSellEmpty,
         Key::ShopEmpty,
         Key::ShopCurrency,
+        Key::ShopTabGoods,
+        Key::ShopTabSell,
+        Key::ShopRestockIn,
+        Key::ShopCartTitle,
+        Key::ShopCartEmpty,
+        Key::ShopBuyAll,
+        Key::CartAdd,
         Key::ItemBonuses,
         Key::ItemPersonal,
         Key::ItemOwner,

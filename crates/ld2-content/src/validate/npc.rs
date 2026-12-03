@@ -290,6 +290,25 @@ fn check_shop_content(
         if shop.markup <= 0.0 {
             errors.push(format!("магазины: {} — markup должен быть > 0", shop.id));
         }
+        // M70: респавн и разброс количества товара.
+        if shop.restock_s == 0 {
+            errors.push(format!("магазины: {} — restock_s должен быть > 0", shop.id));
+        }
+        for (def_id, range) in &shop.stock {
+            let (min, max) = (range[0], range[1]);
+            if min < 1 || max < min {
+                errors.push(format!(
+                    "магазины: {} — stock {} должен быть [min>=1, max>=min], а не {:?}",
+                    shop.id, def_id, range
+                ));
+            }
+            if !item_ids.contains(def_id.as_str()) {
+                warnings.push(format!(
+                    "магазины: {} — stock ссылается на неизвестный товар {}",
+                    shop.id, def_id
+                ));
+            }
+        }
         if shop.currencies.is_empty() {
             warnings.push(format!("магазины: {} — нет валютных вкладок", shop.id));
         }
@@ -320,6 +339,12 @@ fn check_shop_content(
                 ));
             }
             for item in &tab.items {
+                if !shop.stock.contains_key(item.as_str()) {
+                    warnings.push(format!(
+                        "магазины: {} — у товара {} нет stock, будет [1, 1]",
+                        shop.id, item
+                    ));
+                }
                 if !item_ids.contains(item.as_str()) {
                     warnings.push(format!(
                         "магазины: {} — товар {} не найден среди предметов",

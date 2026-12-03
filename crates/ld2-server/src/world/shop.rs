@@ -1,0 +1,144 @@
+//! M70: склад торговцев — остатки партий товара и респавн.
+//!
+//! Остатки задаются у торговца (`shops.json`: `restock_s`, `stock`),
+//! при обновлении количество каждой партии — случайное из `[min, max]`.
+//! Обновление ленивое: склад пересобирается при первом обращении после
+//! `restock_at` (открытие магазина, покупка/продажа, тик магазина).
+
+use std::collections::HashMap;
+
+use crate::time::now_ms;
+
+use super::World;
+
+impl World {
+    /// M70: применить настройки респавна из контента (старт и hot reload).
+    pub fn set_shop_configs(&mut self, shops: &HashMap<String, crate::shops::ShopNpc>) {
+        self.shop_configs.clear();
+        for (id, npc) in shops {
+            self.shop_configs
+                .insert(id.clone(), (npc.restock_s, npc.stock.clone()));
+        }
+        let now = now_ms();
+        let ids: Vec<String> = self.shop_configs.keys().cloned().collect();
+        for id in ids {
+            if !self.shop_state.contains_key(&id) {
+                self.restock_shop_state(&id, now);
+            }
+        }
+        let configs = &self.shop_configs;
+        self.shop_state.retain(|id, _| configs.contains_key(id));
+    }
+
+    /// M70: остатки склада — (сек до респавна, партии, был респавн).
+    pub fn shop_stock(&mut self, npc_id: &str, now: i64) -> (i64, HashMap<String, i64>, bool) {
+        let due = match self.shop_state.get(npc_id) {
+            Some((at, _)) => now >= *at,
+            None => true,
+        };
+        let restocked = due && self.restock_shop_state(npc_id, now);
+        let Some((at, items)) = self.shop_state.get(npc_id) else {
+            return (0, HashMap::new(), false);
+        };
+        let left_ms = at.saturating_sub(now).max(0);
+        ((left_ms + 999) / 1000, items.clone(), restocked)
+    }
+
+    /// M70: списать партии товара; `false` — не хватило остатка.
+    pub fn shop_take(&mut self, npc_id: &str, def_id: &str, qty: i64) -> bool {
+        let Some((_, items)) = self.shop_state.get_mut(npc_id) else {
+            return false;
+        };
+        let have = items.get(def_id).copied().unwrap_or(0);
+        if qty < 1 || have < qty {
+            return false;
+        }
+        items.insert(def_id.to_string(), have - qty);
+        true
+    }
+
+    /// M70: торговец с товаром (склад может и не быть — вкладки цен).
+    pub fn shop_has(&self, def_id: &str) -> bool {
+        self.shop_configs
+            .values()
+            .any(|(_, stock)| stock.contains_key(def_id))
+    }
+
+    /// M70: пересобрать склад и записать момент следующего респавна.
+    fn restock_shop_state(&mut self, npc_id: &str, now: i64) -> bool {
+        let Some((restock_s, ranges)) = self.shop_configs.get(npc_id).cloned() else {
+            return false;
+        };
+        let at = now + restock_s as i64 * 1000;
+        let mut items = HashMap::with_capacity(ranges.len());
+        for (def_id, [min, max]) in &ranges {
+            let lo = (*min).max(1);
+            let hi = (*max).max(lo);
+            let span = hi - lo + 1;
+            // Свой хеш, а не общий ГПСЧ: склад не сдвигает боевые броски.
+            items.insert(def_id.clone(), lo + (stock_roll(npc_id, def_id, at) % span));
+        }
+        self.shop_state.insert(npc_id.to_string(), (at, items));
+        true
+    }
+}
+
+/// M70: стабильный «случайный» остаток от (торговец, товар, цикл респавна).
+fn stock_roll(npc_id: &str, def_id: &str, cycle: i64) -> i64 {
+    use std::hash::{Hash, Hasher};
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    npc_id.hash(&mut hasher);
+    def_id.hash(&mut hasher);
+    cycle.hash(&mut hasher);
+    (hasher.finish() % 1_000_000) as i64
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn npc(stock: &[(&str, [i64; 2])], restock_s: u64) -> crate::shops::ShopNpc {
+        crate::shops::ShopNpc {
+            id: "npc_test".into(),
+            markup: 1.0,
+            restock_s,
+            stock: stock.iter().map(|(id, r)| (id.to_string(), *r)).collect(),
+            currencies: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn restock_builds_stock_in_range_and_decrements() {
+        let mut world = World::default();
+        world.seed_rng(Some(7));
+        let mut shops = HashMap::new();
+        shops.insert("npc_test".into(), npc(&[("potion_heal", [2, 5])], 60));
+        world.set_shop_configs(&shops);
+        let now = now_ms();
+        let (left, items, restocked) = world.shop_stock("npc_test", now);
+        assert!(!restocked, "склад открыт при настройке, а не по обращению");
+        assert!((1..=60).contains(&left), "секунды до респавна: {left}");
+        let stock = items["potion_heal"];
+        assert!((2..=5).contains(&stock), "остаток в диапазоне: {stock}");
+        assert!(world.shop_take("npc_test", "potion_heal", stock));
+        assert!(!world.shop_take("npc_test", "potion_heal", 1));
+        let (_, items, again) = world.shop_stock("npc_test", now);
+        assert_eq!(items["potion_heal"], 0, "товар закончился");
+        assert!(!again, "респавн ещё не наступил");
+    }
+
+    #[test]
+    fn expired_stock_regenerates() {
+        let mut world = World::default();
+        world.seed_rng(Some(11));
+        let mut shops = HashMap::new();
+        shops.insert("npc_test".into(), npc(&[("arrow", [1, 1])], 10));
+        world.set_shop_configs(&shops);
+        let now = now_ms();
+        world.shop_stock("npc_test", now);
+        assert!(world.shop_take("npc_test", "arrow", 1));
+        let (_, items, restocked) = world.shop_stock("npc_test", now + 11_000);
+        assert!(restocked, "таймер истёк — склад обновлён");
+        assert_eq!(items["arrow"], 1, "ровно одна партия снова в наличии");
+    }
+}

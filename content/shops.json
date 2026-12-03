@@ -3,6 +3,7 @@
     {
       "id": "npc_elder",
       "markup": 1.15,
+      "restock_s": 600,
       "currencies": [
         {
           "currency": "gold_coin",
@@ -24,11 +25,30 @@
             "sword_knight"
           ]
         }
-      ]
+      ],
+      "stock": {
+        "potion_heal": [
+          2,
+          5
+        ],
+        "rune_fire": [
+          1,
+          2
+        ],
+        "armor_bronze": [
+          1,
+          1
+        ],
+        "sword_knight": [
+          1,
+          1
+        ]
+      }
     },
     {
       "id": "npc_city_elder",
       "markup": 1.1,
+      "restock_s": 900,
       "currencies": [
         {
           "currency": "gold_coin",
@@ -55,11 +75,94 @@
             "bandage_linen"
           ]
         }
-      ]
+      ],
+      "stock": {
+        "potion_heal": [
+          3,
+          6
+        ],
+        "rune_fire": [
+          1,
+          2
+        ],
+        "armor_bronze": [
+          1,
+          2
+        ],
+        "sword_knight": [
+          1,
+          1
+        ],
+        "dagger_knife": [
+          1,
+          3
+        ],
+        "linen_bag": [
+          1,
+          2
+        ],
+        "wool_bag": [
+          1,
+          2
+        ],
+        "silk_bag": [
+          1,
+          1
+        ],
+        "arrow": [
+          2,
+          5
+        ],
+        "quiver": [
+          1,
+          1
+        ],
+        "herbalist_bag": [
+          1,
+          1
+        ],
+        "reagent_bag": [
+          1,
+          1
+        ],
+        "keyring": [
+          1,
+          1
+        ],
+        "old_key": [
+          2,
+          5
+        ],
+        "tool_chisel": [
+          1,
+          3
+        ],
+        "artifact_lamp": [
+          1,
+          1
+        ],
+        "artifact_hunter": [
+          1,
+          1
+        ],
+        "artifact_loupe": [
+          1,
+          1
+        ],
+        "tool_needle": [
+          1,
+          3
+        ],
+        "bandage_linen": [
+          2,
+          4
+        ]
+      }
     },
     {
       "id": "npc_weaponsmith",
       "markup": 1.15,
+      "restock_s": 900,
       "currencies": [
         {
           "currency": "gold_coin",
@@ -79,11 +182,62 @@
             "tongs"
           ]
         }
-      ]
+      ],
+      "stock": {
+        "axe": [
+          1,
+          3
+        ],
+        "pickaxe": [
+          1,
+          3
+        ],
+        "pickaxe_master": [
+          1,
+          1
+        ],
+        "dagger_knife": [
+          1,
+          2
+        ],
+        "sword_knight": [
+          1,
+          1
+        ],
+        "bow_hunter": [
+          1,
+          2
+        ],
+        "axe_war": [
+          1,
+          1
+        ],
+        "hammer_battle": [
+          1,
+          1
+        ],
+        "twohand_sword": [
+          1,
+          1
+        ],
+        "skinning_knife_master": [
+          1,
+          1
+        ],
+        "hammer": [
+          1,
+          2
+        ],
+        "tongs": [
+          1,
+          2
+        ]
+      }
     },
     {
       "id": "npc_armorer",
       "markup": 1.12,
+      "restock_s": 900,
       "currencies": [
         {
           "currency": "gold_coin",
@@ -97,11 +251,38 @@
             "greaves_iron"
           ]
         }
-      ]
+      ],
+      "stock": {
+        "armor_leather": [
+          1,
+          2
+        ],
+        "armor_bronze": [
+          1,
+          1
+        ],
+        "helmet_leather": [
+          1,
+          2
+        ],
+        "boots_traveler": [
+          1,
+          2
+        ],
+        "chainmail": [
+          1,
+          1
+        ],
+        "greaves_iron": [
+          1,
+          2
+        ]
+      }
     },
     {
       "id": "npc_alchemist",
       "markup": 1.05,
+      "restock_s": 300,
       "currencies": [
         {
           "currency": "gold_coin",
@@ -113,11 +294,30 @@
             "scroll_frost"
           ]
         }
-      ]
+      ],
+      "stock": {
+        "sickle": [
+          1,
+          2
+        ],
+        "potion_heal": [
+          3,
+          6
+        ],
+        "herb": [
+          3,
+          8
+        ],
+        "scroll_frost": [
+          1,
+          2
+        ]
+      }
     },
     {
       "id": "npc_rax",
       "markup": 1.0,
+      "restock_s": 3600,
       "currencies": [
         {
           "currency": "gold_coin",
@@ -128,11 +328,26 @@
             "scroll_forge_shield_q4"
           ]
         }
-      ]
+      ],
+      "stock": {
+        "scroll_forge_sword_q4": [
+          1,
+          1
+        ],
+        "scroll_forge_armor_q4": [
+          1,
+          1
+        ],
+        "scroll_forge_shield_q4": [
+          1,
+          1
+        ]
+      }
     },
     {
       "id": "npc_sloven",
       "markup": 1.05,
+      "restock_s": 600,
       "currencies": [
         {
           "currency": "gold_coin",
@@ -148,7 +363,41 @@
             "bandage_linen"
           ]
         }
-      ]
+      ],
+      "stock": {
+        "potion_heal": [
+          2,
+          5
+        ],
+        "old_key": [
+          2,
+          4
+        ],
+        "linen_bag": [
+          1,
+          2
+        ],
+        "tool_chisel": [
+          1,
+          2
+        ],
+        "scroll_frost": [
+          1,
+          2
+        ],
+        "herb": [
+          3,
+          8
+        ],
+        "tool_needle": [
+          1,
+          2
+        ],
+        "bandage_linen": [
+          2,
+          4
+        ]
+      }
     }
   ]
 }

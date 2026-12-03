@@ -1,12 +1,11 @@
-//! Магазин и обучение (RF3m).
+//! Магазин (RF3m/M70): вкладки «Товары/Продажа», корзина и таймер склада.
 
+use super::shop_cart::restock_clock;
 use super::*;
 
 impl Root {
-    /// M18/F39: панель магазина внутри окна диалога: вкладки валют
-    /// торговца, баланс по активной валюте, товары с ценами (сервер
-    /// считает наценки/скидки), покупка цветом показывает нехватку
-    /// средств (сервер всё равно авторитет — `E_NOT_ENOUGH_MONEY`).
+    /// M18/F39/M70: панель магазина внутри окна диалога: вкладки
+    /// «Товары/Продажа», валюты торговца, корзина и таймер склада.
     pub(crate) fn shop_view(
         &mut self,
         cx: &mut Context<'_, Self>,
@@ -29,7 +28,57 @@ impl Root {
                 .text_color(rgb(pal.muted))
                 .child(t(lang, Key::ShopEmpty));
         };
-
+        // M70: таймер склада — обновление по `restock_at` (и запрос
+        // списка, когда срок истёк).
+        // Корзина принадлежит одному торговцу: другой NPC — пустая корзина.
+        if self.shop_cart_npc != dialog.id {
+            self.shop_cart_npc = dialog.id.clone();
+            self.shop_cart.clear();
+        }
+        // Корзина живёт только в валютах текущего торговца.
+        self.shop_cart
+            .retain(|line| shop.tabs.iter().any(|tab| tab.currency == line.currency));
+        let now = self.now_ms();
+        let left_s = ((shop.restock_at - now).max(0) + 999) / 1000;
+        if shop.restock_at > 0 && shop.restock_at <= now && now >= self.shop_refresh_at {
+            self.shop_refresh_at = now + 3_000;
+            let cmd = ld2_protocol::cmd::ShopList {
+                entity_id: dialog.id.clone(),
+            };
+            self.send_cmd(&cmd, Act::ShopList);
+        }
+        let restock = tf(lang, Key::ShopRestockIn, &[("{t}", &restock_clock(left_s))]);
+        // M70: вкладки режима — вместо кнопок «Купить/Продать».
+        let sell = self.shop_sell_mode;
+        let this = cx.entity();
+        let modes = Tabs::new(
+            "ld2-shop-mode",
+            vec![
+                Choice::new("goods", t(lang, Key::ShopTabGoods).to_string()),
+                Choice::new("sell", t(lang, Key::ShopTabSell).to_string()),
+            ],
+            if sell { "sell" } else { "goods" },
+        )
+        .on_change(move |value, _window, acx| {
+            let sell = value == "sell";
+            this.update(acx, |root, cx| {
+                root.shop_sell_mode = sell;
+                cx.notify();
+            });
+        });
+        let mut mode_row = div()
+            .flex()
+            .flex_row()
+            .items_center()
+            .justify_between()
+            .gap_2();
+        mode_row = mode_row.child(modes);
+        mode_row = mode_row.child(
+            div()
+                .text_size(px(crate::ui_tokens::FONT_XS))
+                .text_color(rgb(pal.muted))
+                .child(restock),
+        );
         // Вкладки валют торговца.
         let choices: Vec<Choice> = shop
             .tabs
@@ -44,12 +93,12 @@ impl Root {
                     if let Some(view) = root.store.npc_dialog.as_mut() {
                         view.shop_currency = Some(value);
                     }
+                    // M70: корзина живёт в валюте активной вкладки.
+                    root.shop_cart.clear();
                     cx.notify();
                 });
             },
         );
-
-        // Баланс по активной валюте — из снапшота.
         let balance: i64 = self
             .store
             .snapshot
@@ -63,11 +112,7 @@ impl Root {
                     .sum()
             })
             .unwrap_or(0);
-
-        // M18/F41: колонка на весь бокс — гибкий отступ прижимает
-        // кнопку возврата к нижнему краю панели.
         let mut col = div().flex().flex_col().gap_1().size_full();
-        // M18/F41: сверху подпись, что вкладка — это валюта торговца.
         col = col.child(
             div()
                 .text_size(px(crate::ui_tokens::FONT_XS))
@@ -76,114 +121,19 @@ impl Root {
         );
         col = col.child(tabs);
         col = col.child(div().h(px(1.0)).bg(rgb(pal.border)));
+        col = col.child(mode_row);
         col = col.child(
             div()
                 .text_size(px(crate::ui_tokens::FONT_SM))
                 .text_color(rgb(pal.muted))
                 .child(tf(lang, Key::ShopOwned, &[("n", &balance.to_string())])),
         );
-        // M69: переключатель «Купить/Продать» — продажа в валюте
-        // активной вкладки торговца.
-        let sell = self.shop_sell_mode;
-        let mut mode_row = div().flex().flex_row().gap_2();
-        for (label, want) in [(Key::BtnBuy, false), (Key::BtnSell, true)] {
-            let active = sell == want;
-            mode_row = mode_row.child(act_btn_hover(
-                cx,
-                t(lang, label),
-                if active { pal.selection } else { pal.panel },
-                if active { pal.panel } else { pal.selection },
-                if active { pal.text } else { pal.muted },
-                move |this, cx| {
-                    this.shop_sell_mode = want;
-                    cx.notify();
-                },
-            ));
-        }
-        col = col.child(mode_row);
-        if self.shop_sell_mode {
-            col = self.shop_sell_list(cx, pal, lang, tab, col);
+        if sell {
+            col = self.shop_sell_block(cx, pal, dialog, tab, col);
         } else {
-            for item in &tab.items {
-                let afford = balance >= item.price;
-                let mut right = div().flex().flex_row().gap_2().items_center();
-                right = right.child(
-                    div()
-                        .text_size(px(crate::ui_tokens::FONT_MD))
-                        .font_weight(gpui::FontWeight::BOLD)
-                        .text_color(rgb(if afford { pal.text } else { pal.danger }))
-                        .child(format!("{}", item.price)),
-                );
-                let entity_id = dialog.id.clone();
-                let currency = tab.currency.clone();
-                let def_id = item.def_id.clone();
-                right = right.child(act_btn_hover(
-                    cx,
-                    t(lang, Key::BtnBuy),
-                    pal.panel,
-                    pal.selection,
-                    if afford { pal.text } else { pal.danger },
-                    move |this, cx| {
-                        let cmd = ld2_protocol::cmd::ShopBuy {
-                            entity_id: entity_id.clone(),
-                            currency: currency.clone(),
-                            def_id: def_id.clone(),
-                        };
-                        this.send_cmd(&cmd, Act::ShopBuy);
-                        let _ = cx;
-                    },
-                ));
-                let mut left = div().flex().flex_row().gap_2().items_center();
-                left = left.child(
-                    div()
-                        .text_size(px(crate::ui_tokens::FONT_MD))
-                        .child(item.name.clone()),
-                );
-                if item.qty > 1 {
-                    left = left.child(
-                        div()
-                            .text_size(px(crate::ui_tokens::FONT_XS))
-                            .text_color(rgb(pal.muted))
-                            .child(format!("×{}", item.qty)),
-                    );
-                }
-                // M18/F40: строка товара — подсветка наведения, клик
-                // открывает карточку информации (тот же item_detail, что
-                // «Описание» в меню предмета).
-                let row_id = format!("ld2-shop-item-{}", item.def_id);
-                let detail = item.item.clone();
-                col = col.child(
-                    div()
-                        .id(row_id)
-                        .flex()
-                        .flex_row()
-                        .gap_2()
-                        .items_center()
-                        .justify_between()
-                        .px_1()
-                        .py_1()
-                        .rounded_md()
-                        .bg(rgb(pal.panel))
-                        .cursor_pointer()
-                        .hover(|s| s.bg(rgb(pal.selection)))
-                        .on_mouse_move(cx.listener(|_, _, _, cx| cx.notify()))
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            if let Some(snapshot) = &detail {
-                                this.store.close_upgrade();
-                                this.upgrade_progress = None;
-                                this.store.item_detail = serde_json::to_value(snapshot).ok();
-                                // M18/F53: описание предмета — карточка-попап.
-                                this.open_popup(PopupKind::Item);
-                            }
-                            cx.notify();
-                        }))
-                        .child(left)
-                        .child(right),
-                );
-            }
+            col = self.shop_goods_block(cx, pal, dialog, tab, balance, col);
         }
-        // M18/F41: «К диалогу» — отступ растягивает колонку, кнопка
-        // прижата к низу слева (дублирует иконку в шапке окна).
+        // «К диалогу» — внизу слева.
         col = col.child(div().flex_grow_1().min_h_0());
         col = col.child(
             div()
@@ -202,121 +152,161 @@ impl Root {
                             view.shop = None;
                             view.shop_currency = None;
                         }
+                        this.shop_cart.clear();
                         let _ = cx;
                     },
                 )),
         );
         col
     }
-    /// M69: строка цены продажи за штуку — та же формула, что на сервере
-    /// (`floor(gold_value × sell_ratio)`, минимум 1, затем курс вкладки).
-    fn sell_unit_price(gold: i64, ratio: f64, rate: f64) -> i64 {
-        if gold <= 0 {
-            return 0;
-        }
-        let gold = (gold as f64 * ratio.clamp(0.0, 1.0)).floor().max(1.0);
-        (gold * rate).round().max(1.0) as i64
-    }
 
-    /// M69: продажа торговцу — предметы рюкзака с ценой за стак.
-    fn shop_sell_list(
+    /// M70: товары — список слева, корзина справа.
+    fn shop_goods_block(
         &mut self,
         cx: &mut Context<'_, Self>,
         pal: &Palette,
-        lang: ld2_core::l10n::Lang,
+        dialog: &NpcDialogView,
         tab: &NpcShopTab,
+        balance: i64,
         mut col: Div,
     ) -> Div {
-        let Some(snap) = self.store.snapshot.clone() else {
-            return col;
-        };
-        let Some(dialog) = self.store.npc_dialog.clone() else {
-            return col;
-        };
-        let ratio = dialog.shop.as_ref().map_or(0.5, |shop| shop.sell_ratio);
-        let mut any = false;
-        for item in &snap.char.inventory {
-            // Надетое не продаём; сумки (контейнер "bags") — тоже.
-            if item.slot.is_some() || item.container.as_deref() == Some("bags") {
-                continue;
-            }
-            let Some(gold) = item.gold_value else {
-                continue;
-            };
-            let unit = Self::sell_unit_price(gold, ratio, tab.rate);
-            if unit <= 0 {
-                continue;
-            }
-            any = true;
-            let qty = item.qty.unwrap_or(1);
-            let uid = item.uid.clone();
-            let entity_id = dialog.id.clone();
-            let mut row = div()
+        let mut list = div().flex().flex_col().gap_1().flex_grow_1().min_w_0();
+        list = list.child(
+            div()
+                .id("ld2-shop-goods-scroll")
+                .flex()
+                .flex_col()
+                .gap_1()
+                .max_h(px(240.0))
+                .overflow_y_scroll()
+                .children(
+                    tab.items
+                        .iter()
+                        .map(|item| self.shop_goods_row(cx, pal, tab, item, balance)),
+                ),
+        );
+        col = col.child(
+            div()
                 .flex()
                 .flex_row()
                 .gap_2()
-                .items_center()
-                .justify_between()
-                .px_1()
-                .py_1()
-                .rounded_md()
-                .bg(rgb(pal.panel));
-            let mut left = div().flex().flex_row().gap_2().items_center();
+                .flex_grow_1()
+                .min_h_0()
+                .child(list)
+                .child(self.shop_cart_panel(cx, pal, dialog, tab)),
+        );
+        col
+    }
+
+    /// M70: строка товара — ЛКМ (в корзину / окно количества), ПКМ-меню.
+    fn shop_goods_row(
+        &mut self,
+        cx: &mut Context<'_, Self>,
+        pal: &Palette,
+        tab: &NpcShopTab,
+        item: &NpcShopItem,
+        balance: i64,
+    ) -> AnyElement {
+        let lang = self.lang;
+        let stock = item.stock.max(1);
+        let price = item.price;
+        let name = item.name.clone();
+        let def_id = item.def_id.clone();
+        let currency = tab.currency.clone();
+        let detail = item.item.clone();
+        let afford = balance >= price;
+        let mut left = div().flex().flex_row().gap_2().items_center().min_w_0();
+        left = left.child(
+            div()
+                .text_size(px(crate::ui_tokens::FONT_MD))
+                .child(name.clone()),
+        );
+        if item.qty > 1 {
             left = left.child(
-                div()
-                    .text_size(px(crate::ui_tokens::FONT_MD))
-                    .child(item.name.clone()),
-            );
-            if qty > 1 {
-                left = left.child(
-                    div()
-                        .text_size(px(crate::ui_tokens::FONT_XS))
-                        .text_color(rgb(pal.muted))
-                        .child(format!("×{qty}")),
-                );
-            }
-            row = row.child(left);
-            row = row.child(act_btn_hover(
-                cx,
-                format!("{} {}", t(lang, Key::BtnSell), unit * qty),
-                pal.panel,
-                pal.selection,
-                pal.text,
-                move |this, _cx| {
-                    let cmd = ld2_protocol::cmd::ShopSell {
-                        entity_id: entity_id.clone(),
-                        item_uid: uid.clone(),
-                        qty: None,
-                    };
-                    this.send_cmd(&cmd, Act::ShopSell);
-                },
-            ));
-            col = col.child(row);
-        }
-        if !any {
-            col = col.child(
                 div()
                     .text_size(px(crate::ui_tokens::FONT_XS))
                     .text_color(rgb(pal.muted))
-                    .child(t(lang, Key::ShopSellEmpty)),
+                    .child(format!("×{}", item.qty)),
             );
         }
-        col
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// M69: цена продажи — floor(цена × доля), минимум 1, затем курс.
-    #[test]
-    fn sell_unit_price_uses_ratio_and_rate() {
-        assert_eq!(Root::sell_unit_price(120, 0.5, 1.0), 60);
-        assert_eq!(Root::sell_unit_price(25, 0.5, 1.0), 12);
-        assert_eq!(Root::sell_unit_price(1, 0.5, 1.0), 1);
-        assert_eq!(Root::sell_unit_price(0, 0.5, 1.0), 0);
-        // Курс самоцветной вкладки: 60 г × 0.05 = 3.
-        assert_eq!(Root::sell_unit_price(120, 0.5, 0.05), 3);
+        let mut right = div().flex().flex_row().gap_2().items_center();
+        right = right.child(
+            div()
+                .text_size(px(crate::ui_tokens::FONT_XS))
+                .text_color(rgb(pal.muted))
+                .child(format!("{stock} шт.")),
+        );
+        right = right.child(
+            div()
+                .text_size(px(crate::ui_tokens::FONT_MD))
+                .font_weight(gpui::FontWeight::BOLD)
+                .text_color(rgb(if afford { pal.text } else { pal.danger }))
+                .child(format!("{price}")),
+        );
+        let (row_currency, row_def, row_name) = (currency.clone(), def_id.clone(), name.clone());
+        let row = div()
+            .id(format!("ld2-shop-item-{}", item.def_id))
+            .flex()
+            .flex_row()
+            .gap_2()
+            .items_center()
+            .justify_between()
+            .px_1()
+            .py_1()
+            .rounded_md()
+            .bg(rgb(pal.panel))
+            .cursor_pointer()
+            .hover(|s| s.bg(rgb(pal.selection)))
+            .on_click(cx.listener(move |this, _, _, cx| {
+                this.shop_pick_cart(
+                    row_currency.clone(),
+                    row_def.clone(),
+                    row_name.clone(),
+                    price,
+                    stock,
+                );
+                cx.notify();
+            }))
+            .child(left)
+            .child(right);
+        let mut menu = Menu::new();
+        let (add_def, add_name) = (def_id.clone(), name.clone());
+        let add_currency = currency.clone();
+        let this = cx.entity();
+        menu = menu.item(MenuItem::new(t(lang, Key::CartAdd).to_string()).on_click(
+            move |_window, acx| {
+                let (def_id, name) = (add_def.clone(), add_name.clone());
+                let currency = add_currency.clone();
+                this.update(acx, |root, cx| {
+                    root.shop_pick_cart(
+                        currency.clone(),
+                        def_id.clone(),
+                        name.clone(),
+                        price,
+                        stock,
+                    );
+                    cx.notify();
+                });
+            },
+        ));
+        let this = cx.entity();
+        let detail_menu = detail.clone();
+        menu = menu.item(MenuItem::new(t(lang, Key::MenuDesc).to_string()).on_click(
+            move |_window, acx| {
+                let detail = detail_menu.clone();
+                this.update(acx, |root, cx| {
+                    if let Some(snapshot) = &detail {
+                        root.store.close_upgrade();
+                        root.upgrade_progress = None;
+                        root.store.item_detail = serde_json::to_value(snapshot).ok();
+                        root.open_popup(PopupKind::Item);
+                    }
+                    cx.notify();
+                });
+            },
+        ));
+        ContextMenu::new(format!("ld2-shop-ctx-{}", item.def_id), menu)
+            .child(row)
+            .into_any_element()
     }
 }

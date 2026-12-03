@@ -515,6 +515,12 @@ pub struct ContentShopNpc {
     pub id: String,
     #[serde(default = "one_f64")]
     pub markup: f64,
+    /// M70: интервал обновления ассортимента, секунды.
+    #[serde(default = "default_restock_s")]
+    pub restock_s: u64,
+    /// M70: разброс количества партий товара `def_id -> [min, max]`.
+    #[serde(default)]
+    pub stock: std::collections::HashMap<String, [i64; 2]>,
     #[serde(default)]
     pub currencies: Vec<ContentShopCurrency>,
     #[serde(flatten)]
@@ -535,6 +541,11 @@ pub struct ContentShopCurrency {
 
 fn one_f64() -> f64 {
     1.0
+}
+
+/// M70: респавн магазина по умолчанию — 10 минут.
+pub fn default_restock_s() -> u64 {
+    600
 }
 
 /// Весь контент каталога (для версии, сида и редактора).

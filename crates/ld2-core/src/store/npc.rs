@@ -70,6 +70,9 @@ pub struct NpcShopItem {
     /// Размер партии (qty из контента, ≥1).
     #[serde(default = "shop_item_qty")]
     pub qty: i64,
+    /// M70: сколько партий есть у торговца (склад респавнится).
+    #[serde(default = "shop_item_qty")]
+    pub stock: i64,
     /// M18/F40: полный снапшот — карточка информации по клику строки.
     #[serde(default)]
     pub item: Option<ld2_protocol::types::ItemSnapshot>,
@@ -107,6 +110,12 @@ pub struct NpcShopView {
     /// (`[gameplay.shop].sell_ratio`; 0.5 по умолчанию).
     #[serde(default = "default_sell_ratio")]
     pub sell_ratio: f64,
+    /// M70: секунд до респавна склада (для таймера).
+    #[serde(default)]
+    pub restock_in_s: i64,
+    /// M70: момент респавна склада, epoch-мс (по часам сервера).
+    #[serde(default)]
+    pub restock_at: i64,
 }
 
 /// M69: дефолт доли выкупа (паритет серверного дефолта).
