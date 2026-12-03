@@ -63,6 +63,7 @@ impl Root {
         // M70: вкладки режима — вместо кнопок «Купить/Продать»;
         // M70b: третья вкладка — выкуп проданного.
         let mode = self.shop_mode;
+        let npc_id = dialog.id.clone();
         let this = cx.entity();
         let modes = Tabs::new(
             "ld2-shop-mode",
@@ -83,8 +84,17 @@ impl Root {
                 "buyback" => ShopMode::Buyback,
                 _ => ShopMode::Goods,
             };
+            let npc_id = npc_id.clone();
             this.update(acx, |root, cx| {
                 root.shop_mode = mode;
+                // M70c: списки продажи и выкупа — из свежего `shop.list`
+                // (после продаж витрина выкупа могла устареть).
+                if !matches!(mode, ShopMode::Goods) {
+                    let cmd = ld2_protocol::cmd::ShopList {
+                        entity_id: npc_id.clone(),
+                    };
+                    root.send_cmd(&cmd, Act::ShopList);
+                }
                 cx.notify();
             });
         });
@@ -240,7 +250,15 @@ impl Root {
     ) -> AnyElement {
         let lang = self.lang;
         let stock = item.stock.max(0);
-        let sold_out = stock <= 0;
+        // M70c: позиции в корзине резервируют остаток витрины.
+        let reserved: i64 = self
+            .shop_cart
+            .iter()
+            .filter(|line| line.def_id == item.def_id && line.currency == tab.currency)
+            .map(|line| line.qty)
+            .sum();
+        let available = super::shop_cart::available_stock(stock, reserved);
+        let sold_out = available <= 0;
         let price = item.price;
         let name = item.name.clone();
         let def_id = item.def_id.clone();
@@ -269,7 +287,7 @@ impl Root {
                 .child(if sold_out {
                     t(lang, Key::ShopSoldOut).to_string()
                 } else {
-                    format!("{stock} шт.")
+                    format!("{available} шт.")
                 }),
         );
         right = right.child(
@@ -311,16 +329,20 @@ impl Root {
             .bg(rgb(pal.panel))
             .cursor_pointer()
             .hover(|s| s.bg(rgb(pal.selection)))
-            .on_click(cx.listener(move |this, _, _, cx| {
-                this.shop_pick_cart(
-                    row_currency.clone(),
-                    row_def.clone(),
-                    row_name.clone(),
-                    price,
-                    stock,
-                );
-                cx.notify();
-            }))
+            .on_mouse_up(
+                MouseButton::Left,
+                cx.listener(move |this, _, _, cx| {
+                    this.shop_pick_cart(
+                        row_currency.clone(),
+                        row_def.clone(),
+                        row_name.clone(),
+                        price,
+                        stock,
+                        available,
+                    );
+                    cx.notify();
+                }),
+            )
             .child(left)
             .child(right);
         let mut menu = Menu::new();
@@ -338,6 +360,7 @@ impl Root {
                         name.clone(),
                         price,
                         stock,
+                        available,
                     );
                     cx.notify();
                 });

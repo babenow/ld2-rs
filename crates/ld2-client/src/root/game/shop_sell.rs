@@ -98,15 +98,18 @@ impl Root {
             .bg(rgb(pal.panel))
             .cursor_pointer()
             .hover(|s| s.bg(rgb(pal.selection)))
-            .on_click(cx.listener({
-                let entity_id = entity_id.clone();
-                let uid = uid.clone();
-                let name = name.clone();
-                move |this, _, _, cx| {
-                    this.shop_pick_sell(entity_id.clone(), uid.clone(), name.clone(), qty);
-                    cx.notify();
-                }
-            }))
+            .on_mouse_up(
+                MouseButton::Left,
+                cx.listener({
+                    let entity_id = entity_id.clone();
+                    let uid = uid.clone();
+                    let name = name.clone();
+                    move |this, _, _, cx| {
+                        this.shop_pick_sell(entity_id.clone(), uid.clone(), name.clone(), qty);
+                        cx.notify();
+                    }
+                }),
+            )
             .child(left)
             .child(
                 div()
@@ -155,6 +158,7 @@ impl Root {
         item_name: String,
         qty: i64,
     ) {
+        tracing::debug!("shop: клик по продаже {item_name} ×{qty}");
         if qty > 1 {
             self.quantity_pick = Some(QuantityPick {
                 action: QuantityAction::Sell {

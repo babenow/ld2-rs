@@ -3,6 +3,11 @@
 use super::*;
 use crate::root::quantity::{QuantityAction, QuantityPick};
 
+/// M70c: свободный остаток витрины с учётом резерва в корзине.
+pub(crate) fn available_stock(stock: i64, reserved: i64) -> i64 {
+    (stock.max(0) - reserved.max(0)).max(0)
+}
+
 /// M70: строка корзины — партия товара (цена за партию в валюте вкладки).
 #[derive(Debug, Clone)]
 pub(crate) struct ShopCartLine {
@@ -22,18 +27,20 @@ impl Root {
         name: String,
         price: i64,
         stock: i64,
+        available: i64,
     ) {
-        if stock > 1 {
+        tracing::debug!("shop: клик по товару {def_id}, свободно {available} из {stock}");
+        if available > 1 {
             self.quantity_pick = Some(QuantityPick {
                 item_name: name.clone(),
-                max: stock,
+                max: available,
                 qty: 1,
                 action: QuantityAction::CartAdd {
                     currency,
                     def_id,
                     name,
                     price,
-                    max: stock,
+                    max: available,
                 },
             });
             self.open_popup(PopupKind::Quantity);
@@ -234,5 +241,15 @@ mod tests {
         assert_eq!(restock_clock(0), "00:00");
         assert_eq!(restock_clock(65), "01:05");
         assert_eq!(restock_clock(3600), "60:00");
+    }
+
+    /// M70c: корзина резервирует остаток — свободно = склад минус корзина.
+    #[test]
+    fn available_stock_reserves_cart_quantity() {
+        assert_eq!(available_stock(4, 0), 4);
+        assert_eq!(available_stock(4, 3), 1);
+        assert_eq!(available_stock(4, 5), 0);
+        assert_eq!(available_stock(0, 0), 0);
+        assert_eq!(available_stock(-2, 1), 0);
     }
 }

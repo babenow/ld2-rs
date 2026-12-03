@@ -81,14 +81,17 @@ impl Root {
             .bg(rgb(pal.panel))
             .cursor_pointer()
             .hover(|s| s.bg(rgb(pal.selection)))
-            .on_click(cx.listener({
-                let entity_id = entity_id.clone();
-                let lot_id = lot_id.clone();
-                move |this, _, _, cx| {
-                    this.shop_buyback_buy(&entity_id, &lot_id);
-                    cx.notify();
-                }
-            }))
+            .on_mouse_up(
+                MouseButton::Left,
+                cx.listener({
+                    let entity_id = entity_id.clone();
+                    let lot_id = lot_id.clone();
+                    move |this, _, _, cx| {
+                        this.shop_buyback_buy(&entity_id, &lot_id);
+                        cx.notify();
+                    }
+                }),
+            )
             .child(left)
             .child(
                 div()
@@ -130,6 +133,7 @@ impl Root {
 
     /// M70b: выкупить лот целиком (цена — продажа × наценка торговца).
     pub(crate) fn shop_buyback_buy(&mut self, entity_id: &str, lot_id: &str) {
+        tracing::debug!("shop: выкуп лота {lot_id}");
         let cmd = ld2_protocol::cmd::ShopBuyback {
             entity_id: entity_id.to_string(),
             lot_id: lot_id.to_string(),
