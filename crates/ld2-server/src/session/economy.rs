@@ -156,11 +156,9 @@ impl Session {
                 entries.extend(extra_slots.iter().flatten().cloned());
             }
             for item_id in entries {
-                // M70: распроданный товар в списке не показываем.
+                // M70c: распроданный товар остаётся в витрине с нулём —
+                // клиент показывает «Все раскупили» и блокирует клик.
                 let left = stock.get(&item_id).copied().unwrap_or(1);
-                if left <= 0 {
-                    continue;
-                }
                 let Some(def) = (match db::items::def(pool, &item_id).await {
                     Ok(Some(def)) => Some(def),
                     Ok(None) => None,
@@ -408,16 +406,28 @@ impl Session {
 
         // M70: списать партии со склада (гонка не критична: остаток
         // проверен до транзакции, списание — после успешной покупки).
-        {
+        let left = {
             let mut world = self.state.world.lock().expect("мир");
             world.shop_take(&entity.id, &cmd.def_id, qty);
             if restocked {
                 crate::journal::to_char(&world, &char_id, "Товар торговца обновлён");
             }
-        }
+            // M70c: новый остаток — клиент обновляет витрину без запроса.
+            world
+                .shop_stock(&entity.id, crate::time::now_ms())
+                .1
+                .get(&cmd.def_id)
+                .copied()
+                .unwrap_or(1)
+        };
         let mut outs = vec![Self::ack_payload(
             seq,
-            &serde_json::json!({ "qty": qty, "price": total }),
+            &serde_json::json!({
+                "qty": qty,
+                "price": total,
+                "def_id": cmd.def_id,
+                "stock": left,
+            }),
         )];
         outs.extend(money_events);
         if stacked {

@@ -194,14 +194,21 @@ impl Root {
         balance: i64,
         mut col: Div,
     ) -> Div {
-        let mut list = div().flex().flex_col().gap_1().flex_grow_1().min_w_0();
+        let mut list = div()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .flex_grow_1()
+            .min_w_0()
+            .min_h_0();
         list = list.child(
             div()
                 .id("ld2-shop-goods-scroll")
                 .flex()
                 .flex_col()
                 .gap_1()
-                .max_h(px(240.0))
+                .flex_grow_1()
+                .min_h_0()
                 .overflow_y_scroll()
                 .children(
                     tab.items
@@ -232,7 +239,8 @@ impl Root {
         balance: i64,
     ) -> AnyElement {
         let lang = self.lang;
-        let stock = item.stock.max(1);
+        let stock = item.stock.max(0);
+        let sold_out = stock <= 0;
         let price = item.price;
         let name = item.name.clone();
         let def_id = item.def_id.clone();
@@ -257,8 +265,12 @@ impl Root {
         right = right.child(
             div()
                 .text_size(px(crate::ui_tokens::FONT_XS))
-                .text_color(rgb(pal.muted))
-                .child(format!("{stock} шт.")),
+                .text_color(rgb(if sold_out { pal.danger } else { pal.muted }))
+                .child(if sold_out {
+                    t(lang, Key::ShopSoldOut).to_string()
+                } else {
+                    format!("{stock} шт.")
+                }),
         );
         right = right.child(
             div()
@@ -267,6 +279,24 @@ impl Root {
                 .text_color(rgb(if afford { pal.text } else { pal.danger }))
                 .child(format!("{price}")),
         );
+        // M70c: распроданный товар — серая строка, клик заблокирован.
+        if sold_out {
+            return div()
+                .id(format!("ld2-shop-item-{}", item.def_id))
+                .flex()
+                .flex_row()
+                .gap_2()
+                .items_center()
+                .justify_between()
+                .px_1()
+                .py_1()
+                .rounded_md()
+                .bg(rgb(pal.panel))
+                .opacity(0.6)
+                .child(left)
+                .child(right)
+                .into_any_element();
+        }
         let (row_currency, row_def, row_name) = (currency.clone(), def_id.clone(), name.clone());
         let row = div()
             .id(format!("ld2-shop-item-{}", item.def_id))

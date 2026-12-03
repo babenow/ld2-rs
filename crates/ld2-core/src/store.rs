@@ -4105,4 +4105,49 @@ mod tests {
         assert_eq!(store.log.len(), 1000, "ring-буфер журнала (НФР §8)");
         assert!(store.log.front().expect("старейшая").text.contains("м 5"));
     }
+
+    /// M70c: ack `shop.buy` обновляет остаток товара в открытой витрине.
+    #[test]
+    fn shop_buy_ack_updates_stock() {
+        use crate::store::npc::{NpcDialogView, NpcShopItem, NpcShopTab, NpcShopView};
+        let mut store = store_with_session();
+        store.npc_dialog = Some(NpcDialogView {
+            shop: Some(NpcShopView {
+                tabs: vec![NpcShopTab {
+                    currency: "gold_coin".into(),
+                    currency_name: "Золото".into(),
+                    rate: 1.0,
+                    items: vec![NpcShopItem {
+                        def_id: "potion_heal".into(),
+                        name: "Зелье лечения".into(),
+                        price: 25,
+                        qty: 1,
+                        stock: 3,
+                        ..Default::default()
+                    }],
+                }],
+                ..Default::default()
+            }),
+            ..Default::default()
+        });
+        store.pending = Some(Act::ShopBuy);
+        let ack = ld2_protocol::Ack {
+            v: 1,
+            msg_type: "ack".into(),
+            seq: 1,
+            state_version: None,
+            result: ld2_protocol::AckResult::Ok,
+            payload: Some(serde_json::json!({
+                "def_id": "potion_heal", "stock": 0, "qty": 3, "price": 75
+            })),
+            error: None,
+        };
+        store.apply(IngressEvent::Ack(ack));
+        let shop = store
+            .npc_dialog
+            .as_ref()
+            .and_then(|dialog| dialog.shop.as_ref())
+            .expect("витрина открыта");
+        assert_eq!(shop.tabs[0].items[0].stock, 0, "остаток из ack");
+    }
 }

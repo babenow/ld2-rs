@@ -776,6 +776,8 @@ pub enum Key {
     ShopTabSell,
     /// M70b: третья вкладка магазина — выкуп проданного.
     ShopTabBuyback,
+    /// M70c: товар распродан — клик заблокирован.
+    ShopSoldOut,
     ShopBuybackEmpty,
     BtnBuyback,
     ShopRestockIn,
@@ -1542,6 +1544,7 @@ mod tests {
         Key::ShopTabGoods,
         Key::ShopTabSell,
         Key::ShopTabBuyback,
+        Key::ShopSoldOut,
         Key::ShopBuybackEmpty,
         Key::BtnBuyback,
         Key::ShopRestockIn,

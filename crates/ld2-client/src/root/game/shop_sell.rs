@@ -48,7 +48,8 @@ impl Root {
                 .flex()
                 .flex_col()
                 .gap_1()
-                .max_h(px(300.0))
+                .flex_grow_1()
+                .min_h_0()
                 .overflow_y_scroll()
                 .child(rows),
         );

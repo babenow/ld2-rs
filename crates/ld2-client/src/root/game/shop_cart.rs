@@ -142,6 +142,8 @@ impl Root {
             );
         }
         panel = panel.child(rows);
+        // Кнопка «Купить всё» — внизу панели на всю высоту окна.
+        panel = panel.child(div().flex_grow_1().min_h_0());
         panel = panel.child(
             div()
                 .text_size(px(crate::ui_tokens::FONT_MD))
@@ -155,8 +157,8 @@ impl Root {
             cx,
             t(lang, Key::ShopBuyAll),
             pal.accent,
+            pal.selection,
             pal.accent_text,
-            pal.text,
             move |root, cx| {
                 for line in &lines_for_buy {
                     let cmd = ld2_protocol::cmd::ShopBuy {

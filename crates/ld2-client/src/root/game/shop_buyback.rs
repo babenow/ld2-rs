@@ -34,7 +34,8 @@ impl Root {
         }
         col.child(
             ScrollArea::new("ld2-shop-buyback-scroll")
-                .max_h(px(300.0))
+                .flex_grow_1()
+                .min_h_0()
                 .child(list),
         )
     }

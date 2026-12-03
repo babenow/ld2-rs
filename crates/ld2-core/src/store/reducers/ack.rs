@@ -421,6 +421,25 @@ impl AppStore {
     /// Пост-обработка успешных ack по `act` (магазин, диалоги NPC, осмотр, админка).
     fn ack_post(&mut self, act: Act, ack: ld2_protocol::Ack) {
         // M18/F39: магазин — ack `{shop}` → панель внутри окна диалога.
+        // M70c: остаток купленного товара в витрине — из ack, без запроса.
+        if act == Act::ShopBuy {
+            if let (Some(dialog), Some(payload)) = (self.npc_dialog.as_mut(), ack.payload.as_ref())
+            {
+                let def_id = payload["def_id"].as_str().map(str::to_string);
+                let stock = payload["stock"].as_i64();
+                if let (Some(def_id), Some(stock), Some(shop)) =
+                    (def_id, stock, dialog.shop.as_mut())
+                {
+                    for tab in &mut shop.tabs {
+                        for item in &mut tab.items {
+                            if item.def_id == def_id {
+                                item.stock = stock;
+                            }
+                        }
+                    }
+                }
+            }
+        }
         if act == Act::ShopList {
             if let (Some(dialog), Some(payload)) = (self.npc_dialog.as_mut(), ack.payload.as_ref())
             {

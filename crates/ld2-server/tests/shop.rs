@@ -381,6 +381,21 @@ async fn shop_stock_limits_and_qty_purchase() {
     // Товар получен ровно в купленном количестве (партия = qty дефа).
     let (_, potions) = money_and_qty(&db_url, &char_id, "potion_heal").await;
     assert_eq!(potions, stock, "зелий в рюкзаке: {potions}");
+
+    // M70c: распроданный товар остаётся в витрине с нулевым остатком.
+    let ack = shop_list(&mut c, "npc_elder").await;
+    let entry = ack["payload"]["shop"]["tabs"][0]["items"]
+        .as_array()
+        .expect("товары")
+        .iter()
+        .find(|item| item["def_id"] == "potion_heal")
+        .expect("зелье в витрине даже распродано");
+    assert_eq!(entry["stock"], 0, "остаток 0: {ack}");
+    assert_eq!(
+        ack["payload"]["qty"],
+        serde_json::Value::Null,
+        "не ack покупки"
+    );
 }
 
 /// M70b: выкуп — лот появляется после продажи, цена = сумма продажи ×

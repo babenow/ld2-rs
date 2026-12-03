@@ -627,6 +627,7 @@ pub(super) fn t(key: Key) -> &'static str {
         ShopTabGoods => "Товары",
         ShopTabSell => "Продажа",
         ShopTabBuyback => "Выкуп",
+        ShopSoldOut => "Все раскупили",
         ShopBuybackEmpty => "Нет проданных вещей",
         BtnBuyback => "Выкупить",
         ShopRestockIn => "Обновление: {t}",
