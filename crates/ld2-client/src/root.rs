@@ -42,6 +42,7 @@ mod game;
 mod hotkeys;
 mod inspect;
 mod lifecycle;
+mod loading;
 mod pickup;
 mod popups;
 mod professions;
@@ -65,6 +66,10 @@ pub(crate) use badges::{
     badge, badge_label, guarded_zone, location_badges, status_badge, BadgeTone,
 };
 pub(crate) use helpers::{char_card_origin, clamp_char_size, scrim_closes_on_up};
+pub(crate) use loading::{
+    busy_label, loading_act_btn, loading_act_btn_hover, loading_btn, loading_line,
+    pending_indicator, skeleton_rows, spinner, world_skeleton,
+};
 pub(crate) use popup_types::{
     DialogTextFields, ExitKind, PopupKind, PopupState, SendSlot, EXIT_DELAY_MS,
 };

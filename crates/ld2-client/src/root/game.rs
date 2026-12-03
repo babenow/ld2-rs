@@ -32,8 +32,9 @@ use ely::navigation::Tabs;
 use ely::primitives::{Divider, IconName, Tooltip, TooltipTrigger};
 
 use super::{
-    act_btn, act_btn_hover, btn, hex_to_u32, scrollable_tab_bar, status_badge, Click, MapPan,
-    PopupKind, Root,
+    act_btn, act_btn_hover, btn, hex_to_u32, loading_act_btn_hover, loading_line,
+    pending_indicator, scrollable_tab_bar, skeleton_rows, status_badge, world_skeleton, Click,
+    MapPan, PopupKind, Root,
 };
 use super::{sheet::rarity_label, social::show_party};
 
@@ -145,12 +146,8 @@ impl Root {
 
     pub(crate) fn game_screen(&mut self, cx: &mut Context<'_, Self>, pal: &Palette) -> Div {
         let Some(snap) = self.store.snapshot.clone() else {
-            return div()
-                .flex()
-                .items_center()
-                .justify_center()
-                .size_full()
-                .child(t(self.lang, Key::Loading));
+            // M71: пока не пришёл первый снапшот — скелетон трёх колонок.
+            return world_skeleton(self.lang, pal);
         };
 
         let row = div()

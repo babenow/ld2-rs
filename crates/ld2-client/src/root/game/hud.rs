@@ -103,6 +103,8 @@ impl Root {
             );
         }
         bar = bar.child(div().flex_grow_1());
+        // M71: индикатор «команда в полёте» — спиннер в статус-баре.
+        bar = bar.children(self.store.has_pending().then(|| pending_indicator(pal)));
         // Автор и версия клиента — справа от центра.
         bar = bar.child(
             div()

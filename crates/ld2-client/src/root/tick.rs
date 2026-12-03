@@ -99,7 +99,11 @@ impl Root {
             // M43c: полоса очереди крафта в окне/HUD.
             || self.store.craft_progress.is_some()
             // M36: обратный отсчёт AFK-предупреждения.
-            || self.store.afk_until_ms.is_some();
+            || self.store.afk_until_ms.is_some()
+            // M71: анимация спиннеров/скелетонов, пока есть команды в полёте
+            // или мир ещё ждёт первый снапшот.
+            || self.store.has_pending()
+            || (self.store.screen == Screen::Game && self.store.snapshot.is_none());
 
         if had_events
             || cd_active

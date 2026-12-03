@@ -30,6 +30,7 @@ const QUEST_TRACKER_LIMIT: usize = 3;
 
 mod npc;
 mod patch;
+mod pending;
 mod reducers;
 mod types;
 pub use npc::*;
@@ -4135,6 +4136,21 @@ mod tests {
 
     /// M70e: остаток из ack `shop.buy` применяется, даже если pending
     /// перезаписала команда обновления витрины (`shop.list`).
+    /// M71: `is_pending`/`has_pending` видят и очередь, и последнюю команду.
+    #[test]
+    fn pending_helpers_cover_queue_and_last_command() {
+        let mut store = store_with_session();
+        assert!(!store.has_pending());
+        store.pending = Some(Act::Login);
+        assert!(store.has_pending());
+        assert!(store.is_pending(Act::Login));
+        assert!(!store.is_pending(Act::Select));
+        store.pending = None;
+        store.pending_queue.push_back(Act::ShopList);
+        assert!(store.has_pending());
+        assert!(store.is_pending(Act::ShopList));
+    }
+
     #[test]
     fn shop_buy_ack_updates_stock_with_wrong_pending() {
         use crate::store::npc::{NpcDialogView, NpcShopItem, NpcShopTab, NpcShopView};

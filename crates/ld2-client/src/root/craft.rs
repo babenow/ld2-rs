@@ -137,12 +137,16 @@ fn craft_output_row(
 fn craft_action_btn(
     cx: &mut Context<'_, Root>,
     enabled: bool,
+    loading: bool,
     label: impl Into<gpui::SharedString>,
     bg: u32,
     fg: u32,
     f: impl FnOnce(&mut Root, &mut Context<'_, Root>) + 'static,
 ) -> Div {
-    if enabled {
+    if loading {
+        // M71: команда в полёте — кнопка с подписью неактивна.
+        super::busy_label(label.into(), bg, fg)
+    } else if enabled {
         act_btn(cx, label, bg, fg, f)
     } else {
         div()
@@ -1260,9 +1264,11 @@ impl Root {
         // Левая сторона: «Создать все» — при нехватке материалов
         // остаётся на месте, но неактивна (M54b, заказчик).
         let mut left = div().flex_grow_1().flex().justify_start();
+        let craft_busy = self.store.is_pending(Act::Craft);
         left = left.child(craft_action_btn(
             cx,
             can,
+            craft_busy,
             t(lang, Key::CraftCreateAll),
             if can { pal.accent } else { pal.panel },
             if can { pal.accent_text } else { pal.muted },
@@ -1321,6 +1327,7 @@ impl Root {
         right = right.child(craft_action_btn(
             cx,
             can,
+            craft_busy,
             t(lang, Key::CraftCreate),
             if can { pal.success } else { pal.panel },
             if can { pal.accent_text } else { pal.muted },

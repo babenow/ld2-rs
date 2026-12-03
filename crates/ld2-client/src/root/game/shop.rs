@@ -28,6 +28,16 @@ impl Root {
         let Some(shop) = dialog.shop.clone() else {
             return div().size_full();
         };
+        // M71: витрина ещё грузится — скелетон вместо пустого окна.
+        if shop.tabs.is_empty() && self.store.is_pending(Act::ShopList) {
+            return div()
+                .flex()
+                .flex_col()
+                .gap_2()
+                .p(px(crate::ui_tokens::SPACE_8))
+                .child(loading_line(self.lang, pal))
+                .child(skeleton_rows(pal, 6));
+        }
         let active = dialog
             .shop_currency
             .as_deref()

@@ -13,7 +13,7 @@ use ld2_protocol::cmd::AuthRegister;
 
 use crate::palette::Palette;
 
-use super::{act_btn, Root};
+use super::{act_btn, spinner, Root};
 
 impl Root {
     /// Диалог регистрации (M13.3): Esc/скрим закрывают, КРОМЕ отправки
@@ -232,15 +232,22 @@ impl Root {
             } else {
                 t(lang, Key::BtnRegister)
             };
-            row = row.child(
-                div()
-                    .px_3()
-                    .py_1()
-                    .rounded_md()
-                    .bg(rgb(pal.border))
-                    .text_color(rgb(pal.muted))
-                    .child(label),
-            );
+            let mut idle = div()
+                .px_3()
+                .py_1()
+                .rounded_md()
+                .bg(rgb(pal.border))
+                .text_color(rgb(pal.muted));
+            // M71: отправка регистрации — спиннер рядом с подписью.
+            if pending {
+                idle = idle
+                    .flex()
+                    .flex_row()
+                    .gap_2()
+                    .items_center()
+                    .child(spinner(pal));
+            }
+            row = row.child(idle.child(label));
         }
         col = col.child(row);
         col

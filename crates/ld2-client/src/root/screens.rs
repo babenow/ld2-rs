@@ -247,9 +247,10 @@ impl Root {
                     .text_color(rgb(pal.warn))
                     .child(t(lang, Key::WarnRuLayout))
             }))
-            .child(btn(
+            .child(loading_btn(
                 cx,
                 t(lang, Key::BtnLogin).to_string(),
+                self.store.is_pending(Act::Login),
                 pal.accent,
                 pal.accent_text,
                 Click::Login,

@@ -174,9 +174,10 @@ impl Root {
         let buy_entity = dialog.id.clone();
         let buy_currency = tab.currency.clone();
         let lines_for_buy = lines.clone();
-        panel = panel.child(act_btn_hover(
+        panel = panel.child(loading_act_btn_hover(
             cx,
             t(lang, Key::ShopBuyAll),
+            self.store.is_pending(Act::ShopBuy),
             pal.accent,
             pal.selection,
             pal.accent_text,

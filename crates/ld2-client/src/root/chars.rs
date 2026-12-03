@@ -15,7 +15,7 @@ use ld2_protocol::types::CharacterSummary;
 
 use crate::palette::{palette, Palette};
 
-use super::{act_btn, Root, SendSlot};
+use super::{act_btn, loading_act_btn, Root, SendSlot};
 
 const MIN_NAME_CHARS: usize = 2;
 const DEATH_TIMER_CHOICES: [i64; 4] = [5, 10, 30, 60];
@@ -211,9 +211,10 @@ impl Root {
                 },
             ));
             let cid2 = id.clone();
-            footer = footer.child(act_btn(
+            footer = footer.child(loading_act_btn(
                 cx,
                 t(lang, Key::BtnEnter),
+                self.store.is_pending(Act::Select),
                 pal.accent,
                 pal.accent_text,
                 move |this, cx| {
@@ -412,9 +413,10 @@ impl Root {
         if name_valid && !pending {
             let cmd_name = name.trim().to_string();
             let cmd_profile = profile.value().to_string();
-            row = row.child(act_btn(
+            row = row.child(loading_act_btn(
                 cx,
                 t(lang, Key::BtnCreate),
+                self.store.is_pending(Act::Create),
                 pal.accent,
                 pal.accent_text,
                 move |this, _cx| {
@@ -532,9 +534,10 @@ impl Root {
         if confirmed {
             let cid = id.clone();
             let cname = name.clone();
-            row = row.child(act_btn(
+            row = row.child(loading_act_btn(
                 cx,
                 t(lang, Key::BtnDelete),
+                self.store.is_pending(Act::Delete),
                 pal.danger,
                 0xffffff,
                 move |this, cx| {
