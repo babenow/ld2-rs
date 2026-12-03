@@ -315,6 +315,53 @@ async fn shop_sells_items_at_eighty_percent_of_buy_price() {
     assert_eq!(ack["error"]["code"], "E_ITEM_GONE", "нет предмета: {ack}");
 }
 
+/// M70e/M70f: покупка (списание, INT4) и следующая за ней продажа (выдача)
+/// на одном соединении — кеш выражений не должен смешивать типы bind.
+#[tokio::test]
+async fn shop_sell_with_existing_gold_stack() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let ws = common::start_ws_server(&db_url).await;
+    let (mut c, _login, char_id) = in_world(&ws).await;
+    assert_eq!(talk(&mut c, "npc_elder").await["result"], "ok");
+    give_gold(&mut c, 500).await;
+    grant_item(&db_url, &char_id, "potion_heal", 2).await;
+    // Покупка списывает золото (ветка consume, i32) — затем продажа выдаёт
+    // золото (ветка grant): до M70f второй запрос падал с «incorrect binary
+    // data format in bind parameter 2».
+    let seq = c
+        .send(
+            "cmd/shop.buy",
+            json!({ "entity_id": "npc_elder", "currency": "gold_coin",
+                    "def_id": "potion_heal", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "покупка перед продажей");
+    let pool = ld2_server::db::pool(&common::test_config(&db_url, |_| {}).database)
+        .await
+        .expect("pool");
+    let uid: String = sqlx::query_scalar(
+        "SELECT uid FROM items WHERE character_id = $1 AND def_id = 'potion_heal'",
+    )
+    .bind(&char_id)
+    .fetch_one(&pool)
+    .await
+    .expect("uid зелья");
+    pool.close().await;
+    let seq = c
+        .send(
+            "cmd/shop.sell",
+            json!({ "entity_id": "npc_elder", "item_uid": uid }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "продажа: {ack}");
+    // Купленное зелье добавилось в стак (2 + 1), продаётся весь стак: 3 × 22.
+    assert_eq!(ack["payload"]["gold"], 66, "цена: {ack}");
+}
+
 /// M70: склад торговца — остаток партий, покупка нескольких партий,
 /// отказ при распроданном товаре и таймер респавна в ack.
 #[tokio::test]

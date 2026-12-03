@@ -17,7 +17,7 @@ pub async fn insert(
     )
     .bind(char_id)
     .bind(def_id)
-    .bind(qty)
+    .bind(super::qty_i32(qty))
     .fetch_one(pool)
     .await
 }
@@ -42,7 +42,7 @@ pub async fn insert_stateful(
     )
     .bind(char_id)
     .bind(def_id)
-    .bind(qty)
+    .bind(super::qty_i32(qty))
     .bind(upgrade)
     .bind(sockets)
     .bind(bonuses)
@@ -67,7 +67,7 @@ pub async fn insert_crafted(
     )
     .bind(char_id)
     .bind(def_id)
-    .bind(qty)
+    .bind(super::qty_i32(qty))
     .bind(history)
     .fetch_one(pool)
     .await
@@ -92,7 +92,7 @@ pub async fn insert_restored_tx(
     )
     .bind(char_id)
     .bind(def_id)
-    .bind(qty)
+    .bind(super::qty_i32(qty))
     .bind(upgrade)
     .bind(personal)
     .bind(owner)
@@ -162,7 +162,7 @@ pub async fn set_equipped(pool: &PgPool, uid: &str, slot: Option<&str>) -> Resul
 pub async fn set_qty(pool: &PgPool, uid: &str, qty: i64) -> Result<(), sqlx::Error> {
     sqlx::query("UPDATE items SET qty = $2 WHERE uid = $1")
         .bind(uid)
-        .bind(qty)
+        .bind(super::qty_i32(qty))
         .execute(pool)
         .await?;
     Ok(())
@@ -270,7 +270,7 @@ pub async fn take_loot_tx(
     if let Some((uid, cur)) = existing {
         sqlx::query("UPDATE items SET qty = $2 WHERE uid = $1")
             .bind(&uid)
-            .bind(i64::from(cur) + qty)
+            .bind(super::qty_i32(i64::from(cur) + qty))
             .execute(&mut *tx)
             .await?;
         let row = sqlx::query_as::<_, ItemRow>(
@@ -292,7 +292,7 @@ pub async fn take_loot_tx(
     )
     .bind(char_id)
     .bind(def_id)
-    .bind(qty)
+    .bind(super::qty_i32(qty))
     .fetch_one(&mut *tx)
     .await?;
     tx.commit().await?;

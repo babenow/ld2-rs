@@ -24,7 +24,7 @@ pub async fn grant_stacking(
         let new_qty = i64::from(cur) + qty;
         sqlx::query("UPDATE items SET qty = $2 WHERE uid = $1")
             .bind(&uid)
-            .bind(new_qty)
+            .bind(super::qty_i32(new_qty))
             .execute(pool)
             .await?;
         let row = find(pool, &uid, char_id)
@@ -102,9 +102,13 @@ pub async fn grant_stacking_tx(
         let new_qty = i64::from(cur) + qty;
         sqlx::query("UPDATE items SET qty = $2 WHERE uid = $1")
             .bind(&uid)
-            .bind(new_qty)
+            .bind(super::qty_i32(new_qty))
             .execute(&mut **tx)
-            .await?;
+            .await
+            .map_err(|e| {
+                tracing::warn!("выдача {def_id}: qty {new_qty}: {e}");
+                e
+            })?;
         let row: ItemRow = sqlx::query_as(
             "SELECT uid, def_id, qty, upgrade, personal, owner, history, equipped_slot, sockets, bonuses, container, slot_index \
              FROM items WHERE uid = $1",
@@ -122,7 +126,7 @@ pub async fn grant_stacking_tx(
     )
     .bind(char_id)
     .bind(def_id)
-    .bind(qty)
+    .bind(super::qty_i32(qty))
     .fetch_one(&mut **tx)
     .await?;
     Ok((row, false))

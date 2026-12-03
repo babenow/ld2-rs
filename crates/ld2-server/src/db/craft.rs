@@ -154,7 +154,7 @@ pub async fn enqueue(
     )
     .bind(char_id)
     .bind(&recipe.id)
-    .bind(qty)
+    .bind(crate::db::items::qty_i32(qty))
     .bind(&recipe.output_type)
     .bind(recipe.output_qty)
     .bind(finishes_at)

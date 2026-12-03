@@ -4,6 +4,13 @@
 use serde_json::Value;
 use sqlx::PgPool;
 
+/// M70e: `items.qty`/`sort_order` — INT4. Биндим `i32`, иначе кеш
+/// подготовленных выражений sqlx отдаёт 8 байт в int4-параметр
+/// («incorrect binary data format in bind parameter»).
+pub(crate) fn qty_i32(v: i64) -> i32 {
+    v.clamp(0, i64::from(i32::MAX)) as i32
+}
+
 mod consume;
 mod containers;
 mod grant;

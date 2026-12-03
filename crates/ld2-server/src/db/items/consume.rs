@@ -294,7 +294,7 @@ pub async fn consume_by_def_tx(
         } else {
             sqlx::query("UPDATE items SET qty = $2 WHERE uid = $1")
                 .bind(&uid)
-                .bind(i64::from(rest))
+                .bind(rest)
                 .execute(&mut **tx)
                 .await?;
             changes.push((uid, Some(i64::from(rest))));
@@ -369,7 +369,7 @@ pub async fn consume_by_type_tx(
         } else {
             sqlx::query("UPDATE items SET qty = $2 WHERE uid = $1")
                 .bind(&uid)
-                .bind(i64::from(rest))
+                .bind(rest)
                 .execute(&mut **tx)
                 .await?;
             changes.push((uid, Some(i64::from(rest))));
@@ -427,7 +427,7 @@ pub async fn consume_money_tx(
         } else {
             sqlx::query("UPDATE items SET qty = $2 WHERE uid = $1")
                 .bind(&uid)
-                .bind(i64::from(rest))
+                .bind(rest)
                 .execute(&mut **tx)
                 .await?;
             changes.push((uid, Some(i64::from(rest))));
