@@ -115,6 +115,7 @@ impl Root {
             PopupKind::AdminPanel,
             t(lang, Key::AdminPanelTitle),
             Some(leading.into_any_element()),
+            None,
             body,
             None,
             Some(trailing.into_any_element()),
@@ -255,8 +256,7 @@ impl Root {
             |root, v| root.admin_inv_rarity = v,
         );
         // ── право: цель (свой рюкзак) — СВОИ фильтры предметов ───
-        // (вкладки независимы от левого каталога, поиск — своё поле;
-        // указание заказчика: фильтры в правом окне тоже нужны).
+        // (независимы от каталога; заказчик: фильтры нужны и справа).
         let inv_query = self
             .ti(&self.admin_inv_search)
             .read(cx)

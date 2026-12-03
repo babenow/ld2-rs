@@ -100,13 +100,13 @@ impl Session {
             Err(out) => return vec![out],
         };
         // M70: остатки склада торговца (респавн — лениво при обращении).
-        let (restock_in_s, stock) = {
+        let (restock_in_s, restock_s, stock) = {
             let mut world = self.state.world.lock().expect("мир");
             let (left, items, restocked) = world.shop_stock(&entity.id, crate::time::now_ms());
             if restocked {
                 crate::journal::to_char(&world, &char_id, "Товар торговца обновлён");
             }
-            (left, items)
+            (left, world.shop_restock_s(&entity.id), items)
         };
         let cfg = &self.state.config.gameplay.shop;
         let pool = &self.state.pool;
@@ -151,8 +151,7 @@ impl Session {
                 entries.extend(extra_slots.iter().flatten().cloned());
             }
             for item_id in entries {
-                // M70c: распроданный товар остаётся в витрине с нулём —
-                // клиент показывает «Все раскупили» и блокирует клик.
+                // M70c: распроданный товар остаётся с нулём — «Все раскупили».
                 let left = stock.get(&item_id).copied().unwrap_or(1);
                 let Some(def) = (match db::items::def(pool, &item_id).await {
                     Ok(Some(def)) => Some(def),
@@ -258,6 +257,7 @@ impl Session {
                 "sell": sell,
                 "sell_ratio": self.state.config.gameplay.shop.sell_ratio,
                 "restock_in_s": restock_in_s,
+                "restock_s": restock_s,
                 "restock_at": crate::time::now_ms() + restock_in_s * 1000,
             } }),
         )]

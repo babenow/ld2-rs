@@ -139,6 +139,9 @@ pub struct NpcShopView {
     /// M70: момент респавна склада, epoch-мс (по часам сервера).
     #[serde(default)]
     pub restock_at: i64,
+    /// M73: полный период респавна, сек (для кругового прогресса).
+    #[serde(default)]
+    pub restock_s: i64,
     /// M70b: последние проданные вещи (свежие первыми).
     #[serde(default)]
     pub buyback: Vec<NpcBuybackLot>,

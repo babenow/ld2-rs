@@ -30,6 +30,7 @@ impl Root {
             kind,
             title,
             leading.map(|d| d.into_any_element()),
+            None,
             body,
             footer,
             None,
@@ -49,6 +50,8 @@ impl Root {
         // M18/F41: кнопки действий слева в шапке (окно диалога NPC —
         // магазин/«К диалогу»); у остальных окон — None.
         leading: Option<AnyElement>,
+        // M73: центр шапки (таймер респавна магазина); у прочих — None.
+        center: Option<AnyElement>,
         body: impl IntoElement,
         // M16/F29g: нижняя панель под телом (по аналогии с шапкой).
         footer: Option<Div>,
@@ -62,7 +65,7 @@ impl Root {
 
         // M15/F25c: шапка — drag-регион (захват указателя gpui:
         // события идут, даже когда курсор ушёл за карточку).
-        let top = self.popup_top_bar(cx, pal, id, kind, title, leading, trailing);
+        let top = self.popup_top_bar(cx, pal, id, kind, title, leading, center, trailing);
         let grip_this = cx.entity();
         let resize_grip = div()
             .id(format!("{id}-resize"))
@@ -264,6 +267,7 @@ impl Root {
         kind: PopupKind,
         title: SharedString,
         leading: Option<AnyElement>,
+        center: Option<AnyElement>,
         trailing: Option<AnyElement>,
     ) -> impl gpui::IntoElement {
         let lang = self.lang;
@@ -274,6 +278,7 @@ impl Root {
             .flex_row()
             .items_center()
             .justify_between()
+            .relative()
             .cursor_grab()
             .px_3()
             .py_2()
@@ -300,6 +305,21 @@ impl Root {
                     .children(leading)
                     .child(div().font_weight(gpui::FontWeight::BOLD).child(title)),
             )
+            .when_some(center, |bar, center| {
+                bar.child(
+                    div()
+                        .absolute()
+                        .left_0()
+                        .right_0()
+                        .top_0()
+                        .bottom_0()
+                        .flex()
+                        .flex_row()
+                        .items_center()
+                        .justify_center()
+                        .child(center),
+                )
+            })
             .child(
                 div()
                     .flex()

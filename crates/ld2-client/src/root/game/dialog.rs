@@ -103,8 +103,8 @@ impl Root {
             return None;
         };
         let lang = self.lang;
-        // M18/F39/F44: открытый магазин или панель обучения заменяет
-        // транскрипт (иконка «назад» возвращает к диалогу).
+        // M18/F39/F44: магазин/обучение заменяют транскрипт.
+
         let body = if dialog.shop.is_some() {
             self.shop_view(cx, pal, &dialog)
         } else if dialog.training_open {
@@ -115,8 +115,7 @@ impl Root {
         } else {
             self.npc_dialog_view(cx, pal, &dialog)
         };
-        // M43e: прогресс заказов (ремонт) — внизу окна диалога, в любом
-        // режиме (транскрипт/магазин/обучение/история).
+        // M43e: прогресс заказов — внизу окна в любом режиме.
         let body = div()
             .flex()
             .flex_col()
@@ -173,7 +172,7 @@ impl Root {
             );
         }
 
-        let (footer, trailing) = self.shop_window_parts(cx, pal, &dialog);
+        let (footer, center) = self.shop_window_parts(cx, pal, &dialog);
         Some(self.popup_window_full(
             window,
             cx,
@@ -181,9 +180,10 @@ impl Root {
             PopupKind::Npc,
             dialog.name.clone(),
             Some(leading.into_any_element()),
+            center,
             body,
             footer,
-            trailing,
+            None,
         ))
     }
 

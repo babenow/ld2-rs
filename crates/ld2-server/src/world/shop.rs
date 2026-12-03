@@ -44,6 +44,13 @@ impl World {
         ((left_ms + 999) / 1000, items.clone(), restocked)
     }
 
+    /// M73: полный период респавна торговца, сек (0 — нет склада).
+    pub fn shop_restock_s(&self, npc_id: &str) -> i64 {
+        self.shop_configs
+            .get(npc_id)
+            .map_or(0, |(period, _)| i64::try_from(*period).unwrap_or(0))
+    }
+
     /// M70: списать партии товара; `false` — не хватило остатка.
     pub fn shop_take(&mut self, npc_id: &str, def_id: &str, qty: i64) -> bool {
         let Some((_, items)) = self.shop_state.get_mut(npc_id) else {

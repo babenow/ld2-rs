@@ -426,6 +426,11 @@ async fn shop_stock_limits_and_qty_purchase() {
         .as_i64()
         .expect("срок респавна");
     assert!(restock_at > 0, "restock_at: {restock_at}");
+    // M73: полный период респавна — для кругового прогресса в TitleBar.
+    let restock_s = ack["payload"]["shop"]["restock_s"]
+        .as_i64()
+        .expect("период респавна");
+    assert_eq!(restock_s, 600, "период npc_elder: {restock_s}");
     let entry = ack["payload"]["shop"]["tabs"][0]["items"]
         .as_array()
         .expect("товары")
