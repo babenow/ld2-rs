@@ -492,11 +492,12 @@ price        = max(round(price_gold × rate), 1)
 Продажа торговцу (M69, `cmd/shop.sell`):
 
 ```text
-sell_gold = max(floor(gold_value × sell_ratio), 1)   # 0 — не покупают
+buy_gold  = floor(gold_value × server_markup × npc_markup)   # цена покупки
+sell_gold = max(floor(buy_gold × sell_ratio), 1)             # 0 — не покупают
 total     = max(round(sell_gold × rate), 1) × qty
 ```
 
-`sell_ratio` — `[gameplay.shop].sell_ratio` (0..=1, дефолт 0.5). Продавать
+`sell_ratio` — `[gameplay.shop].sell_ratio` (0..=1, дефолт 0.8 — доля цены покупки). Продавать
 можно персональные предметы (запрещена только передача игроку/аукцион).
 
 Выкуп проданного (M70b, `cmd/shop.buyback`): каждый удачный `shop.sell`

@@ -97,8 +97,7 @@ impl AppStore {
         }
     }
 
-    /// M11.7 (D20): отложить `char.delete` на `delay_s` секунд от `now`
-    /// (замещает прежнее немедленное подтверждение удаления).
+    /// M11.7 (D20): отложить `char.delete` на `delay_s` секунд от `now`.
     pub fn schedule_delete(&mut self, char_id: String, name: String, now: i64, delay_s: i64) {
         self.pending_delete = Some(PendingDelete {
             char_id,
@@ -134,6 +133,7 @@ impl AppStore {
             snapshot: None,
             transport: TransportStatus::Connecting,
             pending: None,
+            shop_stale: false,
             login_error: None,
             register_error: None,
             create_error: None,
@@ -4104,6 +4104,52 @@ mod tests {
         }
         assert_eq!(store.log.len(), 1000, "ring-буфер журнала (НФР §8)");
         assert!(store.log.front().expect("старейшая").text.contains("м 5"));
+    }
+
+    /// M70e: остаток из ack `shop.buy` применяется, даже если pending
+    /// перезаписала команда обновления витрины (`shop.list`).
+    #[test]
+    fn shop_buy_ack_updates_stock_with_wrong_pending() {
+        use crate::store::npc::{NpcDialogView, NpcShopItem, NpcShopTab, NpcShopView};
+        let mut store = store_with_session();
+        store.npc_dialog = Some(NpcDialogView {
+            shop: Some(NpcShopView {
+                tabs: vec![NpcShopTab {
+                    currency: "gold_coin".into(),
+                    currency_name: "Золото".into(),
+                    rate: 1.0,
+                    items: vec![NpcShopItem {
+                        def_id: "potion_heal".into(),
+                        name: "Зелье лечения".into(),
+                        price: 25,
+                        qty: 1,
+                        stock: 4,
+                        ..Default::default()
+                    }],
+                }],
+                ..Default::default()
+            }),
+            ..Default::default()
+        });
+        store.pending = Some(Act::ShopList);
+        let ack = ld2_protocol::Ack {
+            v: 1,
+            msg_type: "ack".into(),
+            seq: 2,
+            state_version: None,
+            result: ld2_protocol::AckResult::Ok,
+            payload: Some(serde_json::json!({
+                "def_id": "potion_heal", "stock": 1, "qty": 3, "price": 75
+            })),
+            error: None,
+        };
+        store.apply(IngressEvent::Ack(ack));
+        let shop = store
+            .npc_dialog
+            .as_ref()
+            .and_then(|dialog| dialog.shop.as_ref())
+            .expect("витрина открыта");
+        assert_eq!(shop.tabs[0].items[0].stock, 1, "остаток из ack");
     }
 
     /// M70c: ack `shop.buy` обновляет остаток товара в открытой витрине.

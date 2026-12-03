@@ -1,8 +1,5 @@
 //! RF1m: экономика (M14/M16) — витрина магазина, покупка с учётом скидки
-//! и события изменения золота/инвентаря.
-//!
-//! Методы `impl Session` переехали как есть; поля `Session` по-прежнему
-//! приватны для модуля сессии.
+//! и события изменения золота/инвентаря; поля `Session` приватны для модуля.
 
 use ld2_protocol::names;
 
@@ -78,10 +75,8 @@ impl Session {
         Ok(account_bp + skills_bp)
     }
 
-    /// `cmd/shop.list` (M18/F39): товары NPC по валютным вкладкам с
-    /// ценами (база `gold_value` × наценка сервера × наценка торговца ×
-    /// скидка bp с потолком → конвертация `rate`).
-    /// ack `{shop: {tabs: [{currency, currency_name, items[]}]}}`.
+    /// `cmd/shop.list` (M18/F39): товары NPC с ценами (база `gold_value`
+    /// × наценки × скидка bp → `rate`); ack `{shop: {tabs, buyback, sell}}`.
     pub(super) async fn shop_list(&mut self, env: &Envelope, seq: u32) -> Vec<Out> {
         if let Some(err) = self.require_auth(seq) {
             return vec![err];
@@ -251,14 +246,18 @@ impl Session {
                 Vec::new()
             }
         };
+        // M70e: цены продажи — 80% от цены покупки у этого торговца.
+        let first_rate = shop.currencies.first().map_or(1.0, |cur| cur.rate);
+        let sell = crate::shops::sell_prices(pool, cfg, shop.markup, first_rate).await;
+        let sell = serde_json::to_value(sell).unwrap_or_default();
         vec![Self::ack_payload(
             seq,
             &serde_json::json!({ "shop": {
                 "tabs": tabs,
                 "buyback": buyback,
+                "sell": sell,
                 "sell_ratio": self.state.config.gameplay.shop.sell_ratio,
                 "restock_in_s": restock_in_s,
-                "restock_at": crate::time::now_ms() + restock_in_s * 1000,
             } }),
         )]
     }
@@ -512,9 +511,10 @@ impl Session {
         };
         // M69: цену продажи задаёт сервер; 0 — предмет не покупают
         // (валюта/квестовые/материалы с нулевой ценой).
-        let unit_gold = crate::shops::sell_price_gold(
-            i64::from(def.gold_value),
-            self.state.config.gameplay.shop.sell_ratio,
+        let unit_gold = crate::shops::sell_unit_gold(
+            &self.state.config.gameplay.shop,
+            shop.markup,
+            def.gold_value,
         );
         if unit_gold <= 0 {
             return vec![Self::err(

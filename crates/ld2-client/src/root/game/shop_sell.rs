@@ -10,27 +10,34 @@ impl Root {
         cx: &mut Context<'_, Self>,
         pal: &Palette,
         dialog: &NpcDialogView,
-        tab: &NpcShopTab,
+        _tab: &NpcShopTab,
         mut col: Div,
     ) -> Div {
         let lang = self.lang;
         let Some(snap) = self.store.snapshot.clone() else {
             return col;
         };
-        let ratio = dialog.shop.as_ref().map_or(0.5, |shop| shop.sell_ratio);
+        // M70e: точную цену продажи прислал сервер (`shop.sell`).
+        let sell: &std::collections::HashMap<String, i64> = dialog
+            .shop
+            .as_ref()
+            .map(|shop| &shop.sell)
+            .unwrap_or(&EMPTY_SELL);
         let mut any = false;
         let mut rows = div().flex().flex_col().gap_1();
         for item in &snap.char.inventory {
             if item.slot.is_some() || item.container.as_deref() == Some("bags") {
                 continue;
             }
-            let Some(gold) = item.gold_value else {
-                continue;
-            };
-            let unit = Self::sell_unit_price(gold, ratio, tab.rate);
-            if unit <= 0 {
+            if !sellable(&item.item_type) {
                 continue;
             }
+            let Some(def_id) = item.def_id.as_deref() else {
+                continue;
+            };
+            let Some(unit) = sell.get(def_id).copied().filter(|p| *p > 0) else {
+                continue;
+            };
             any = true;
             rows = rows.child(self.shop_sell_row(cx, pal, dialog, item, unit));
         }
@@ -179,28 +186,13 @@ impl Root {
             self.send_cmd(&cmd, Act::ShopSell);
         }
     }
-
-    /// M69: строка цены продажи за штуку — та же формула, что на сервере.
-    fn sell_unit_price(gold: i64, ratio: f64, rate: f64) -> i64 {
-        if gold <= 0 {
-            return 0;
-        }
-        let gold = (gold as f64 * ratio.clamp(0.0, 1.0)).floor().max(1.0);
-        (gold * rate).round().max(1.0) as i64
-    }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+/// M70e: пустой прайс (до ответа сервера) — в продаже ничего не показываем.
+static EMPTY_SELL: std::sync::LazyLock<std::collections::HashMap<String, i64>> =
+    std::sync::LazyLock::new(std::collections::HashMap::new);
 
-    /// M69: цена продажи — floor(цена × доля), минимум 1, затем курс.
-    #[test]
-    fn sell_unit_price_uses_ratio_and_rate() {
-        assert_eq!(Root::sell_unit_price(120, 0.5, 1.0), 60);
-        assert_eq!(Root::sell_unit_price(25, 0.5, 1.0), 12);
-        assert_eq!(Root::sell_unit_price(1, 0.5, 1.0), 1);
-        assert_eq!(Root::sell_unit_price(0, 0.5, 1.0), 0);
-        assert_eq!(Root::sell_unit_price(120, 0.5, 0.05), 3);
-    }
+/// M70e: валюту и персональные вещи не продаём.
+pub(crate) fn sellable(item_type: &str) -> bool {
+    !matches!(item_type, "currency")
 }

@@ -93,12 +93,59 @@ pub fn buyback_price(paid: i64, markup: f64) -> i64 {
 
 /// M69: золото, которое торговец платит за предмет, — доля
 /// `gold_value` (`sell_ratio` 0..=1); минимум 1 за предмет с ценой > 0.
-pub fn sell_price_gold(base: i64, sell_ratio: f64) -> i64 {
-    if base <= 0 {
+pub fn sell_price_gold(buy_price: i64, sell_ratio: f64) -> i64 {
+    if buy_price <= 0 {
         return 0;
     }
     let ratio = sell_ratio.clamp(0.0, 1.0);
-    (base as f64 * ratio).floor().max(1.0) as i64
+    (buy_price as f64 * ratio).floor().max(1.0) as i64
+}
+
+/// M70e: цена продажи за штуку с учётом наценки торговца.
+pub fn sell_unit_gold(cfg: &crate::config::ShopSection, npc_markup: f64, gold_value: i32) -> i64 {
+    let buy = buy_price_gold(
+        i64::from(gold_value),
+        cfg.server_markup,
+        npc_markup,
+        0,
+        cfg.max_discount_bp,
+    );
+    sell_price_gold(buy, cfg.sell_ratio)
+}
+
+/// M70e: цена продажи за штуку по каждому `def_id` в валюте с курсом `rate`
+/// (доля цены покупки — `sell_ratio`); нулевые цены не включаются.
+pub async fn sell_prices(
+    pool: &sqlx::PgPool,
+    cfg: &crate::config::ShopSection,
+    npc_markup: f64,
+    rate: f64,
+) -> std::collections::HashMap<String, i64> {
+    let mut out = std::collections::HashMap::new();
+    let rows: Vec<(String, i32)> = match sqlx::query_as("SELECT id, gold_value FROM item_defs")
+        .fetch_all(pool)
+        .await
+    {
+        Ok(rows) => rows,
+        Err(e) => {
+            tracing::warn!("shop.list (цены продажи): {e}");
+            return out;
+        }
+    };
+    for (def_id, gold_value) in rows {
+        let buy = buy_price_gold(
+            i64::from(gold_value),
+            cfg.server_markup,
+            npc_markup,
+            0,
+            cfg.max_discount_bp,
+        );
+        let unit = price_in_currency(sell_price_gold(buy, cfg.sell_ratio), rate);
+        if unit > 0 {
+            out.insert(def_id, unit);
+        }
+    }
+    out
 }
 
 /// Скидка навыков в bp: Σ(rank × множитель_за_ранг × 10 000) —
@@ -179,19 +226,19 @@ mod tests {
         assert_eq!(buyback_price(60, 0.5), 60, "наценка не ниже 1.0");
     }
 
-    /// M69: выкуп — доля `gold_value`, минимум 1; цена 0 — не покупают.
+    /// M69/M70e: продажа — 80% цены покупки, минимум 1; цена 0 — не покупают.
     #[test]
-    fn sell_price_is_half_and_never_free() {
-        assert_eq!(sell_price_gold(120, 0.5), 60);
-        // 25 × 0.5 = 12.5 → 12 (floor, как «половина» витрины).
-        assert_eq!(sell_price_gold(25, 0.5), 12);
+    fn sell_price_is_eighty_percent_and_never_free() {
+        assert_eq!(sell_price_gold(120, 0.8), 96);
+        // 25 × 0.8 = 20 (floor).
+        assert_eq!(sell_price_gold(25, 0.8), 20);
         // Минимум 1 за предмет с положительной ценой.
-        assert_eq!(sell_price_gold(1, 0.5), 1);
+        assert_eq!(sell_price_gold(1, 0.8), 1);
         // Полная цена и бесплатный выкуп.
         assert_eq!(sell_price_gold(80, 1.0), 80);
         assert_eq!(sell_price_gold(80, 0.0), 1);
         // Нулевая цена — торговец не покупает.
-        assert_eq!(sell_price_gold(0, 0.5), 0);
+        assert_eq!(sell_price_gold(0, 0.8), 0);
     }
 
     /// M18/F39: скидка навыков — bp за ранг по каждому навыку из

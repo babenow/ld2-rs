@@ -50,6 +50,14 @@ impl Root {
         // Корзина живёт только в валютах текущего торговца.
         self.shop_cart
             .retain(|line| shop.tabs.iter().any(|tab| tab.currency == line.currency));
+        // M70e: устаревший список (предмет уже продан/выкуплен) — обновляем.
+        if self.store.shop_stale {
+            self.store.shop_stale = false;
+            let cmd = ld2_protocol::cmd::ShopList {
+                entity_id: dialog.id.clone(),
+            };
+            self.send_cmd(&cmd, Act::ShopList);
+        }
         let now = self.now_ms();
         let left_s = ((shop.restock_at - now).max(0) + 999) / 1000;
         if shop.restock_at > 0 && shop.restock_at <= now && now >= self.shop_refresh_at {

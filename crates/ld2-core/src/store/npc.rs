@@ -126,10 +126,13 @@ pub struct NpcShopTab {
 pub struct NpcShopView {
     #[serde(default)]
     pub tabs: Vec<NpcShopTab>,
-    /// M69: доля `gold_value`, которую торговец платит при продаже
-    /// (`[gameplay.shop].sell_ratio`; 0.5 по умолчанию).
+    /// M69/M70e: доля цены покупки, которую торговец платит при продаже
+    /// (`[gameplay.shop].sell_ratio`; 0.8 по умолчанию).
     #[serde(default = "default_sell_ratio")]
     pub sell_ratio: f64,
+    /// M70e: цена продажи за штуку по-def (валюта первой вкладки).
+    #[serde(default)]
+    pub sell: std::collections::HashMap<String, i64>,
     /// M70: секунд до респавна склада (для таймера).
     #[serde(default)]
     pub restock_in_s: i64,
@@ -141,9 +144,9 @@ pub struct NpcShopView {
     pub buyback: Vec<NpcBuybackLot>,
 }
 
-/// M69: дефолт доли выкупа (паритет серверного дефолта).
+/// M69/M70e: дефолт доли продажи (паритет серверного дефолта).
 pub fn default_sell_ratio() -> f64 {
-    0.5
+    0.8
 }
 
 /// M18/F35/F37/F42: открытое окно диалога NPC — payload ack

@@ -140,11 +140,11 @@ fn shop_max_discount_out_of_range_names_key() {
     );
 }
 
-/// M69: доля выкупа вне 0..=1 — ошибка валидации.
+/// M69/M70e: доля продажи (доля цены покупки) вне 0..=1 — ошибка валидации.
 #[test]
 fn shop_sell_ratio_out_of_range_names_key() {
     assert_problem(
-        &edited("sell_ratio = 0.5", "sell_ratio = 1.5"),
+        &edited("sell_ratio = 0.8", "sell_ratio = 1.5"),
         "gameplay.shop.sell_ratio",
     );
 }

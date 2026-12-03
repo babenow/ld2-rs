@@ -16,6 +16,11 @@ impl AppStore {
             return self.reset_to_login(Some(msg));
         }
 
+        // M70e: остаток купленного товара — по содержимому ack, а не по
+        // pending: `shop.list` (обновление витрины) мог перезаписать pending.
+        if ack.is_ok() {
+            self.patch_shop_stock(&ack);
+        }
         let Some(act) = self.pending.take() else {
             // M18/F41: ack без корреляции (гонка команд) молча теряется —
             // в debug-логе видно, чей ack пришёл не вовремя.
@@ -90,7 +95,17 @@ impl AppStore {
             | Act::ShopList
             | Act::ShopBuy
             | Act::ShopSell
-            | Act::ShopBuyback => self.world_error = Some(msg),
+            | Act::ShopBuyback => {
+                // M70e: предмет уже продан/выкуплен (двойной клик или
+                // устаревший список) — молча обновляем витрину.
+                if matches!(act, Act::ShopSell | Act::ShopBuyback)
+                    && ack.error_code() == Some(ld2_protocol::ErrorCode::ItemGone)
+                {
+                    self.shop_stale = true;
+                } else {
+                    self.world_error = Some(msg);
+                }
+            }
             // M16/F29h: ошибки листа — системные уведомления
             // (тосты), как и весь прочий фидбек.
             Act::Invest
@@ -419,26 +434,36 @@ impl AppStore {
     }
 
     /// Пост-обработка успешных ack по `act` (магазин, диалоги NPC, осмотр, админка).
+    /// M70e: остаток купленного товара в открытой витрине по ack `shop.buy`.
+    fn patch_shop_stock(&mut self, ack: &ld2_protocol::Ack) {
+        let Some(payload) = ack.payload.as_ref() else {
+            return;
+        };
+        let (Some(def_id), Some(stock)) = (payload["def_id"].as_str(), payload["stock"].as_i64())
+        else {
+            return;
+        };
+        let Some(shop) = self
+            .npc_dialog
+            .as_mut()
+            .and_then(|dialog| dialog.shop.as_mut())
+        else {
+            return;
+        };
+        for tab in &mut shop.tabs {
+            for item in &mut tab.items {
+                if item.def_id == def_id {
+                    item.stock = stock;
+                }
+            }
+        }
+    }
+
     fn ack_post(&mut self, act: Act, ack: ld2_protocol::Ack) {
         // M18/F39: магазин — ack `{shop}` → панель внутри окна диалога.
         // M70c: остаток купленного товара в витрине — из ack, без запроса.
         if act == Act::ShopBuy {
-            if let (Some(dialog), Some(payload)) = (self.npc_dialog.as_mut(), ack.payload.as_ref())
-            {
-                let def_id = payload["def_id"].as_str().map(str::to_string);
-                let stock = payload["stock"].as_i64();
-                if let (Some(def_id), Some(stock), Some(shop)) =
-                    (def_id, stock, dialog.shop.as_mut())
-                {
-                    for tab in &mut shop.tabs {
-                        for item in &mut tab.items {
-                            if item.def_id == def_id {
-                                item.stock = stock;
-                            }
-                        }
-                    }
-                }
-            }
+            self.patch_shop_stock(&ack);
         }
         if act == Act::ShopList {
             if let (Some(dialog), Some(payload)) = (self.npc_dialog.as_mut(), ack.payload.as_ref())

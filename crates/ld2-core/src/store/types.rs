@@ -248,6 +248,9 @@ pub struct AppStore {
     pub snapshot: Option<StateSnapshot>,
     pub transport: TransportStatus,
     pub pending: Option<Act>,
+    /// M70e: список магазина устарел (предмет уже продан/куплен) —
+    /// клиент перезапрашивает `shop.list` без тоста об ошибке.
+    pub shop_stale: bool,
     /// Ошибки форм (текст сервера — русский, §9).
     pub login_error: Option<String>,
     /// Ошибка формы регистрации (M13): поле для inline-подсветки + текст
