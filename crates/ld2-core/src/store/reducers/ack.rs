@@ -5,6 +5,22 @@
 use super::super::*;
 
 impl AppStore {
+    /// M70g: сброс корреляции (обрыв связи, таймаут, смена экрана).
+    pub(crate) fn clear_pending(&mut self) {
+        self.pending = None;
+        self.pending_queue.clear();
+    }
+
+    /// M70g: FIFO-очередь отправленных команд (ack сопоставляется по
+    /// порядку; длинную очередь не копим).
+    pub(crate) fn track_pending(&mut self, act: Act) {
+        self.pending = Some(act);
+        self.pending_queue.push_back(act);
+        if self.pending_queue.len() > 64 {
+            self.pending_queue.pop_front();
+        }
+    }
+
     pub(crate) fn apply_ack(&mut self, ack: ld2_protocol::Ack) -> Vec<Effect> {
         // E_AUTH_EXPIRED важнее локальной корреляции (§4.5).
         if ack.error_code() == Some(ErrorCode::AuthExpired) {
@@ -21,7 +37,18 @@ impl AppStore {
         if ack.is_ok() {
             self.patch_shop_stock(&ack);
         }
-        let Some(act) = self.pending.take() else {
+        // M70g: ack коррелируется с очередью отправленных команд (FIFO):
+        // несколько команд в полёте больше не перетирают друг друга.
+        let act = self
+            .pending_queue
+            .pop_front()
+            .or_else(|| self.pending.take());
+        if let Some(act) = act {
+            if self.pending == Some(act) {
+                self.pending = None;
+            }
+        }
+        let Some(act) = act else {
             // M18/F41: ack без корреляции (гонка команд) молча теряется —
             // в debug-логе видно, чей ack пришёл не вовремя.
             tracing::debug!(

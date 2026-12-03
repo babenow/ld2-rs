@@ -248,6 +248,10 @@ pub struct AppStore {
     pub snapshot: Option<StateSnapshot>,
     pub transport: TransportStatus,
     pub pending: Option<Act>,
+    /// M70g: очередь отправленных команд (FIFO) — ack коррелируется по
+    /// порядку, а не по последней команде: `npc.talk`, отправленный сразу
+    /// после `move`, больше не теряет свой ack.
+    pub pending_queue: std::collections::VecDeque<Act>,
     /// M70e: список магазина устарел (предмет уже продан/куплен) —
     /// клиент перезапрашивает `shop.list` без тоста об ошибке.
     pub shop_stale: bool,

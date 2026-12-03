@@ -133,6 +133,7 @@ impl AppStore {
             snapshot: None,
             transport: TransportStatus::Connecting,
             pending: None,
+            pending_queue: std::collections::VecDeque::new(),
             shop_stale: false,
             login_error: None,
             register_error: None,
@@ -215,12 +216,12 @@ impl AppStore {
             IngressEvent::Event(env) => self.apply_event(&env.msg_type, env.payload),
             IngressEvent::CommandTimeout { msg_type, .. } => {
                 self.notice = Some(format!("нет ответа сервера: {msg_type}"));
-                self.pending = None;
+                self.clear_pending();
                 vec![]
             }
             IngressEvent::CommandFailed { msg_type, .. } => {
                 self.notice = Some(format!("связь потеряна: {msg_type}"));
-                self.pending = None;
+                self.clear_pending();
                 vec![]
             }
             IngressEvent::Rtt(ms) => {
@@ -367,16 +368,15 @@ impl AppStore {
     /// Отправка команды мира: сброс ошибки + фиксация pending (ФР-03).
     pub fn on_world_sent(&mut self, act: Act) {
         self.world_error = None;
-        self.pending = Some(act);
+        self.track_pending(act);
     }
 
     /// Отправка команды листа/инвентаря (ФР-04/ФР-07).
     pub fn on_sheet_sent(&mut self, act: Act) {
-        self.pending = Some(act);
+        self.track_pending(act);
     }
 
-    /// M16/F29g: локальный обмен позициями предметов в сетке рюкзака
-    /// (после cmd/item.move — порядок сервера подхватится при resync).
+    /// M16/F29g: локальный обмен позициями в сетке (до resync).
     pub fn swap_inventory(&mut self, a: &str, b: &str) {
         let Some(snap) = self.snapshot.as_mut() else {
             return;
@@ -524,7 +524,7 @@ impl AppStore {
         self.screen = Screen::Login;
         self.session = None;
         self.snapshot = None;
-        self.pending = None;
+        self.clear_pending();
         self.login_error = reason;
         self.create_error = None;
         self.select_error = None;
@@ -569,7 +569,7 @@ impl AppStore {
     fn reset_to_characters(&mut self) {
         self.screen = Screen::Characters;
         self.snapshot = None;
-        self.pending = None;
+        self.clear_pending();
         self.login_error = None;
         self.create_error = None;
         self.select_error = None;
@@ -612,7 +612,7 @@ impl AppStore {
         self.session_login = Some(login.to_string());
         self.login_error = None;
         self.notice = None;
-        self.pending = Some(Act::Login);
+        self.track_pending(Act::Login);
     }
 
     /// Пользователь нажал «Зарегистрироваться» — команда ушла (M13).
@@ -622,22 +622,22 @@ impl AppStore {
         self.login_error = None;
         self.register_error = None;
         self.notice = None;
-        self.pending = Some(Act::Register);
+        self.track_pending(Act::Register);
     }
 
     pub fn on_create_sent(&mut self) {
         self.create_error = None;
-        self.pending = Some(Act::Create);
+        self.track_pending(Act::Create);
     }
 
     pub fn on_select_sent(&mut self) {
         self.select_error = None;
-        self.pending = Some(Act::Select);
+        self.track_pending(Act::Select);
     }
 
     pub fn on_delete_sent(&mut self, char_id: &str) {
         self.notice = None;
-        self.pending = Some(Act::Delete);
+        self.track_pending(Act::Delete);
         self.deleting_char = Some(char_id.to_string());
     }
 
@@ -1887,6 +1887,10 @@ mod tests {
         let effects = store.apply(IngressEvent::Status(TransportStatus::Online));
         assert!(effects.is_empty());
         store.on_login_sent("demo");
+        // ack логина в фикстуре не применяется: очередь корреляции пуста,
+        // иначе следующий ack теста снял бы «login».
+        store.pending = None;
+        store.pending_queue.clear();
         let cfg = serde_json::to_value(fixtures::session_config(8)).unwrap();
         let effects = store.apply(IngressEvent::Event(ld2_protocol::Envelope {
             v: 1,
@@ -2507,6 +2511,29 @@ mod tests {
         // смене локации/выходе (как у entity_detail).
         store.pickup = None;
         assert!(store.pickup.is_none());
+    }
+
+    /// M70g: вторая команда в полёте не перетирает ack диалога.
+    #[test]
+    fn npc_talk_ack_survives_second_command() {
+        let mut store = in_game();
+        store.on_world_sent(Act::NpcTalk);
+        store.on_world_sent(Act::Move);
+        let ack = ld2_protocol::Ack::ok_with_payload(
+            9,
+            None,
+            &serde_json::json!({
+                "dialog": { "id": "npc_elder", "name": "Староста" },
+                "node": { "id": "l_hello", "text": "Как дела?", "replies": [] },
+                "quests": [], "actions": []
+            }),
+        )
+        .unwrap();
+        store.apply(IngressEvent::Ack(ack));
+        assert!(
+            store.npc_dialog.is_some(),
+            "диалог открыт по ack, не по второй команде"
+        );
     }
 
     /// M18/F35: ack `npc.talk` открывает окно диалога (реплики + квесты);
