@@ -11,6 +11,7 @@
 
 pub mod accounts;
 pub mod buffs;
+pub mod buyback;
 pub mod characters;
 pub mod chat;
 pub mod craft;

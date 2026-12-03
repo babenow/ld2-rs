@@ -80,6 +80,7 @@ async fn migrations_up_idempotent_and_revert_cycle() {
         "quests",
         "recipes",
         "refresh_tokens",
+        "shop_buyback",
         "skills",
     ]
     .map(|s| s.to_string());

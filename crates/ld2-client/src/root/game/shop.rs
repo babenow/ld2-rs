@@ -3,6 +3,18 @@
 use super::shop_cart::restock_clock;
 use super::*;
 
+/// M70b: вкладка окна магазина.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(crate) enum ShopMode {
+    /// Список товаров торговца и корзина.
+    #[default]
+    Goods,
+    /// Продажа предметов из рюкзака.
+    Sell,
+    /// Выкуп ранее проданных вещей (с наценкой торговца).
+    Buyback,
+}
+
 impl Root {
     /// M18/F39/M70: панель магазина внутри окна диалога: вкладки
     /// «Товары/Продажа», валюты торговца, корзина и таймер склада.
@@ -48,21 +60,31 @@ impl Root {
             self.send_cmd(&cmd, Act::ShopList);
         }
         let restock = tf(lang, Key::ShopRestockIn, &[("{t}", &restock_clock(left_s))]);
-        // M70: вкладки режима — вместо кнопок «Купить/Продать».
-        let sell = self.shop_sell_mode;
+        // M70: вкладки режима — вместо кнопок «Купить/Продать»;
+        // M70b: третья вкладка — выкуп проданного.
+        let mode = self.shop_mode;
         let this = cx.entity();
         let modes = Tabs::new(
             "ld2-shop-mode",
             vec![
                 Choice::new("goods", t(lang, Key::ShopTabGoods).to_string()),
                 Choice::new("sell", t(lang, Key::ShopTabSell).to_string()),
+                Choice::new("buyback", t(lang, Key::ShopTabBuyback).to_string()),
             ],
-            if sell { "sell" } else { "goods" },
+            match mode {
+                ShopMode::Goods => "goods",
+                ShopMode::Sell => "sell",
+                ShopMode::Buyback => "buyback",
+            },
         )
         .on_change(move |value, _window, acx| {
-            let sell = value == "sell";
+            let mode = match value.as_ref() {
+                "sell" => ShopMode::Sell,
+                "buyback" => ShopMode::Buyback,
+                _ => ShopMode::Goods,
+            };
             this.update(acx, |root, cx| {
-                root.shop_sell_mode = sell;
+                root.shop_mode = mode;
                 cx.notify();
             });
         });
@@ -128,10 +150,12 @@ impl Root {
                 .text_color(rgb(pal.muted))
                 .child(tf(lang, Key::ShopOwned, &[("n", &balance.to_string())])),
         );
-        if sell {
-            col = self.shop_sell_block(cx, pal, dialog, tab, col);
-        } else {
-            col = self.shop_goods_block(cx, pal, dialog, tab, balance, col);
+        match mode {
+            ShopMode::Goods => {
+                col = self.shop_goods_block(cx, pal, dialog, tab, balance, col);
+            }
+            ShopMode::Sell => col = self.shop_sell_block(cx, pal, dialog, tab, col),
+            ShopMode::Buyback => col = self.shop_buyback_block(cx, pal, dialog, col),
         }
         // «К диалогу» — внизу слева.
         col = col.child(div().flex_grow_1().min_h_0());

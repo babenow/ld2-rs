@@ -6,7 +6,7 @@
 
 use ld2_protocol::names;
 
-use ld2_protocol::cmd::{ShopBuy, ShopList, ShopSell};
+use ld2_protocol::cmd::{ShopBuy, ShopBuyback, ShopList, ShopSell};
 use ld2_protocol::envelope::Envelope;
 use ld2_protocol::evt::{ItemAdded, ItemRemovalReason, ItemRemoved, ItemState};
 use ld2_protocol::ErrorCode;
@@ -216,10 +216,48 @@ impl Session {
                 "items": items,
             }));
         }
+        // M70b: лоты выкупа — что персонаж продал этому торговцу.
+        let buyback = match db::buyback::list(pool, &char_id, &entity.id).await {
+            Ok(rows) => {
+                let mut lots = Vec::with_capacity(rows.len());
+                for lot in rows {
+                    let Some(def_id) = lot.item.get("def_id").and_then(|v| v.as_str()) else {
+                        continue;
+                    };
+                    let def_id = def_id.to_string();
+                    let Some(def) = (match db::items::def(pool, &def_id).await {
+                        Ok(def) => def,
+                        Err(e) => {
+                            warn!("shop.list (выкуп {def_id}): {e}");
+                            None
+                        }
+                    }) else {
+                        continue;
+                    };
+                    let row = buyback_item_row(&lot.item, &def_id, &lot.id);
+                    lots.push(serde_json::json!({
+                        "id": lot.id,
+                        "currency": lot.currency,
+                        "name": def.name,
+                        "rarity": def.rarity,
+                        "price": crate::shops::buyback_price(lot.paid, shop.markup),
+                        "qty": row.qty,
+                        "item": serde_json::to_value(item_snapshot(&row, &def))
+                            .unwrap_or_default(),
+                    }));
+                }
+                lots
+            }
+            Err(e) => {
+                warn!("shop.list (выкуп): {e}");
+                Vec::new()
+            }
+        };
         vec![Self::ack_payload(
             seq,
             &serde_json::json!({ "shop": {
                 "tabs": tabs,
+                "buyback": buyback,
                 "sell_ratio": self.state.config.gameplay.shop.sell_ratio,
                 "restock_in_s": restock_in_s,
                 "restock_at": crate::time::now_ms() + restock_in_s * 1000,
@@ -481,6 +519,17 @@ impl Session {
             .clamp(1, i64::from(item.qty));
         let unit = crate::shops::price_in_currency(unit_gold, tab.rate);
         let total = unit * qty;
+        // M70b: лот выкупа — предмет со всем состоянием.
+        let lot_item = serde_json::json!({
+            "def_id": item.def_id,
+            "qty": qty,
+            "upgrade": item.upgrade,
+            "personal": item.personal,
+            "owner": item.owner,
+            "history": item.history,
+            "sockets": item.sockets,
+            "bonuses": item.bonuses,
+        });
 
         let (change, gold_row, stacked) = {
             let mut tx = match pool.begin().await {
@@ -512,6 +561,11 @@ impl Session {
             (change, gold_row, stacked)
         };
 
+        if let Err(e) =
+            db::buyback::add(pool, &char_id, &entity.id, &tab.currency, &lot_item, total).await
+        {
+            warn!("shop.sell (выкуп): {e}");
+        }
         let mut outs = vec![Self::ack_payload(
             seq,
             &serde_json::json!({ "gold": total }),
@@ -561,5 +615,175 @@ impl Session {
             ));
         }
         outs
+    }
+
+    /// M70b: выкупить проданный лот — полученная при продаже сумма ×
+    /// наценка торговца (`shops.json` → `markup`).
+    pub(super) async fn shop_buyback(&mut self, env: &Envelope, seq: u32) -> Vec<Out> {
+        if let Some(err) = self.require_auth(seq) {
+            return vec![err];
+        }
+        let Ok(cmd) = Self::payload_of::<ShopBuyback>(env, seq) else {
+            return vec![Self::err(seq, ErrorCode::Internal, "некорректный payload")];
+        };
+        let char_id = match self.require_char_id(seq) {
+            Ok(id) => id,
+            Err(out) => return vec![out],
+        };
+        let entity = match self.require_npc(seq, &cmd.entity_id).await {
+            Ok(entity) => entity,
+            Err(out) => return vec![out],
+        };
+        let Some(shop) = self.state.content().shops.get(&entity.id).cloned() else {
+            return vec![Self::err(seq, ErrorCode::TargetGone, "нет магазина")];
+        };
+        let pool = &self.state.pool;
+        let lots = match db::buyback::list(pool, &char_id, &entity.id).await {
+            Ok(rows) => rows,
+            Err(e) => {
+                warn!("shop.buyback (лоты): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+        };
+        let Some(lot) = lots.into_iter().find(|lot| lot.id == cmd.lot_id) else {
+            return vec![Self::err(seq, ErrorCode::ItemGone, "лот уже выкуплен")];
+        };
+        let Some(def_id) = lot
+            .item
+            .get("def_id")
+            .and_then(|v| v.as_str())
+            .map(str::to_string)
+        else {
+            return vec![Self::err(seq, ErrorCode::ItemGone, "нет предмета")];
+        };
+        let def = match db::items::def(pool, &def_id).await {
+            Ok(Some(def)) => def,
+            _ => return vec![Self::err(seq, ErrorCode::ItemGone, "нет предмета")],
+        };
+        let price = crate::shops::buyback_price(lot.paid, shop.markup);
+        if !db::items::has_space(
+            pool,
+            &char_id,
+            i64::from(self.state.config.gameplay.inventory.slots),
+        )
+        .await
+        .unwrap_or(false)
+        {
+            return vec![Self::err(
+                seq,
+                ErrorCode::InventoryFull,
+                "инвентарь заполнен",
+            )];
+        }
+        let saved = buyback_item_row(&lot.item, &def_id, &lot.id);
+        let currency_def = match db::items::def(pool, &lot.currency).await {
+            Ok(Some(def)) => def,
+            _ => {
+                return vec![Self::err(
+                    seq,
+                    ErrorCode::Internal,
+                    "нет определения валюты",
+                )]
+            }
+        };
+        let (money_events, row) = {
+            let mut tx = match pool.begin().await {
+                Ok(tx) => tx,
+                Err(e) => {
+                    warn!("shop.buyback (tx): {e}");
+                    return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+                }
+            };
+            let changes =
+                match db::items::consume_by_def_tx(&mut tx, &char_id, &lot.currency, price).await {
+                    Ok(Some(changes)) => changes,
+                    Ok(None) => {
+                        return vec![Self::err(
+                            seq,
+                            ErrorCode::NotEnoughMoney,
+                            format!("не хватает {}: {price}", currency_def.name),
+                        )];
+                    }
+                    Err(e) => {
+                        warn!("shop.buyback (валюта): {e}");
+                        return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+                    }
+                };
+            let restored = db::items::insert_restored_tx(
+                &mut tx,
+                &char_id,
+                &def_id,
+                i64::from(saved.qty),
+                saved.upgrade,
+                saved.personal,
+                saved.owner.as_deref(),
+                &saved.history,
+                &saved.sockets,
+                saved.bonuses.as_ref(),
+            )
+            .await;
+            let row = match restored {
+                Ok(row) => row,
+                Err(e) => {
+                    warn!("shop.buyback (выдача): {e}");
+                    return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+                }
+            };
+            match db::buyback::remove_tx(&mut tx, &lot.id, &char_id, &entity.id).await {
+                Ok(true) => {}
+                Ok(false) => return vec![Self::err(seq, ErrorCode::ItemGone, "лот уже выкуплен")],
+                Err(e) => {
+                    warn!("shop.buyback (лот): {e}");
+                    return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+                }
+            }
+            if let Err(e) = tx.commit().await {
+                warn!("shop.buyback (commit): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+            (Self::money_events(changes), row)
+        };
+        let mut outs = vec![Self::ack_payload(
+            seq,
+            &serde_json::json!({ "price": price }),
+        )];
+        outs.extend(money_events);
+        outs.push(out_event(
+            names::EVT_ITEM_ADDED,
+            None,
+            serde_json::to_value(ItemAdded {
+                item: item_snapshot(&row, &def),
+            })
+            .unwrap_or_default(),
+        ));
+        outs
+    }
+}
+
+/// M70b: состояние лота выкупа → `ItemRow` (снапшот и возврат предмета).
+fn buyback_item_row(item: &serde_json::Value, def_id: &str, lot_id: &str) -> db::items::ItemRow {
+    let qty = item["qty"]
+        .as_i64()
+        .unwrap_or(1)
+        .clamp(1, i64::from(i32::MAX));
+    db::items::ItemRow {
+        uid: format!("buyback:{lot_id}"),
+        def_id: def_id.to_string(),
+        qty: qty as i32,
+        upgrade: item["upgrade"].as_i64().unwrap_or(0) as i32,
+        personal: item["personal"].as_bool().unwrap_or(false),
+        owner: item["owner"].as_str().map(str::to_string),
+        history: item
+            .get("history")
+            .cloned()
+            .unwrap_or_else(|| serde_json::json!([])),
+        equipped_slot: None,
+        sockets: item
+            .get("sockets")
+            .cloned()
+            .unwrap_or_else(|| serde_json::json!([])),
+        bonuses: item.get("bonuses").cloned().filter(|v| !v.is_null()),
+        container: "backpack".into(),
+        slot_index: None,
     }
 }

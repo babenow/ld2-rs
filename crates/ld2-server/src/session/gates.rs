@@ -55,6 +55,7 @@ pub(super) const HARVEST_BLOCKED: &[&str] = &[
     names::CMD_GUILD_RANK_SET,
     names::CMD_SHOP_BUY,
     names::CMD_SHOP_SELL,
+    names::CMD_SHOP_BUYBACK,
     names::CMD_UPGRADE_PREVIEW,
     names::CMD_UPGRADE_START,
     names::CMD_SOCKET_INSERT,
@@ -290,6 +291,6 @@ mod tests {
         let n = all.len();
         all.dedup();
         assert_eq!(all.len(), n, "в объединении есть дубли");
-        assert_eq!(n, 42, "стан блокирует 36 + 6 команд");
+        assert_eq!(n, 43, "стан блокирует 37 + 6 команд");
     }
 }

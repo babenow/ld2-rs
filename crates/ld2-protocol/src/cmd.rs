@@ -175,6 +175,14 @@ pub struct ShopSell {
     pub qty: Option<i64>,
 }
 
+/// M70b: выкупить проданный ранее лот у торговца (лот целиком).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct ShopBuyback {
+    pub entity_id: String,
+    /// id лота из `shop.list` → `shop.buyback[]`.
+    pub lot_id: String,
+}
+
 // ─── бой (ФР-05) ─────────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -639,6 +647,7 @@ impl_commands!(
     (ShopList, "cmd/shop.list", true),
     (ShopBuy, "cmd/shop.buy", false),
     (ShopSell, "cmd/shop.sell", false),
+    (ShopBuyback, "cmd/shop.buyback", false),
     (CombatAttack, "cmd/combat.attack", false),
     (CombatStop, "cmd/combat.stop", true),
     (CombatFlee, "cmd/combat.flee", false),

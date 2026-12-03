@@ -497,12 +497,24 @@ total     = max(round(sell_gold × rate), 1) × qty
 `sell_ratio` — `[gameplay.shop].sell_ratio` (0..=1, дефолт 0.5). Продавать
 можно персональные предметы (запрещена только передача игроку/аукцион).
 
+Выкуп проданного (M70b, `cmd/shop.buyback`): каждый удачный `shop.sell`
+пишет лот в `shop_buyback` (последние 20 на персонажа и торговца; старые
+вытесняются). Цена выкупа — полученная сумма × `markup` торговца:
+
+```text
+buyback_price = max(round(paid × npc_markup), 1)   # markup из shops.json
+```
+
+Лот выкупается целиком; предмет возвращается отдельной записью со всем
+состоянием (заточка, камни, бонусы, персональность, `owner`, `history`).
+Список лотов приходит в `shop.list` → `shop.buyback`.
+
 ---
 
 ## 2. PostgreSQL
 
-24 игровые таблицы плюс служебная `_sqlx_migrations`; миграции
-`0001`–`0028`. Сид контента идемпотентен: при совпадении
+28 таблиц (M70b: `shop_buyback`, учтена служебная `meta`) плюс
+`_sqlx_migrations`; миграции `0001`–`0048`. Сид контента идемпотентен: при совпадении
 `meta.content_version` таблицы не переписываются.
 
 ### 2.1 Аккаунты, персонажи, служебное
@@ -578,6 +590,7 @@ total     = max(round(sell_gold × rate), 1) × qty
 | `locations` | `id`, `name`, `flags`, `text`, `exits`, `entities` | снимок локаций из контента; `exits`/`entities` — JSONB |
 | `recipes` | `id`, `name`, `profession`, `rank`, `station`, `tool_type`, `requires`, `inputs`, `time_s`, `xp_profession`, `output_type`, `output_qty`, `station_label`, `crit_output`, `quality_target`, `destroy_on_fail` | рецепты (M42: крит/перекрафт) |
 | `craft_jobs` | `id`, `character_id`, `recipe_id`, `qty`, `output_type`, `output_qty`, `finishes_at`, `created_at` | запущенные крафты |
+| `shop_buyback` | `id`, `character_id`, `npc_id`, `currency`, `item` JSONB, `paid`, `created_at` | M70b: проданные торговцу лоты для выкупа — `item` хранит состояние (`def_id`, `qty`, `upgrade`, `personal`, `owner`, `history`, `sockets`, `bonuses`), `paid` — сумма, полученная при продаже; последние 20 лотов на персонажа и NPC |
 | `character_dialog_lines` | `character_id`, `npc_id`, `line_id`, `shown_at`; PK | показы реплик/кулдауны |
 | `chat_history` | `id`, `channel`, `from_char`, `name`, `text`, `sent_at` | кольцевая история чата (200/канал) |
 | `guilds` | `id`, `name UNIQUE`, `created_at` | гильдии |

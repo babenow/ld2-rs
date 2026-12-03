@@ -774,6 +774,10 @@ pub enum Key {
     // M70: вкладки магазина, корзина и таймер склада.
     ShopTabGoods,
     ShopTabSell,
+    /// M70b: третья вкладка магазина — выкуп проданного.
+    ShopTabBuyback,
+    ShopBuybackEmpty,
+    BtnBuyback,
     ShopRestockIn,
     ShopCartTitle,
     ShopCartEmpty,
@@ -1537,6 +1541,9 @@ mod tests {
         Key::ShopCurrency,
         Key::ShopTabGoods,
         Key::ShopTabSell,
+        Key::ShopTabBuyback,
+        Key::ShopBuybackEmpty,
+        Key::BtnBuyback,
         Key::ShopRestockIn,
         Key::ShopCartTitle,
         Key::ShopCartEmpty,

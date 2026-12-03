@@ -73,6 +73,36 @@ pub async fn insert_crafted(
     .await
 }
 
+/// M70b: вернуть предмет из выкупа — со всем состоянием (в транзакции).
+#[allow(clippy::too_many_arguments)]
+pub async fn insert_restored_tx(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    char_id: &str,
+    def_id: &str,
+    qty: i64,
+    upgrade: i32,
+    personal: bool,
+    owner: Option<&str>,
+    history: &Value,
+    sockets: &Value,
+    bonuses: Option<&Value>,
+) -> Result<ItemRow, sqlx::Error> {
+    sqlx::query_as::<_, ItemRow>(
+        "INSERT INTO items (character_id, def_id, qty, upgrade, personal, owner, history, sockets, bonuses, sort_order)          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, COALESCE((SELECT MAX(sort_order) + 1          FROM items WHERE character_id = $1), 0))          RETURNING uid, def_id, qty, upgrade, personal, owner, history, equipped_slot, sockets, bonuses, container, slot_index",
+    )
+    .bind(char_id)
+    .bind(def_id)
+    .bind(qty)
+    .bind(upgrade)
+    .bind(personal)
+    .bind(owner)
+    .bind(history)
+    .bind(sockets)
+    .bind(bonuses)
+    .fetch_one(&mut **tx)
+    .await
+}
+
 /// M18/F47: записать бонусы инстанса (ADR-010) — dev-сценарий
 /// `/scenario bonus`, будущие источники в игре.
 pub async fn set_bonuses(pool: &PgPool, uid: &str, bonuses: Value) -> Result<(), sqlx::Error> {

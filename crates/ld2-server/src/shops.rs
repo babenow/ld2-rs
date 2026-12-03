@@ -81,6 +81,16 @@ pub fn price_in_currency(price_gold: i64, rate: f64) -> i64 {
     ((price_gold as f64) * rate).round().max(1.0) as i64
 }
 
+/// M70b: цена выкупа — полученное при продаже × наценка торговца.
+pub fn buyback_price(paid: i64, markup: f64) -> i64 {
+    let markup = if markup.is_finite() {
+        markup.max(1.0)
+    } else {
+        1.0
+    };
+    ((paid as f64 * markup).round() as i64).max(1)
+}
+
 /// M69: золото, которое торговец платит за предмет, — доля
 /// `gold_value` (`sell_ratio` 0..=1); минимум 1 за предмет с ценой > 0.
 pub fn sell_price_gold(base: i64, sell_ratio: f64) -> i64 {
@@ -157,6 +167,16 @@ mod tests {
         assert_eq!(price_in_currency(10, 0.04), 1);
         // Дробная цена валюты не опускается ниже 1.
         assert_eq!(price_in_currency(1, 0.01), 1);
+    }
+
+    /// M70b: наценка торговца на выкуп — множитель к полученной сумме.
+    #[test]
+    fn buyback_price_applies_npc_markup() {
+        assert_eq!(buyback_price(60, 1.15), 69);
+        assert_eq!(buyback_price(12, 1.1), 13);
+        assert_eq!(buyback_price(1, 1.05), 1);
+        assert_eq!(buyback_price(0, 1.15), 1, "минимум 1");
+        assert_eq!(buyback_price(60, 0.5), 60, "наценка не ниже 1.0");
     }
 
     /// M69: выкуп — доля `gold_value`, минимум 1; цена 0 — не покупают.

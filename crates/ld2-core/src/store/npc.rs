@@ -87,6 +87,26 @@ fn shop_tab_rate() -> f64 {
     1.0
 }
 
+/// M70b: лот выкупа — проданная торговцу вещь с ценой наценки.
+#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+pub struct NpcBuybackLot {
+    /// id лота для `cmd/shop.buyback`.
+    pub id: String,
+    #[serde(default)]
+    pub currency: String,
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub rarity: String,
+    #[serde(default = "shop_item_qty")]
+    pub price: i64,
+    #[serde(default = "shop_item_qty")]
+    pub qty: i64,
+    /// Снапшот проданного экземпляра — для карточки/тултипа.
+    #[serde(default)]
+    pub item: Option<ld2_protocol::types::ItemSnapshot>,
+}
+
 /// M18/F39: валютная вкладка магазина.
 #[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 pub struct NpcShopTab {
@@ -116,6 +136,9 @@ pub struct NpcShopView {
     /// M70: момент респавна склада, epoch-мс (по часам сервера).
     #[serde(default)]
     pub restock_at: i64,
+    /// M70b: последние проданные вещи (свежие первыми).
+    #[serde(default)]
+    pub buyback: Vec<NpcBuybackLot>,
 }
 
 /// M69: дефолт доли выкупа (паритет серверного дефолта).

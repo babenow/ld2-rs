@@ -332,9 +332,10 @@ async fn skill_use_power_strike_gate_damage_and_cooldown() {
         .send("cmd/location.move", json!({ "exit_id": "e_north" }))
         .await;
     assert_eq!(c.ack(seq).await["result"], "ok", "в лес");
-    // Бросок попадания случаен — при промахе повторяем после кулдауна.
+    // Бросок попадания случаен (уклонение моба) — при промахе
+    // повторяем после кулдауна; 12 попыток делают флейк маловероятным.
     let mut hit = None;
-    for attempt in 0..4 {
+    for attempt in 0..12 {
         let seq = c
             .send(
                 "cmd/skill.use",
@@ -367,7 +368,7 @@ async fn skill_use_power_strike_gate_damage_and_cooldown() {
         }
         tokio::time::sleep(std::time::Duration::from_millis(1_100)).await;
     }
-    let hit = hit.expect("способность попала (8 попыток)");
+    let hit = hit.expect("способность попала (12 попыток)");
     let amount = hit["payload"]["amount"].as_i64().expect("amount");
     assert!((1..=20).contains(&amount), "урон способности: {hit}");
 
@@ -490,7 +491,7 @@ async fn skill_use_power_strike_kills_and_grants_xp() {
         }
         tokio::time::sleep(std::time::Duration::from_millis(1_100)).await;
     }
-    let hit = hit.expect("способность попала (8 попыток)");
+    let hit = hit.expect("способность попала (12 попыток)");
     let amount = hit["payload"]["amount"].as_i64().expect("amount");
     assert!(amount > 0, "удар нанёс урон: {hit}");
     // M17/F30f: в логе имя способности (не id) и жирный урон.

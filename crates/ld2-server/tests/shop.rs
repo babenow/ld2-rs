@@ -382,3 +382,108 @@ async fn shop_stock_limits_and_qty_purchase() {
     let (_, potions) = money_and_qty(&db_url, &char_id, "potion_heal").await;
     assert_eq!(potions, stock, "зелий в рюкзаке: {potions}");
 }
+
+/// M70b: выкуп — лот появляется после продажи, цена = сумма продажи ×
+/// наценка торговца, предмет возвращается со всем состоянием (заточка),
+/// лот исчезает из списка.
+#[tokio::test]
+async fn shop_buyback_returns_sold_item_with_markup() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let ws = common::start_ws_server(&db_url).await;
+    let (mut c, _login, char_id) = in_world(&ws).await;
+    assert_eq!(talk(&mut c, "npc_elder").await["result"], "ok");
+    let ack = shop_list(&mut c, "npc_elder").await;
+    assert_eq!(
+        ack["payload"]["shop"]["buyback"],
+        json!([]),
+        "до продаж выкуп пуст: {ack}"
+    );
+
+    // Зелье 25 г → продажа за 12; стак из 2 → 24 золота.
+    grant_item(&db_url, &char_id, "potion_heal", 2).await;
+    let cfg = common::test_config(&db_url, |_| {});
+    let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    let uid: String = sqlx::query_scalar(
+        "SELECT uid FROM items WHERE character_id = $1 AND def_id = 'potion_heal'",
+    )
+    .bind(&char_id)
+    .fetch_one(&pool)
+    .await
+    .expect("uid зелья");
+    // Заточка должна пережить продажу и выкуп.
+    sqlx::query("UPDATE items SET upgrade = 3 WHERE uid = $1")
+        .bind(&uid)
+        .execute(&pool)
+        .await
+        .expect("заточка");
+    pool.close().await;
+    let seq = c
+        .send(
+            "cmd/shop.sell",
+            json!({ "entity_id": "npc_elder", "item_uid": uid }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "продажа: {ack}");
+    assert_eq!(ack["payload"]["gold"], 24, "цена продажи: {ack}");
+
+    // 24 × 1.15 = 27.6 → 28 (наценка npc_elder).
+    let ack = shop_list(&mut c, "npc_elder").await;
+    let lots = ack["payload"]["shop"]["buyback"]
+        .as_array()
+        .expect("лоты выкупа");
+    assert_eq!(lots.len(), 1, "один лот: {ack}");
+    assert_eq!(lots[0]["name"], "Зелье лечения", "имя лота: {ack}");
+    assert_eq!(lots[0]["qty"], 2, "количество лота: {ack}");
+    assert_eq!(lots[0]["price"], 28, "цена выкупа с наценкой: {ack}");
+    assert_eq!(
+        lots[0]["item"]["upgrade"], 3,
+        "состояние в снапшоте лота: {ack}"
+    );
+    let lot_id = lots[0]["id"].as_str().expect("id лота").to_string();
+
+    give_gold(&mut c, 100).await;
+    let seq = c
+        .send(
+            "cmd/shop.buyback",
+            json!({ "entity_id": "npc_elder", "lot_id": lot_id }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "выкуп: {ack}");
+    assert_eq!(ack["payload"]["price"], 28, "списано на выкуп: {ack}");
+
+    // Предмет вернулся с заточкой, деньги списаны, лот исчез.
+    let cfg = common::test_config(&db_url, |_| {});
+    let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    let restored: (i32, i32) = sqlx::query_as(
+        "SELECT qty, upgrade FROM items WHERE character_id = $1 AND def_id = 'potion_heal'",
+    )
+    .bind(&char_id)
+    .fetch_one(&pool)
+    .await
+    .expect("выкупленный предмет");
+    pool.close().await;
+    assert_eq!(restored, (2, 3), "зелье вернулось с заточкой");
+    let (money, _) = money_and_qty(&db_url, &char_id, "potion_heal").await;
+    assert_eq!(money, 96, "124 − 28");
+    let ack = shop_list(&mut c, "npc_elder").await;
+    assert_eq!(
+        ack["payload"]["shop"]["buyback"],
+        json!([]),
+        "лот забран: {ack}"
+    );
+
+    // Повторный выкуп того же лота — ошибка.
+    let seq = c
+        .send(
+            "cmd/shop.buyback",
+            json!({ "entity_id": "npc_elder", "lot_id": "bb_no_such" }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["error"]["code"], "E_ITEM_GONE", "нет лота: {ack}");
+}

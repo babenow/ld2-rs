@@ -42,6 +42,8 @@ pub enum Act {
     ShopBuy,
     /// M69: продажа предмета торговцу (`cmd/shop.sell`).
     ShopSell,
+    /// M70b: выкуп проданного лота у торговца.
+    ShopBuyback,
     /// `char.xp_invest` → `pool_left` в снапшоте.
     Invest,
     /// `item.equip`/`item.unequip` — ack несёт обновлённый `char` (§7).

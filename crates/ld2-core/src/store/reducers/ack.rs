@@ -89,7 +89,8 @@ impl AppStore {
             | Act::NpcReply
             | Act::ShopList
             | Act::ShopBuy
-            | Act::ShopSell => self.world_error = Some(msg),
+            | Act::ShopSell
+            | Act::ShopBuyback => self.world_error = Some(msg),
             // M16/F29h: ошибки листа — системные уведомления
             // (тосты), как и весь прочий фидбек.
             Act::Invest

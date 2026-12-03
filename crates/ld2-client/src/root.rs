@@ -392,8 +392,8 @@ pub struct Root {
     /// M43e: поиск рецептов в окне станции.
     craft_search: Option<Entity<TextInput>>,
     craft_only_available: bool,
-    /// M69: режим панели магазина — продажа (true) вместо покупки.
-    shop_sell_mode: bool,
+    /// M70b: вкладка магазина — товары, продажа или выкуп.
+    shop_mode: crate::root::game::shop::ShopMode,
     /// M70: корзина магазина (строки — партии товаров).
     shop_cart: Vec<crate::root::game::shop_cart::ShopCartLine>,
     /// M70: не чаще раза в 3 с перезапрашивать склад после респавна.
@@ -696,7 +696,7 @@ impl Root {
             craft_scroll: ScrollHandle::new(),
             craft_search: None,
             craft_only_available: false,
-            shop_sell_mode: false,
+            shop_mode: crate::root::game::shop::ShopMode::Goods,
             shop_cart: Vec::new(),
             shop_refresh_at: 0,
             shop_cart_npc: String::new(),
