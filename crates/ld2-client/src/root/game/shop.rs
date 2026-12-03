@@ -28,6 +28,13 @@ impl Root {
         let Some(shop) = dialog.shop.clone() else {
             return div().size_full();
         };
+        // M72: магазин занимает почти весь экран (окно NPC было 640×560).
+        let (vw, vh) = self.viewport;
+        if vw > 0.0 && vh > 0.0 && self.popup(PopupKind::Npc).size.0 < 700.0 {
+            let st = self.popup_mut(PopupKind::Npc);
+            st.size = ((vw * 0.92).min(1440.0), (vh * 0.92).min(1000.0));
+            st.delta = (0.0, 0.0);
+        }
         // M71: витрина ещё грузится — скелетон вместо пустого окна.
         if shop.tabs.is_empty() && self.store.is_pending(Act::ShopList) {
             return div()
@@ -50,8 +57,7 @@ impl Root {
                 .text_color(rgb(pal.muted))
                 .child(t(lang, Key::ShopEmpty));
         };
-        // M70: таймер склада — обновление по `restock_at` (и запрос
-        // списка, когда срок истёк).
+        // M70: склад обновляется по `restock_at`; срок истёк — запрос.
         // Корзина принадлежит одному торговцу: другой NPC — пустая корзина.
         if self.shop_cart_npc != dialog.id {
             self.shop_cart_npc = dialog.id.clone();
@@ -73,7 +79,6 @@ impl Root {
             self.send_cmd(&cmd, Act::ShopList);
         }
         let now = self.now_ms();
-        let left_s = ((shop.restock_at - now).max(0) + 999) / 1000;
         if shop.restock_at > 0 && shop.restock_at <= now && now >= self.shop_refresh_at {
             self.shop_refresh_at = now + 3_000;
             let cmd = ld2_protocol::cmd::ShopList {
@@ -81,7 +86,6 @@ impl Root {
             };
             self.send_cmd(&cmd, Act::ShopList);
         }
-        let restock = tf(lang, Key::ShopRestockIn, &[("{t}", &restock_clock(left_s))]);
         // M70: вкладки режима — вместо кнопок «Купить/Продать»;
         // M70b: третья вкладка — выкуп проданного.
         let mode = self.shop_mode;
@@ -120,39 +124,7 @@ impl Root {
                 cx.notify();
             });
         });
-        let mut mode_row = div()
-            .flex()
-            .flex_row()
-            .items_center()
-            .justify_between()
-            .gap_2();
-        mode_row = mode_row.child(modes);
-        mode_row = mode_row.child(
-            div()
-                .text_size(px(crate::ui_tokens::FONT_XS))
-                .text_color(rgb(pal.muted))
-                .child(restock),
-        );
-        // Вкладки валют торговца.
-        let choices: Vec<Choice> = shop
-            .tabs
-            .iter()
-            .map(|tab| Choice::new(tab.currency.as_str(), tab.currency_name.clone()))
-            .collect();
-        let this = cx.entity();
-        let tabs = Tabs::new("ld2-shop-tabs", choices, tab.currency.as_str()).on_change(
-            move |value, _window, acx| {
-                let value = value.to_string();
-                this.update(acx, |root, cx| {
-                    if let Some(view) = root.store.npc_dialog.as_mut() {
-                        view.shop_currency = Some(value);
-                    }
-                    // M70: корзина живёт в валюте активной вкладки.
-                    root.shop_cart.clear();
-                    cx.notify();
-                });
-            },
-        );
+        let mode_row = div().flex().flex_row().items_center().gap_2().child(modes);
         let balance: i64 = self
             .store
             .snapshot
@@ -166,14 +138,7 @@ impl Root {
                     .sum()
             })
             .unwrap_or(0);
-        let mut col = div().flex().flex_col().gap_1().size_full();
-        col = col.child(
-            div()
-                .text_size(px(crate::ui_tokens::FONT_XS))
-                .text_color(rgb(pal.muted))
-                .child(t(lang, Key::ShopCurrency)),
-        );
-        col = col.child(tabs);
+        let mut col = div().flex().flex_col().gap_1().size_full().min_h_0();
         col = col.child(div().h(px(1.0)).bg(rgb(pal.border)));
         col = col.child(mode_row);
         col = col.child(
@@ -189,31 +154,137 @@ impl Root {
             ShopMode::Sell => col = self.shop_sell_block(cx, pal, dialog, tab, col),
             ShopMode::Buyback => col = self.shop_buyback_block(cx, pal, dialog, col),
         }
-        // «К диалогу» — внизу слева.
-        col = col.child(div().flex_grow_1().min_h_0());
-        col = col.child(
-            div()
-                .flex()
-                .flex_row()
-                .justify_start()
-                .pt_1()
-                .child(act_btn_hover(
-                    cx,
-                    t(lang, Key::ShopBack),
-                    pal.panel,
-                    pal.selection,
-                    pal.text,
-                    |this, cx| {
-                        if let Some(view) = this.store.npc_dialog.as_mut() {
-                            view.shop = None;
-                            view.shop_currency = None;
-                        }
-                        this.shop_cart.clear();
-                        let _ = cx;
-                    },
-                )),
-        );
         col
+    }
+
+    /// M72: части окна NPC для открытого магазина — статус-бар и
+    /// вкладки валют в TitleBar (dialog.rs только подставляет их).
+    pub(crate) fn shop_window_parts(
+        &mut self,
+        cx: &mut Context<'_, Self>,
+        pal: &Palette,
+        dialog: &NpcDialogView,
+    ) -> (Option<Div>, Option<AnyElement>) {
+        if dialog.shop.is_none() {
+            return (None, None);
+        }
+        (
+            Some(self.shop_status_bar(cx, pal, dialog)),
+            self.shop_currency_tabs(cx, pal, dialog),
+        )
+    }
+
+    /// M72: магазин открыт, таймер склада идёт — нужна перерисовка.
+    pub(crate) fn shop_restock_active(&self) -> bool {
+        self.store
+            .npc_dialog
+            .as_ref()
+            .and_then(|dialog| dialog.shop.as_ref())
+            .is_some_and(|shop| shop.restock_at > 0)
+    }
+
+    /// M72: статус-бар окна магазина — таймер склада и кнопки
+    /// «Купить»/«К диалогу» (перенесены из тела окна).
+    pub(crate) fn shop_status_bar(
+        &mut self,
+        cx: &mut Context<'_, Self>,
+        pal: &Palette,
+        dialog: &NpcDialogView,
+    ) -> Div {
+        let lang = self.lang;
+        let left_s = dialog
+            .shop
+            .as_ref()
+            .map(|shop| ((shop.restock_at - self.now_ms()).max(0) + 999) / 1000)
+            .unwrap_or(0);
+        let restock = tf(lang, Key::ShopRestockIn, &[("{t}", &restock_clock(left_s))]);
+        let pending = self.store.is_pending(Act::ShopBuy);
+        let empty = self.shop_cart.is_empty();
+        let mut bar = div()
+            .flex()
+            .flex_row()
+            .items_center()
+            .justify_between()
+            .gap_2()
+            .w_full()
+            .px_2()
+            .py_1()
+            .border_t_1()
+            .border_color(rgb(pal.border));
+        bar = bar.child(
+            div()
+                .text_size(px(crate::ui_tokens::FONT_XS))
+                .text_color(rgb(pal.muted))
+                .child(restock),
+        );
+        let mut right = div().flex().flex_row().gap_2().items_center();
+        right = right.child(loading_act_btn_hover(
+            cx,
+            t(lang, Key::ShopBuyAll),
+            pending,
+            pal.panel,
+            pal.selection,
+            pal.text,
+            move |root, cx| {
+                if !empty {
+                    root.shop_buy_all(cx);
+                }
+            },
+        ));
+        right = right.child(act_btn_hover(
+            cx,
+            t(lang, Key::ShopBack),
+            pal.panel,
+            pal.selection,
+            pal.text,
+            |root, cx| {
+                if let Some(view) = root.store.npc_dialog.as_mut() {
+                    view.shop = None;
+                    view.shop_currency = None;
+                }
+                root.shop_cart.clear();
+                let _ = cx;
+            },
+        ));
+        bar.child(right)
+    }
+
+    /// M72: вкладки валют торговца — в TitleBar окна диалога.
+    pub(crate) fn shop_currency_tabs(
+        &mut self,
+        cx: &mut Context<'_, Self>,
+        _pal: &Palette,
+        dialog: &NpcDialogView,
+    ) -> Option<AnyElement> {
+        let shop = dialog.shop.clone()?;
+        if shop.tabs.is_empty() {
+            return None;
+        }
+        let active = dialog
+            .shop_currency
+            .as_deref()
+            .and_then(|c| shop.tabs.iter().find(|t| t.currency == c))
+            .or_else(|| shop.tabs.first())?;
+        let choices: Vec<Choice> = shop
+            .tabs
+            .iter()
+            .map(|tab| Choice::new(tab.currency.as_str(), tab.currency_name.clone()))
+            .collect();
+        let this = cx.entity();
+        let tabs = Tabs::new("ld2-shop-tabs", choices, active.currency.as_str()).on_change(
+            move |value, _window, acx| {
+                let value = value.to_string();
+                this.update(acx, |root, cx| {
+                    if let Some(view) = root.store.npc_dialog.as_mut() {
+                        view.shop_currency = Some(value);
+                    }
+                    // M70: корзина живёт в валюте активной вкладки.
+                    root.shop_cart.clear();
+                    cx.notify();
+                });
+            },
+        );
+        Some(tabs.into_any_element())
     }
 
     /// M70: товары — список слева, корзина справа.

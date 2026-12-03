@@ -633,7 +633,7 @@ pub(super) fn t(key: Key) -> &'static str {
         ShopRestockIn => "Обновление: {t}",
         ShopCartTitle => "Корзина",
         ShopCartEmpty => "Корзина пуста",
-        ShopBuyAll => "Купить всё",
+        ShopBuyAll => "Купить",
         CartAdd => "В корзину",
         ItemBonuses => "Бонусы",
         ItemPersonal => "Персональный",

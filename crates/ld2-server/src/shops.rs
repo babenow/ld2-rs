@@ -181,6 +181,62 @@ pub fn load(dir: &Path) -> Result<HashMap<String, ShopNpc>, ContentError> {
         .collect())
 }
 
+/// M72: снапшот предмета из магазина с меткой `extra.shop`
+/// (`buy`/`sell`) — клиент по ней не дублирует строку журнала.
+pub(crate) fn marked_item(
+    row: &crate::db::items::ItemRow,
+    def: &crate::db::items::ItemDefRow,
+    kind: &str,
+) -> ld2_protocol::types::ItemSnapshot {
+    let mut item = crate::session::rules::item_snapshot(row, def);
+    item.extra.insert(
+        "shop".to_string(),
+        serde_json::Value::String(kind.to_string()),
+    );
+    item
+}
+
+/// M72: событие выдачи помеченного предмета — патч стака либо добавление.
+pub(crate) fn marked_item_event(
+    row: &crate::db::items::ItemRow,
+    def: &crate::db::items::ItemDefRow,
+    kind: &str,
+    stacked: bool,
+) -> crate::session::Out {
+    use ld2_protocol::evt::{ItemAdded, ItemState};
+    let item = marked_item(row, def, kind);
+    let (name, payload) = if stacked {
+        let mut patch = serde_json::Map::new();
+        patch.insert(
+            "item".into(),
+            serde_json::to_value(&item).unwrap_or_default(),
+        );
+        (
+            ld2_protocol::names::EVT_ITEM_STATE,
+            serde_json::to_value(ItemState {
+                uid: row.uid.clone(),
+                patch,
+            }),
+        )
+    } else {
+        (
+            ld2_protocol::names::EVT_ITEM_ADDED,
+            serde_json::to_value(ItemAdded { item }),
+        )
+    };
+    crate::session::out_event(name, None, payload.unwrap_or_default())
+}
+
+/// M72: строка журнала покупки.
+pub(crate) fn buy_line(unit_qty: i64, item: &str, total: i64, currency: &str) -> String {
+    format!("Вы купили {unit_qty} {item} за {total} {currency}")
+}
+
+/// M72: строка журнала продажи.
+pub(crate) fn sell_line(qty: i64, item: &str, total: i64, currency: &str) -> String {
+    format!("Вы продали {qty} {item} за {total} {currency}")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -24,6 +24,41 @@ async fn talk(c: &mut ld2_test_kit::WsClient, npc_id: &str) -> Value {
     c.ack(seq).await
 }
 
+/// M72: ack вместе с первой строкой журнала, пришедшей до него
+/// (сервер шлёт `evt/journal/message` раньше ack).
+async fn ack_with_journal(c: &mut ld2_test_kit::WsClient, seq: u32) -> (Value, Option<String>) {
+    fn journal_text(v: &Value) -> Option<String> {
+        (v["type"] == "evt/journal/message").then(|| {
+            v["payload"]["text"]
+                .as_str()
+                .unwrap_or_default()
+                .to_string()
+        })
+    }
+    let mut journal = None;
+    let ack = loop {
+        let v = c.recv_json().await;
+        journal = journal.or_else(|| journal_text(&v));
+        if v["type"] == "ack" && v["seq"] == seq {
+            break v;
+        }
+    };
+    // Строка журнала может прийти и после ack (канал сессии).
+    if journal.is_none() {
+        journal = tokio::time::timeout(std::time::Duration::from_secs(3), async {
+            loop {
+                let v = c.recv_json().await;
+                if let Some(text) = journal_text(&v) {
+                    return text;
+                }
+            }
+        })
+        .await
+        .ok();
+    }
+    (ack, journal)
+}
+
 async fn shop_list(c: &mut ld2_test_kit::WsClient, npc_id: &str) -> Value {
     let seq = c
         .send("cmd/shop.list", json!({ "entity_id": npc_id }))
@@ -270,9 +305,15 @@ async fn shop_sells_items_at_eighty_percent_of_buy_price() {
             json!({ "entity_id": "npc_elder", "item_uid": uid }),
         )
         .await;
-    let ack = c.ack(seq).await;
+    let (ack, journal) = ack_with_journal(&mut c, seq).await;
     assert_eq!(ack["result"], "ok", "продажа: {ack}");
     assert_eq!(ack["payload"]["gold"], 44, "цена продажи: {ack}");
+    // M72: продажа — «Вы продали N имя за K валюту».
+    assert_eq!(
+        journal.as_deref(),
+        Some("Вы продали 2 Зелье лечения за 44 Золотая монета"),
+        "журнал продажи"
+    );
     let (money, potions) = money_and_qty(&db_url, &char_id, "potion_heal").await;
     assert_eq!(money, 44, "золото получено");
     assert_eq!(potions, 0, "стак списан");
@@ -380,6 +421,11 @@ async fn shop_stock_limits_and_qty_purchase() {
         .as_i64()
         .expect("таймер респавна");
     assert!((1..=600).contains(&restock), "до респавна: {restock}");
+    // M72: абсолютный срок респавна — по нему клиент перезапрашивает витрину.
+    let restock_at = ack["payload"]["shop"]["restock_at"]
+        .as_i64()
+        .expect("срок респавна");
+    assert!(restock_at > 0, "restock_at: {restock_at}");
     let entry = ack["payload"]["shop"]["tabs"][0]["items"]
         .as_array()
         .expect("товары")
@@ -401,9 +447,15 @@ async fn shop_stock_limits_and_qty_purchase() {
                     "def_id": "potion_heal", "qty": first }),
         )
         .await;
-    let ack = c.ack(seq).await;
+    // M72: покупка — строка журнала «Вы купили…», а не «Вы получили…».
+    let (ack, journal) = ack_with_journal(&mut c, seq).await;
     assert_eq!(ack["result"], "ok", "покупка партии: {ack}");
     assert_eq!(ack["payload"]["qty"], first, "списано партий: {ack}");
+    let journal = journal.expect("журнал покупки");
+    assert!(
+        journal.starts_with("Вы купили") && journal.contains("Зелье лечения"),
+        "журнал покупки: {journal}"
+    );
 
     // Остаток исчерпан — следующий запрос отклонён.
     if stock > first {

@@ -110,10 +110,6 @@ impl Render for Root {
             .when_some(self.socket_window(window, cx, &pal), |d, layer| {
                 d.child(layer)
             })
-            // M20: окно выбора количества — поверх окна сокетов.
-            .when_some(self.quantity_window(window, cx, &pal), |d, layer| {
-                d.child(layer)
-            })
             // M24: админ-панель — под окном диалога (execute-диалог
             // количества должен открываться поверх).
             .when_some(self.admin_window(window, cx, &pal), |d, layer| {
@@ -143,6 +139,11 @@ impl Render for Root {
             // M57: закрытие окна профессии при активной очереди крафта.
             .when_some(self.station_close_dialog(cx, &pal), |d, dialog| {
                 d.child(dialog)
+            })
+            // M72: окно количества — модальное, поверх остальных окон.
+            .when_some(self.quantity_modal_block(), |d, layer| d.child(layer))
+            .when_some(self.quantity_window(window, cx, &pal), |d, layer| {
+                d.child(layer)
             })
             // M35: карточка осмотра чужого персонажа — поверх игры,
             // под тостами (клик мимо/Esc закрывают).

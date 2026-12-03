@@ -81,7 +81,7 @@ impl Root {
         &mut self,
         cx: &mut Context<'_, Self>,
         pal: &Palette,
-        dialog: &NpcDialogView,
+        _dialog: &NpcDialogView,
         tab: &NpcShopTab,
     ) -> Div {
         let lang = self.lang;
@@ -171,32 +171,33 @@ impl Root {
                 .font_weight(gpui::FontWeight::BOLD)
                 .child(format!("{total}")),
         );
-        let buy_entity = dialog.id.clone();
-        let buy_currency = tab.currency.clone();
-        let lines_for_buy = lines.clone();
-        panel = panel.child(loading_act_btn_hover(
-            cx,
-            t(lang, Key::ShopBuyAll),
-            self.store.is_pending(Act::ShopBuy),
-            pal.accent,
-            pal.selection,
-            pal.accent_text,
-            move |root, cx| {
-                for line in &lines_for_buy {
-                    let cmd = ld2_protocol::cmd::ShopBuy {
-                        entity_id: buy_entity.clone(),
-                        currency: buy_currency.clone(),
-                        def_id: line.def_id.clone(),
-                        qty: Some(line.qty),
-                    };
-                    root.send_cmd(&cmd, Act::ShopBuy);
-                }
-                // M70h: корзина не чистится — резерв снимается ack-ами
-                // покупок, иначе витрина на миг показывает старый остаток.
-                cx.notify();
-            },
-        ));
+        // M72: «Купить» и «К диалогу» — в статус-баре окна (shop_status_bar).
         panel
+    }
+}
+
+impl Root {
+    /// M72: «Купить» из статус-бара — отправить `shop.buy` по строкам
+    /// корзины (резерв снимается ack-ами; корзина не чистится сразу).
+    pub(crate) fn shop_buy_all(&mut self, cx: &mut Context<'_, Self>) {
+        let Some(entity_id) = self
+            .store
+            .npc_dialog
+            .as_ref()
+            .map(|dialog| dialog.id.clone())
+        else {
+            return;
+        };
+        for line in self.shop_cart.clone() {
+            let cmd = ld2_protocol::cmd::ShopBuy {
+                entity_id: entity_id.clone(),
+                currency: line.currency,
+                def_id: line.def_id,
+                qty: Some(line.qty),
+            };
+            self.send_cmd(&cmd, Act::ShopBuy);
+        }
+        cx.notify();
     }
 }
 

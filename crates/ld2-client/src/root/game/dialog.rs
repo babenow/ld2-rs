@@ -121,11 +121,9 @@ impl Root {
             .flex()
             .flex_col()
             .size_full()
-            .child(
-                // Окно обучения/истории внутри — flex-контейнер с
-                // ограниченной высотой, иначе ScrollArea не прокручивается.
-                div().flex().flex_col().flex_grow_1().min_h_0().child(body),
-            )
+            // Окно обучения/истории внутри — flex-контейнер с
+            // ограниченной высотой, иначе ScrollArea не прокручивается.
+            .child(div().flex().flex_col().flex_grow_1().min_h_0().child(body))
             .when_some(self.npc_order_bar(pal), |d, bar| d.child(bar));
 
         // M18/F41: контекстные кнопки диалога — иконки слева в шапке
@@ -175,15 +173,17 @@ impl Root {
             );
         }
 
-        Some(self.popup_window(
+        let (footer, trailing) = self.shop_window_parts(cx, pal, &dialog);
+        Some(self.popup_window_full(
             window,
             cx,
             pal,
             PopupKind::Npc,
             dialog.name.clone(),
-            Some(leading),
+            Some(leading.into_any_element()),
             body,
-            None,
+            footer,
+            trailing,
         ))
     }
 

@@ -1031,6 +1031,48 @@ mod tests {
         assert_eq!(store.log.len(), before, "уменьшение стака молчит");
     }
 
+    /// M72: покупка/продажа у торговца не дублирует журнал:
+    /// серверная строка («Вы купили…»/«Вы продали…») уже есть,
+    /// а предмет помечен `extra.shop`.
+    #[test]
+    fn shop_marked_items_do_not_duplicate_journal_lines() {
+        let mut store = in_game();
+        let before = store.log.len();
+        let potion = serde_json::json!({
+            "uid": "shop1",
+            "type": "potion",
+            "name": "Зелье лечения",
+            "rarity": "common",
+            "upgrade": 0,
+            "stats": {},
+            "def_id": "potion_heal",
+            "qty": 2,
+            "shop": "buy"
+        });
+        store.apply_event(
+            "evt/item/added",
+            Some(serde_json::json!({ "item": potion })),
+        );
+        assert_eq!(store.log.len(), before, "покупка молчит в журнале");
+
+        // Прирост стака проданной/купленной вещи — тоже без строки.
+        store.apply_event(
+            "evt/item/state",
+            Some(serde_json::json!({
+                "uid": "shop1",
+                "patch": { "qty": 5, "item": potion }
+            })),
+        );
+        assert_eq!(store.log.len(), before, "прирост помеченного стака молчит");
+
+        // Продажа: сервер журналирует «Вы продали…», клиент молчит.
+        store.apply_event(
+            "evt/item/removed",
+            Some(serde_json::json!({ "uid": "shop1", "reason": "sold" })),
+        );
+        assert_eq!(store.log.len(), before, "продажа молчит в журнале");
+    }
+
     /// M40: добыча руды — общая строка журнала; свой персонаж —
     /// «Вы добыли руду», чужой — по полу.
     #[test]

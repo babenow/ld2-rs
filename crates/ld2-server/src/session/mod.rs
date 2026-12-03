@@ -38,7 +38,7 @@ mod npc;
 mod party;
 pub(crate) mod presence;
 pub(crate) mod quests;
-mod rules;
+pub(crate) mod rules;
 mod socketing;
 mod trade;
 mod upgrade;

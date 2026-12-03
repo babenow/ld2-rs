@@ -160,7 +160,7 @@ impl Root {
             PopupKind::Item => ((vw * 0.28).clamp(320.0, 480.0), 420.0),
             PopupKind::Upgrade => (440.0, 360.0),
             PopupKind::Socketing => (440.0, 420.0),
-            PopupKind::Quantity => (400.0, 280.0),
+            PopupKind::Quantity => ((vw * 0.24).clamp(340.0, 520.0), 260.0), // M72
             PopupKind::Dialog => (560.0, 460.0),
             PopupKind::Professions => (880.0, 620.0),
             PopupKind::LootPickup => (1040.0, 600.0),

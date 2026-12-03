@@ -102,7 +102,7 @@ impl Root {
             || self.store.afk_until_ms.is_some()
             // M71: анимация спиннеров/скелетонов, пока есть команды в полёте
             // или мир ещё ждёт первый снапшот.
-            || self.store.has_pending()
+            || self.store.has_pending() || self.shop_restock_active()
             || (self.store.screen == Screen::Game && self.store.snapshot.is_none());
 
         if had_events

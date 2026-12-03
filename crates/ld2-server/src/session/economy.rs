@@ -258,6 +258,7 @@ impl Session {
                 "sell": sell,
                 "sell_ratio": self.state.config.gameplay.shop.sell_ratio,
                 "restock_in_s": restock_in_s,
+                "restock_at": crate::time::now_ms() + restock_in_s * 1000,
             } }),
         )]
     }
@@ -339,6 +340,8 @@ impl Session {
             )];
         }
         let total = price * qty;
+        // Партия = qty стака из контента (нужно и в журнале покупки).
+        let unit_qty = i64::from(item_def.qty).max(1) * qty;
 
         // Лимит слотов (паритет socket.extract: полный рюкзак — отказ).
         if !db::items::has_space(
@@ -385,7 +388,6 @@ impl Session {
                         }
                     };
                 // Выдача товара (партия = qty стака из контента).
-                let unit_qty = i64::from(item_def.qty).max(1) * qty;
                 let (row, stacked) =
                     match db::items::grant_stacking_tx(&mut tx, &char_id, &cmd.def_id, unit_qty)
                         .await
@@ -411,6 +413,9 @@ impl Session {
             if restocked {
                 crate::journal::to_char(&world, &char_id, "Товар торговца обновлён");
             }
+            // M72: покупка — своя строка журнала вместо «Вы получили…».
+            let line = crate::shops::buy_line(unit_qty, &item_def.name, total, &currency_def.name);
+            crate::journal::to_char(&world, &char_id, line);
             // M70c: новый остаток — клиент обновляет витрину без запроса.
             world
                 .shop_stock(&entity.id, crate::time::now_ms())
@@ -429,26 +434,10 @@ impl Session {
             }),
         )];
         outs.extend(money_events);
-        if stacked {
-            let mut patch = serde_json::Map::new();
-            patch.insert("qty".into(), serde_json::json!(row.qty));
-            outs.push(out_event(
-                names::EVT_ITEM_STATE,
-                None,
-                serde_json::to_value(ItemState {
-                    uid: row.uid.clone(),
-                    patch,
-                })
-                .unwrap_or_default(),
-            ));
-        } else {
-            let item = item_snapshot(&row, &item_def);
-            outs.push(out_event(
-                names::EVT_ITEM_ADDED,
-                None,
-                serde_json::to_value(ItemAdded { item }).unwrap_or_default(),
-            ));
-        }
+        // M72: помеченный снапшот — клиент не пишет «Вы получили…».
+        outs.push(crate::shops::marked_item_event(
+            &row, &item_def, "buy", stacked,
+        ));
         outs
     }
     /// M69: продажа предмета торговцу — доля `gold_value`
@@ -576,6 +565,15 @@ impl Session {
         {
             warn!("shop.sell (выкуп): {e}");
         }
+        // M72: продажа — «Вы продали N имя за K валюта».
+        {
+            let world = self.state.world.lock().expect("мир");
+            crate::journal::to_char(
+                &world,
+                &char_id,
+                crate::shops::sell_line(qty, &def.name, total, &currency_def.name),
+            );
+        }
         let mut outs = vec![Self::ack_payload(
             seq,
             &serde_json::json!({ "gold": total }),
@@ -603,27 +601,9 @@ impl Session {
                 .unwrap_or_default(),
             )),
         }
-        if stacked {
-            let patch = serde_json::json!({ "qty": gold_row.qty });
-            outs.push(out_event(
-                names::EVT_ITEM_STATE,
-                None,
-                serde_json::to_value(ItemState {
-                    uid: gold_row.uid.clone(),
-                    patch: patch.as_object().cloned().unwrap_or_default(),
-                })
-                .unwrap_or_default(),
-            ));
-        } else {
-            outs.push(out_event(
-                names::EVT_ITEM_ADDED,
-                None,
-                serde_json::to_value(ItemAdded {
-                    item: item_snapshot(&gold_row, &currency_def),
-                })
-                .unwrap_or_default(),
-            ));
-        }
+        // M72: полученная валюта не пишет «Вы получили…» — журналирует сервер.
+        let gold = crate::shops::marked_item_event(&gold_row, &currency_def, "sell", stacked);
+        outs.push(gold);
         outs
     }
 

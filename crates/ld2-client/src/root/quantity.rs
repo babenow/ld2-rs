@@ -4,7 +4,7 @@
 //! для донастройки, кнопки действия и отмены.
 
 use ely::forms::{NumberInput, Slider};
-use gpui::{div, prelude::*, px, rgb, AnyElement, Context, Div, Window};
+use gpui::{div, prelude::*, rgb, AnyElement, Context, Div, MouseButton, Window};
 use ld2_core::l10n::{t, Key};
 
 use crate::root::{act_btn, Palette, PopupKind, Root};
@@ -52,14 +52,22 @@ impl Root {
             QuantityAction::Sell { .. } => (Key::BtnSell, pal.accent),
         };
 
-        let mut col = div().flex().flex_col().gap_3().px_3().py_3();
+        let mut col = div()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .px_3()
+            .py_3()
+            .size_full()
+            .min_h_0();
         col = col.child(
             div()
                 .text_color(rgb(pal.muted))
                 .child(t(lang, Key::QtyLabel)),
         );
         // Поле ввода цифр.
-        col = col.child(div().w(px(180.0)).child({
+        // M72: поле «резиновое» — на всю ширину окна.
+        col = col.child(div().w_full().child({
             let this = cx.entity();
             NumberInput::new("ld2-quantity", qty)
                 .precision(0)
@@ -93,8 +101,20 @@ impl Root {
                     }
                 }),
         );
-        // Кнопки: действие + отмена.
+        // Кнопки: «Все» + действие + отмена (M72).
         let mut buttons = div().flex().flex_row().gap_2().items_center();
+        buttons = buttons.child(act_btn(
+            cx,
+            t(lang, Key::QtyAll).to_string(),
+            pal.panel,
+            pal.text,
+            |root, cx| {
+                if let Some(pick) = root.quantity_pick.as_mut() {
+                    pick.qty = pick.max;
+                }
+                cx.notify();
+            },
+        ));
         buttons = buttons.child(act_btn(
             cx,
             t(lang, label).to_string(),
@@ -142,6 +162,24 @@ impl Root {
         ));
         col = col.child(buttons);
         col
+    }
+
+    /// M72: модальная подложка — блокирует окна и витрину под окном
+    /// количества (Esc/крестик/«Отмена» отменяют действие).
+    pub(super) fn quantity_modal_block(&self) -> Option<AnyElement> {
+        self.quantity_pick.as_ref()?;
+        Some(
+            div()
+                .id("ld2-quantity-modal-block")
+                .absolute()
+                .top_0()
+                .left_0()
+                .right_0()
+                .bottom_0()
+                .on_mouse_down(MouseButton::Left, |_, _, _| {})
+                .on_mouse_up(MouseButton::Left, |_, _, _| {})
+                .into_any_element(),
+        )
     }
 
     /// M20: окно выбора количества — popup-карточка (заголовок — имя

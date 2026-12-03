@@ -84,6 +84,10 @@ impl AppStore {
                         snap.char.inventory.push(added.item.clone());
                     }
                 }
+                // M72: покупку журналирует сервер («Вы купили…»).
+                if added.item.extra.contains_key("shop") {
+                    return vec![];
+                }
                 // Унификация (заказчик): «Вы получили {qty} {имя}[+N]»;
                 // подбор (extra.picked) строку даёт despawn — без дубля.
                 if added.item.extra.get("picked").and_then(|v| v.as_bool()) != Some(true) {
@@ -149,13 +153,16 @@ impl AppStore {
                 // M20: при выбросе строку даёт `evt/item/dropped`.
                 // Унификация (заказчик): «Вы {действие} {qty} {имя}[+N]» —
                 // действие зависит от причины убыли.
-                if !matches!(removed.reason, ItemRemovalReason::Dropped) {
+                // M72: продажу торговцу журналирует сервер с ценой.
+                if !matches!(
+                    removed.reason,
+                    ItemRemovalReason::Dropped | ItemRemovalReason::Sold
+                ) {
                     let (rname, rqty, rupg) = removed_item;
                     let verb = match removed.reason {
                         ItemRemovalReason::Consumed => "использовали",
                         ItemRemovalReason::Traded => "обменяли",
                         ItemRemovalReason::Destroyed => "уничтожили",
-                        ItemRemovalReason::Sold => "продали",
                         _ => "потеряли",
                     };
                     let upg = if rupg > 0 {
@@ -270,7 +277,19 @@ impl AppStore {
                         }
                     }
                 }
-                if let Some((name, item_type, delta)) = gained {
+                // M72: строки покупки/продажи пишет сервер.
+                let shop_marked = self
+                    .snapshot
+                    .as_ref()
+                    .and_then(|snap| {
+                        snap.char
+                            .inventory
+                            .iter()
+                            .find(|i| i.uid == update.uid)
+                            .and_then(|i| i.extra.get("shop"))
+                    })
+                    .is_some();
+                if let Some((name, item_type, delta)) = gained.filter(|_| !shop_marked) {
                     if gathering && item_type.starts_with("raw_") {
                         self.push_log(LogKind::Loot, format!("Найден самоцвет: {name}"));
                     } else {
