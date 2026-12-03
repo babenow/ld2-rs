@@ -133,6 +133,7 @@ impl AppStore {
             snapshot: None,
             transport: TransportStatus::Connecting,
             pending: None,
+            shop_bought: Vec::new(),
             pending_queue: std::collections::VecDeque::new(),
             shop_stale: false,
             login_error: None,
@@ -335,9 +336,8 @@ impl AppStore {
         });
     }
 
-    /// M25: удалить строки журнала старше TTL (порядок — от старых);
-    /// true — что-то удалено (нужен repaint). `ttl_s <= 0` — ничего
-    /// не удаляется (настройка сервера `journal_ttl_s`).
+    /// M25: удалить строки журнала старше TTL (от старых); true — что-то
+    /// удалено (нужен repaint). `ttl_s <= 0` — ничего не удаляется.
     pub fn expire_log(&mut self, now_ms: i64, ttl_s: i64) -> bool {
         if ttl_s <= 0 {
             return false;

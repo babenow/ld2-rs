@@ -470,6 +470,14 @@ impl AppStore {
         else {
             return;
         };
+        let bought = payload["qty"].as_i64().unwrap_or(0);
+        if bought > 0 {
+            // M70h: резерв корзины снимается по факту покупки.
+            if self.shop_bought.len() >= 32 {
+                self.shop_bought.remove(0);
+            }
+            self.shop_bought.push((def_id.to_string(), bought));
+        }
         let Some(shop) = self
             .npc_dialog
             .as_mut()

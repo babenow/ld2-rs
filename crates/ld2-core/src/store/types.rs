@@ -248,6 +248,9 @@ pub struct AppStore {
     pub snapshot: Option<StateSnapshot>,
     pub transport: TransportStatus,
     pub pending: Option<Act>,
+    /// M70h: купленные позиции (def_id, qty) из ack `shop.buy` — клиент
+    /// снимает резерв корзины ровно на это количество, без «мигания».
+    pub shop_bought: Vec<(String, i64)>,
     /// M70g: очередь отправленных команд (FIFO) — ack коррелируется по
     /// порядку, а не по последней команде: `npc.talk`, отправленный сразу
     /// после `move`, больше не теряет свой ack.

@@ -18,6 +18,20 @@ pub(crate) struct ShopCartLine {
     pub qty: i64,
 }
 
+/// M70h: снять резерв с корзины по факту покупки (ack `shop.buy`).
+pub(crate) fn consume_bought(lines: &mut Vec<ShopCartLine>, def_id: &str, qty: i64) {
+    let mut left = qty.max(0);
+    lines.retain_mut(|line| {
+        if left <= 0 || line.def_id != def_id {
+            return true;
+        }
+        let take = line.qty.min(left);
+        line.qty -= take;
+        left -= take;
+        line.qty > 0
+    });
+}
+
 impl Root {
     /// M70: ЛКМ по товару — сразу в корзину, а при запасе >1 — окно количества.
     pub(crate) fn shop_pick_cart(
@@ -176,11 +190,8 @@ impl Root {
                     };
                     root.send_cmd(&cmd, Act::ShopBuy);
                 }
-                root.shop_cart.clear();
-                let cmd = ld2_protocol::cmd::ShopList {
-                    entity_id: buy_entity.clone(),
-                };
-                root.send_cmd(&cmd, Act::ShopList);
+                // M70h: корзина не чистится — резерв снимается ack-ами
+                // покупок, иначе витрина на миг показывает старый остаток.
                 cx.notify();
             },
         ));
@@ -251,5 +262,34 @@ mod tests {
         assert_eq!(available_stock(4, 5), 0);
         assert_eq!(available_stock(0, 0), 0);
         assert_eq!(available_stock(-2, 1), 0);
+    }
+
+    /// M70h: покупка снимает резерв ровно на купленное количество.
+    #[test]
+    fn consume_bought_reduces_and_removes_lines() {
+        let mut lines = vec![
+            ShopCartLine {
+                currency: "gold_coin".into(),
+                def_id: "potion_heal".into(),
+                name: "Зелье".into(),
+                price: 25,
+                qty: 3,
+            },
+            ShopCartLine {
+                currency: "gold_coin".into(),
+                def_id: "herb".into(),
+                name: "Трава".into(),
+                price: 10,
+                qty: 1,
+            },
+        ];
+        consume_bought(&mut lines, "potion_heal", 2);
+        assert_eq!(lines.len(), 2);
+        assert_eq!(lines[0].qty, 1);
+        consume_bought(&mut lines, "potion_heal", 5);
+        assert_eq!(lines.len(), 1, "проданная строка исчезла");
+        assert_eq!(lines[0].def_id, "herb");
+        consume_bought(&mut lines, "unknown", 1);
+        assert_eq!(lines.len(), 1);
     }
 }

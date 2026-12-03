@@ -47,6 +47,10 @@ impl Root {
             self.shop_cart_npc = dialog.id.clone();
             self.shop_cart.clear();
         }
+        // M70h: покупки применяем к резерву корзины до отрисовки строк.
+        for (def_id, qty) in std::mem::take(&mut self.store.shop_bought) {
+            super::shop_cart::consume_bought(&mut self.shop_cart, &def_id, qty);
+        }
         // Корзина живёт только в валютах текущего торговца.
         self.shop_cart
             .retain(|line| shop.tabs.iter().any(|tab| tab.currency == line.currency));
