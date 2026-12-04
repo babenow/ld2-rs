@@ -92,11 +92,20 @@ pub async fn init(state: &SharedState) -> Result<(), sqlx::Error> {
         .fetch_all(&state.pool)
         .await?;
     // M70: склады торговцев — остатки и таймеры респавна из контента.
+    // M75: таймер/остатки общие на сервер и живут в БД — грузим их до
+    // сида, чтобы перезапуск не начинал отсчёт заново.
     let shops = state.content().shops.clone();
-    {
+    let persisted_shops = match crate::db::shop::load_all(&state.pool).await {
+        Ok(map) => map,
+        Err(e) => {
+            warn!("склады торговцев (загрузка): {e}");
+            std::collections::HashMap::new()
+        }
+    };
+    let seeded_shops = {
         let mut world = state.world.lock().expect("мир");
         world.set_item_names(item_names.into_iter().collect());
-        world.set_shop_configs(&shops);
+        world.set_shop_configs_with(&shops, &persisted_shops);
         world.set_adjacency(names, edges);
         world.set_exit_labels(exit_labels);
         world.set_guarded(guarded);
@@ -109,7 +118,10 @@ pub async fn init(state: &SharedState) -> Result<(), sqlx::Error> {
                 .respawn_default
                 .map(|r| (r.min_s, r.max_s)),
         );
-    }
+        world.take_shop_dirty()
+    };
+    // M75: новые торговцы получили склад при старте — сразу на диск.
+    crate::db::shop::save_quiet(&state.pool, seeded_shops).await;
     tokio::spawn(run(state.clone()));
     Ok(())
 }

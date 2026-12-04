@@ -22,6 +22,7 @@ pub mod items;
 pub mod locations;
 pub mod professions;
 pub mod quests;
+pub mod shop;
 pub mod skills;
 
 use sqlx::postgres::PgPoolOptions;

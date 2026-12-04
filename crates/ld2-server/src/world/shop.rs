@@ -4,6 +4,8 @@
 //! при обновлении количество каждой партии — случайное из `[min, max]`.
 //! Обновление ленивое: склад пересобирается при первом обращении после
 //! `restock_at` (открытие магазина, покупка/продажа, тик магазина).
+//! M75: таймер и остатки общие на весь сервер и хранятся в PostgreSQL —
+//! перезапуск процесса не начинает отсчёт заново.
 
 use std::collections::HashMap;
 
@@ -14,10 +16,26 @@ use super::World;
 impl World {
     /// M70: применить настройки респавна из контента (старт и hot reload).
     pub fn set_shop_configs(&mut self, shops: &HashMap<String, crate::shops::ShopNpc>) {
+        self.set_shop_configs_with(shops, &HashMap::new());
+    }
+
+    /// M75: то же, но с восстановлением складов из БД (старт сервера).
+    /// Сохранённые таймер и остатки важнее свежего сида: уже живой
+    /// склад не пересобирается, недостающие (новые торговцы) — роллятся.
+    pub fn set_shop_configs_with(
+        &mut self,
+        shops: &HashMap<String, crate::shops::ShopNpc>,
+        loaded: &HashMap<String, (i64, HashMap<String, i64>)>,
+    ) {
         self.shop_configs.clear();
         for (id, npc) in shops {
             self.shop_configs
                 .insert(id.clone(), (npc.restock_s, npc.stock.clone()));
+        }
+        for (id, (at, items)) in loaded {
+            if self.shop_configs.contains_key(id) && !self.shop_state.contains_key(id) {
+                self.shop_state.insert(id.clone(), (*at, items.clone()));
+            }
         }
         let now = now_ms();
         let ids: Vec<String> = self.shop_configs.keys().cloned().collect();
@@ -44,6 +62,11 @@ impl World {
         ((left_ms + 999) / 1000, items.clone(), restocked)
     }
 
+    /// M75: точный момент следующего респавна склада (epoch, мс).
+    pub fn shop_restock_at(&self, npc_id: &str) -> i64 {
+        self.shop_state.get(npc_id).map_or(0, |(at, _)| *at)
+    }
+
     /// M73: полный период респавна торговца, сек (0 — нет склада).
     pub fn shop_restock_s(&self, npc_id: &str) -> i64 {
         self.shop_configs
@@ -61,7 +84,20 @@ impl World {
             return false;
         }
         items.insert(def_id.to_string(), have - qty);
+        self.shop_dirty.insert(npc_id.to_string());
         true
+    }
+
+    /// M75: забрать изменённые склады для сохранения в БД.
+    pub fn take_shop_dirty(&mut self) -> Vec<(String, i64, HashMap<String, i64>)> {
+        let ids: Vec<String> = self.shop_dirty.drain().collect();
+        ids.into_iter()
+            .filter_map(|id| {
+                self.shop_state
+                    .get(&id)
+                    .map(|(at, items)| (id.clone(), *at, items.clone()))
+            })
+            .collect()
     }
 
     /// M70: торговец с товаром (склад может и не быть — вкладки цен).
@@ -86,6 +122,7 @@ impl World {
             items.insert(def_id.clone(), lo + (stock_roll(npc_id, def_id, at) % span));
         }
         self.shop_state.insert(npc_id.to_string(), (at, items));
+        self.shop_dirty.insert(npc_id.to_string());
         true
     }
 }
@@ -132,6 +169,30 @@ mod tests {
         let (_, items, again) = world.shop_stock("npc_test", now);
         assert_eq!(items["potion_heal"], 0, "товар закончился");
         assert!(!again, "респавн ещё не наступил");
+    }
+
+    /// M75: загруженный из БД склад не пересобирается при старте —
+    /// таймер и остатки продолжаются с сохранённого момента.
+    #[test]
+    fn loaded_stock_keeps_timer_and_items() {
+        let mut world = World::default();
+        let mut shops = HashMap::new();
+        shops.insert("npc_test".into(), npc(&[("potion_heal", [2, 5])], 600));
+        let at = now_ms() + 123_000;
+        let mut items = HashMap::new();
+        items.insert("potion_heal".to_string(), 2);
+        let mut loaded = HashMap::new();
+        loaded.insert("npc_test".to_string(), (at, items));
+        world.set_shop_configs_with(&shops, &loaded);
+        let (left, items, restocked) = world.shop_stock("npc_test", now_ms());
+        assert!(!restocked, "восстановленный склад уже открыт");
+        assert_eq!(items["potion_heal"], 2, "остатки из БД");
+        assert!((122..=123).contains(&left), "таймер продолжается: {left}");
+        assert!(world.take_shop_dirty().is_empty(), "чужой склад не менялся");
+        assert!(world.shop_take("npc_test", "potion_heal", 1));
+        let dirty = world.take_shop_dirty();
+        assert_eq!(dirty.len(), 1, "покупка помечена к сохранению");
+        assert_eq!(dirty[0].2["potion_heal"], 1, "сохраняется новый остаток");
     }
 
     #[test]

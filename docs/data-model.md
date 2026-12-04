@@ -470,8 +470,9 @@ woodcutting, `axe`), `r_forest_ore` (`ore_copper`, 3, 90–180, mining,
 (1.1), `npc_weaponsmith` (1.15), `npc_armorer` (1.12), `npc_alchemist`
 (1.05), `npc_rax` (1.0), `npc_sloven` (1.05). Списки предметов заданы для
 каждой валюты отдельно. Количество партий M70 разыгрывается при первом
-обращении и после `restock_s` секунд (ленивый респавн в памяти сервера,
-каждый товар в диапазоне `stock`); изменения живут до перезапуска. Распроданная
+обращении и после `restock_s` секунд (ленивый респавн; M75: таймер и остатки
+общие на весь сервер и хранятся в `shop_stock`, переживают перезапуск; каждый
+товар — в диапазоне `stock`). Распроданная
 позиция остаётся в витрине с остатком 0 (M70c): клиент рисует её неактивной с
 подписью «Все раскупили», пока склад не обновится.
 
@@ -516,8 +517,8 @@ buyback_price = max(round(paid × npc_markup), 1)   # markup из shops.json
 
 ## 2. PostgreSQL
 
-28 таблиц (M70b: `shop_buyback`, учтена служебная `meta`) плюс
-`_sqlx_migrations`; миграции `0001`–`0048`. Сид контента идемпотентен: при совпадении
+29 таблиц (M70b: `shop_buyback`, M75: `shop_stock`, учтена служебная `meta`) плюс
+`_sqlx_migrations`; миграции `0001`–`0049`. Сид контента идемпотентен: при совпадении
 `meta.content_version` таблицы не переписываются.
 
 ### 2.1 Аккаунты, персонажи, служебное
@@ -593,6 +594,7 @@ buyback_price = max(round(paid × npc_markup), 1)   # markup из shops.json
 | `locations` | `id`, `name`, `flags`, `text`, `exits`, `entities` | снимок локаций из контента; `exits`/`entities` — JSONB |
 | `recipes` | `id`, `name`, `profession`, `rank`, `station`, `tool_type`, `requires`, `inputs`, `time_s`, `xp_profession`, `output_type`, `output_qty`, `station_label`, `crit_output`, `quality_target`, `destroy_on_fail` | рецепты (M42: крит/перекрафт) |
 | `craft_jobs` | `id`, `character_id`, `recipe_id`, `qty`, `output_type`, `output_qty`, `finishes_at`, `created_at` | запущенные крафты |
+| `shop_stock` | `npc_id` PK, `restock_at` BIGINT, `stock` JSONB, `updated_at` BIGINT | M75: склад торговца — один общий таймер (`restock_at`, epoch мс) и остатки партий (`def_id → qty`) на весь сервер; ленивый реролл сохраняется сразу, при старте склады грузятся обратно (таймер не начинается заново) |
 | `shop_buyback` | `id`, `character_id`, `npc_id`, `currency`, `item` JSONB, `paid`, `created_at` | M70b: проданные торговцу лоты для выкупа — `item` хранит состояние (`def_id`, `qty`, `upgrade`, `personal`, `owner`, `history`, `sockets`, `bonuses`), `paid` — сумма, полученная при продаже; последние 20 лотов на персонажа и NPC |
 | `character_dialog_lines` | `character_id`, `npc_id`, `line_id`, `shown_at`; PK | показы реплик/кулдауны |
 | `chat_history` | `id`, `channel`, `from_char`, `name`, `text`, `sent_at` | кольцевая история чата (200/канал) |

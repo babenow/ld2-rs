@@ -42,8 +42,14 @@ pub async fn reload_state(state: &SharedState) -> Result<ReloadOutcome, ContentE
         shops: report.shops,
     });
     // M70: настройки респавна магазинов живут в мире — обновляем их.
+    // M75: новые торговцы получают склад сразу и сохраняются в БД.
     let shops = state.content().shops.clone();
-    state.world.lock().expect("мир").set_shop_configs(&shops);
+    let seeded = {
+        let mut world = state.world.lock().expect("мир");
+        world.set_shop_configs(&shops);
+        world.take_shop_dirty()
+    };
+    crate::db::shop::save_quiet(&state.pool, seeded).await;
     state.invalidate_map_cache().await;
     info!(
         "контент: hot reload {} → {} (БД: {}, локаций {}, предметов {})",

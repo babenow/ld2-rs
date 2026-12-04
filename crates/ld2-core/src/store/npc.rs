@@ -261,6 +261,17 @@ pub struct NpcTrainingItem {
 }
 
 impl NpcDialogView {
+    /// M75: применить свежую витрину, сохранив выбранную валюту, если она
+    /// ещё есть у торговца (авто-обновление склада не дёргает вкладку).
+    pub(crate) fn apply_shop(&mut self, shop: NpcShopView) {
+        let keep = self
+            .shop_currency
+            .take()
+            .filter(|cur| shop.tabs.iter().any(|tab| &tab.currency == cur));
+        self.shop_currency = keep.or_else(|| shop.tabs.first().map(|tab| tab.currency.clone()));
+        self.shop = Some(shop);
+    }
+
     /// Разбор payload ack (`None` — нет `dialog`; лента — корневой узел,
     /// `quests`/`actions` без поля → пусто; `greeting` больше нет —
     /// ADR-008).

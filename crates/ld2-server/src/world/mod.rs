@@ -148,6 +148,8 @@ pub struct World {
     shop_configs: HashMap<String, (u64, HashMap<String, [i64; 2]>)>,
     /// M70: склад торговцев (npc_id → момент респавна, остатки партий).
     shop_state: HashMap<String, (i64, HashMap<String, i64>)>,
+    /// M75: склады, изменённые после последнего сохранения в БД.
+    shop_dirty: std::collections::HashSet<String>,
     /// M32: ГПСЧ боевых бросков (xorshift64*); 0 — не засеян.
     rng_state: u64,
     corpse_seq: u64,

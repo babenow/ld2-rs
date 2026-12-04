@@ -237,6 +237,27 @@ pub(crate) fn sell_line(qty: i64, item: &str, total: i64, currency: &str) -> Str
     format!("Вы продали {qty} {item} за {total} {currency}")
 }
 
+/// M24: снимок админского оверлея магазина — надстройки и удалённые строки.
+/// Снимается под блокировкой мира, до async-запросов витрины.
+pub(crate) fn shop_overlay(
+    world: &crate::world::World,
+    npc_id: &str,
+    shop: &ShopNpc,
+) -> (
+    Vec<Option<String>>,
+    std::collections::HashSet<(usize, usize)>,
+) {
+    let mut removed = std::collections::HashSet::new();
+    for (tab, currency) in shop.currencies.iter().enumerate() {
+        for idx in 0..currency.items.len() {
+            if world.shop_content_removed(npc_id, tab, idx) {
+                removed.insert((tab, idx));
+            }
+        }
+    }
+    (world.shop_extra(npc_id), removed)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

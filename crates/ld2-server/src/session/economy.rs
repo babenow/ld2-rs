@@ -100,30 +100,30 @@ impl Session {
             Err(out) => return vec![out],
         };
         // M70: остатки склада торговца (респавн — лениво при обращении).
-        let (restock_in_s, restock_s, stock) = {
+        let (restock_in_s, restock_s, restock_at, stock, shop_dirty) = {
             let mut world = self.state.world.lock().expect("мир");
             let (left, items, restocked) = world.shop_stock(&entity.id, crate::time::now_ms());
             if restocked {
                 crate::journal::to_char(&world, &char_id, "Товар торговца обновлён");
             }
-            (left, world.shop_restock_s(&entity.id), items)
+            (
+                left,
+                world.shop_restock_s(&entity.id),
+                // M75: один точный таймер на торговца для всех игроков.
+                world.shop_restock_at(&entity.id),
+                items,
+                world.take_shop_dirty(),
+            )
         };
         let cfg = &self.state.config.gameplay.shop;
         let pool = &self.state.pool;
+        // M75: склад общий и переживает перезапуск — сохраняем изменения.
+        crate::db::shop::save_quiet(pool, shop_dirty).await;
 
-        // M24: надстройки/удаления магазина — снимок под блокировкой
-        // до async-запросов (in-memory оверлей админ-панели).
+        // M24: надстройки/удаления магазина — снимок под блокировкой мира.
         let (extra_slots, removed) = {
             let world = self.state.world.lock().expect("мир");
-            let mut removed = std::collections::HashSet::new();
-            for (tab, currency) in shop.currencies.iter().enumerate() {
-                for idx in 0..currency.items.len() {
-                    if world.shop_content_removed(&entity.id, tab, idx) {
-                        removed.insert((tab, idx));
-                    }
-                }
-            }
-            (world.shop_extra(&entity.id), removed)
+            crate::shops::shop_overlay(&world, &entity.id, &shop)
         };
         let mut tabs = Vec::new();
         for (tab_idx, currency) in shop.currencies.iter().enumerate() {
@@ -172,23 +172,8 @@ impl Session {
                     cfg.max_discount_bp,
                 );
                 let unit = i64::from(def.qty).max(1);
-                // M18/F40: полный снапшот на виртуальной строке —
-                // карточка информации по клику на товар.
-                let virtual_row = db::items::ItemRow {
-                    uid: format!("shop:{}", def.id),
-                    def_id: def.id.clone(),
-                    qty: unit.clamp(1, i64::from(i32::MAX)) as i32,
-                    upgrade: 0,
-                    personal: false,
-                    owner: None,
-                    history: serde_json::json!([]),
-                    equipped_slot: None,
-                    sockets: serde_json::json!([]),
-                    container: "backpack".into(),
-                    slot_index: None,
-                    // M18/F47: карточка товара показывает бонусы (ADR-010).
-                    bonuses: def.bonuses.clone(),
-                };
+                // M18/F40: полный снапшот на виртуальной строке.
+                let virtual_row = virtual_shop_row(&def, unit);
                 let item_value =
                     serde_json::to_value(item_snapshot(&virtual_row, &def)).unwrap_or_default();
                 items.push(serde_json::json!({
@@ -258,7 +243,7 @@ impl Session {
                 "sell_ratio": self.state.config.gameplay.shop.sell_ratio,
                 "restock_in_s": restock_in_s,
                 "restock_s": restock_s,
-                "restock_at": crate::time::now_ms() + restock_in_s * 1000,
+                "restock_at": restock_at,
             } }),
         )]
     }
@@ -327,11 +312,17 @@ impl Session {
         let price = crate::shops::price_in_currency(gold, tab.rate);
         // M70: количество партий (None — одна) и проверка остатка.
         let qty = cmd.qty.unwrap_or(1).clamp(1, 99);
-        let (available, restocked) = {
+        let (available, restocked, shop_dirty) = {
             let mut world = self.state.world.lock().expect("мир");
             let (_, items, restocked) = world.shop_stock(&entity.id, crate::time::now_ms());
-            (items.get(&cmd.def_id).copied().unwrap_or(1), restocked)
+            (
+                items.get(&cmd.def_id).copied().unwrap_or(1),
+                restocked,
+                world.take_shop_dirty(),
+            )
         };
+        // M75: реролл склада при покупке тоже сохраняем сразу.
+        crate::db::shop::save_quiet(pool, shop_dirty).await;
         if available < qty {
             return vec![Self::err(
                 seq,
@@ -407,7 +398,7 @@ impl Session {
 
         // M70: списать партии со склада (гонка не критична: остаток
         // проверен до транзакции, списание — после успешной покупки).
-        let left = {
+        let (left, shop_dirty) = {
             let mut world = self.state.world.lock().expect("мир");
             world.shop_take(&entity.id, &cmd.def_id, qty);
             if restocked {
@@ -417,13 +408,16 @@ impl Session {
             let line = crate::shops::buy_line(unit_qty, &item_def.name, total, &currency_def.name);
             crate::journal::to_char(&world, &char_id, line);
             // M70c: новый остаток — клиент обновляет витрину без запроса.
-            world
+            let left = world
                 .shop_stock(&entity.id, crate::time::now_ms())
                 .1
                 .get(&cmd.def_id)
                 .copied()
-                .unwrap_or(1)
+                .unwrap_or(1);
+            (left, world.take_shop_dirty())
         };
+        // M75: покупка уменьшила склад — фиксируем в БД.
+        crate::db::shop::save_quiet(pool, shop_dirty).await;
         let mut outs = vec![Self::ack_payload(
             seq,
             &serde_json::json!({
@@ -775,5 +769,23 @@ fn buyback_item_row(item: &serde_json::Value, def_id: &str, lot_id: &str) -> db:
         bonuses: item.get("bonuses").cloned().filter(|v| !v.is_null()),
         container: "backpack".into(),
         slot_index: None,
+    }
+}
+
+/// M18/F40: виртуальная строка товара — снапшот для карточки в витрине.
+fn virtual_shop_row(def: &db::items::ItemDefRow, unit: i64) -> db::items::ItemRow {
+    db::items::ItemRow {
+        uid: format!("shop:{}", def.id),
+        def_id: def.id.clone(),
+        qty: crate::db::items::qty_i32(unit),
+        upgrade: 0,
+        personal: false,
+        owner: None,
+        history: serde_json::json!([]),
+        equipped_slot: None,
+        sockets: serde_json::json!([]),
+        container: "backpack".into(),
+        slot_index: None,
+        bonuses: def.bonuses.clone(),
     }
 }

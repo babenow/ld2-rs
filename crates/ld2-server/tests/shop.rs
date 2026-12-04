@@ -120,6 +120,25 @@ async fn money_and_qty(db_url: &str, char_id: &str, def_id: &str) -> (i64, i64) 
     row
 }
 
+/// M75: склад торговца живёт в БД; тесты одного файла идут параллельно и
+/// делят строки торговца — сериализуем их и начинаем с чистого склада.
+static SHOP_TESTS: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+async fn shop_tests_lock() -> tokio::sync::MutexGuard<'static, ()> {
+    SHOP_TESTS.lock().await
+}
+
+async fn reset_shop_stock(db_url: &str, npc_id: &str) {
+    let Ok(pool) = sqlx::PgPool::connect(db_url).await else {
+        return;
+    };
+    let _ = sqlx::query("DELETE FROM shop_stock WHERE npc_id = $1")
+        .bind(npc_id)
+        .execute(&pool)
+        .await;
+    pool.close().await;
+}
+
 /// M18/F39: кнопка магазина в диалоге, цены по формуле (база × наценка
 /// торговца 1.15 при наценке сервера 1.0), покупка списывает валюту и
 /// выдаёт товар, нехватка → `E_NOT_ENOUGH_MONEY` (и для второй валюты).
@@ -129,6 +148,8 @@ async fn shop_lists_prices_and_buys() {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
     };
+    let _guard = shop_tests_lock().await;
+    reset_shop_stock(&db_url, "npc_elder").await;
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, char_id) = in_world(&ws).await;
 
@@ -227,6 +248,8 @@ async fn shop_account_discount_lowers_price() {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
     };
+    let _guard = shop_tests_lock().await;
+    reset_shop_stock(&db_url, "npc_elder").await;
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, login, _char_id) = in_world(&ws).await;
 
@@ -270,6 +293,8 @@ async fn shop_sells_items_at_eighty_percent_of_buy_price() {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
     };
+    let _guard = shop_tests_lock().await;
+    reset_shop_stock(&db_url, "npc_elder").await;
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, char_id) = in_world(&ws).await;
     assert_eq!(talk(&mut c, "npc_elder").await["result"], "ok");
@@ -364,6 +389,8 @@ async fn shop_sell_with_existing_gold_stack() {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
     };
+    let _guard = shop_tests_lock().await;
+    reset_shop_stock(&db_url, "npc_elder").await;
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, char_id) = in_world(&ws).await;
     assert_eq!(talk(&mut c, "npc_elder").await["result"], "ok");
@@ -411,6 +438,8 @@ async fn shop_stock_limits_and_qty_purchase() {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
     };
+    let _guard = shop_tests_lock().await;
+    reset_shop_stock(&db_url, "npc_elder").await;
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, char_id) = in_world(&ws).await;
     give_gold(&mut c, 500).await;
@@ -513,6 +542,8 @@ async fn shop_buyback_returns_sold_item_with_markup() {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
     };
+    let _guard = shop_tests_lock().await;
+    reset_shop_stock(&db_url, "npc_elder").await;
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, char_id) = in_world(&ws).await;
     assert_eq!(talk(&mut c, "npc_elder").await["result"], "ok");
@@ -607,4 +638,142 @@ async fn shop_buyback_returns_sold_item_with_markup() {
         .await;
     let ack = c.ack(seq).await;
     assert_eq!(ack["error"]["code"], "E_ITEM_GONE", "нет лота: {ack}");
+}
+
+/// Остаток торговца в золотой вкладке и точный срок респавна из ack.
+fn armorer_stock(ack: &Value) -> (i64, i64) {
+    let shop = &ack["payload"]["shop"];
+    let tab = shop["tabs"]
+        .as_array()
+        .expect("вкладки")
+        .iter()
+        .find(|tab| tab["currency"] == "gold_coin")
+        .expect("золотая вкладка");
+    let stock = tab["items"]
+        .as_array()
+        .expect("товары")
+        .iter()
+        .find(|item| item["def_id"] == "armor_leather")
+        .expect("кожаный доспех")["stock"]
+        .as_i64()
+        .expect("остаток");
+    let at = shop["restock_at"].as_i64().expect("срок респавна");
+    (stock, at)
+}
+
+async fn move_to_armorer(c: &mut ld2_test_kit::WsClient) {
+    let seq = c.send("cmd/location.look", json!({})).await;
+    let look = c.ack(seq).await;
+    let here = look["payload"]["location"]["id"]
+        .as_str()
+        .unwrap_or_default()
+        .to_string();
+    // Маршрут зависит от текущей локации (после перезапуска персонаж
+    // остаётся там, где стоял, — M75-тест не должен слепо идти из деревни).
+    let route: &[&str] = match here.as_str() {
+        "l_village" => &["e_city", "e_north"],
+        "l_city_center" => &["e_north"],
+        _ => &[],
+    };
+    for exit in route {
+        let seq = c
+            .send("cmd/location.move", json!({ "exit_id": exit }))
+            .await;
+        let ack = c.ack(seq).await;
+        assert_eq!(ack["result"], "ok", "{exit}: {ack}");
+    }
+}
+
+/// M75: склад торговца общий на весь сервер и переживает перезапуск:
+/// второй игрок видит тот же остаток, таймер продолжается, а не
+/// начинается заново.
+#[tokio::test]
+async fn shop_stock_is_shared_and_survives_restart() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    // Чистим сохранённый склад торговца: тест детерминирован и не
+    // зависит от прошлых прогонов (остаток мог закончиться).
+    let pool = sqlx::PgPool::connect(&db_url).await.expect("pool");
+    sqlx::query("DELETE FROM shop_stock WHERE npc_id = 'npc_armorer'")
+        .execute(&pool)
+        .await
+        .expect("сброс склада");
+    pool.close().await;
+
+    let server = common::start_server_guarded(&db_url, |_| {}).await;
+    let (mut c1, login, char_id) = in_world(&server.ws).await;
+    move_to_armorer(&mut c1).await;
+    give_gold(&mut c1, 500).await;
+
+    let first = shop_list(&mut c1, "npc_armorer").await;
+    assert_eq!(first["result"], "ok", "shop.list: {first}");
+    let (stock1, at1) = armorer_stock(&first);
+    let seq = c1
+        .send(
+            "cmd/shop.buy",
+            json!({ "entity_id": "npc_armorer", "currency": "gold_coin",
+                    "def_id": "armor_leather", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c1.ack(seq).await["result"], "ok", "покупка доспеха");
+
+    let second = shop_list(&mut c1, "npc_armorer").await;
+    let (stock2, at2) = armorer_stock(&second);
+    assert_eq!(stock2, stock1 - 1, "остаток уменьшился");
+    assert_eq!(at2, at1, "таймер не перезапускается при покупке");
+
+    // Второй игрок: тот же торговец, тот же остаток и срок.
+    let (mut c2, _login2, _char2) = in_world(&server.ws).await;
+    move_to_armorer(&mut c2).await;
+    let seen = shop_list(&mut c2, "npc_armorer").await;
+    let (stock_seen, at_seen) = armorer_stock(&seen);
+    assert_eq!(stock_seen, stock2, "склад общий для всех игроков");
+    assert_eq!(at_seen, at1, "срок респавна общий");
+
+    // В БД лежит тот же таймер и остаток (склад общий на сервер).
+    let pool = sqlx::PgPool::connect(&db_url).await.expect("pool");
+    let (at_db, stock_db): (i64, Value) =
+        sqlx::query_as("SELECT restock_at, stock FROM shop_stock WHERE npc_id = 'npc_armorer'")
+            .fetch_one(&pool)
+            .await
+            .expect("строка склада");
+    assert_eq!(at_db, at1, "таймер сохранён в БД: {at_db}");
+    assert_eq!(
+        stock_db["armor_leather"].as_i64(),
+        Some(stock2),
+        "остаток сохранён в БД: {stock_db}"
+    );
+
+    // «Перезапуск»: новый сервер продолжает тот же таймер и остатки.
+    drop(c1);
+    drop(c2);
+    pool.close().await;
+    server.stop().await;
+
+    let ws2 = common::start_ws_server(&db_url).await;
+    let mut c3 = ld2_test_kit::WsClient::connect(&ws2).await;
+    let seq = c3
+        .send(
+            "cmd/auth.login",
+            json!({ "login": login, "password": "longenough1" }),
+        )
+        .await;
+    assert_eq!(c3.ack(seq).await["result"], "ok", "повторный вход");
+    c3.wait_event("evt/session.start").await;
+    let seq = c3
+        .send("cmd/char.select", json!({ "char_id": char_id }))
+        .await;
+    assert_eq!(c3.ack(seq).await["result"], "ok", "выбор персонажа");
+    c3.wait_event("evt/state/snapshot").await;
+    move_to_armorer(&mut c3).await;
+
+    let after = shop_list(&mut c3, "npc_armorer").await;
+    let (stock_after, at_after) = armorer_stock(&after);
+    assert_eq!(
+        at_after, at1,
+        "таймер пережил перезапуск: {at_after} vs {at1}"
+    );
+    assert_eq!(stock_after, stock2, "остатки пережили перезапуск");
 }

@@ -2840,6 +2840,63 @@ mod tests {
         assert!(store.npc_dialog.is_none());
     }
 
+    /// M75: авто-обновление витрины по таймеру не сбрасывает выбранную
+    /// валюту; если её больше нет — активной становится первая.
+    #[test]
+    fn shop_list_ack_keeps_selected_currency() {
+        let mut store = in_game();
+        store.npc_dialog = NpcDialogView::from_payload(&serde_json::json!({
+            "dialog": { "id": "npc_elder", "name": "Староста" },
+            "node": serde_json::Value::Null,
+            "quests": []
+        }));
+        let shop_ack = |tabs: serde_json::Value| {
+            ld2_protocol::Ack::ok_with_payload(
+                12,
+                None,
+                &serde_json::json!({ "shop": { "tabs": tabs } }),
+            )
+            .unwrap()
+        };
+        let both = serde_json::json!([
+            { "currency": "gold_coin", "currency_name": "Золотая монета", "items": [] },
+            { "currency": "gem_str", "currency_name": "Кровавик", "items": [] }
+        ]);
+        store.on_world_sent(Act::ShopList);
+        store.apply(IngressEvent::Ack(shop_ack(both.clone())));
+        store.npc_dialog.as_mut().expect("диалог").shop_currency = Some("gem_str".into());
+
+        // Обновление склада: обе валюты на месте — выбор сохраняется.
+        store.on_world_sent(Act::ShopList);
+        store.apply(IngressEvent::Ack(shop_ack(both)));
+        assert_eq!(
+            store
+                .npc_dialog
+                .as_ref()
+                .expect("диалог")
+                .shop_currency
+                .as_deref(),
+            Some("gem_str"),
+            "выбранная валюта не сбрасывается при обновлении"
+        );
+
+        // Валюта исчезла из магазина — падаем на первую вкладку.
+        store.on_world_sent(Act::ShopList);
+        store.apply(IngressEvent::Ack(shop_ack(serde_json::json!([
+            { "currency": "gold_coin", "currency_name": "Золотая монета", "items": [] }
+        ]))));
+        assert_eq!(
+            store
+                .npc_dialog
+                .as_ref()
+                .expect("диалог")
+                .shop_currency
+                .as_deref(),
+            Some("gold_coin"),
+            "исчезнувшая валюта заменяется первой"
+        );
+    }
+
     #[test]
     fn corpse_looted_was_player_logs_crime() {
         let mut store = in_game();

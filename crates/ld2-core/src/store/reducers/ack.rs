@@ -504,8 +504,7 @@ impl AppStore {
             if let (Some(dialog), Some(payload)) = (self.npc_dialog.as_mut(), ack.payload.as_ref())
             {
                 if let Ok(shop) = serde_json::from_value::<NpcShopView>(payload["shop"].clone()) {
-                    dialog.shop_currency = shop.tabs.first().map(|tab| tab.currency.clone());
-                    dialog.shop = Some(shop);
+                    dialog.apply_shop(shop); // M75: не сбрасываем выбранную валюту
                 }
             }
         }

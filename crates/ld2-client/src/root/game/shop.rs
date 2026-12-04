@@ -294,11 +294,26 @@ impl Root {
                 .items_center()
                 .gap_1()
                 .child(
-                    Icon::new(IconName::Clock)
-                        .size(IconSize::Sm)
-                        .color(rgb(pal.muted)),
+                    // M75: часы внутри кольца прогресса респавна.
+                    div()
+                        .relative()
+                        .w(px(22.0))
+                        .h(px(22.0))
+                        .child(restock_ring(progress, pal))
+                        .child(
+                            div()
+                                .absolute()
+                                .size_full()
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .child(
+                                    Icon::new(IconName::Clock)
+                                        .size(IconSize::Xs)
+                                        .color(rgb(pal.muted)),
+                                ),
+                        ),
                 )
-                .child(restock_ring(progress, pal))
                 .child(
                     div()
                         .text_size(px(crate::ui_tokens::FONT_XS))
@@ -593,8 +608,8 @@ fn restock_ring(progress: f32, pal: &Palette) -> impl IntoElement {
             );
         },
     )
-    .w(px(18.0))
-    .h(px(18.0))
+    .w(px(22.0))
+    .h(px(22.0))
 }
 
 /// M73: сегмент кольца (gpui рисует заливкой — дуги из тонких трапеций).
