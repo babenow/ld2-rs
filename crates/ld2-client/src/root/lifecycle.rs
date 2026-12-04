@@ -116,6 +116,15 @@ impl Root {
         }
     }
 
+    /// M77: закрыть окно диалога NPC. Корзина магазина очищается вместе с
+    /// ним — резерв товаров у продавца возвращается (покупок не было).
+    pub(crate) fn close_npc_dialog(&mut self) {
+        self.store.npc_dialog = None;
+        self.npc_popup.open = false;
+        self.shop_cart.clear();
+        self.shop_cart_npc.clear();
+    }
+
     /// M14/F16: выполнить выход — по истечении таймера или «Выйти сейчас».
     pub(crate) fn perform_exit(&mut self, kind: ExitKind) {
         self.exit_timer = None;

@@ -336,7 +336,7 @@ impl Root {
                                 // состоянием (гейт рендера — наличие npc_dialog).
                                 if kind == PopupKind::Npc {
                                     tracing::debug!("закрытие диалога NPC: крестик");
-                                    root.store.npc_dialog = None;
+                                    root.close_npc_dialog();
                                 }
                                 // M18/F53: окно заточки и описание предмета —
                                 // гейт рендера — наличие состояния в store.

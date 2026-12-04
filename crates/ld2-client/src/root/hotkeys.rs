@@ -195,8 +195,7 @@ impl Root {
         // M18/F38: диалог NPC — верхний слой группы окон.
         if self.store.npc_dialog.is_some() {
             tracing::debug!("закрытие диалога NPC: Esc");
-            self.store.npc_dialog = None;
-            self.npc_popup.open = false;
+            self.close_npc_dialog();
             cx.notify();
             return true;
         }

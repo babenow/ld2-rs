@@ -264,8 +264,7 @@ impl Root {
                                         root.close_admin();
                                     } else if root.store.npc_dialog.is_some() {
                                         tracing::debug!("закрытие диалога NPC: скрим");
-                                        root.store.npc_dialog = None;
-                                        root.npc_popup.open = false;
+                                        root.close_npc_dialog();
                                     } else if root.map_popup.open {
                                         tracing::debug!("закрытие окна карты: скрим");
                                         root.map_popup.open = false;

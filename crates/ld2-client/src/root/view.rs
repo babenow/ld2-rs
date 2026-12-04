@@ -8,6 +8,7 @@ impl Render for Root {
         window: &mut Window,
         cx: &mut Context<'_, Self>,
     ) -> impl gpui::IntoElement {
+        self.drop_cart_without_dialog();
         let pal = palette(&self.config.theme);
         // M16/F29f: вьюпорт кэшируется — базовый размер окна
         // клампится под экран при открытии (в обработчиках нет Window).

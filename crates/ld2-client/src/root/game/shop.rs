@@ -284,8 +284,17 @@ impl Root {
         ))
     }
 
-    /// M73: таймер респавна по центру TitleBar — иконка, круговой
-    /// прогресс и обратный отсчёт.
+    /// M77: корзина живёт только в открытом окне торговли; любое закрытие
+    /// диалога (в том числе серверное) возвращает резерв продавцу.
+    pub(crate) fn drop_cart_without_dialog(&mut self) {
+        if self.store.npc_dialog.is_none() && !self.shop_cart.is_empty() {
+            self.shop_cart.clear();
+            self.shop_cart_npc.clear();
+        }
+    }
+
+    /// M77: таймер респавна по центру TitleBar — иконка слева, обычная
+    /// полоса прогресса, под ней обратный отсчёт.
     pub(crate) fn shop_title_center(
         &self,
         pal: &Palette,
@@ -301,37 +310,42 @@ impl Root {
                 .flex()
                 .flex_row()
                 .items_center()
-                .gap_1()
+                .gap_2()
                 .child(
-                    // M75: часы внутри кольца прогресса респавна.
-                    div()
-                        .relative()
-                        .w(px(22.0))
-                        .h(px(22.0))
-                        .child(restock_ring(progress, pal))
-                        .child(
-                            div()
-                                .absolute()
-                                .size_full()
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .child(
-                                    Icon::new(IconName::Clock)
-                                        .size(IconSize::Xs)
-                                        .color(rgb(pal.muted)),
-                                ),
-                        ),
+                    Icon::new(IconName::Clock)
+                        .size(IconSize::Xs)
+                        .color(rgb(pal.muted)),
                 )
                 .child(
                     div()
-                        .text_size(px(crate::ui_tokens::FONT_XS))
-                        .text_color(rgb(pal.muted))
-                        .child(tf(
-                            self.lang,
-                            Key::ShopRestockIn,
-                            &[("{t}", &restock_clock(left_s))],
-                        )),
+                        .flex()
+                        .flex_col()
+                        .gap_1()
+                        .w(px(96.0))
+                        .child(
+                            div()
+                                .h(px(4.0))
+                                .w_full()
+                                .rounded_full()
+                                .bg(rgb(pal.border))
+                                .child(
+                                    div()
+                                        .h_full()
+                                        .rounded_full()
+                                        .bg(rgb(pal.accent))
+                                        .w(gpui::relative(progress)),
+                                ),
+                        )
+                        .child(
+                            div()
+                                .text_size(px(crate::ui_tokens::FONT_XS))
+                                .text_color(rgb(pal.muted))
+                                .child(tf(
+                                    self.lang,
+                                    Key::ShopRestockIn,
+                                    &[("{t}", &restock_clock(left_s))],
+                                )),
+                        ),
                 )
                 .into_any_element(),
         )
@@ -593,59 +607,5 @@ fn currency_icon(currency: &str) -> &'static str {
     match currency {
         "gem_str" => "solid/gem",
         _ => "solid/coins",
-    }
-}
-
-/// M73: круговой прогресс остатка склада (доля оставшегося времени).
-fn restock_ring(progress: f32, pal: &Palette) -> impl IntoElement {
-    let accent: gpui::Hsla = rgb(pal.accent).into();
-    let track: gpui::Hsla = rgb(pal.border).into();
-    gpui::canvas(
-        move |_bounds, _window, _cx| {},
-        move |bounds, _state, window, _cx| {
-            let center = bounds.center();
-            let radius = f32::from(bounds.size.width) / 2.0 - 1.0;
-            arc(window, center, radius, 0.0, 1.0, track, 2.0);
-            arc(
-                window,
-                center,
-                radius,
-                0.0,
-                progress.clamp(0.0, 1.0),
-                accent,
-                2.0,
-            );
-        },
-    )
-    .w(px(22.0))
-    .h(px(22.0))
-}
-
-/// M73: сегмент кольца (gpui рисует заливкой — дуги из тонких трапеций).
-fn arc(
-    window: &mut Window,
-    center: gpui::Point<gpui::Pixels>,
-    radius: f32,
-    from: f32,
-    to: f32,
-    color: gpui::Hsla,
-    width: f32,
-) {
-    let steps = (((to - from) * 48.0).ceil() as usize).max(1);
-    let (inner, outer) = (radius - width / 2.0, radius + width / 2.0);
-    for i in 0..steps {
-        let a0 = from + (to - from) * (i as f32 / steps as f32);
-        let a1 = from + (to - from) * ((i + 1) as f32 / steps as f32);
-        let p = |angle: f32, r: f32| {
-            gpui::point(
-                center.x + px(r * angle.cos()),
-                center.y + px(r * angle.sin()),
-            )
-        };
-        let mut path = gpui::Path::new(p(a0, outer));
-        path.line_to(p(a1, outer));
-        path.line_to(p(a1, inner));
-        path.line_to(p(a0, inner));
-        window.paint_path(path, color);
     }
 }
