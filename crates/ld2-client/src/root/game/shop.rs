@@ -340,18 +340,20 @@ impl Root {
                         ),
                 )
                 .child(
-                    // Полоса — по кромке окна: компенсируем padding шапки
-                    // (px_3 = 12, py_2 = 8), чтобы дойти до краёв.
+                    // M78b: полоса выровнена по контенту — те же отступы,
+                    // что у тела окна (SPACE_12 = 12 px).
                     div()
                         .absolute()
-                        .left(px(-12.0))
-                        .right(px(-12.0))
-                        .bottom(px(-8.0))
-                        .h(px(3.0))
+                        .left(px(crate::ui_tokens::SPACE_12))
+                        .right(px(crate::ui_tokens::SPACE_12))
+                        .bottom(px(4.0))
+                        .h(px(4.0))
+                        .rounded_full()
                         .bg(rgb(pal.border))
                         .child(
                             div()
                                 .h_full()
+                                .rounded_full()
                                 .bg(rgb(pal.accent))
                                 .w(gpui::relative(progress)),
                         ),
