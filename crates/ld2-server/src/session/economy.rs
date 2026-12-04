@@ -229,7 +229,7 @@ impl Session {
         };
         // M70e: цены продажи — 80% от цены покупки у этого торговца.
         let first_rate = shop.currencies.first().map_or(1.0, |cur| cur.rate);
-        let sell = crate::shops::sell_prices(pool, cfg, shop.markup, first_rate).await;
+        let sell = crate::shops::sell_prices(pool, cfg, &shop, first_rate).await;
         let sell = serde_json::to_value(sell).unwrap_or_default();
         vec![Self::ack_payload(
             seq,
@@ -485,20 +485,11 @@ impl Session {
                 return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
             }
         };
-        // M69: цену продажи задаёт сервер; 0 — предмет не покупают
-        // (валюта/квестовые/материалы с нулевой ценой).
-        let unit_gold = crate::shops::sell_unit_gold(
-            &self.state.config.gameplay.shop,
-            shop.markup,
-            def.gold_value,
-        );
-        if unit_gold <= 0 {
-            return vec![Self::err(
-                seq,
-                ErrorCode::ItemGone,
-                "этот предмет не покупают",
-            )];
-        }
+        let unit_gold =
+            match crate::shops::sell_price_checked(&self.state.config.gameplay.shop, &shop, &def) {
+                Ok(unit) => unit,
+                Err(message) => return vec![Self::err(seq, ErrorCode::ItemGone, message)],
+            };
         let qty = cmd
             .qty
             .unwrap_or(i64::from(item.qty))

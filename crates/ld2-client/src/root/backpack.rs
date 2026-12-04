@@ -250,54 +250,17 @@ impl BackpackTab {
 /// новые типы контента попадают в «Прочее» (тест покрывает
 /// `content/items.json`).
 pub(crate) fn tab_for_type(item_type: &str) -> BackpackTab {
-    match item_type {
-        t if t.starts_with("ore_")
-            || t.starts_with("raw_")
-            || t.starts_with("ingot_")
-            || t == "boss_material" =>
-        {
-            BackpackTab::Material
-        }
-        domain::ITEM_WEAPON | domain::ITEM_STAFF | domain::ITEM_WAND => BackpackTab::Weapon,
-        domain::ITEM_POTION | domain::ITEM_BANDAGE => BackpackTab::Potion,
-        domain::ITEM_RUNE | domain::ITEM_SCROLL => BackpackTab::Magic,
-        domain::ITEM_HERB
-        | domain::ITEM_WOOD_OAK
-        | domain::ITEM_PARCHMENT
-        | domain::ITEM_INK
-        | domain::ITEM_ORE_COPPER
-        | domain::ITEM_BRANCHES
-        | domain::ITEM_HIDE_SCRAPS
-        | domain::ITEM_HIDE
-        | domain::ITEM_MEAT
-        | domain::ITEM_OFFAL
-        | domain::ITEM_AMMO
-        | domain::ITEM_KEY
-        // M48: шерсть и ткань — материалы портного.
-        | domain::ITEM_WOOL
-        | domain::ITEM_CLOTH
-        | "leather"
-        | "leather_pad"
-        // M43e: сюжетные предметы поручений (замки и т.п.).
-        | "quest" => BackpackTab::Material,
-        // M20/F20b: инструменты добычи (топор/кирка/серп) — к инструментам.
-        domain::ITEM_FLASK
-        | domain::ITEM_CHISEL
-        | domain::ITEM_QUILL
-        | domain::ITEM_UPGRADE_STONE
-        | domain::ITEM_AXE
-        | domain::ITEM_PICKAXE
-        | domain::ITEM_SICKLE
-        | domain::ITEM_SKINNING_KNIFE
-        // M48: игла портного.
-        | domain::ITEM_NEEDLE
-        | "hammer"
-        | "tongs" => BackpackTab::Tool,
-        domain::ITEM_BAG => BackpackTab::Bag,
-        domain::ITEM_MONEY => BackpackTab::Currencies,
-        domain::ITEM_ARMOR | domain::ITEM_SHIELD => BackpackTab::Armor,
-        domain::ITEM_ARTIFACT => BackpackTab::Artifact,
-        domain::ITEM_GEM => BackpackTab::Gem,
+    match domain::trade_category(item_type) {
+        domain::TRADE_WEAPON => BackpackTab::Weapon,
+        domain::TRADE_ARMOR => BackpackTab::Armor,
+        domain::TRADE_POTION => BackpackTab::Potion,
+        domain::TRADE_MAGIC => BackpackTab::Magic,
+        domain::TRADE_MATERIAL => BackpackTab::Material,
+        domain::TRADE_TOOL => BackpackTab::Tool,
+        domain::TRADE_BAG => BackpackTab::Bag,
+        domain::TRADE_MONEY => BackpackTab::Currencies,
+        domain::TRADE_ARTIFACT => BackpackTab::Artifact,
+        domain::TRADE_GEM => BackpackTab::Gem,
         _ => BackpackTab::Other,
     }
 }

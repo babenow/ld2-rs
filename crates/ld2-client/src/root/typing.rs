@@ -127,4 +127,9 @@ pub(crate) const TYPING_FIELDS: &[TypingField] = &[
         name: "craft_search",
         get: |r| &r.craft_search,
     },
+    TypingField {
+        screen: Screen::Game,
+        name: "shop_search",
+        get: |r| &r.shop_search,
+    },
 ];

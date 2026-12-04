@@ -18,6 +18,7 @@ pub mod evt;
 pub mod features;
 pub mod names;
 pub mod spells;
+pub mod trade;
 pub mod types;
 
 pub use cmd::Command;

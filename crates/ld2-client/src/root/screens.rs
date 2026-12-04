@@ -119,6 +119,13 @@ impl Root {
             false,
             None,
         ));
+        self.shop_search = Some(mk(
+            window,
+            cx,
+            t(lang, Key::AdminSearch).to_string(),
+            false,
+            None,
+        ));
         self.admin_player = Some(mk(
             window,
             cx,

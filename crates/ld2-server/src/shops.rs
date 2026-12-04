@@ -31,6 +31,10 @@ pub struct ShopNpc {
     /// M70: разброс количества партий товара `def_id -> [min, max]`.
     #[serde(default)]
     pub stock: HashMap<String, [i64; 2]>,
+    /// M83: категории скупки и доля цены покупки (`potion -> 0.95`);
+    /// пусто — скупает всё по общей ставке.
+    #[serde(default)]
+    pub buys: HashMap<String, f64>,
     /// Валютные вкладки: чем и за что торгует.
     #[serde(default)]
     pub currencies: Vec<ShopCurrency>,
@@ -101,8 +105,50 @@ pub fn sell_price_gold(buy_price: i64, sell_ratio: f64) -> i64 {
     (buy_price as f64 * ratio).floor().max(1.0) as i64
 }
 
-/// M70e: цена продажи за штуку с учётом наценки торговца.
-pub fn sell_unit_gold(cfg: &crate::config::ShopSection, npc_markup: f64, gold_value: i32) -> i64 {
+/// M83: торговец не скупает эту категорию (сообщение `shop.sell`).
+pub const NOT_BOUGHT: &str = "торговец не покупает такие предметы";
+
+/// M83: цена продажи за штуку или `None`, если торговец не скупает категорию.
+pub fn sell_unit_for(
+    cfg: &crate::config::ShopSection,
+    shop: &ShopNpc,
+    def: &crate::db::items::ItemDefRow,
+) -> Option<i64> {
+    let category = ld2_protocol::trade::trade_category(&def.item_type);
+    let ratio = sell_ratio_for(shop, category, cfg.sell_ratio)?;
+    Some(sell_unit_gold(cfg, shop.markup, def.gold_value, ratio))
+}
+
+/// M83: цена продажи с проверкой; `Err` — текст отказа `shop.sell`.
+pub fn sell_price_checked(
+    cfg: &crate::config::ShopSection,
+    shop: &ShopNpc,
+    def: &crate::db::items::ItemDefRow,
+) -> Result<i64, &'static str> {
+    let unit = sell_unit_for(cfg, shop, def).ok_or(NOT_BOUGHT)?;
+    if unit <= 0 {
+        return Err("этот предмет не покупают");
+    }
+    Ok(unit)
+}
+
+/// M83: доля продажи категории у торговца (`None` — не скупает).
+pub fn sell_ratio_for(shop: &ShopNpc, category: &str, default_ratio: f64) -> Option<f64> {
+    match shop.buys.get(category) {
+        Some(ratio) => Some(*ratio),
+        None if shop.buys.is_empty() => Some(default_ratio),
+        None => None,
+    }
+}
+
+/// M70e/M83: цена продажи за штуку с учётом наценки торговца и доли
+/// категории (не выше базовой цены покупки).
+pub fn sell_unit_gold(
+    cfg: &crate::config::ShopSection,
+    npc_markup: f64,
+    gold_value: i32,
+    ratio: f64,
+) -> i64 {
     let buy = buy_price_gold(
         i64::from(gold_value),
         cfg.server_markup,
@@ -110,37 +156,45 @@ pub fn sell_unit_gold(cfg: &crate::config::ShopSection, npc_markup: f64, gold_va
         0,
         cfg.max_discount_bp,
     );
-    sell_price_gold(buy, cfg.sell_ratio)
+    sell_price_gold(buy, ratio)
 }
 
-/// M70e: цена продажи за штуку по каждому `def_id` в валюте с курсом `rate`
-/// (доля цены покупки — `sell_ratio`); нулевые цены не включаются.
+/// M70e/M83: цена продажи за штуку по каждому `def_id` в валюте с курсом
+/// `rate`; для торговца с `buys` — только его категории и по своей доле,
+/// иначе общая `sell_ratio`. Нулевые цены не включаются.
 pub async fn sell_prices(
     pool: &sqlx::PgPool,
     cfg: &crate::config::ShopSection,
-    npc_markup: f64,
+    shop: &ShopNpc,
     rate: f64,
 ) -> std::collections::HashMap<String, i64> {
     let mut out = std::collections::HashMap::new();
-    let rows: Vec<(String, i32)> = match sqlx::query_as("SELECT id, gold_value FROM item_defs")
-        .fetch_all(pool)
-        .await
-    {
-        Ok(rows) => rows,
-        Err(e) => {
-            tracing::warn!("shop.list (цены продажи): {e}");
-            return out;
-        }
-    };
-    for (def_id, gold_value) in rows {
+    let rows: Vec<(String, i32, String)> =
+        match sqlx::query_as("SELECT id, gold_value, item_type FROM item_defs")
+            .fetch_all(pool)
+            .await
+        {
+            Ok(rows) => rows,
+            Err(e) => {
+                tracing::warn!("shop.list (цены продажи): {e}");
+                return out;
+            }
+        };
+    for (def_id, gold_value, item_type) in rows {
+        let category = ld2_protocol::trade::trade_category(&item_type);
+        let ratio = match shop.buys.get(category) {
+            Some(ratio) => *ratio,
+            None if shop.buys.is_empty() => cfg.sell_ratio,
+            None => continue,
+        };
         let buy = buy_price_gold(
             i64::from(gold_value),
             cfg.server_markup,
-            npc_markup,
+            shop.markup,
             0,
             cfg.max_discount_bp,
         );
-        let unit = price_in_currency(sell_price_gold(buy, cfg.sell_ratio), rate);
+        let unit = price_in_currency(sell_price_gold(buy, ratio), rate);
         if unit > 0 {
             out.insert(def_id, unit);
         }

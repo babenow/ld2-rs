@@ -161,6 +161,7 @@ mod tests {
             markup: 1.0,
             restock_s,
             stock: stock.iter().map(|(id, r)| (id.to_string(), *r)).collect(),
+            buys: HashMap::new(),
             currencies: Vec::new(),
         }
     }

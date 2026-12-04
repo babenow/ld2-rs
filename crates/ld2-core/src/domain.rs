@@ -62,6 +62,12 @@ pub const ITEM_CLOTH: &str = "cloth";
 pub const ITEM_BANDAGE: &str = "bandage";
 pub const ITEM_NEEDLE: &str = "needle";
 
+/// M83: таксономия товаров — общая с сервером (см. `ld2_protocol::trade`).
+pub use ld2_protocol::trade::{
+    trade_category, TRADE_ARMOR, TRADE_ARTIFACT, TRADE_BAG, TRADE_CATEGORIES, TRADE_GEM,
+    TRADE_MAGIC, TRADE_MATERIAL, TRADE_MONEY, TRADE_OTHER, TRADE_POTION, TRADE_TOOL, TRADE_WEAPON,
+};
+
 /// Редкости предметов.
 pub const RARITY_COMMON: &str = "common";
 pub const RARITY_UNCOMMON: &str = "uncommon";

@@ -308,8 +308,7 @@ async fn shop_sells_items_at_eighty_percent_of_buy_price() {
         "курс золотой вкладки"
     );
 
-    // Зелье: цена покупки 28 → торговец платит floor(28 × 0.8) = 22;
-    // стак из 2 → 44 золота.
+    // Зелье: цена покупки 28 → доля 0.9 = 25; стак из 2 → 50 золота.
     grant_item(&db_url, &char_id, "potion_heal", 2).await;
     let (_, potions) = money_and_qty(&db_url, &char_id, "potion_heal").await;
     assert_eq!(potions, 2, "зелья в рюкзаке");
@@ -332,15 +331,15 @@ async fn shop_sells_items_at_eighty_percent_of_buy_price() {
         .await;
     let (ack, journal) = ack_with_journal(&mut c, seq).await;
     assert_eq!(ack["result"], "ok", "продажа: {ack}");
-    assert_eq!(ack["payload"]["gold"], 44, "цена продажи: {ack}");
+    assert_eq!(ack["payload"]["gold"], 50, "цена продажи: {ack}");
     // M72: продажа — «Вы продали N имя за K валюту».
     assert_eq!(
         journal.as_deref(),
-        Some("Вы продали 2 Зелье лечения за 44 Золотая монета"),
+        Some("Вы продали 2 Зелье лечения за 50 Золотая монета"),
         "журнал продажи"
     );
     let (money, potions) = money_and_qty(&db_url, &char_id, "potion_heal").await;
-    assert_eq!(money, 44, "золото получено");
+    assert_eq!(money, 50, "золото получено");
     assert_eq!(potions, 0, "стак списан");
 
     // Персональный предмет тоже продаётся (запрещена только передача).
@@ -367,8 +366,8 @@ async fn shop_sells_items_at_eighty_percent_of_buy_price() {
         .await;
     let ack = c.ack(seq).await;
     assert_eq!(ack["result"], "ok", "персональный продаётся: {ack}");
-    // Броня 120 → покупка 138 → продажа floor(138 × 0.8) = 110.
-    assert_eq!(ack["payload"]["gold"], 110, "броня 120 → 110: {ack}");
+    // Броня 120 → покупка 138 → доля 0.85 = 117.
+    assert_eq!(ack["payload"]["gold"], 117, "броня 120 → 117: {ack}");
 
     // Неизвестный предмет — ошибка, а не паника.
     let seq = c
@@ -383,6 +382,74 @@ async fn shop_sells_items_at_eighty_percent_of_buy_price() {
 
 /// M70e/M70f: покупка (списание, INT4) и следующая за ней продажа (выдача)
 /// на одном соединении — кеш выражений не должен смешивать типы bind.
+/// M83: торговец с `buys` скупает только свои категории и по своей доле:
+/// броня у кузнеца — 92% (дороже общей 80%), зелье не покупает вовсе.
+#[tokio::test]
+async fn merchant_buys_only_its_categories() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let _guard = shop_tests_lock().await;
+    reset_shop_stock(&db_url, "npc_armorer").await;
+    let ws = common::start_ws_server(&db_url).await;
+    let (mut c, _login, char_id) = in_world(&ws).await;
+    move_to_armorer(&mut c).await;
+    assert_eq!(talk(&mut c, "npc_armorer").await["result"], "ok");
+    let ack = shop_list(&mut c, "npc_armorer").await;
+    let sell = &ack["payload"]["shop"]["sell"];
+    assert_eq!(
+        sell.get("armor_bronze"),
+        Some(&json!(123)),
+        "броня 120 → покупка 134 (1.12) → 92% = 123: {ack}"
+    );
+    assert!(
+        sell.get("potion_heal").is_none(),
+        "кузнец не скупает зелья: {ack}"
+    );
+
+    grant_item(&db_url, &char_id, "potion_heal", 1).await;
+    grant_item(&db_url, &char_id, "armor_bronze", 1).await;
+    let pool = ld2_server::db::pool(&common::test_config(&db_url, |_| {}).database)
+        .await
+        .expect("pool");
+    let potion_uid: String = sqlx::query_scalar(
+        "SELECT uid FROM items WHERE character_id = $1 AND def_id = 'potion_heal'",
+    )
+    .bind(&char_id)
+    .fetch_one(&pool)
+    .await
+    .expect("uid зелья");
+    let armor_uid: String = sqlx::query_scalar(
+        "SELECT uid FROM items WHERE character_id = $1 AND def_id = 'armor_bronze'",
+    )
+    .bind(&char_id)
+    .fetch_one(&pool)
+    .await
+    .expect("uid брони");
+    pool.close().await;
+
+    let seq = c
+        .send(
+            "cmd/shop.sell",
+            json!({ "entity_id": "npc_armorer", "item_uid": potion_uid }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "error", "зелье не покупают: {ack}");
+    assert_eq!(ack["error"]["code"], "E_ITEM_GONE", "{ack}");
+
+    let seq = c
+        .send(
+            "cmd/shop.sell",
+            json!({ "entity_id": "npc_armorer", "item_uid": armor_uid }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "броню купили: {ack}");
+    assert_eq!(ack["payload"]["gold"], 123, "доля категории 92%: {ack}");
+}
+
 #[tokio::test]
 async fn shop_sell_with_existing_gold_stack() {
     let Some(db_url) = common::test_url() else {
@@ -427,7 +494,7 @@ async fn shop_sell_with_existing_gold_stack() {
     let ack = c.ack(seq).await;
     assert_eq!(ack["result"], "ok", "продажа: {ack}");
     // Купленное зелье добавилось в стак (2 + 1), продаётся весь стак: 3 × 22.
-    assert_eq!(ack["payload"]["gold"], 66, "цена: {ack}");
+    assert_eq!(ack["payload"]["gold"], 75, "цена: {ack}");
 }
 
 /// M70: склад торговца — остаток партий, покупка нескольких партий,
@@ -554,7 +621,7 @@ async fn shop_buyback_returns_sold_item_with_markup() {
         "до продаж выкуп пуст: {ack}"
     );
 
-    // Зелье: продажа за 22; стак из 2 → 44 золота.
+    // Зелье: продажа за 25; стак из 2 → 50 золота.
     grant_item(&db_url, &char_id, "potion_heal", 2).await;
     let cfg = common::test_config(&db_url, |_| {});
     let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
@@ -580,9 +647,9 @@ async fn shop_buyback_returns_sold_item_with_markup() {
         .await;
     let ack = c.ack(seq).await;
     assert_eq!(ack["result"], "ok", "продажа: {ack}");
-    assert_eq!(ack["payload"]["gold"], 44, "цена продажи: {ack}");
+    assert_eq!(ack["payload"]["gold"], 50, "цена продажи: {ack}");
 
-    // 44 × 1.15 = 50.6 → 51 (наценка npc_elder).
+    // 50 × 1.15 = 57.5 → 58 (наценка npc_elder).
     let ack = shop_list(&mut c, "npc_elder").await;
     let lots = ack["payload"]["shop"]["buyback"]
         .as_array()
@@ -590,7 +657,7 @@ async fn shop_buyback_returns_sold_item_with_markup() {
     assert_eq!(lots.len(), 1, "один лот: {ack}");
     assert_eq!(lots[0]["name"], "Зелье лечения", "имя лота: {ack}");
     assert_eq!(lots[0]["qty"], 2, "количество лота: {ack}");
-    assert_eq!(lots[0]["price"], 51, "цена выкупа с наценкой: {ack}");
+    assert_eq!(lots[0]["price"], 57, "цена выкупа с наценкой: {ack}");
     assert_eq!(
         lots[0]["item"]["upgrade"], 3,
         "состояние в снапшоте лота: {ack}"
@@ -606,10 +673,10 @@ async fn shop_buyback_returns_sold_item_with_markup() {
         .await;
     let (ack, journal) = ack_with_journal(&mut c, seq).await;
     assert_eq!(ack["result"], "ok", "выкуп: {ack}");
-    assert_eq!(ack["payload"]["price"], 51, "списано на выкуп: {ack}");
+    assert_eq!(ack["payload"]["price"], 57, "списано на выкуп: {ack}");
     let journal = journal.expect("строка журнала выкупа");
     assert!(
-        journal.contains("Вы выкупили 2 Зелье лечения за 51"),
+        journal.contains("Вы выкупили 2 Зелье лечения за 57"),
         "журнал выкупа: {journal}"
     );
     assert_eq!(
@@ -630,7 +697,7 @@ async fn shop_buyback_returns_sold_item_with_markup() {
     pool.close().await;
     assert_eq!(restored, (2, 3), "зелье вернулось с заточкой");
     let (money, _) = money_and_qty(&db_url, &char_id, "potion_heal").await;
-    assert_eq!(money, 93, "144 − 51");
+    assert_eq!(money, 93, "150 − 57");
     let ack = shop_list(&mut c, "npc_elder").await;
     assert_eq!(
         ack["payload"]["shop"]["buyback"],
@@ -785,6 +852,9 @@ async fn shop_stock_is_shared_and_survives_restart() {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
     };
+    // Склад общий с другими тестами файла (сбросы/респавн `npc_armorer`
+    // идут под тем же замком).
+    let _guard = shop_tests_lock().await;
     // Чистим сохранённый склад торговца: тест детерминирован и не
     // зависит от прошлых прогонов (остаток мог закончиться).
     let pool = sqlx::PgPool::connect(&db_url).await.expect("pool");

@@ -4,6 +4,12 @@
       "id": "npc_elder",
       "markup": 1.15,
       "restock_s": 3600,
+      "buys": {
+        "potion": 0.9,
+        "material": 0.9,
+        "armor": 0.85,
+        "weapon": 0.85
+      },
       "currencies": [
         {
           "currency": "gold_coin",
@@ -163,6 +169,11 @@
       "id": "npc_weaponsmith",
       "markup": 1.15,
       "restock_s": 5400,
+      "buys": {
+        "weapon": 0.92,
+        "armor": 0.9,
+        "tool": 0.9
+      },
       "currencies": [
         {
           "currency": "gold_coin",
@@ -238,6 +249,10 @@
       "id": "npc_armorer",
       "markup": 1.12,
       "restock_s": 5400,
+      "buys": {
+        "armor": 0.92,
+        "material": 0.88
+      },
       "currencies": [
         {
           "currency": "gold_coin",
@@ -283,6 +298,11 @@
       "id": "npc_alchemist",
       "markup": 1.05,
       "restock_s": 1800,
+      "buys": {
+        "potion": 0.95,
+        "material": 0.9,
+        "magic": 0.85
+      },
       "currencies": [
         {
           "currency": "gold_coin",
@@ -318,6 +338,10 @@
       "id": "npc_rax",
       "markup": 1.0,
       "restock_s": 7200,
+      "buys": {
+        "magic": 0.9,
+        "gem": 0.88
+      },
       "currencies": [
         {
           "currency": "gold_coin",
@@ -348,6 +372,11 @@
       "id": "npc_sloven",
       "markup": 1.05,
       "restock_s": 3600,
+      "buys": {
+        "material": 0.9,
+        "potion": 0.88,
+        "tool": 0.85
+      },
       "currencies": [
         {
           "currency": "gold_coin",

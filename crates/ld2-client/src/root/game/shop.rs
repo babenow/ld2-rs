@@ -2,8 +2,10 @@
 
 use super::shop_cart::restock_clock;
 use super::*;
+use crate::root::backpack::{tab_for_type, BackpackTab};
 use ely::primitives::{DragGhost, Icon};
 use ely::theme::IconSize;
+use ld2_core::l10n::Lang;
 
 /// M70b: вкладка окна магазина.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -432,6 +434,48 @@ impl Root {
         row
     }
 
+    /// M83: строка фильтра — поиск по названию и доступные категории.
+    pub(super) fn shop_filter_row(
+        &mut self,
+        cx: &mut Context<'_, Self>,
+        pal: &Palette,
+        cats: Vec<BackpackTab>,
+    ) -> Div {
+        let lang = self.lang;
+        let mut chips = div().flex().flex_row().flex_wrap().gap_1();
+        for cat in std::iter::once(BackpackTab::All).chain(cats) {
+            let active = self.shop_category == cat;
+            let label = category_label(lang, cat);
+            chips = chips.child(
+                div()
+                    .id(format!("ld2-shop-cat-{}", cat.as_str()))
+                    .px_2()
+                    .py_1()
+                    .rounded_md()
+                    .cursor_pointer()
+                    .bg(rgb(if active { pal.selection } else { pal.panel }))
+                    .text_size(px(crate::ui_tokens::FONT_XS))
+                    .text_color(rgb(if active { pal.text } else { pal.muted }))
+                    .hover(|style| style.bg(rgb(pal.selection)))
+                    .on_mouse_up(
+                        MouseButton::Left,
+                        cx.listener(move |root, _, _, cx| {
+                            root.shop_category = cat;
+                            cx.notify();
+                        }),
+                    )
+                    .child(label),
+            );
+        }
+        div()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .mb_2()
+            .child(div().w(px(300.0)).child(self.ti(&self.shop_search).clone()))
+            .child(chips)
+    }
+
     /// M70: товары — список слева, корзина справа.
     fn shop_goods_block(
         &mut self,
@@ -442,6 +486,19 @@ impl Root {
         balance: i64,
         mut col: Div,
     ) -> Div {
+        let query = self.ti(&self.shop_search).read(cx).text().to_lowercase();
+        let category = self.shop_category;
+        let visible: Vec<&NpcShopItem> = tab
+            .items
+            .iter()
+            .filter(|item| shop_item_matches(item, category, &query))
+            .collect();
+        let cats = shop_categories(
+            tab.items
+                .iter()
+                .filter_map(|item| item.item.as_ref())
+                .map(|snap| snap.item_type.as_str()),
+        );
         let mut list = div()
             .flex()
             .flex_col()
@@ -459,11 +516,12 @@ impl Root {
                 .min_h_0()
                 .overflow_y_scroll()
                 .children(
-                    tab.items
+                    visible
                         .iter()
                         .map(|item| self.shop_goods_row(cx, pal, tab, item, balance)),
                 ),
         );
+        col = col.child(self.shop_filter_row(cx, pal, cats));
         col = col.child(
             div()
                 .flex()
@@ -645,5 +703,87 @@ fn currency_icon(currency: &str) -> &'static str {
     match currency {
         "gem_str" => "solid/gem",
         _ => "solid/coins",
+    }
+}
+
+/// M83: предмет проходит фильтр категории и поиска.
+pub(super) fn shop_item_matches(item: &NpcShopItem, category: BackpackTab, query: &str) -> bool {
+    if !shop_name_matches(&item.name, query) {
+        return false;
+    }
+    category == BackpackTab::All
+        || item
+            .item
+            .as_ref()
+            .is_some_and(|snap| tab_for_type(&snap.item_type) == category)
+}
+
+/// M83: поиск по названию без учёта регистра (пустой запрос — всё).
+pub(super) fn shop_name_matches(name: &str, query: &str) -> bool {
+    query.is_empty() || name.to_lowercase().contains(query)
+}
+
+/// M83: категории, реально встречающиеся среди предметов, в порядке вкладок.
+pub(super) fn shop_categories<'a>(types: impl Iterator<Item = &'a str>) -> Vec<BackpackTab> {
+    let mut out: Vec<BackpackTab> = Vec::new();
+    for item_type in types {
+        let category = tab_for_type(item_type);
+        if category != BackpackTab::All && !out.contains(&category) {
+            out.push(category);
+        }
+    }
+    out.sort_by_key(|cat| category_order(*cat));
+    out
+}
+
+/// M83: порядок категорий — как во вкладках рюкзака.
+fn category_order(category: BackpackTab) -> u8 {
+    match category {
+        BackpackTab::All => 0,
+        BackpackTab::Weapon => 1,
+        BackpackTab::Armor => 2,
+        BackpackTab::Potion => 3,
+        BackpackTab::Magic => 4,
+        BackpackTab::Material => 5,
+        BackpackTab::Tool => 6,
+        BackpackTab::Bag => 7,
+        BackpackTab::Artifact => 8,
+        BackpackTab::Gem => 9,
+        BackpackTab::Currencies => 10,
+        BackpackTab::Other => 11,
+    }
+}
+
+/// M83: подпись категории (чип «Все» — отдельный ключ).
+fn category_label(lang: Lang, category: BackpackTab) -> String {
+    if category == BackpackTab::All {
+        return t(lang, Key::QtyAll).to_string();
+    }
+    BackpackTab::all()
+        .iter()
+        .find(|(cat, _)| *cat == category)
+        .map(|(_, key)| t(lang, *key).to_string())
+        .unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn categories_really_present_and_ordered() {
+        let cats = shop_categories(["potion", "potion", "armor", "weapon"].into_iter());
+        assert_eq!(
+            cats,
+            vec![BackpackTab::Weapon, BackpackTab::Armor, BackpackTab::Potion]
+        );
+        assert!(shop_categories(std::iter::empty()).is_empty());
+    }
+
+    #[test]
+    fn name_filter_ignores_case_and_empty_query() {
+        assert!(shop_name_matches("Зелье лечения", ""));
+        assert!(shop_name_matches("Зелье лечения", "зель"));
+        assert!(!shop_name_matches("Зелье лечения", "меч"));
     }
 }

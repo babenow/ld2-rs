@@ -1,7 +1,9 @@
 //! M69/M70: продажа предметов торговцу (вкладка «Продажа»).
 //! M81: продажа через корзину — как покупка, но в обратную сторону.
 
+use super::shop::{shop_categories, shop_name_matches};
 use super::*;
+use crate::root::backpack::{tab_for_type, BackpackTab};
 use crate::root::quantity::{QuantityAction, QuantityPick};
 
 /// M81: строка корзины продажи.
@@ -57,13 +59,34 @@ impl Root {
             .as_ref()
             .map(|shop| &shop.sell)
             .unwrap_or(&EMPTY_SELL);
-        let mut any = false;
-        let mut rows = div().flex().flex_col().gap_1();
-        for item in &snap.char.inventory {
+        // M83: поиск и категории — чипы строим по всему списку продаваемого,
+        // чтобы выбор категории не прятал остальные.
+        let query = self.ti(&self.shop_search).read(cx).text().to_lowercase();
+        let category = self.shop_category;
+        let cats = shop_categories(
+            snap.char
+                .inventory
+                .iter()
+                .filter(|item| {
+                    item.slot.is_none()
+                        && item.container.as_deref() != Some("bags")
+                        && sellable(&item.item_type)
+                        && item
+                            .def_id
+                            .as_deref()
+                            .is_some_and(|def| sell.get(def).is_some_and(|price| *price > 0))
+                })
+                .map(|item| item.item_type.as_str()),
+        );
+        let mut visible: Vec<(usize, i64, i64)> = Vec::new();
+        for (ix, item) in snap.char.inventory.iter().enumerate() {
             if item.slot.is_some() || item.container.as_deref() == Some("bags") {
                 continue;
             }
-            if !sellable(&item.item_type) {
+            if !sellable(&item.item_type) || !shop_name_matches(&item.name, &query) {
+                continue;
+            }
+            if category != BackpackTab::All && tab_for_type(&item.item_type) != category {
                 continue;
             }
             let Some(def_id) = item.def_id.as_deref() else {
@@ -77,8 +100,20 @@ impl Root {
             if available <= 0 {
                 continue;
             }
+            visible.push((ix, available, unit));
+        }
+        let mut any = false;
+        let mut rows = div().flex().flex_col().gap_1();
+        for (ix, available, unit) in visible {
             any = true;
-            rows = rows.child(self.shop_sell_row(cx, pal, dialog, item, available, unit));
+            rows = rows.child(self.shop_sell_row(
+                cx,
+                pal,
+                dialog,
+                &snap.char.inventory[ix],
+                available,
+                unit,
+            ));
         }
         if !any {
             rows = rows.child(
@@ -97,6 +132,7 @@ impl Root {
             .min_h_0()
             .overflow_y_scroll()
             .child(rows);
+        col = col.child(self.shop_filter_row(cx, pal, cats));
         col = col.child(
             div()
                 .flex()

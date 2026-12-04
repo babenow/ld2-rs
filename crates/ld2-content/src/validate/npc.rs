@@ -309,6 +309,21 @@ fn check_shop_content(
                 ));
             }
         }
+        // M83: категории скупки — известные и в (0, 1) от цены покупки.
+        for (category, ratio) in &shop.buys {
+            if !ld2_protocol::trade::TRADE_CATEGORIES.contains(&category.as_str()) {
+                errors.push(format!(
+                    "магазины: {} — неизвестная категория скупки {}",
+                    shop.id, category
+                ));
+            }
+            if !ratio.is_finite() || *ratio <= 0.0 || *ratio >= 1.0 {
+                errors.push(format!(
+                    "магазины: {} — цена скупки {} должна быть 0 < доля < 1, а не {ratio}",
+                    shop.id, category
+                ));
+            }
+        }
         if shop.currencies.is_empty() {
             warnings.push(format!("магазины: {} — нет валютных вкладок", shop.id));
         }

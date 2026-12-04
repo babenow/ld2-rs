@@ -127,16 +127,9 @@ use ely::theme::{Mode, Theme};
 /// Release-сборка: внешний `ws://` запрещён (НФР безопасность, guard M10.1).
 const RELEASE: bool = !cfg!(debug_assertions);
 
-/// M18/F33/M24: открытие окна сбрасывает контекстные меню **обеих**
-/// сторон (`bp_menu` + `equip_menu`). Иначе закрытие окна с открытым
-/// меню оставляло `Some(...)`: keyed state меню и `asked`-счётчик
-/// гаснут вместе с элементом (кадр без рендера), и stale-запрос
-/// `.manual(Some((n, at)))` автооткрывал меню при следующем рендере.
-/// M24 (заказчик): окно подятия/админки рисует общий `backpack_grid`
-/// — чистить «своё» меню по kind было мало: в луте самооткрывалось
-/// меню рюкзака. `open_popup` — единственная точка, где окно становится
-/// открытым, — инвариант: любое открытое окно стартует с пустыми
-/// ОБОИМИ меню.
+/// M18/F33/M24: открытие окна сбрасывает меню обеих сторон (`bp_menu` +
+/// `equip_menu`): иначе закрытие оставляет `Some(...)`, а stale-запрос
+/// `.manual(...)` автооткрывает меню при следующем рендере.
 fn clear_popup_menu<T>(bp_menu: &mut Option<T>, equip_menu: &mut Option<T>) {
     *bp_menu = None;
     *equip_menu = None;
@@ -401,6 +394,8 @@ pub struct Root {
     /// M70: корзина магазина (строки — партии товаров).
     shop_cart: Vec<crate::root::game::shop_cart::ShopCartLine>,
     pub(crate) sell_cart: Vec<crate::root::game::shop_sell::SellCartLine>,
+    shop_search: Option<Entity<TextInput>>,
+    shop_category: crate::root::backpack::BackpackTab,
     /// M70: не чаще раза в 3 с перезапрашивать склад после респавна.
     shop_refresh_at: i64,
     shop_cart_npc: String,
@@ -644,8 +639,7 @@ impl Root {
             domain_input: None,
             settings_open: false,
             char_popup: PopupState::new((760.0, 560.0)),
-            // Рюкзак со сдвигом: при открытии обоих окон видны обе
-            // шапки (дальше позиция перетаскивается).
+            // Рюкзак со сдвигом: при обоих окнах видны шапки.
             backpack_popup: PopupState {
                 delta: (40.0, 40.0),
                 ..PopupState::new((760.0, 560.0))
@@ -662,8 +656,7 @@ impl Root {
             },
             item_popup: PopupState {
                 delta: (80.0, -20.0),
-                // M18/F55: фоллбэк до open_popup — в диапазоне
-                // «резиновой» ширины (320..480).
+                // M18/F55: фоллбэк в «резиновой» ширине (320..480).
                 ..PopupState::new((400.0, 420.0))
             },
             // M63: описание моба — компактная карточка по центру.
@@ -704,6 +697,8 @@ impl Root {
             shop_mode: crate::root::game::shop::ShopMode::Goods,
             shop_cart: Vec::new(),
             sell_cart: Vec::new(),
+            shop_search: None,
+            shop_category: Default::default(),
             shop_refresh_at: 0,
             shop_cart_npc: String::new(),
             craft_only_favorites: false,
@@ -1261,7 +1256,7 @@ mod tests {
     /// Login → Game не блокирует хоткеи.
     #[test]
     fn typing_fields_cover_every_input_and_gate_game() {
-        const ALL: [&str; 17] = [
+        const ALL: [&str; 18] = [
             "login",
             "password",
             "reg_login",
@@ -1279,6 +1274,7 @@ mod tests {
             "admin_inv_search",
             "admin_player",
             "craft_search",
+            "shop_search",
         ];
         for field in TYPING_FIELDS {
             assert!(
@@ -1311,6 +1307,7 @@ mod tests {
                 "admin_inv_search",
                 "admin_player",
                 "craft_search",
+                "shop_search",
             ],
             "игровой экран проверяет только свои поля"
         );

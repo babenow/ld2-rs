@@ -521,6 +521,10 @@ pub struct ContentShopNpc {
     /// M70: разброс количества партий товара `def_id -> [min, max]`.
     #[serde(default)]
     pub stock: std::collections::HashMap<String, [i64; 2]>,
+    /// M83: какие категории торговец скупает и по какой доле цены покупки
+    /// (`potion -> 0.95`). Пусто — скупает всё по общей ставке.
+    #[serde(default)]
+    pub buys: std::collections::HashMap<String, f64>,
     #[serde(default)]
     pub currencies: Vec<ContentShopCurrency>,
     #[serde(flatten)]
