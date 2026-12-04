@@ -771,7 +771,6 @@ pub enum Key {
     ShopEmpty,
     // M18/F41: надпись над вкладками магазина — вкладка это валюта.
     ShopCurrency,
-    // M70: вкладки магазина, корзина и таймер склада.
     ShopTabGoods,
     ShopTabSell,
     /// M70b: третья вкладка магазина — выкуп проданного.
@@ -782,6 +781,7 @@ pub enum Key {
     BtnBuyback,
     ShopRestockIn,
     ShopCartTitle,
+    ShopCartTotal,
     ShopCartEmpty,
     ShopBuyAll,
     CartAdd,
@@ -1549,6 +1549,7 @@ mod tests {
         Key::BtnBuyback,
         Key::ShopRestockIn,
         Key::ShopCartTitle,
+        Key::ShopCartTotal,
         Key::ShopCartEmpty,
         Key::ShopBuyAll,
         Key::CartAdd,

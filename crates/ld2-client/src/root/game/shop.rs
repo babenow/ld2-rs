@@ -214,6 +214,9 @@ impl Root {
         npc_id: String,
     ) {
         if self.shop_mode != mode {
+            if self.shop_mode == ShopMode::Sell {
+                self.sell_cart.clear();
+            }
             self.shop_mode = mode;
             if !matches!(mode, ShopMode::Goods) {
                 let cmd = ld2_protocol::cmd::ShopList { entity_id: npc_id };
@@ -238,12 +241,9 @@ impl Root {
         &mut self,
         cx: &mut Context<'_, Self>,
         pal: &Palette,
-        dialog: &NpcDialogView,
+        _dialog: &NpcDialogView,
     ) -> Div {
         let lang = self.lang;
-        let _ = dialog;
-        let pending = self.store.is_pending(Act::ShopBuy);
-        let empty = self.shop_cart.is_empty();
         let mut bar = div()
             .flex()
             .flex_row()
@@ -267,21 +267,48 @@ impl Root {
                     view.shop_currency = None;
                 }
                 root.shop_cart.clear();
+                root.sell_cart.clear();
             },
         ));
-        bar.child(loading_act_btn_hover(
-            cx,
-            t(lang, Key::ShopBuyAll),
-            pending,
-            pal.panel,
-            pal.selection,
-            pal.text,
-            move |root, cx| {
-                if !empty {
-                    root.shop_buy_all(cx);
-                }
-            },
-        ))
+        // M81: кнопка статус-бара зависит от вкладки: покупка → «Купить»,
+        // продажа → «Продать»; в «Выкупе» корзины нет.
+        match self.shop_mode {
+            ShopMode::Goods => {
+                let pending = self.store.is_pending(Act::ShopBuy);
+                let empty = self.shop_cart.is_empty();
+                bar.child(loading_act_btn_hover(
+                    cx,
+                    t(lang, Key::ShopBuyAll),
+                    pending,
+                    pal.panel,
+                    pal.selection,
+                    pal.text,
+                    move |root, cx| {
+                        if !empty {
+                            root.shop_buy_all(cx);
+                        }
+                    },
+                ))
+            }
+            ShopMode::Sell => {
+                let pending = self.store.is_pending(Act::ShopSell);
+                let empty = self.sell_cart.is_empty();
+                bar.child(loading_act_btn_hover(
+                    cx,
+                    t(lang, Key::BtnSell),
+                    pending,
+                    pal.panel,
+                    pal.selection,
+                    pal.text,
+                    move |root, _cx| {
+                        if !empty {
+                            root.shop_sell_all();
+                        }
+                    },
+                ))
+            }
+            ShopMode::Buyback => bar,
+        }
     }
 
     /// M77: корзина живёт только в открытом окне торговли; любое закрытие

@@ -481,7 +481,6 @@ pub(super) fn t(key: Key) -> &'static str {
         HotbarCdShort => "{s} с",
         // M14 F3: инвентарь
         InventoryEmpty => "Нет ни одного предмета",
-        // M14 F8: настройки
         SettingsChatFont => "Шрифт чата",
         SettingsLogFont => "Шрифт лога",
         // M14 F9: вкладка настроек
@@ -632,6 +631,7 @@ pub(super) fn t(key: Key) -> &'static str {
         BtnBuyback => "Выкупить",
         ShopRestockIn => "Обновление: {t}",
         ShopCartTitle => "Корзина",
+        ShopCartTotal => "Итого",
         ShopCartEmpty => "Корзина пуста",
         ShopBuyAll => "Купить",
         CartAdd => "В корзину",

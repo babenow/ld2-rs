@@ -50,7 +50,7 @@ mod map;
 pub(crate) mod shop;
 pub(crate) mod shop_buyback;
 pub(crate) mod shop_cart;
-mod shop_sell;
+pub(crate) mod shop_sell;
 
 mod hud;
 

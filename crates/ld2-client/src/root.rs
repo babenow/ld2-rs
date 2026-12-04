@@ -20,9 +20,8 @@ use ld2_core::transport::{self, IngressEvent, TransportConfig, TransportHandle, 
 use ld2_protocol::cmd::{AuthLogin, CharDelete, LocationMove, StateResync, TimeSync};
 use ld2_protocol::Command;
 
-/// Высота нижнего статус-бара игрового экрана. Скрим попапов не покрывает
-/// эту полосу: слоты сумок в статус-баре должны принимать drag&drop, пока
-/// открыт рюкзак (M28/B8).
+/// Высота нижнего статус-бара: скрим попапов её не покрывает —
+/// слоты сумок принимают drag&drop при открытом рюкзаке (M28/B8).
 pub(crate) const STATUS_BAR_H: f32 = 28.0;
 
 mod admin;
@@ -401,6 +400,7 @@ pub struct Root {
     shop_mode: crate::root::game::shop::ShopMode,
     /// M70: корзина магазина (строки — партии товаров).
     shop_cart: Vec<crate::root::game::shop_cart::ShopCartLine>,
+    pub(crate) sell_cart: Vec<crate::root::game::shop_sell::SellCartLine>,
     /// M70: не чаще раза в 3 с перезапрашивать склад после респавна.
     shop_refresh_at: i64,
     shop_cart_npc: String,
@@ -703,6 +703,7 @@ impl Root {
             craft_only_available: false,
             shop_mode: crate::root::game::shop::ShopMode::Goods,
             shop_cart: Vec::new(),
+            sell_cart: Vec::new(),
             shop_refresh_at: 0,
             shop_cart_npc: String::new(),
             craft_only_favorites: false,
@@ -710,8 +711,7 @@ impl Root {
             craft_rank_filter: 0,
             craft_refresh: false,
             station_close_confirm: false,
-            // M23: окно подятия — два столбца (лут | рюкзак);
-            // правая колонка шире — под вкладки-фильтры рюкзака.
+            // M23: окно подятия — лут | рюкзак, правая колонка шире (фильтры).
             pickup_popup: PopupState {
                 delta: (40.0, -30.0),
                 ..PopupState::new((1040.0, 600.0))

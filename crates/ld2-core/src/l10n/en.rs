@@ -481,7 +481,6 @@ pub(super) fn t(key: Key) -> &'static str {
         HotbarCdShort => "{s}s",
         // M14 F3: inventory
         InventoryEmpty => "No items yet",
-        // M14 F8: settings
         SettingsChatFont => "Chat font",
         SettingsLogFont => "Log font",
         // M14 F9: settings tab
@@ -631,6 +630,7 @@ pub(super) fn t(key: Key) -> &'static str {
         BtnBuyback => "Buy back",
         ShopRestockIn => "Restock: {t}",
         ShopCartTitle => "Cart",
+        ShopCartTotal => "Total",
         ShopCartEmpty => "Cart is empty",
         ShopBuyAll => "Buy",
         CartAdd => "Add to cart",

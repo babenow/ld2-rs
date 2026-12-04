@@ -4294,6 +4294,39 @@ mod tests {
         assert_eq!(shop.tabs[0].items[0].stock, 1, "остаток из ack");
     }
 
+    /// M80: лот убирается даже если pending перезаписала другая команда
+    /// (иначе строка висела до второго клика, а он давал `E_ITEM_GONE`).
+    #[test]
+    fn shop_buyback_ack_removes_lot_with_wrong_pending() {
+        use crate::store::npc::{NpcBuybackLot, NpcDialogView, NpcShopView};
+        let mut store = store_with_session();
+        store.npc_dialog = Some(NpcDialogView {
+            shop: Some(NpcShopView {
+                buyback: vec![NpcBuybackLot {
+                    id: "bb_1".into(),
+                    ..Default::default()
+                }],
+                ..Default::default()
+            }),
+            ..Default::default()
+        });
+        store.pending = Some(Act::ShopList);
+        let ack = ld2_protocol::Ack::ok_with_payload(
+            5,
+            None,
+            &serde_json::json!({ "price": 28, "lot_id": "bb_1" }),
+        )
+        .unwrap();
+        store.apply(IngressEvent::Ack(ack));
+        let lots = store
+            .npc_dialog
+            .as_ref()
+            .and_then(|dialog| dialog.shop.as_ref())
+            .map(|shop| &shop.buyback)
+            .expect("витрина открыта");
+        assert!(lots.is_empty(), "лот убран по payload: {lots:?}");
+    }
+
     /// M80: выкупленный лот исчезает из списка по ack — без повторного
     /// `shop.list`, иначе игрок видит уже купленный товар.
     #[test]

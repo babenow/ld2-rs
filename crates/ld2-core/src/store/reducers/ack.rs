@@ -32,9 +32,11 @@ impl AppStore {
             return self.reset_to_login(Some(msg));
         }
 
-        // M70e: остаток купленного — по ack (shop.list мог перезаписать pending).
+        // M70e/M80: остаток покупки и выкупленный лот — по payload ack
+        // (pending могла перезаписать другая команда, напр. shop.list).
         if ack.is_ok() {
             self.patch_shop_stock(&ack);
+            crate::store::npc::remove_bought_lot(&mut self.npc_dialog, &ack);
         }
         // M70g: FIFO-корреляция ack с очередью отправленных команд.
         let act = self
@@ -497,9 +499,6 @@ impl AppStore {
         // M70c: остаток купленного товара в витрине — из ack, без запроса.
         if act == Act::ShopBuy {
             self.patch_shop_stock(&ack);
-        }
-        if act == Act::ShopBuyback {
-            crate::store::npc::remove_bought_lot(&mut self.npc_dialog, &ack);
         }
         if act == Act::ShopList {
             if let (Some(dialog), Some(payload)) = (self.npc_dialog.as_mut(), ack.payload.as_ref())

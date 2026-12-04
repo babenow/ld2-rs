@@ -122,6 +122,7 @@ impl Root {
         self.store.npc_dialog = None;
         self.npc_popup.open = false;
         self.shop_cart.clear();
+        self.sell_cart.clear();
         self.shop_cart_npc.clear();
     }
 

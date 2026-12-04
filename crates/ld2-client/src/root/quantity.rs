@@ -21,7 +21,6 @@ pub(crate) enum QuantityAction {
         max: i64,
     },
     Sell {
-        entity_id: String,
         item_uid: String,
     },
 }
@@ -133,16 +132,8 @@ impl Root {
                     } => {
                         root.shop_cart_add(&currency, &def_id, &name, price, pick.qty, max);
                     }
-                    QuantityAction::Sell {
-                        entity_id,
-                        item_uid,
-                    } => {
-                        let cmd = ld2_protocol::cmd::ShopSell {
-                            entity_id,
-                            item_uid,
-                            qty: Some(pick.qty),
-                        };
-                        root.send_cmd(&cmd, crate::root::Act::ShopSell);
+                    QuantityAction::Sell { item_uid } => {
+                        root.shop_sell_add_uid(&item_uid, pick.qty);
                     }
                 }
                 root.popup_mut(PopupKind::Quantity).open = false;
