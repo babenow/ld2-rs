@@ -377,11 +377,12 @@ async fn rune_cast_requires_mana() {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
     };
-    // Стоимость выше стартового бара (60) → сразу E_NOT_ENOUGH_MP.
+    // Стоимость заведомо выше любого бара маны (реген не успевает
+    // добрать 100k) → сразу E_NOT_ENOUGH_MP.
     let ws = format!(
         "ws://{}/ws",
         common::start_server_with(&db_url, |cfg| {
-            cfg.gameplay.magic.mana.rune_cost = 61;
+            cfg.gameplay.magic.mana.rune_cost = 100_000;
         })
         .await
     );
