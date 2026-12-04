@@ -308,34 +308,25 @@ impl Root {
         let progress = (left_ms as f32 / total).clamp(0.0, 1.0);
         Some(
             div()
+                .relative()
+                .w_full()
+                .h_full()
                 .flex()
-                .flex_row()
+                .flex_col()
+                // M78: подпись по центру шапки, прогресс — во всю ширину окна
+                // по нижней кромке TitleBar.
                 .items_center()
-                .gap_2()
-                .child(
-                    Icon::new(IconName::Clock)
-                        .size(IconSize::Xs)
-                        .color(rgb(pal.muted)),
-                )
+                .justify_center()
                 .child(
                     div()
                         .flex()
-                        .flex_col()
-                        .gap_1()
-                        .w(px(96.0))
+                        .flex_row()
+                        .items_center()
+                        .gap_2()
                         .child(
-                            div()
-                                .h(px(4.0))
-                                .w_full()
-                                .rounded_full()
-                                .bg(rgb(pal.border))
-                                .child(
-                                    div()
-                                        .h_full()
-                                        .rounded_full()
-                                        .bg(rgb(pal.accent))
-                                        .w(gpui::relative(progress)),
-                                ),
+                            Icon::new(IconName::Clock)
+                                .size(IconSize::Xs)
+                                .color(rgb(pal.muted)),
                         )
                         .child(
                             div()
@@ -346,6 +337,23 @@ impl Root {
                                     Key::ShopRestockIn,
                                     &[("{t}", &restock_clock(left_s))],
                                 )),
+                        ),
+                )
+                .child(
+                    // Полоса — по кромке окна: компенсируем padding шапки
+                    // (px_3 = 12, py_2 = 8), чтобы дойти до краёв.
+                    div()
+                        .absolute()
+                        .left(px(-12.0))
+                        .right(px(-12.0))
+                        .bottom(px(-8.0))
+                        .h(px(3.0))
+                        .bg(rgb(pal.border))
+                        .child(
+                            div()
+                                .h_full()
+                                .bg(rgb(pal.accent))
+                                .w(gpui::relative(progress)),
                         ),
                 )
                 .into_any_element(),
