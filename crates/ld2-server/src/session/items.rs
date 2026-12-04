@@ -796,10 +796,6 @@ impl Session {
                 return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
             }
         }
-        if let Err(e) = db::items::set_equipped(&pool, &item.uid, Some(&cmd.slot)).await {
-            warn!("item.equip (надевание): {e}");
-            return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
-        }
         // M69: крафтовая вещь персональна при первом надевании, даже если
         // у определения печати нет (bind on equip).
         let crafted = item
@@ -811,6 +807,10 @@ impl Session {
                 warn!("item.equip (печать): {e}");
                 return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
             }
+        }
+        if let Err(e) = db::items::set_equipped(&pool, &item.uid, Some(&cmd.slot)).await {
+            warn!("item.equip (надевание): {e}");
+            return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
         }
         // M17/F30b: двуручник в правой руке блокирует левую — щит
         // автоматически снимается (как в WoW при смене на двуручное).

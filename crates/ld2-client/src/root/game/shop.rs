@@ -71,7 +71,9 @@ impl Root {
         // Корзина принадлежит одному торговцу: другой NPC — пустая корзина.
         if self.shop_cart_npc != dialog.id {
             self.shop_cart_npc = dialog.id.clone();
+            // M85: корзины принадлежат торговцу — сбрасываем обе.
             self.shop_cart.clear();
+            self.sell_cart.clear();
         }
         // M70h: покупки применяем к резерву корзины до отрисовки строк.
         for (def_id, qty) in std::mem::take(&mut self.store.shop_bought) {

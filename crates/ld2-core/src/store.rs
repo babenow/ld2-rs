@@ -4301,6 +4301,29 @@ mod tests {
         assert_eq!(shop.tabs[0].items[0].stock, 1, "остаток из ack");
     }
 
+    /// M85 (#157): резерв корзины снимается один раз на ack покупки.
+    #[test]
+    fn shop_buy_ack_reserves_once() {
+        let mut store = store_with_session();
+        let ack = ld2_protocol::Ack::ok_with_payload(
+            9,
+            None,
+            &serde_json::json!({ "def_id": "potion_heal", "stock": 3, "qty": 2, "price": 50 }),
+        )
+        .unwrap();
+        store.apply(IngressEvent::Ack(ack));
+        assert_eq!(store.shop_bought, vec![("potion_heal".to_string(), 2)]);
+    }
+
+    /// M85 (#159): обрыв связи не переносит невыполненные снятия резерва.
+    #[test]
+    fn clear_pending_drops_shop_bought() {
+        let mut store = store_with_session();
+        store.shop_bought.push(("potion_heal".into(), 2));
+        store.clear_pending();
+        assert!(store.shop_bought.is_empty());
+    }
+
     /// M80: лот убирается даже если pending перезаписала другая команда
     /// (иначе строка висела до второго клика, а он давал `E_ITEM_GONE`).
     #[test]

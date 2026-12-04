@@ -9,6 +9,8 @@ impl AppStore {
     pub(crate) fn clear_pending(&mut self) {
         self.pending = None;
         self.pending_queue.clear();
+        // M85: невыполненные снятия резерва не переносим на новую сессию.
+        self.shop_bought.clear();
     }
 
     /// M70g: FIFO-очередь отправленных команд (ack сопоставляется по
@@ -495,11 +497,8 @@ impl AppStore {
     }
 
     fn ack_post(&mut self, act: Act, ack: ld2_protocol::Ack) {
-        // M18/F39: магазин — ack `{shop}` → панель внутри окна диалога.
-        // M70c: остаток купленного товара в витрине — из ack, без запроса.
-        if act == Act::ShopBuy {
-            self.patch_shop_stock(&ack);
-        }
+        // M85: остаток покупки применяет общий блок `apply_ack` (один ack —
+        // одно снятие резерва); здесь только панель витрины.
         if act == Act::ShopList {
             if let (Some(dialog), Some(payload)) = (self.npc_dialog.as_mut(), ack.payload.as_ref())
             {

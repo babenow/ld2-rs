@@ -102,6 +102,15 @@ impl World {
         true
     }
 
+    /// M85: вернуть ранее зарезервированную партию (покупка не удалась).
+    pub fn shop_restore(&mut self, npc_id: &str, def_id: &str, qty: i64) {
+        if let Some((_, items)) = self.shop_state.get_mut(npc_id) {
+            let have = items.get(def_id).copied().unwrap_or(0);
+            items.insert(def_id.to_string(), have + qty.max(0));
+            self.shop_dirty.insert(npc_id.to_string());
+        }
+    }
+
     /// M75: забрать изменённые склады для сохранения в БД.
     pub fn take_shop_dirty(&mut self) -> Vec<(String, i64, HashMap<String, i64>)> {
         let ids: Vec<String> = self.shop_dirty.drain().collect();

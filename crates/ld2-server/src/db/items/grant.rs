@@ -195,3 +195,57 @@ pub async fn insert_by_type_tx(
         .await
         .map(|(row, _)| Some(row))
 }
+
+/// M85: сериализовать покупки персонажа (лимит слотов считается в tx).
+pub async fn lock_character_tx(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    char_id: &str,
+) -> Result<(), sqlx::Error> {
+    sqlx::query("SELECT 1 FROM characters WHERE id = $1 FOR UPDATE")
+        .bind(char_id)
+        .execute(&mut **tx)
+        .await
+        .map(|_| ())
+}
+
+/// M85: выдача с проверкой свободных слотов внутри транзакции покупки.
+/// `None` — места нет (транзакция откатывается вызывающим).
+pub async fn grant_stacking_tx_limited(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    char_id: &str,
+    def_id: &str,
+    qty: i64,
+    slots: i64,
+) -> Result<Option<(ItemRow, bool)>, sqlx::Error> {
+    let (n,): (i64,) = sqlx::query_as(
+        "SELECT COUNT(*) FROM items WHERE character_id = $1 AND def_id = $2 \
+         AND upgrade = 0 AND sockets = '[]'::jsonb \
+         AND (bonuses IS NULL OR bonuses::text IN ('[]', 'null', '{}'))",
+    )
+    .bind(char_id)
+    .bind(def_id)
+    .fetch_one(&mut **tx)
+    .await?;
+    if n > 0 {
+        return grant_stacking_tx(tx, char_id, def_id, qty).await.map(Some);
+    }
+    let (used,): (i64,) = sqlx::query_as(
+        "SELECT COUNT(*) FROM items WHERE character_id = $1 \
+         AND equipped_slot IS NULL AND container <> 'bags'",
+    )
+    .bind(char_id)
+    .fetch_one(&mut **tx)
+    .await?;
+    let (extra,): (i64,) = sqlx::query_as(
+        "SELECT COALESCE(SUM(d.bag_slots), 0) FROM items i \
+         JOIN item_defs d ON d.id = i.def_id \
+         WHERE i.character_id = $1 AND i.container = 'bags' AND i.equipped_slot IS NULL",
+    )
+    .bind(char_id)
+    .fetch_one(&mut **tx)
+    .await?;
+    if used >= slots + extra {
+        return Ok(None);
+    }
+    grant_stacking_tx(tx, char_id, def_id, qty).await.map(Some)
+}

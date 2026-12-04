@@ -309,108 +309,103 @@ impl Session {
         let price = crate::shops::price_in_currency(gold, tab.rate);
         // M70: количество партий (None — одна) и проверка остатка.
         let qty = cmd.qty.unwrap_or(1).clamp(1, 99);
-        let (available, shop_dirty) = {
-            let mut world = self.state.world.lock().expect("мир");
-            let (_, items, _) = world.shop_stock(&entity.id, crate::time::now_ms());
-            (
-                items.get(&cmd.def_id).copied().unwrap_or(1),
-                world.take_shop_dirty(),
-            )
-        };
-        // M75: реролл склада при покупке тоже сохраняем сразу.
-        crate::db::shop::save_quiet(pool, shop_dirty).await;
-        if available < qty {
-            return vec![Self::err(
-                seq,
-                ErrorCode::TargetGone,
-                format!("товар распродан: в наличии {available}"),
-            )];
-        }
         let total = price * qty;
         // Партия = qty стака из контента (нужно и в журнале покупки).
         let unit_qty = i64::from(item_def.qty).max(1) * qty;
-
-        // Лимит слотов (паритет socket.extract: полный рюкзак — отказ).
-        if !db::items::has_space(
-            pool,
-            &char_id,
-            i64::from(self.state.config.gameplay.inventory.slots),
-        )
-        .await
-        .unwrap_or(false)
-        {
+        // M85: резервируем партии до оплаты — иначе двое покупателей
+        // последней партии получали товар, а склад уходил в ноль.
+        let (reserved, left, shop_dirty) = {
+            let mut world = self.state.world.lock().expect("мир");
+            let (_, items, _) = world.shop_stock(&entity.id, crate::time::now_ms());
+            let available = items.get(&cmd.def_id).copied().unwrap_or(1);
+            let taken = available >= qty && world.shop_take(&entity.id, &cmd.def_id, qty);
+            let left = if taken { available - qty } else { available };
+            (taken, left, world.take_shop_dirty())
+        };
+        // M75: реролл и резерв склада сохраняем сразу.
+        crate::db::shop::save_quiet(pool, shop_dirty).await;
+        if !reserved {
             return vec![Self::err(
                 seq,
-                ErrorCode::InventoryFull,
-                "инвентарь заполнен",
+                ErrorCode::TargetGone,
+                format!("товар распродан: в наличии {left}"),
             )];
         }
 
         // R6: списание валюты и выдача товара — одной транзакцией;
         // ошибка выдачи откатывает списание (дюп/потеря невозможны).
-        let (money_events, row, stacked) =
-            {
-                let mut tx = match pool.begin().await {
-                    Ok(tx) => tx,
+        let (money_events, row, stacked) = {
+            let mut tx = match pool.begin().await {
+                Ok(tx) => tx,
+                Err(e) => {
+                    warn!("shop.buy (tx): {e}");
+                    self.shop_give_back(&entity.id, &cmd.def_id, qty).await;
+                    return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+                }
+            };
+            // M85: покупки персонажа сериализуем (лимит слотов в tx).
+            if let Err(e) = db::items::lock_character_tx(&mut tx, &char_id).await {
+                warn!("shop.buy (лок): {e}");
+                self.shop_give_back(&entity.id, &cmd.def_id, qty).await;
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+            let changes =
+                match db::items::consume_by_def_tx(&mut tx, &char_id, &cmd.currency, total).await {
+                    Ok(Some(changes)) => changes,
+                    Ok(None) => {
+                        self.shop_give_back(&entity.id, &cmd.def_id, qty).await;
+                        return vec![Self::err(
+                            seq,
+                            ErrorCode::NotEnoughMoney,
+                            format!("не хватает {}: {total}", currency_def.name),
+                        )];
+                    }
                     Err(e) => {
-                        warn!("shop.buy (tx): {e}");
+                        warn!("shop.buy (валюта): {e}");
+                        self.shop_give_back(&entity.id, &cmd.def_id, qty).await;
                         return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
                     }
                 };
-                let changes =
-                    match db::items::consume_by_def_tx(&mut tx, &char_id, &cmd.currency, total)
-                        .await
-                    {
-                        Ok(Some(changes)) => changes,
-                        Ok(None) => {
-                            return vec![Self::err(
-                                seq,
-                                ErrorCode::NotEnoughMoney,
-                                format!("не хватает {}: {total}", currency_def.name),
-                            )];
-                        }
-                        Err(e) => {
-                            warn!("shop.buy (валюта): {e}");
-                            return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
-                        }
-                    };
-                // Выдача товара (партия = qty стака из контента).
-                let (row, stacked) =
-                    match db::items::grant_stacking_tx(&mut tx, &char_id, &cmd.def_id, unit_qty)
-                        .await
-                    {
-                        Ok(pair) => pair,
-                        Err(e) => {
-                            warn!("shop.buy (выдача): {e}");
-                            return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
-                        }
-                    };
-                if let Err(e) = tx.commit().await {
-                    warn!("shop.buy (commit): {e}");
+            // Выдача товара (партия = qty стака из контента).
+            let slots = i64::from(self.state.config.gameplay.inventory.slots);
+            let (row, stacked) = match db::items::grant_stacking_tx_limited(
+                &mut tx,
+                &char_id,
+                &cmd.def_id,
+                unit_qty,
+                slots,
+            )
+            .await
+            {
+                Ok(Some(pair)) => pair,
+                Ok(None) => {
+                    self.shop_give_back(&entity.id, &cmd.def_id, qty).await;
+                    return vec![Self::err(
+                        seq,
+                        ErrorCode::InventoryFull,
+                        "инвентарь заполнен",
+                    )];
+                }
+                Err(e) => {
+                    warn!("shop.buy (выдача): {e}");
+                    self.shop_give_back(&entity.id, &cmd.def_id, qty).await;
                     return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
                 }
-                (Self::money_events(changes), row, stacked)
             };
+            if let Err(e) = tx.commit().await {
+                warn!("shop.buy (commit): {e}");
+                self.shop_give_back(&entity.id, &cmd.def_id, qty).await;
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+            (Self::money_events(changes), row, stacked)
+        };
 
-        // M70: списать партии со склада (гонка не критична: остаток
-        // проверен до транзакции, списание — после успешной покупки).
-        let (left, shop_dirty) = {
-            let mut world = self.state.world.lock().expect("мир");
-            world.shop_take(&entity.id, &cmd.def_id, qty);
-            // M72: покупка — своя строка журнала вместо «Вы получили…».
+        // M72: покупка — своя строка журнала вместо «Вы получили…».
+        {
+            let world = self.state.world.lock().expect("мир");
             let line = crate::shops::buy_line(unit_qty, &item_def.name, total, &currency_def.name);
             crate::journal::to_char(&world, &char_id, line);
-            // M70c: новый остаток — клиент обновляет витрину без запроса.
-            let left = world
-                .shop_stock(&entity.id, crate::time::now_ms())
-                .1
-                .get(&cmd.def_id)
-                .copied()
-                .unwrap_or(1);
-            (left, world.take_shop_dirty())
-        };
-        // M75: покупка уменьшила склад — фиксируем в БД.
-        crate::db::shop::save_quiet(pool, shop_dirty).await;
+        }
         let mut outs = vec![Self::ack_payload(
             seq,
             &serde_json::json!({
@@ -767,6 +762,18 @@ fn buyback_item_row(item: &serde_json::Value, def_id: &str, lot_id: &str) -> db:
         bonuses: item.get("bonuses").cloned().filter(|v| !v.is_null()),
         container: "backpack".into(),
         slot_index: None,
+    }
+}
+
+/// M85: если покупка не состоялась — вернуть зарезервированные партии.
+impl Session {
+    async fn shop_give_back(&self, npc_id: &str, def_id: &str, qty: i64) {
+        let dirty = {
+            let mut world = self.state.world.lock().expect("мир");
+            world.shop_restore(npc_id, def_id, qty);
+            world.take_shop_dirty()
+        };
+        crate::db::shop::save_quiet(&self.state.pool, dirty).await;
     }
 }
 

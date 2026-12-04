@@ -939,3 +939,59 @@ async fn shop_stock_is_shared_and_survives_restart() {
     );
     assert_eq!(stock_after, stock2, "остатки пережили перезапуск");
 }
+
+/// M85 (#160): последняя партия не продаётся дважды — резерв склада
+/// атомарный, второй покупатель получает отказ до оплаты.
+#[tokio::test]
+async fn last_pack_is_sold_once_under_race() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let _guard = shop_tests_lock().await;
+    let pool = sqlx::PgPool::connect(&db_url).await.expect("pool");
+    let at = ld2_server::time::now_ms() + 3_600_000;
+    sqlx::query(
+        "INSERT INTO shop_stock (npc_id, restock_at, stock, updated_at) \
+         VALUES ('npc_elder', $1, '{\"potion_heal\": 1}'::jsonb, $2) \
+         ON CONFLICT (npc_id) DO UPDATE SET restock_at = $1, stock = '{\"potion_heal\": 1}'::jsonb, \
+         updated_at = $2",
+    )
+    .bind(at)
+    .bind(ld2_server::time::now_ms())
+    .execute(&pool)
+    .await
+    .expect("склад на одну партию");
+    pool.close().await;
+
+    let server = common::start_server_guarded(&db_url, |_| {}).await;
+    let (mut c1, _login1, char1) = in_world(&server.ws).await;
+    let (mut c2, _login2, char2) = in_world(&server.ws).await;
+    talk(&mut c1, "npc_elder").await;
+    talk(&mut c2, "npc_elder").await;
+    give_gold(&mut c1, 500).await;
+    give_gold(&mut c2, 500).await;
+
+    let payload = json!({ "entity_id": "npc_elder", "currency": "gold_coin",
+                          "def_id": "potion_heal", "qty": 1 });
+    let seq1 = c1.send("cmd/shop.buy", payload.clone()).await;
+    let seq2 = c2.send("cmd/shop.buy", payload).await;
+    let (a1, a2) = (c1.ack(seq1).await, c2.ack(seq2).await);
+    let ok = [&a1, &a2].iter().filter(|a| a["result"] == "ok").count();
+    assert_eq!(ok, 1, "продана ровно одна партия: {a1} / {a2}");
+
+    let (_, q1) = money_and_qty(&db_url, &char1, "potion_heal").await;
+    let (_, q2) = money_and_qty(&db_url, &char2, "potion_heal").await;
+    assert_eq!(q1 + q2, 1, "у игроков один товар на двоих: {q1}+{q2}");
+
+    let pool = sqlx::PgPool::connect(&db_url).await.expect("pool");
+    let (left,): (Value,) =
+        sqlx::query_as("SELECT stock FROM shop_stock WHERE npc_id = 'npc_elder'")
+            .fetch_one(&pool)
+            .await
+            .expect("склад");
+    pool.close().await;
+    assert_eq!(left["potion_heal"].as_i64(), Some(0), "склад пуст: {left}");
+    drop((c1, c2));
+    server.stop().await;
+}
