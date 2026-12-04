@@ -7,6 +7,21 @@
 
 ## Открытые
 
+### 2026-12-05 · Магазин и экипировка: найденные баги (issue #157–#162)
+
+Проверено по коду M70–M84, каждый пункт заведён отдельным issue на GitHub.
+
+| Issue | Что | Категория | Приоритет |
+|---|---|---|---|
+| [#157](https://github.com/babenow/ld2-rs/issues/157) | Двойное применение ack `shop.buy` снимает резерв корзины дважды (`crates/ld2-core/src/store/reducers/ack.rs:38,500`) | core/клиент | высокий |
+| [#158](https://github.com/babenow/ld2-rs/issues/158) | Корзина продажи не сбрасывается при смене торговца (`crates/ld2-client/src/root/game/shop.rs:72`) | клиент | средний |
+| [#159](https://github.com/babenow/ld2-rs/issues/159) | `shop_bought` не очищается при обрыве/таймауте/выходе (`crates/ld2-core/src/store.rs:221,528`) | core | средний |
+| [#160](https://github.com/babenow/ld2-rs/issues/160) | Гонка остатка склада: покупка списывает склад после commit, `shop_take` не проверяется (`crates/ld2-server/src/session/economy.rs:399`) | сервер | высокий |
+| [#161](https://github.com/babenow/ld2-rs/issues/161) | `has_space` вне транзакции покупки — переполнение рюкзака (`crates/ld2-server/src/session/economy.rs:334`) | сервер | средний |
+| [#162](https://github.com/babenow/ld2-rs/issues/162) | `item_equip` не атомарен: при сбое `set_personal` вещь надета, но не персональна (`crates/ld2-server/src/session/items.rs:803`) | сервер | средний |
+
+- **Статус:** открыты (issue #157–#162).
+
 ### 2026-11-30 · Клиент: выходы из локации выезжают за границы экрана
 
 - **Что:** список/виджеты выходов из локации («тропа на север», …) выезжает за границы экрана,
