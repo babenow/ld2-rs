@@ -720,6 +720,20 @@ impl Session {
             }
             (Self::money_events(changes), row)
         };
+        // M82: выкуп — «Вы выкупили N имя за K валюта».
+        {
+            let world = self.state.world.lock().expect("мир");
+            crate::journal::to_char(
+                &world,
+                &char_id,
+                crate::shops::buyback_line(
+                    i64::from(saved.qty),
+                    &def.name,
+                    price,
+                    &currency_def.name,
+                ),
+            );
+        }
         let mut outs = vec![Self::ack_payload(
             seq,
             &serde_json::json!({ "price": price, "lot_id": lot.id }),
@@ -729,7 +743,7 @@ impl Session {
             names::EVT_ITEM_ADDED,
             None,
             serde_json::to_value(ItemAdded {
-                item: item_snapshot(&row, &def),
+                item: crate::shops::marked_item(&row, &def, "buyback"),
             })
             .unwrap_or_default(),
         ));

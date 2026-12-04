@@ -232,6 +232,11 @@ pub(crate) fn buy_line(unit_qty: i64, item: &str, total: i64, currency: &str) ->
     format!("Вы купили {unit_qty} {item} за {total} {currency}")
 }
 
+/// M82: строка журнала выкупа.
+pub(crate) fn buyback_line(qty: i64, item: &str, total: i64, currency: &str) -> String {
+    format!("Вы выкупили {qty} {item} за {total} {currency}")
+}
+
 /// M72: строка журнала продажи.
 pub(crate) fn sell_line(qty: i64, item: &str, total: i64, currency: &str) -> String {
     format!("Вы продали {qty} {item} за {total} {currency}")

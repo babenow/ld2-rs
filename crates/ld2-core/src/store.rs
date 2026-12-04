@@ -1065,6 +1065,13 @@ mod tests {
         );
         assert_eq!(store.log.len(), before, "прирост помеченного стака молчит");
 
+        // M82: выкуп тоже молчит — строку «Вы выкупили…» даёт сервер.
+        let mut lot = potion.clone();
+        lot["uid"] = serde_json::json!("shop2");
+        lot["shop"] = serde_json::json!("buyback");
+        store.apply_event("evt/item/added", Some(serde_json::json!({ "item": lot })));
+        assert_eq!(store.log.len(), before, "выкуп молчит в журнале");
+
         // Продажа: сервер журналирует «Вы продали…», клиент молчит.
         store.apply_event(
             "evt/item/removed",

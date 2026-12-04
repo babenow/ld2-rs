@@ -604,9 +604,14 @@ async fn shop_buyback_returns_sold_item_with_markup() {
             json!({ "entity_id": "npc_elder", "lot_id": lot_id }),
         )
         .await;
-    let ack = c.ack(seq).await;
+    let (ack, journal) = ack_with_journal(&mut c, seq).await;
     assert_eq!(ack["result"], "ok", "выкуп: {ack}");
     assert_eq!(ack["payload"]["price"], 51, "списано на выкуп: {ack}");
+    let journal = journal.expect("строка журнала выкупа");
+    assert!(
+        journal.contains("Вы выкупили 2 Зелье лечения за 51"),
+        "журнал выкупа: {journal}"
+    );
     assert_eq!(
         ack["payload"]["lot_id"], lots[0]["id"],
         "ack называет выкупленный лот: {ack}"
