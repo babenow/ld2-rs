@@ -96,7 +96,7 @@ impl Root {
             .child(
                 div()
                     .text_size(px(crate::ui_tokens::FONT_MD))
-                    .child(format!("{price}")),
+                    .child(super::money::money(price)),
             );
         let mut menu = Menu::new();
         let this = cx.entity();

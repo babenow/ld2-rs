@@ -128,7 +128,7 @@ impl Root {
         cx.notify();
     }
 
-    /// M70: панель корзины — строки, итог и «Купить всё».
+    /// M70/M84: панель корзины — как корзина продажи: строки, «×», итог.
     pub(crate) fn shop_cart_panel(
         &mut self,
         cx: &mut Context<'_, Self>,
@@ -147,7 +147,7 @@ impl Root {
             .flex()
             .flex_col()
             .gap_1()
-            .w(px(210.0))
+            .w(px(230.0))
             .flex_shrink_0()
             .rounded_md()
             .bg(rgb(pal.panel))
@@ -177,12 +177,13 @@ impl Root {
                     .text_color(rgb(pal.muted))
                     .child(t(lang, Key::ShopCartEmpty)),
             );
+            return panel;
         }
         let mut total = 0_i64;
         let mut rows = div().flex().flex_col().gap_1();
         for line in &lines {
             total += line.price * line.qty;
-            let line = line.clone();
+            let def_id = line.def_id.clone();
             rows = rows.child(
                 div()
                     .flex()
@@ -190,52 +191,46 @@ impl Root {
                     .items_center()
                     .justify_between()
                     .gap_1()
+                    .text_size(px(crate::ui_tokens::FONT_XS))
                     .child(
                         div()
-                            .flex()
-                            .flex_col()
+                            .flex_grow_1()
                             .min_w_0()
-                            .child(
-                                div()
-                                    .text_size(px(crate::ui_tokens::FONT_XS))
-                                    .child(line.name.clone()),
-                            )
-                            .child(
-                                div()
-                                    .text_size(px(crate::ui_tokens::FONT_XS))
-                                    .text_color(rgb(pal.muted))
-                                    .child(format!(
-                                        "{} × {} = {}",
-                                        line.qty,
-                                        line.price,
-                                        line.price * line.qty
-                                    )),
-                            ),
+                            .truncate()
+                            .child(format!("{} ×{}", line.name, line.qty)),
                     )
-                    .child(act_btn_hover(
-                        cx,
-                        "×".to_string(),
-                        pal.panel,
-                        pal.danger,
-                        pal.text,
-                        move |root, cx| {
-                            root.shop_cart.retain(|l| l.def_id != line.def_id);
-                            cx.notify();
-                        },
-                    )),
+                    .child(div().child(super::money::money(line.price * line.qty)))
+                    .child(
+                        div()
+                            .id(format!("ld2-cart-del-{def_id}"))
+                            .px_1()
+                            .cursor_pointer()
+                            .hover(|s| s.text_color(rgb(pal.accent)))
+                            .on_mouse_up(
+                                MouseButton::Left,
+                                cx.listener(move |root, _, _, cx| {
+                                    root.shop_cart.retain(|l| l.def_id != def_id);
+                                    cx.notify();
+                                }),
+                            )
+                            .child("×"),
+                    ),
             );
         }
-        panel = panel.child(rows);
-        // Кнопка «Купить всё» — внизу панели на всю высоту окна.
-        panel = panel.child(div().flex_grow_1().min_h_0());
-        panel = panel.child(
+        panel.child(rows).child(
             div()
-                .text_size(px(crate::ui_tokens::FONT_MD))
+                .mt_1()
+                .pt_1()
+                .border_t_1()
+                .border_color(rgb(pal.border))
+                .flex()
+                .flex_row()
+                .justify_between()
+                .text_size(px(crate::ui_tokens::FONT_SM))
                 .font_weight(gpui::FontWeight::BOLD)
-                .child(format!("{total}")),
-        );
-        // M72: «Купить» и «К диалогу» — в статус-баре окна (shop_status_bar).
-        panel
+                .child(t(lang, Key::ShopCartTotal))
+                .child(div().child(super::money::money(total))),
+        )
     }
 }
 

@@ -26,6 +26,12 @@ pub(crate) struct ShopCartDrag {
     pub def_id: String,
 }
 
+/// M84: перетаскивание предмета рюкзака в корзину продажи.
+#[derive(Clone)]
+pub(crate) struct ShopSellDrag {
+    pub item_uid: String,
+}
+
 impl Root {
     /// M18/F39/M70: панель магазина внутри окна диалога: вкладки
     /// «Товары/Продажа», валюты торговца, корзина и таймер склада.
@@ -174,11 +180,12 @@ impl Root {
         let mut col = div().flex().flex_col().gap_1().size_full().min_h_0();
         col = col.child(self.shop_currency_row(cx, pal, dialog, tab));
         col = col.child(mode_row);
+        let balance_text = super::money::money(balance);
         col = col.child(
             div()
                 .text_size(px(crate::ui_tokens::FONT_SM))
                 .text_color(rgb(pal.muted))
-                .child(tf(lang, Key::ShopOwned, &[("n", &balance.to_string())])),
+                .child(tf(lang, Key::ShopOwned, &[("n", &balance_text)])),
         );
         match mode {
             ShopMode::Goods => {
@@ -591,7 +598,7 @@ impl Root {
                 .text_size(px(crate::ui_tokens::FONT_MD))
                 .font_weight(gpui::FontWeight::BOLD)
                 .text_color(rgb(if afford { pal.text } else { pal.danger }))
-                .child(format!("{price}")),
+                .child(super::money::money(price)),
         );
         // M70c: распроданный товар — серая строка, клик заблокирован.
         if sold_out {

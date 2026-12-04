@@ -5,6 +5,7 @@ use super::shop::{shop_categories, shop_name_matches};
 use super::*;
 use crate::root::backpack::{tab_for_type, BackpackTab};
 use crate::root::quantity::{QuantityAction, QuantityPick};
+use ely::primitives::DragGhost;
 
 /// M81: строка корзины продажи.
 #[derive(Debug, Clone)]
@@ -212,7 +213,7 @@ impl Root {
             .child(
                 div()
                     .text_size(px(crate::ui_tokens::FONT_MD))
-                    .child(format!("{}", unit * available)),
+                    .child(super::money::money(unit * available)),
             );
         let mut menu = Menu::new();
         let this = cx.entity();
@@ -243,6 +244,14 @@ impl Root {
                 });
             },
         ));
+        // M84: перетаскивание предмета в корзину продажи.
+        let ghost_name = name.clone();
+        let row = row.on_drag(
+            super::shop::ShopSellDrag {
+                item_uid: uid.clone(),
+            },
+            move |_, _, _, cx| DragGhost::new(ghost_name.clone().into(), None, cx),
+        );
         ContextMenu::new(format!("ld2-shop-sell-{}", item.uid), menu)
             .child(row)
             .into_any_element()
@@ -271,6 +280,23 @@ impl Root {
         } else {
             self.shop_sell_add_uid(&item_uid, 1);
         }
+    }
+
+    /// M84: приём перетащенного предмета — то же, что клик по строке.
+    pub(crate) fn shop_sell_drop(&mut self, cx: &mut Context<'_, Self>, uid: &str) {
+        let Some((name, entity_id, qty)) = self.store.snapshot.as_ref().and_then(|snap| {
+            let item = snap.char.inventory.iter().find(|item| item.uid == uid)?;
+            let entity_id = self.store.npc_dialog.as_ref()?.id.clone();
+            Some((item.name.clone(), entity_id, item.qty.unwrap_or(1).max(1)))
+        }) else {
+            return;
+        };
+        let available = qty - sell_cart_reserved(&self.sell_cart, uid);
+        if available <= 0 {
+            return;
+        }
+        self.shop_pick_sell(entity_id, uid.to_string(), name, available);
+        cx.notify();
     }
 
     /// M81: положить единицы предмета в корзину продажи (цена — из витрины).
@@ -328,6 +354,17 @@ impl Root {
             .bg(rgb(pal.panel))
             .px_2()
             .py_1();
+        // M84: корзина продажи — зона приёма перетаскиваемого предмета.
+        let drop_this = cx.entity();
+        let accent = pal.accent;
+        panel = panel
+            .drag_over::<super::shop::ShopSellDrag>(move |style, _, _, _| {
+                style.border_1().border_color(rgb(accent))
+            })
+            .on_drop::<super::shop::ShopSellDrag>(move |drag, _, acx| {
+                let uid = drag.item_uid.clone();
+                drop_this.update(acx, |root, cx| root.shop_sell_drop(cx, &uid));
+            });
         panel = panel.child(
             div()
                 .text_size(px(crate::ui_tokens::FONT_SM))
@@ -363,7 +400,7 @@ impl Root {
                             .truncate()
                             .child(format!("{} ×{}", line.name, line.qty)),
                     )
-                    .child(div().child(format!("{}", line.unit * line.qty)))
+                    .child(div().child(super::money::money(line.unit * line.qty)))
                     .child(
                         div()
                             .id(format!("ld2-sell-cart-del-{uid}"))
@@ -391,8 +428,9 @@ impl Root {
                 .flex_row()
                 .justify_between()
                 .text_size(px(crate::ui_tokens::FONT_SM))
+                .font_weight(gpui::FontWeight::BOLD)
                 .child(t(lang, Key::ShopCartTotal))
-                .child(div().child(format!("{total}"))),
+                .child(div().child(super::money::money(total))),
         )
     }
 
