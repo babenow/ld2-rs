@@ -121,25 +121,34 @@ impl Root {
                 });
             }
         });
-        let right_sel = if mode == ShopMode::Buyback {
-            "buyback"
-        } else {
-            ""
-        };
-        let right = Tabs::new(
-            "ld2-shop-mode-buyback",
-            vec![Choice::new(
-                "buyback",
-                t(lang, Key::ShopTabBuyback).to_string(),
-            )],
-            right_sel,
-        );
-        let right = right.on_change(move |_value, _window, acx| {
-            let npc_id = npc_id.clone();
-            this.update(acx, move |root, cx| {
-                root.shop_apply_mode(cx, ShopMode::Buyback, npc_id.clone())
-            });
-        });
+        // M76: «Выкуп» — обычная вкладка справа. Одинокий `Tabs` у Ely
+        // бесконечно искал слайд-элемент и заливал журнал ошибками.
+        let buyback_active = mode == ShopMode::Buyback;
+        let right = div()
+            .id("ld2-shop-mode-buyback")
+            .px_3()
+            .py_1()
+            .rounded_md()
+            .cursor_pointer()
+            .text_size(px(crate::ui_tokens::FONT_SM))
+            .text_color(rgb(if buyback_active {
+                pal.accent
+            } else {
+                pal.muted
+            }))
+            .when(buyback_active, |d| {
+                d.bg(rgb(pal.selection))
+                    .border_b_2()
+                    .border_color(rgb(pal.accent))
+            })
+            .hover(|style| style.bg(rgb(pal.selection)))
+            .on_mouse_up(
+                MouseButton::Left,
+                cx.listener(move |root, _, _, cx| {
+                    root.shop_apply_mode(cx, ShopMode::Buyback, npc_id.clone())
+                }),
+            )
+            .child(t(lang, Key::ShopTabBuyback).to_string());
         let mode_row = div()
             .flex()
             .flex_row()

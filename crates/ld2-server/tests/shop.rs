@@ -640,6 +640,76 @@ async fn shop_buyback_returns_sold_item_with_markup() {
     assert_eq!(ack["error"]["code"], "E_ITEM_GONE", "нет лота: {ack}");
 }
 
+/// M75: просроченный склад (таймер истёк, пока сервер лежал) обновляется
+/// при следующем `shop.list`, и в журнал приходит строка об обновлении.
+#[tokio::test]
+async fn expired_shop_restock_refreshes_on_next_list() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let _guard = shop_tests_lock().await;
+    reset_shop_stock(&db_url, "npc_elder").await;
+
+    let server = common::start_server_guarded(&db_url, |_| {}).await;
+    let (mut c, login, char_id) = in_world(&server.ws).await;
+    let first = shop_list(&mut c, "npc_elder").await;
+    let at1 = first["payload"]["shop"]["restock_at"]
+        .as_i64()
+        .expect("restock_at");
+    drop(c);
+    server.stop().await;
+
+    // Склад «протух», пока сервер не работал.
+    let pool = sqlx::PgPool::connect(&db_url).await.expect("pool");
+    sqlx::query("UPDATE shop_stock SET restock_at = 1000 WHERE npc_id = 'npc_elder'")
+        .execute(&pool)
+        .await
+        .expect("просрочка склада");
+    pool.close().await;
+
+    let ws2 = common::start_ws_server(&db_url).await;
+    let mut c2 = ld2_test_kit::WsClient::connect(&ws2).await;
+    let seq = c2
+        .send(
+            "cmd/auth.login",
+            json!({ "login": login, "password": "longenough1" }),
+        )
+        .await;
+    assert_eq!(c2.ack(seq).await["result"], "ok");
+    c2.wait_event("evt/session.start").await;
+    let seq = c2
+        .send("cmd/char.select", json!({ "char_id": char_id }))
+        .await;
+    assert_eq!(c2.ack(seq).await["result"], "ok");
+    c2.wait_event("evt/state/snapshot").await;
+
+    // Строка об обновлении приходит событием раньше ack (M72).
+    let seq = c2
+        .send("cmd/shop.list", json!({ "entity_id": "npc_elder" }))
+        .await;
+    let (after, journal) = ack_with_journal(&mut c2, seq).await;
+    let at2 = after["payload"]["shop"]["restock_at"]
+        .as_i64()
+        .expect("новый restock_at");
+    assert!(at2 > at1, "таймер начал новый цикл: {at1} → {at2}");
+    assert!(at2 > 1_000_000, "новый срок в будущем: {at2}");
+    assert!(
+        journal
+            .as_deref()
+            .is_some_and(|line| line.contains("Товар торговца обновлён")),
+        "журнал об обновлении: {journal:?}"
+    );
+    let entry = after["payload"]["shop"]["tabs"][0]["items"]
+        .as_array()
+        .expect("товары")
+        .iter()
+        .find(|item| item["def_id"] == "potion_heal")
+        .expect("зелье");
+    let stock = entry["stock"].as_i64().expect("остаток");
+    assert!((2..=5).contains(&stock), "свежий остаток: {stock}");
+}
+
 /// Остаток торговца в золотой вкладке и точный срок респавна из ack.
 fn armorer_stock(ack: &Value) -> (i64, i64) {
     let shop = &ack["payload"]["shop"];
