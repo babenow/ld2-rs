@@ -3,7 +3,7 @@
     {
       "id": "npc_elder",
       "markup": 1.15,
-      "restock_s": 600,
+      "restock_s": 3600,
       "currencies": [
         {
           "currency": "gold_coin",
@@ -48,7 +48,7 @@
     {
       "id": "npc_city_elder",
       "markup": 1.1,
-      "restock_s": 900,
+      "restock_s": 5400,
       "currencies": [
         {
           "currency": "gold_coin",
@@ -162,7 +162,7 @@
     {
       "id": "npc_weaponsmith",
       "markup": 1.15,
-      "restock_s": 900,
+      "restock_s": 5400,
       "currencies": [
         {
           "currency": "gold_coin",
@@ -237,7 +237,7 @@
     {
       "id": "npc_armorer",
       "markup": 1.12,
-      "restock_s": 900,
+      "restock_s": 5400,
       "currencies": [
         {
           "currency": "gold_coin",
@@ -282,7 +282,7 @@
     {
       "id": "npc_alchemist",
       "markup": 1.05,
-      "restock_s": 300,
+      "restock_s": 1800,
       "currencies": [
         {
           "currency": "gold_coin",
@@ -317,7 +317,7 @@
     {
       "id": "npc_rax",
       "markup": 1.0,
-      "restock_s": 3600,
+      "restock_s": 7200,
       "currencies": [
         {
           "currency": "gold_coin",
@@ -347,7 +347,7 @@
     {
       "id": "npc_sloven",
       "markup": 1.05,
-      "restock_s": 600,
+      "restock_s": 3600,
       "currencies": [
         {
           "currency": "gold_coin",

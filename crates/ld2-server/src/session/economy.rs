@@ -102,10 +102,7 @@ impl Session {
         // M70: остатки склада торговца (респавн — лениво при обращении).
         let (restock_in_s, restock_s, restock_at, stock, shop_dirty) = {
             let mut world = self.state.world.lock().expect("мир");
-            let (left, items, restocked) = world.shop_stock(&entity.id, crate::time::now_ms());
-            if restocked {
-                crate::journal::to_char(&world, &char_id, "Товар торговца обновлён");
-            }
+            let (left, items, _restocked) = world.shop_stock(&entity.id, crate::time::now_ms());
             (
                 left,
                 world.shop_restock_s(&entity.id),
@@ -312,12 +309,11 @@ impl Session {
         let price = crate::shops::price_in_currency(gold, tab.rate);
         // M70: количество партий (None — одна) и проверка остатка.
         let qty = cmd.qty.unwrap_or(1).clamp(1, 99);
-        let (available, restocked, shop_dirty) = {
+        let (available, shop_dirty) = {
             let mut world = self.state.world.lock().expect("мир");
-            let (_, items, restocked) = world.shop_stock(&entity.id, crate::time::now_ms());
+            let (_, items, _) = world.shop_stock(&entity.id, crate::time::now_ms());
             (
                 items.get(&cmd.def_id).copied().unwrap_or(1),
-                restocked,
                 world.take_shop_dirty(),
             )
         };
@@ -401,9 +397,6 @@ impl Session {
         let (left, shop_dirty) = {
             let mut world = self.state.world.lock().expect("мир");
             world.shop_take(&entity.id, &cmd.def_id, qty);
-            if restocked {
-                crate::journal::to_char(&world, &char_id, "Товар торговца обновлён");
-            }
             // M72: покупка — своя строка журнала вместо «Вы получили…».
             let line = crate::shops::buy_line(unit_qty, &item_def.name, total, &currency_def.name);
             crate::journal::to_char(&world, &char_id, line);

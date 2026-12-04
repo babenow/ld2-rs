@@ -20,6 +20,7 @@ use super::combat::{apply_mob_hit, apply_rage_dealt, grant_kill_xp, plan_combat}
 use super::craft_queue::craft_queue_step;
 use super::expire::{
     buff_expire_step, corpse_expire_step, crime_expire_step, ground_expire_step, respawn_step,
+    shop_restock_step,
 };
 use super::jobs::{
     craft_finish_step, gather_step, harvest_step, quest_kill_progress, regen_step,
@@ -193,6 +194,8 @@ pub async fn run(state: SharedState) {
             corpse_expire_step(&state).await;
             // M20: респавны мобов и статического лута по сроку.
             respawn_step(&state).await;
+            // M79: склады торговцев — общий график, без визита игрока.
+            shop_restock_step(&state).await;
             // Снятие шкур: готовые разделки (сервер-джобы5 с).
             harvest_step(&state).await;
             // M18/F58c: заряды рун (режим `time`; `item` — без тикера).

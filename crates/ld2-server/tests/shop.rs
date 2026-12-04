@@ -449,7 +449,7 @@ async fn shop_stock_limits_and_qty_purchase() {
     let restock = ack["payload"]["shop"]["restock_in_s"]
         .as_i64()
         .expect("таймер респавна");
-    assert!((1..=600).contains(&restock), "до респавна: {restock}");
+    assert!((1..=3600).contains(&restock), "до респавна: {restock}");
     // M72: абсолютный срок респавна — по нему клиент перезапрашивает витрину.
     let restock_at = ack["payload"]["shop"]["restock_at"]
         .as_i64()
@@ -459,7 +459,7 @@ async fn shop_stock_limits_and_qty_purchase() {
     let restock_s = ack["payload"]["shop"]["restock_s"]
         .as_i64()
         .expect("период респавна");
-    assert_eq!(restock_s, 600, "период npc_elder: {restock_s}");
+    assert_eq!(restock_s, 3600, "период npc_elder: {restock_s}");
     let entry = ack["payload"]["shop"]["tabs"][0]["items"]
         .as_array()
         .expect("товары")
@@ -640,10 +640,11 @@ async fn shop_buyback_returns_sold_item_with_markup() {
     assert_eq!(ack["error"]["code"], "E_ITEM_GONE", "нет лота: {ack}");
 }
 
-/// M75: просроченный склад (таймер истёк, пока сервер лежал) обновляется
-/// при следующем `shop.list`, и в журнал приходит строка об обновлении.
+/// M79: просроченный склад обновляет серверный тик — по общему графику,
+/// без визита игрока и без строки в журнале; визит не перезапускает
+/// таймер заново.
 #[tokio::test]
-async fn expired_shop_restock_refreshes_on_next_list() {
+async fn tick_restocks_expired_shop_without_visitors() {
     let Some(db_url) = common::test_url() else {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
@@ -666,9 +667,28 @@ async fn expired_shop_restock_refreshes_on_next_list() {
         .execute(&pool)
         .await
         .expect("просрочка склада");
-    pool.close().await;
 
     let ws2 = common::start_ws_server(&db_url).await;
+    // Тик обновляет склад в первую же секунду — никто магазин не открыл.
+    let mut rolled_at = 0_i64;
+    for _ in 0..50 {
+        let row: (i64,) =
+            sqlx::query_as("SELECT restock_at FROM shop_stock WHERE npc_id = 'npc_elder'")
+                .fetch_one(&pool)
+                .await
+                .expect("срок склада");
+        rolled_at = row.0;
+        if rolled_at > 1_000_000 {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+    assert!(
+        rolled_at > at1,
+        "тик начал новый цикл без визита: {at1} → {rolled_at}"
+    );
+    pool.close().await;
+
     let mut c2 = ld2_test_kit::WsClient::connect(&ws2).await;
     let seq = c2
         .send(
@@ -684,21 +704,14 @@ async fn expired_shop_restock_refreshes_on_next_list() {
     assert_eq!(c2.ack(seq).await["result"], "ok");
     c2.wait_event("evt/state/snapshot").await;
 
-    // Строка об обновлении приходит событием раньше ack (M72).
-    let seq = c2
-        .send("cmd/shop.list", json!({ "entity_id": "npc_elder" }))
-        .await;
-    let (after, journal) = ack_with_journal(&mut c2, seq).await;
+    // Визит отдаёт уже обновлённый склад и не перезапускает таймер.
+    let after = shop_list(&mut c2, "npc_elder").await;
     let at2 = after["payload"]["shop"]["restock_at"]
         .as_i64()
         .expect("новый restock_at");
-    assert!(at2 > at1, "таймер начал новый цикл: {at1} → {at2}");
-    assert!(at2 > 1_000_000, "новый срок в будущем: {at2}");
-    assert!(
-        journal
-            .as_deref()
-            .is_some_and(|line| line.contains("Товар торговца обновлён")),
-        "журнал об обновлении: {journal:?}"
+    assert_eq!(
+        at2, rolled_at,
+        "визит не двигает срок: {at2} vs {rolled_at}"
     );
     let entry = after["payload"]["shop"]["tabs"][0]["items"]
         .as_array()

@@ -15,6 +15,21 @@ use crate::state::SharedState;
 
 use super::plan::event_text;
 
+/// M79: респавн складов торговцев по общему таймеру (раз в секунду).
+/// Склад обновляется по расписанию, даже если магазин никто не открывал;
+/// остатки сразу сохраняются в `shop_stock`.
+pub(super) async fn shop_restock_step(state: &SharedState) {
+    let (rolled, dirty) = {
+        let mut world = state.world.lock().expect("мир");
+        let rolled = world.shop_restock_tick(crate::time::now_ms());
+        (rolled, world.take_shop_dirty())
+    };
+    if rolled > 0 {
+        tracing::debug!("склад торговцев: обновлено {rolled}");
+    }
+    crate::db::shop::save_quiet(&state.pool, dirty).await;
+}
+
 /// M18/F58d (ADR-012 §6): снятие истёкших баффов рун раз в секунду —
 /// M20: респавны по сроку (очередь `World`): моб возвращается из
 /// шаблона сида со стартовым HP → `evt/entity/spawn`, его старый труп

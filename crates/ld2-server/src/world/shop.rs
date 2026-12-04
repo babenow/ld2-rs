@@ -74,6 +74,20 @@ impl World {
             .map_or(0, |(period, _)| i64::try_from(*period).unwrap_or(0))
     }
 
+    /// M79: серверный тик — обновляет склады с истёкшим таймером, не
+    /// дожидаясь визита игрока (общий график на весь сервер).
+    pub fn shop_restock_tick(&mut self, now: i64) -> usize {
+        let ids: Vec<String> = self.shop_configs.keys().cloned().collect();
+        let mut rolled = 0;
+        for id in ids {
+            let at = self.shop_state.get(&id).map(|(at, _)| *at).unwrap_or(0);
+            if at <= now && self.restock_shop_state(&id, now) {
+                rolled += 1;
+            }
+        }
+        rolled
+    }
+
     /// M70: списать партии товара; `false` — не хватило остатка.
     pub fn shop_take(&mut self, npc_id: &str, def_id: &str, qty: i64) -> bool {
         let Some((_, items)) = self.shop_state.get_mut(npc_id) else {
