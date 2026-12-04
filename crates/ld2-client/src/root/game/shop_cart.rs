@@ -9,6 +9,19 @@ pub(crate) fn available_stock(stock: i64, reserved: i64) -> i64 {
     (stock.max(0) - reserved.max(0)).max(0)
 }
 
+/// M77: корзина живёт только в открытом окне торговли — закрытие диалога
+/// (крестик, Esc, скрим, серверное закрытие) возвращает резерв продавцу.
+pub(crate) fn drop_without_dialog(
+    lines: &mut Vec<ShopCartLine>,
+    npc: &mut String,
+    has_dialog: bool,
+) {
+    if !has_dialog && !lines.is_empty() {
+        lines.clear();
+        npc.clear();
+    }
+}
+
 /// M70: строка корзины — партия товара (цена за партию в валюте вкладки).
 #[derive(Debug, Clone)]
 pub(crate) struct ShopCartLine {
@@ -296,6 +309,20 @@ mod tests {
         cart_add(&mut lines, "gem_str", "rune_fire", "Руна", 4, 1, 2);
         assert_eq!(lines.len(), 1, "другая валюта вытесняет прежние строки");
         assert_eq!(lines[0].def_id, "rune_fire");
+    }
+
+    /// M77: закрытие торговли очищает корзину и забывает торговца.
+    #[test]
+    fn drop_without_dialog_clears_cart() {
+        let mut lines = Vec::new();
+        let mut npc = String::new();
+        cart_add(&mut lines, "gold_coin", "potion_heal", "Зелье", 25, 1, 5);
+        npc.push_str("npc_elder");
+        drop_without_dialog(&mut lines, &mut npc, true);
+        assert_eq!(lines.len(), 1, "окно открыто — корзина на месте");
+        drop_without_dialog(&mut lines, &mut npc, false);
+        assert!(lines.is_empty(), "окно закрыто — корзина очищена");
+        assert!(npc.is_empty(), "торговец забыт");
     }
 
     /// M70: таймер — минуты и секунды с ведущими нулями.

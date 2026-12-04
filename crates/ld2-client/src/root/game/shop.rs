@@ -287,10 +287,11 @@ impl Root {
     /// M77: корзина живёт только в открытом окне торговли; любое закрытие
     /// диалога (в том числе серверное) возвращает резерв продавцу.
     pub(crate) fn drop_cart_without_dialog(&mut self) {
-        if self.store.npc_dialog.is_none() && !self.shop_cart.is_empty() {
-            self.shop_cart.clear();
-            self.shop_cart_npc.clear();
-        }
+        super::shop_cart::drop_without_dialog(
+            &mut self.shop_cart,
+            &mut self.shop_cart_npc,
+            self.store.npc_dialog.is_some(),
+        );
     }
 
     /// M77: таймер респавна по центру TitleBar — иконка слева, обычная
