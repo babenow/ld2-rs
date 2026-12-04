@@ -607,6 +607,10 @@ async fn shop_buyback_returns_sold_item_with_markup() {
     let ack = c.ack(seq).await;
     assert_eq!(ack["result"], "ok", "выкуп: {ack}");
     assert_eq!(ack["payload"]["price"], 51, "списано на выкуп: {ack}");
+    assert_eq!(
+        ack["payload"]["lot_id"], lots[0]["id"],
+        "ack называет выкупленный лот: {ack}"
+    );
 
     // Предмет вернулся с заточкой, деньги списаны, лот исчез.
     let cfg = common::test_config(&db_url, |_| {});

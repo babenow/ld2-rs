@@ -4294,6 +4294,50 @@ mod tests {
         assert_eq!(shop.tabs[0].items[0].stock, 1, "остаток из ack");
     }
 
+    /// M80: выкупленный лот исчезает из списка по ack — без повторного
+    /// `shop.list`, иначе игрок видит уже купленный товар.
+    #[test]
+    fn shop_buyback_ack_removes_lot_immediately() {
+        use crate::store::npc::{NpcBuybackLot, NpcDialogView, NpcShopView};
+        let mut store = store_with_session();
+        store.npc_dialog = Some(NpcDialogView {
+            shop: Some(NpcShopView {
+                buyback: vec![
+                    NpcBuybackLot {
+                        id: "bb_1".into(),
+                        name: "Зелье лечения".into(),
+                        qty: 2,
+                        price: 28,
+                        ..Default::default()
+                    },
+                    NpcBuybackLot {
+                        id: "bb_2".into(),
+                        name: "Кинжал".into(),
+                        ..Default::default()
+                    },
+                ],
+                ..Default::default()
+            }),
+            ..Default::default()
+        });
+        store.on_world_sent(Act::ShopBuyback);
+        let ack = ld2_protocol::Ack::ok_with_payload(
+            5,
+            None,
+            &serde_json::json!({ "price": 28, "lot_id": "bb_1" }),
+        )
+        .unwrap();
+        store.apply(IngressEvent::Ack(ack));
+        let lots = store
+            .npc_dialog
+            .as_ref()
+            .and_then(|dialog| dialog.shop.as_ref())
+            .map(|shop| &shop.buyback)
+            .expect("витрина открыта");
+        assert_eq!(lots.len(), 1, "остался второй лот: {lots:?}");
+        assert_eq!(lots[0].id, "bb_2");
+    }
+
     /// M70c: ack `shop.buy` обновляет остаток товара в открытой витрине.
     #[test]
     fn shop_buy_ack_updates_stock() {

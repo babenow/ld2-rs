@@ -722,7 +722,7 @@ impl Session {
         };
         let mut outs = vec![Self::ack_payload(
             seq,
-            &serde_json::json!({ "price": price }),
+            &serde_json::json!({ "price": price, "lot_id": lot.id }),
         )];
         outs.extend(money_events);
         outs.push(out_event(

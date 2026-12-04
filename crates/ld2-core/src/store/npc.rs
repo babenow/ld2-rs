@@ -107,6 +107,17 @@ pub struct NpcBuybackLot {
     pub item: Option<ld2_protocol::types::ItemSnapshot>,
 }
 
+/// M80: убрать выкупленный лот из открытого списка по ack `shop.buyback`
+/// (иначе игрок видит уже купленный товар до повторного `shop.list`).
+pub(crate) fn remove_bought_lot(dialog: &mut Option<NpcDialogView>, ack: &ld2_protocol::Ack) {
+    let Some(id) = ack.payload.as_ref().and_then(|p| p["lot_id"].as_str()) else {
+        return;
+    };
+    if let Some(shop) = dialog.as_mut().and_then(|d| d.shop.as_mut()) {
+        shop.buyback.retain(|lot| lot.id != id);
+    }
+}
+
 /// M18/F39: валютная вкладка магазина.
 #[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 pub struct NpcShopTab {
