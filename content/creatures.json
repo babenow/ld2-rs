@@ -715,6 +715,54 @@
           {
             "id": "rec_tailor_cloak_linen_q4",
             "gold": 1200
+          },
+          {
+            "id": "rec_scroll_frost_q1",
+            "gold": 300
+          },
+          {
+            "id": "rec_scroll_frost_q2",
+            "gold": 450
+          },
+          {
+            "id": "rec_scroll_frost_q3",
+            "gold": 700
+          },
+          {
+            "id": "rec_scroll_frost_q4",
+            "gold": 1200
+          },
+          {
+            "id": "rec_scroll_fire_q1",
+            "gold": 300
+          },
+          {
+            "id": "rec_scroll_fire_q2",
+            "gold": 450
+          },
+          {
+            "id": "rec_scroll_fire_q3",
+            "gold": 700
+          },
+          {
+            "id": "rec_scroll_fire_q4",
+            "gold": 1200
+          },
+          {
+            "id": "rec_scroll_storm_q1",
+            "gold": 300
+          },
+          {
+            "id": "rec_scroll_storm_q2",
+            "gold": 450
+          },
+          {
+            "id": "rec_scroll_storm_q3",
+            "gold": 700
+          },
+          {
+            "id": "rec_scroll_storm_q4",
+            "gold": 1200
           }
         ]
       },

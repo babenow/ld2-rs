@@ -970,6 +970,152 @@ mod tests {
         assert!(artifact.personal, "артефакт персональный");
     }
 
+    /// M89: начертание — пергамент и чернила q2–q5, три ветки свитков
+    /// (мороз/огонь/шторм) с уроном, артефакт-перо.
+    #[test]
+    fn scribing_quality_tree_is_consistent() {
+        let content = repo_content();
+        for (rid, out, mat) in [
+            ("rec_scribe_parchment", "parchment", "branches"),
+            ("rec_scribe_parchment_q2", "parchment_q2", "parchment"),
+            ("rec_scribe_parchment_q3", "parchment_q3", "parchment_q2"),
+            ("rec_scribe_parchment_q4", "parchment_q4", "parchment_q3"),
+            ("rec_scribe_parchment_q5", "parchment_q5", "parchment_q4"),
+            ("rec_scribe_ink", "ink", "herb"),
+            ("rec_scribe_ink_q2", "ink_q2", "ink"),
+            ("rec_scribe_ink_q3", "ink_q3", "ink_q2"),
+            ("rec_scribe_ink_q4", "ink_q4", "ink_q3"),
+            ("rec_scribe_ink_q5", "ink_q5", "ink_q4"),
+        ] {
+            let recipe = content
+                .recipes
+                .iter()
+                .find(|recipe| recipe.id == rid)
+                .unwrap_or_else(|| panic!("нет рецепта {rid}"));
+            assert_eq!(recipe.profession, "scribe", "{rid}: профессия");
+            assert_eq!(recipe.output.item_type, out, "{rid}: выход");
+            assert!(
+                recipe
+                    .inputs
+                    .iter()
+                    .any(|input| input.def_id.as_deref() == Some(mat) || input.item_type == mat),
+                "{rid}: нет входа {mat}"
+            );
+            assert!(
+                content.items.iter().any(|item| item.id == out),
+                "нет предмета {out}"
+            );
+        }
+        for (base, spell, school, damages, levels) in [
+            (
+                "scroll_frost",
+                "frost_bolt",
+                "frost",
+                [9, 12, 16, 21, 27],
+                1,
+            ),
+            ("scroll_fire", "fire_dart", "fire", [11, 15, 20, 26, 33], 10),
+            (
+                "scroll_storm",
+                "storm_bolt",
+                "storm",
+                [13, 18, 24, 31, 40],
+                20,
+            ),
+        ] {
+            let mut names = std::collections::HashSet::new();
+            for quality in 0..=4u8 {
+                let id = if quality == 0 {
+                    base.to_string()
+                } else {
+                    format!("{base}_q{quality}")
+                };
+                let item = content
+                    .items
+                    .iter()
+                    .find(|item| item.id == id)
+                    .unwrap_or_else(|| panic!("нет {id}"));
+                assert_eq!(item.item_type, "scroll", "{id}: тип");
+                assert_eq!(item.quality, quality, "{id}: качество");
+                assert_eq!(
+                    item.stats.get("spell").and_then(|v| v.as_str()),
+                    Some(spell),
+                    "{id}: заклинание"
+                );
+                assert_eq!(
+                    item.stats.get("school").and_then(|v| v.as_str()),
+                    Some(school),
+                    "{id}: школа"
+                );
+                assert_eq!(
+                    item.stats.get("damage").and_then(|v| v.as_i64()),
+                    Some(damages[usize::from(quality)]),
+                    "{id}: урон"
+                );
+                assert!(names.insert(item.name.clone()), "{id}: имя не уникально");
+                assert_eq!(
+                    item.requires.as_ref().and_then(|req| req.level),
+                    Some(levels),
+                    "{id}: уровень"
+                );
+            }
+            let base_recipe = content
+                .recipes
+                .iter()
+                .find(|recipe| recipe.id == format!("rec_{base}"))
+                .unwrap_or_else(|| panic!("нет рецепта rec_{base}"));
+            assert_eq!(
+                base_recipe.crit_output.as_deref(),
+                Some(format!("{base}_q1").as_str()),
+                "{base}: crit_output"
+            );
+            assert!(!base_recipe.destroy_on_fail, "{base}: база не уничтожает");
+            assert!(base_recipe.learned_by_default, "{base}: учится сразу");
+            for quality in 1..=4u8 {
+                let recipe_id = format!("rec_{base}_q{quality}");
+                let recipe = content
+                    .recipes
+                    .iter()
+                    .find(|recipe| recipe.id == recipe_id)
+                    .unwrap_or_else(|| panic!("нет {recipe_id}"));
+                assert_eq!(recipe.quality_target, Some(quality), "{recipe_id}");
+                assert!(recipe.destroy_on_fail, "{recipe_id}: провал уничтожает");
+                assert!(!recipe.learned_by_default, "{recipe_id}: учится у тренера");
+                let previous = if quality == 1 {
+                    base.to_string()
+                } else {
+                    format!("{base}_q{}", quality - 1)
+                };
+                assert!(
+                    recipe
+                        .inputs
+                        .iter()
+                        .any(|input| input.def_id.as_deref() == Some(previous.as_str())),
+                    "{recipe_id}: нет входа {previous}"
+                );
+                let tier = usize::from(quality) - 1;
+                for material in ["parchment", "ink"] {
+                    let id = format!("{material}_q{}", tier + 2);
+                    assert!(
+                        recipe
+                            .inputs
+                            .iter()
+                            .any(|input| input.def_id.as_deref() == Some(id.as_str())),
+                        "{recipe_id}: нет {id}"
+                    );
+                }
+            }
+        }
+        let artifact = content
+            .items
+            .iter()
+            .find(|item| item.id == "artifact_quill")
+            .expect("нет пера архивариуса");
+        assert_eq!(artifact.item_type, "artifact");
+        assert_eq!(artifact.slot.as_deref(), Some("artifact"));
+        assert!(artifact.personal, "артефакт персональный");
+    }
+
     /// M87: алхимия — травы q2–q5 в логовах, эссенции, две ветки качества
     /// (лечение/мана), артефакт-куб и продажа перекрафтов у тренера.
     #[test]

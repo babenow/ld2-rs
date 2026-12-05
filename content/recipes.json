@@ -65,13 +65,16 @@
         "type": "quill"
       },
       "requires": {},
+      "required_level": 1,
       "inputs": [
         {
           "type": "parchment",
+          "id": "parchment",
           "qty": 1
         },
         {
           "type": "ink",
+          "id": "ink",
           "qty": 1
         }
       ],
@@ -83,7 +86,8 @@
         "type": "scroll_frost",
         "qty": 1
       },
-      "station_label": "Стол начертателя (деревня)"
+      "station_label": "Стол начертателя (деревня)",
+      "crit_output": "scroll_frost_q1"
     },
     {
       "id": "rec_cut_agate_1",
@@ -8716,6 +8720,881 @@
         "qty": 1
       },
       "station_label": "Швейный стол (деревня)"
+    },
+    {
+      "id": "rec_scribe_parchment",
+      "name": "Пергамент",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "branches",
+          "qty": 4
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 12
+      },
+      "output": {
+        "type": "parchment",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)"
+    },
+    {
+      "id": "rec_scribe_parchment_q2",
+      "name": "Плотный пергамент",
+      "profession": "scribe",
+      "rank": 2,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 50,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment",
+          "qty": 2
+        },
+        {
+          "type": "branches",
+          "qty": 3
+        }
+      ],
+      "time_s": 4,
+      "xp": {
+        "profession": 30
+      },
+      "output": {
+        "type": "parchment_q2",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)"
+    },
+    {
+      "id": "rec_scribe_parchment_q3",
+      "name": "Выделанный пергамент",
+      "profession": "scribe",
+      "rank": 3,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 100,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment_q2",
+          "qty": 2
+        },
+        {
+          "type": "wood_oak",
+          "qty": 2
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 45
+      },
+      "output": {
+        "type": "parchment_q3",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)"
+    },
+    {
+      "id": "rec_scribe_parchment_q4",
+      "name": "Магический пергамент",
+      "profession": "scribe",
+      "rank": 4,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment_q3",
+          "qty": 2
+        },
+        {
+          "type": "wood_oak",
+          "qty": 3
+        }
+      ],
+      "time_s": 8,
+      "xp": {
+        "profession": 60
+      },
+      "output": {
+        "type": "parchment_q4",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)"
+    },
+    {
+      "id": "rec_scribe_parchment_q5",
+      "name": "Рунный пергамент",
+      "profession": "scribe",
+      "rank": 5,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 200,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment_q4",
+          "qty": 2
+        },
+        {
+          "type": "wood_oak",
+          "qty": 4
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 80
+      },
+      "output": {
+        "type": "parchment_q5",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)"
+    },
+    {
+      "id": "rec_scribe_ink",
+      "name": "Чернила",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "herb",
+          "id": "herb",
+          "qty": 3
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 12
+      },
+      "output": {
+        "type": "ink",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)"
+    },
+    {
+      "id": "rec_scribe_ink_q2",
+      "name": "Тёмные чернила",
+      "profession": "scribe",
+      "rank": 2,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 50,
+      "inputs": [
+        {
+          "type": "ink",
+          "id": "ink",
+          "qty": 2
+        },
+        {
+          "type": "herb",
+          "id": "herb_q2",
+          "qty": 2
+        }
+      ],
+      "time_s": 4,
+      "xp": {
+        "profession": 30
+      },
+      "output": {
+        "type": "ink_q2",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)"
+    },
+    {
+      "id": "rec_scribe_ink_q3",
+      "name": "Лазурные чернила",
+      "profession": "scribe",
+      "rank": 3,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 100,
+      "inputs": [
+        {
+          "type": "ink",
+          "id": "ink_q2",
+          "qty": 2
+        },
+        {
+          "type": "herb",
+          "id": "herb_q3",
+          "qty": 3
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 45
+      },
+      "output": {
+        "type": "ink_q3",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)"
+    },
+    {
+      "id": "rec_scribe_ink_q4",
+      "name": "Мерцающие чернила",
+      "profession": "scribe",
+      "rank": 4,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "ink",
+          "id": "ink_q3",
+          "qty": 2
+        },
+        {
+          "type": "herb",
+          "id": "herb_q4",
+          "qty": 4
+        }
+      ],
+      "time_s": 8,
+      "xp": {
+        "profession": 60
+      },
+      "output": {
+        "type": "ink_q4",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)"
+    },
+    {
+      "id": "rec_scribe_ink_q5",
+      "name": "Звёздные чернила",
+      "profession": "scribe",
+      "rank": 5,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 200,
+      "inputs": [
+        {
+          "type": "ink",
+          "id": "ink_q4",
+          "qty": 2
+        },
+        {
+          "type": "herb",
+          "id": "herb_q5",
+          "qty": 5
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 80
+      },
+      "output": {
+        "type": "ink_q5",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)"
+    },
+    {
+      "id": "rec_scroll_frost_q1",
+      "name": "Перекрафт: свиток стужи",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 38,
+      "inputs": [
+        {
+          "type": "scroll",
+          "id": "scroll_frost",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q2",
+          "qty": 2
+        },
+        {
+          "type": "ink",
+          "id": "ink_q2",
+          "qty": 2
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 25
+      },
+      "output": {
+        "type": "scroll_frost_q1",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "quality_target": 1,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_scroll_frost_q2",
+      "name": "Перекрафт: свиток ледяного шипа",
+      "profession": "scribe",
+      "rank": 2,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 75,
+      "inputs": [
+        {
+          "type": "scroll",
+          "id": "scroll_frost_q1",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q3",
+          "qty": 3
+        },
+        {
+          "type": "ink",
+          "id": "ink_q3",
+          "qty": 3
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 25
+      },
+      "output": {
+        "type": "scroll_frost_q2",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "quality_target": 2,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_scroll_frost_q3",
+      "name": "Перекрафт: свиток зимней бури",
+      "profession": "scribe",
+      "rank": 3,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 113,
+      "inputs": [
+        {
+          "type": "scroll",
+          "id": "scroll_frost_q2",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q4",
+          "qty": 4
+        },
+        {
+          "type": "ink",
+          "id": "ink_q4",
+          "qty": 4
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 25
+      },
+      "output": {
+        "type": "scroll_frost_q3",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "quality_target": 3,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_scroll_frost_q4",
+      "name": "Перекрафт: свиток вечной мерзлоты",
+      "profession": "scribe",
+      "rank": 4,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "scroll",
+          "id": "scroll_frost_q3",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q5",
+          "qty": 5
+        },
+        {
+          "type": "ink",
+          "id": "ink_q5",
+          "qty": 5
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 25
+      },
+      "output": {
+        "type": "scroll_frost_q4",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "quality_target": 4,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_scroll_fire",
+      "name": "Свиток огня",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 10,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment",
+          "qty": 2
+        },
+        {
+          "type": "ink",
+          "id": "ink",
+          "qty": 2
+        }
+      ],
+      "time_s": 5,
+      "xp": {
+        "profession": 70
+      },
+      "output": {
+        "type": "scroll_fire",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "crit_output": "scroll_fire_q1"
+    },
+    {
+      "id": "rec_scroll_fire_q1",
+      "name": "Перекрафт: свиток искры",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 38,
+      "inputs": [
+        {
+          "type": "scroll",
+          "id": "scroll_fire",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q2",
+          "qty": 2
+        },
+        {
+          "type": "ink",
+          "id": "ink_q2",
+          "qty": 2
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 25
+      },
+      "output": {
+        "type": "scroll_fire_q1",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "quality_target": 1,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_scroll_fire_q2",
+      "name": "Перекрафт: свиток пламени",
+      "profession": "scribe",
+      "rank": 2,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 75,
+      "inputs": [
+        {
+          "type": "scroll",
+          "id": "scroll_fire_q1",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q3",
+          "qty": 3
+        },
+        {
+          "type": "ink",
+          "id": "ink_q3",
+          "qty": 3
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 25
+      },
+      "output": {
+        "type": "scroll_fire_q2",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "quality_target": 2,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_scroll_fire_q3",
+      "name": "Перекрафт: свиток пожара",
+      "profession": "scribe",
+      "rank": 3,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 113,
+      "inputs": [
+        {
+          "type": "scroll",
+          "id": "scroll_fire_q2",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q4",
+          "qty": 4
+        },
+        {
+          "type": "ink",
+          "id": "ink_q4",
+          "qty": 4
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 25
+      },
+      "output": {
+        "type": "scroll_fire_q3",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "quality_target": 3,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_scroll_fire_q4",
+      "name": "Перекрафт: свиток адского пламени",
+      "profession": "scribe",
+      "rank": 4,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "scroll",
+          "id": "scroll_fire_q3",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q5",
+          "qty": 5
+        },
+        {
+          "type": "ink",
+          "id": "ink_q5",
+          "qty": 5
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 25
+      },
+      "output": {
+        "type": "scroll_fire_q4",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "quality_target": 4,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_scroll_storm",
+      "name": "Свиток шторма",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 20,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment",
+          "qty": 3
+        },
+        {
+          "type": "ink",
+          "id": "ink",
+          "qty": 3
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 80
+      },
+      "output": {
+        "type": "scroll_storm",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "crit_output": "scroll_storm_q1"
+    },
+    {
+      "id": "rec_scroll_storm_q1",
+      "name": "Перекрафт: свиток порыва",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 38,
+      "inputs": [
+        {
+          "type": "scroll",
+          "id": "scroll_storm",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q2",
+          "qty": 2
+        },
+        {
+          "type": "ink",
+          "id": "ink_q2",
+          "qty": 2
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 25
+      },
+      "output": {
+        "type": "scroll_storm_q1",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "quality_target": 1,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_scroll_storm_q2",
+      "name": "Перекрафт: свиток молнии",
+      "profession": "scribe",
+      "rank": 2,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 75,
+      "inputs": [
+        {
+          "type": "scroll",
+          "id": "scroll_storm_q1",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q3",
+          "qty": 3
+        },
+        {
+          "type": "ink",
+          "id": "ink_q3",
+          "qty": 3
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 25
+      },
+      "output": {
+        "type": "scroll_storm_q2",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "quality_target": 2,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_scroll_storm_q3",
+      "name": "Перекрафт: свиток грозы",
+      "profession": "scribe",
+      "rank": 3,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 113,
+      "inputs": [
+        {
+          "type": "scroll",
+          "id": "scroll_storm_q2",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q4",
+          "qty": 4
+        },
+        {
+          "type": "ink",
+          "id": "ink_q4",
+          "qty": 4
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 25
+      },
+      "output": {
+        "type": "scroll_storm_q3",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "quality_target": 3,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_scroll_storm_q4",
+      "name": "Перекрафт: свиток небесной кары",
+      "profession": "scribe",
+      "rank": 4,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "scroll",
+          "id": "scroll_storm_q3",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q5",
+          "qty": 5
+        },
+        {
+          "type": "ink",
+          "id": "ink_q5",
+          "qty": 5
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 25
+      },
+      "output": {
+        "type": "scroll_storm_q4",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "quality_target": 4,
+      "destroy_on_fail": true,
+      "learned_by_default": false
     }
   ]
 }

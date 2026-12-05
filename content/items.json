@@ -1487,7 +1487,11 @@
         "school": "frost"
       },
       "gold_value": 30,
-      "qty": 1
+      "qty": 1,
+      "quality": 0,
+      "requires": {
+        "level": 1
+      }
     },
     {
       "id": "skinning_knife",
@@ -7405,6 +7409,342 @@
       "type": "artifact",
       "name": "Веретено мастера",
       "description": "Надетый артефакт: ×1.5 к шансу качества портняжных рецептов. При первом надевании становится персональным.",
+      "personal": true,
+      "rarity": "epic",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 900,
+      "slot": "artifact"
+    },
+    {
+      "id": "parchment_q2",
+      "type": "parchment",
+      "name": "Плотный пергамент",
+      "rarity": "uncommon",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 8
+    },
+    {
+      "id": "parchment_q3",
+      "type": "parchment",
+      "name": "Выделанный пергамент",
+      "rarity": "rare",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 18
+    },
+    {
+      "id": "parchment_q4",
+      "type": "parchment",
+      "name": "Магический пергамент",
+      "rarity": "epic",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 40
+    },
+    {
+      "id": "parchment_q5",
+      "type": "parchment",
+      "name": "Рунный пергамент",
+      "rarity": "legendary",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 90
+    },
+    {
+      "id": "ink_q2",
+      "type": "ink",
+      "name": "Тёмные чернила",
+      "rarity": "uncommon",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 10
+    },
+    {
+      "id": "ink_q3",
+      "type": "ink",
+      "name": "Лазурные чернила",
+      "rarity": "rare",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 24
+    },
+    {
+      "id": "ink_q4",
+      "type": "ink",
+      "name": "Мерцающие чернила",
+      "rarity": "epic",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 55
+    },
+    {
+      "id": "ink_q5",
+      "type": "ink",
+      "name": "Звёздные чернила",
+      "rarity": "legendary",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 120
+    },
+    {
+      "id": "scroll_frost_q1",
+      "type": "scroll",
+      "name": "Свиток стужи",
+      "rarity": "uncommon",
+      "quality": 1,
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "frost_bolt",
+        "damage": 12,
+        "school": "frost"
+      },
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 50
+    },
+    {
+      "id": "scroll_frost_q2",
+      "type": "scroll",
+      "name": "Свиток ледяного шипа",
+      "rarity": "rare",
+      "quality": 2,
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "frost_bolt",
+        "damage": 16,
+        "school": "frost"
+      },
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 85
+    },
+    {
+      "id": "scroll_frost_q3",
+      "type": "scroll",
+      "name": "Свиток зимней бури",
+      "rarity": "epic",
+      "quality": 3,
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "frost_bolt",
+        "damage": 21,
+        "school": "frost"
+      },
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 140
+    },
+    {
+      "id": "scroll_frost_q4",
+      "type": "scroll",
+      "name": "Свиток вечной мерзлоты",
+      "rarity": "legendary",
+      "quality": 4,
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "frost_bolt",
+        "damage": 27,
+        "school": "frost"
+      },
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 230
+    },
+    {
+      "id": "scroll_fire",
+      "type": "scroll",
+      "name": "Свиток огня",
+      "rarity": "common",
+      "quality": 0,
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "fire_dart",
+        "damage": 11,
+        "school": "fire"
+      },
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 35
+    },
+    {
+      "id": "scroll_fire_q1",
+      "type": "scroll",
+      "name": "Свиток искры",
+      "rarity": "uncommon",
+      "quality": 1,
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "fire_dart",
+        "damage": 15,
+        "school": "fire"
+      },
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 60
+    },
+    {
+      "id": "scroll_fire_q2",
+      "type": "scroll",
+      "name": "Свиток пламени",
+      "rarity": "rare",
+      "quality": 2,
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "fire_dart",
+        "damage": 20,
+        "school": "fire"
+      },
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 100
+    },
+    {
+      "id": "scroll_fire_q3",
+      "type": "scroll",
+      "name": "Свиток пожара",
+      "rarity": "epic",
+      "quality": 3,
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "fire_dart",
+        "damage": 26,
+        "school": "fire"
+      },
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 165
+    },
+    {
+      "id": "scroll_fire_q4",
+      "type": "scroll",
+      "name": "Свиток адского пламени",
+      "rarity": "legendary",
+      "quality": 4,
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "fire_dart",
+        "damage": 33,
+        "school": "fire"
+      },
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 270
+    },
+    {
+      "id": "scroll_storm",
+      "type": "scroll",
+      "name": "Свиток шторма",
+      "rarity": "common",
+      "quality": 0,
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "storm_bolt",
+        "damage": 13,
+        "school": "storm"
+      },
+      "requires": {
+        "level": 20
+      },
+      "gold_value": 40
+    },
+    {
+      "id": "scroll_storm_q1",
+      "type": "scroll",
+      "name": "Свиток порыва",
+      "rarity": "uncommon",
+      "quality": 1,
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "storm_bolt",
+        "damage": 18,
+        "school": "storm"
+      },
+      "requires": {
+        "level": 20
+      },
+      "gold_value": 70
+    },
+    {
+      "id": "scroll_storm_q2",
+      "type": "scroll",
+      "name": "Свиток молнии",
+      "rarity": "rare",
+      "quality": 2,
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "storm_bolt",
+        "damage": 24,
+        "school": "storm"
+      },
+      "requires": {
+        "level": 20
+      },
+      "gold_value": 115
+    },
+    {
+      "id": "scroll_storm_q3",
+      "type": "scroll",
+      "name": "Свиток грозы",
+      "rarity": "epic",
+      "quality": 3,
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "storm_bolt",
+        "damage": 31,
+        "school": "storm"
+      },
+      "requires": {
+        "level": 20
+      },
+      "gold_value": 190
+    },
+    {
+      "id": "scroll_storm_q4",
+      "type": "scroll",
+      "name": "Свиток небесной кары",
+      "rarity": "legendary",
+      "quality": 4,
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "storm_bolt",
+        "damage": 40,
+        "school": "storm"
+      },
+      "requires": {
+        "level": 20
+      },
+      "gold_value": 310
+    },
+    {
+      "id": "artifact_quill",
+      "type": "artifact",
+      "name": "Перо архивариуса",
+      "description": "Надетый артефакт: ×1.5 к шансу качества начертания. При первом надевании становится персональным.",
       "personal": true,
       "rarity": "epic",
       "upgrade": 0,
