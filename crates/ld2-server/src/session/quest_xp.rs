@@ -53,6 +53,22 @@ impl Session {
         Ok(())
     }
 
+    /// M96-фикс: payload события перехода; за сдачу — со свежим листом
+    /// персонажа, чтобы HUD обновил опыт/уровень без полного resync.
+    pub(super) fn quest_payload(
+        quest: ld2_protocol::types::QuestState,
+        op: &str,
+        ch: Option<&ld2_protocol::types::CharacterState>,
+    ) -> serde_json::Value {
+        let mut payload = serde_json::json!({ "quest": quest });
+        if op == "turn_in" {
+            if let Some(ch) = ch {
+                payload["char"] = serde_json::to_value(ch).unwrap_or_default();
+            }
+        }
+        payload
+    }
+
     /// Обновить снапшот сессии и вернуть событие уровня (после коммита).
     pub(super) async fn quest_xp_after(
         &mut self,

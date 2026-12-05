@@ -345,10 +345,10 @@ async fn quest_limit_from_config_rejects_and_recovers() {
     );
 }
 
-/// M91: сдача сообщает пул (`xp_points_left`) и в ack, и в событии, а
-/// снапшот несёт активные поручения для вкладки журнала.
+/// M96: сдача сообщает опыт персонажа в ack и событии и прикладывает
+/// свежий лист (иначе HUD не видит прибавку); снапшот несёт поручения.
 #[tokio::test]
-async fn turn_in_reports_pool_and_snapshot_orders() {
+async fn turn_in_reports_xp_and_snapshot_orders() {
     let Some(db_url) = common::test_url() else {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
@@ -380,6 +380,12 @@ async fn turn_in_reports_pool_and_snapshot_orders() {
         100,
         "опыт в событии: {updated}"
     );
+    // M96-фикс: вместе с событием идёт свежий лист персонажа — HUD
+    // обновляет шкалу опыта, не дожидаясь полного resync.
+    let ch = &updated["payload"]["char"];
+    assert_eq!(ch["total_xp"].as_i64(), Some(100), "лист: {updated}");
+    assert_eq!(ch["level"], 2, "уровень в листе: {updated}");
+    assert_eq!(ch["xp_points"].as_i64(), Some(1), "очко опыта: {updated}");
     let up = c.wait_event("evt/char/level_up").await;
     assert_eq!(up["payload"]["level"], 2, "уровень за 100 XP: {up}");
     assert_eq!(up["payload"]["xp_points"], 1, "очко опыта за уровень");

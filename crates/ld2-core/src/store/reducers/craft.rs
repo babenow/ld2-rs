@@ -101,6 +101,9 @@ impl AppStore {
                     /// M96: опыт персонажа за сдачу (не очки).
                     #[serde(default)]
                     xp: Option<i64>,
+                    /// M96-фикс: свежий лист после сдачи (опыт/уровень/очки).
+                    #[serde(default)]
+                    char: Option<ld2_protocol::types::CharacterState>,
                 }
                 let Ok(w) = serde_json::from_value::<WithQuest>(payload) else {
                     return vec![];
@@ -108,6 +111,9 @@ impl AppStore {
                 // ФР-12: замена квеста в снапшоте (§7); опыт персонажа
                 // приходит событием уровня/снапшотом (M96).
                 if let Some(snap) = self.snapshot.as_mut() {
+                    if let Some(ch) = w.char {
+                        snap.char = ch;
+                    }
                     if let Some(q) = snap.char.quests.iter_mut().find(|q| q.id == w.quest.id) {
                         *q = w.quest.clone();
                     } else {

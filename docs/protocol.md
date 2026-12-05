@@ -475,7 +475,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `evt/craft/profession` | `{ profession: { id, rank, level, xp, xp_to_next }, name?, gain? }` | профессия изучена / уровень растёт / ранг повышен (M21: `level` — вторая шкала; M22: `name` — рус. имя и `gain` — полученный опыт → журнал «{name}: опыт +{n}»/«Уровень профессии {name}: {level}») |
 | `evt/craft/recipe_learned` | `{ recipe_id, name, profession }` | M43e: редкий рецепт выучен (тренер/свиток) → журнал и обновление окна крафта |
 | `evt/quest/progress` | `{ quest: QuestState }` | прогресс цели |
-| `evt/quest/updated` | `{ quest: QuestState, xp? }` | смена состояния (взят/сдан/доступен); M96: `xp` — опыт персонажа за сдачу (журнал «Опыт: +N») |
+| `evt/quest/updated` | `{ quest: QuestState, xp?, char? }` | смена состояния (взят/сдан/доступен); M96: `xp` — опыт персонажа за сдачу (журнал «Опыт: +N»); сдача дополнительно несёт `char` — свежий лист персонажа, чтобы HUD обновил опыт/уровень без resync |
 
 ### Преступность (см. §10)
 | Событие | Payload | Назначение |

@@ -472,7 +472,7 @@ impl Session {
             ("turn_in", Some(after)) => self.quest_xp_after(&char_id, after).await,
             _ => None,
         };
-        let mut payload = serde_json::json!({ "quest": state });
+        let mut payload = Self::quest_payload(state, op, self.char.as_ref());
         if quest_xp > 0 {
             payload["xp"] = serde_json::json!(quest_xp);
         }

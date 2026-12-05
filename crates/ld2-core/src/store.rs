@@ -4209,6 +4209,22 @@ mod tests {
             store.log.iter().any(|line| line.text.contains("+150")),
             "M96: опыт квеста попадает в журнал"
         );
+        // M96-фикс: событие сдачи несёт свежий лист — HUD обновляется сразу.
+        let mut ch = serde_json::to_value(&store.snapshot.as_ref().unwrap().char).unwrap();
+        ch["total_xp"] = serde_json::json!(150);
+        store.apply(evt(
+            "evt/quest/updated",
+            serde_json::json!({
+                "quest": { "id": "q_wolves", "title": "Волки", "state": "done" },
+                "xp": 150,
+                "char": ch
+            }),
+        ));
+        assert_eq!(
+            store.snapshot.as_ref().unwrap().char.total_xp,
+            Some(150),
+            "M96-фикс: лист из события замещает снапшот персонажа"
+        );
     }
 
     /// M91/M96: журнал квестов переведён — фазы не Debug-строками;
