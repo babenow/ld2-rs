@@ -3375,13 +3375,18 @@ mod tests {
             "evt/char/xp",
             serde_json::json!({
                 "skill_id": "sword", "amount": 50, "skill_xp": 662,
-                "rank": 3, "xp_to_next": 480, "xp_points_left": 70
+                "rank": 3, "xp_to_next": 480, "xp_points_left": 70,
+                "progress": {"total_xp": 1200, "level": 8, "xp_in_level": 200, "xp_to_next": 400}
             }),
         ));
         let snap = store.snapshot.as_ref().unwrap();
         let sword = snap.char.skills.iter().find(|s| s.id == "sword").unwrap();
         assert_eq!(sword.xp, 662, "прогресс навыка обновлён (ФР-04)");
         assert_eq!(snap.char.xp_points, 70);
+        assert_eq!(snap.char.total_xp, Some(1200), "M98: весь опыт персонажа");
+        assert_eq!(snap.char.level, Some(8), "M98: уровень");
+        assert_eq!(snap.char.xp_in_level, Some(200), "M98: опыт в уровне");
+        assert_eq!(snap.char.xp_to_next, Some(400), "M98: до следующего");
         let entry = store.log.back().unwrap();
         assert_eq!(entry.kind, LogKind::Xp);
         // M52 (заказчик): в журнале — название навыка из контента,

@@ -319,6 +319,13 @@ impl AppStore {
                     if let Some(points) = xp.xp_points_left {
                         snap.char.xp_points = points;
                     }
+                    // M98: опыт персонажа за убийство/квест — сразу в шкалу.
+                    if let Some(p) = xp.progress {
+                        snap.char.level = Some(p.level);
+                        snap.char.total_xp = Some(p.total_xp);
+                        snap.char.xp_in_level = Some(p.xp_in_level);
+                        snap.char.xp_to_next = Some(p.xp_to_next);
+                    }
                     if let Some(skill) = snap.char.skills.iter_mut().find(|s| s.id == xp.skill_id) {
                         skill.xp = xp.skill_xp;
                         if let Some(rank) = xp.rank {

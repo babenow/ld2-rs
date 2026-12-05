@@ -73,7 +73,6 @@ impl Session {
         if let Some(days) = scenario.strip_prefix("premium ") {
             return self.scenario_premium(days.trim(), seq).await;
         }
-        // `/scenario give <def_id>` — dev-выдача предмета (тесты M12.5+).
         if let Some(def_id) = scenario.strip_prefix("give ") {
             return self.scenario_give(def_id.trim(), seq).await;
         }
@@ -223,6 +222,7 @@ impl Session {
                         rank: Some(rank.max(0) as u32),
                         xp_to_next: Some(need),
                         xp_points_left: Some(points_left),
+                        progress: None,
                     })
                     .unwrap_or_default(),
                 ),

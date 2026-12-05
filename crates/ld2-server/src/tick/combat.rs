@@ -1315,16 +1315,19 @@ pub(crate) async fn grant_kill_xp(state: &SharedState, work: &KillXp) -> Option<
         work.amount
     };
 
-    // M31: уровень после начисления — им же ограничен ранг навыка
-    // (не более 2 за уровень), он же нужен для анонса level-up.
+    // M31: уровень после начисления ограничивает ранг навыка.
     let level_cfg = &state.config.gameplay.level;
     let (old_level, ..) = crate::systems::level_for_total(total_xp, level_cfg);
-    let (level_after, _, xp_to_next_after) =
+    let (level_after, xp_in_level_after, xp_to_next_after) =
         crate::systems::level_for_total(total_xp + gain.max(0), level_cfg);
+    let progress = ld2_protocol::evt::CharXpProgress {
+        total_xp: total_xp + gain.max(0),
+        level: level_after,
+        xp_in_level: xp_in_level_after,
+        xp_to_next: xp_to_next_after,
+    };
 
-    // M48: знания о монстрах — 20 % опыта убийства идут в «Знание
-    // монстров» (все категории) или «Знание животных» (животные);
-    // ранг знания даёт +2 % урона по категории (professions.md §10.3).
+    // M48: 20 % опыта убийства — в «Знание монстров/животных».
     grant_lore_xp(state, work, gain, level_after, max_attr).await;
 
     // M15/F24: общий опыт растёт при каждом убийстве — даже когда
@@ -1333,8 +1336,7 @@ pub(crate) async fn grant_kill_xp(state: &SharedState, work: &KillXp) -> Option<
         if let Err(e) = crate::db::characters::add_total_xp(pool, &work.char_id, gain).await {
             warn!("тик (total_xp {}): {e}", work.char_id);
         }
-        // M22: новый уровень персонажа — анонс в локации (своему
-        // персонажу клиент пишет «Вы получили…» по char_id).
+        // M22: новый уровень — анонс в локации.
         if level_after > old_level {
             // M30: максимум HP растёт с уровнем (character-params.md
             // §2.1) — пересчёт кэша колонки + границ текущего значения.
@@ -1373,14 +1375,15 @@ pub(crate) async fn grant_kill_xp(state: &SharedState, work: &KillXp) -> Option<
     let rank_cap = crate::systems::skill_rank_cap(&state.config.skills, &group, level_after);
     let (new_xp, new_rank) =
         crate::systems::apply_kill_xp(xp, rank, gain, &state.config.skills, max_attr, rank_cap);
-    if new_xp == xp && new_rank == rank {
-        return None; // без изменений — не пишем
-    }
-    if let Err(e) =
-        crate::db::skills::grant_tx(pool, &work.char_id, &skill_id, new_xp, new_rank).await
-    {
-        warn!("тик (XP-вклад {}): {e}", work.char_id);
-        return None;
+    // M98: без изменений навык не пишем, но событие с опытом персонажа
+    // всё равно отправляем (шкала растёт на гейте ранга).
+    if new_xp != xp || new_rank != rank {
+        if let Err(e) =
+            crate::db::skills::grant_tx(pool, &work.char_id, &skill_id, new_xp, new_rank).await
+        {
+            warn!("тик (XP-вклад {}): {e}", work.char_id);
+            return None;
+        }
     }
     // evt/char/xp — навыку; очки опыта не трогаем (вклад идёт напрямую).
     let need = crate::systems::xp_to_next(new_rank.max(0) as u32, &state.config.skills);
@@ -1393,6 +1396,7 @@ pub(crate) async fn grant_kill_xp(state: &SharedState, work: &KillXp) -> Option<
             rank: Some(new_rank.max(0) as u32),
             xp_to_next: Some(need),
             xp_points_left: None,
+            progress: Some(progress),
         },
     ))
 }
@@ -1467,6 +1471,7 @@ async fn grant_lore_xp(
             rank: Some(new_rank.max(0) as u32),
             xp_to_next: Some(need),
             xp_points_left: None,
+            progress: None,
         },
     );
     if !text.is_empty() {

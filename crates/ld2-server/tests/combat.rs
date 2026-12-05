@@ -65,6 +65,12 @@ async fn combat_kill_mob_yields_corpse_and_xp() {
     assert_eq!(xp["payload"]["skill_id"], "unarmed");
     assert_eq!(xp["payload"]["amount"], 13, "4 + difficulty(3) × 3");
     assert!(xp["payload"]["xp_to_next"].is_i64());
+    // M98: прогресс персонажа едет в том же событии — шкала не ждёт resync.
+    let progress = &xp["payload"]["progress"];
+    assert_eq!(progress["total_xp"], 13, "13 XP персонажу");
+    assert_eq!(progress["level"], 1);
+    assert_eq!(progress["xp_in_level"], 13);
+    assert!(progress["xp_to_next"].is_i64());
 
     // Труп с лутом: осмотр → взятие → в инвентаре (M12.4-механика).
     let seq = c

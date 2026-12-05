@@ -13,10 +13,12 @@ use crate::types::{
 };
 
 mod char_level_up;
+mod char_xp;
 mod craft_queue;
 mod journal;
 
 pub use char_level_up::*;
+pub use char_xp::*;
 pub use craft_queue::*;
 pub use journal::*;
 
@@ -108,21 +110,6 @@ pub struct ErrorNotice {
 }
 
 // ─── персонаж и мир ──────────────────────────────────────────────────────────
-
-/// Начисление XP навыку (§8; `xp_points_left` — M96: остаток очков опыта
-/// после оплаты ранга у тренера).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct CharXp {
-    pub skill_id: String,
-    pub amount: i64,
-    pub skill_xp: i64,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub rank: Option<u32>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub xp_to_next: Option<i64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub xp_points_left: Option<i64>,
-}
 
 /// Патч атрибутов/HP/MP (§8): открытый объект, сервер — истина.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

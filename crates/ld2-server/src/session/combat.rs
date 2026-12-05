@@ -741,12 +741,12 @@ impl Session {
                 None,
                 serde_json::to_value(CharXp {
                     skill_id: cmd.skill_id,
-                    // Отрицательное amount — очки пула списаны на ранг.
                     amount: -entry.points,
                     skill_xp: 0,
                     rank: Some(next.max(0) as u32),
                     xp_to_next: Some(crate::systems::xp_to_next(next.max(0) as u32, cfg)),
                     xp_points_left: Some(points_left),
+                    progress: None,
                 })
                 .unwrap_or_default(),
             ),

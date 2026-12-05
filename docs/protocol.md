@@ -430,7 +430,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 ### Персонаж и мир
 | Событие | Payload | Назначение |
 |---|---|---|
-| `evt/char/xp` | `{ skill_id, amount, skill_xp, rank?, xp_to_next?, xp_points_left? }` | начисление XP навыка (`rank` — при повышении, `xp_points_left` — остаток очков опыта после обучения у тренера) |
+| `evt/char/xp` | `{ skill_id, amount, skill_xp, rank?, xp_to_next?, xp_points_left?, progress? }` | начисление XP навыка (`rank` — при повышении, `xp_points_left` — остаток очков опыта после обучения у тренера); `progress: {total_xp, level, xp_in_level, xp_to_next}` (M98) — опыт/уровень персонажа в том же событии, шкала обновляется без `state.resync` (убийства и квесты — одинаково) |
 | `evt/char/stats` | `{ patch }` | изменение атрибутов/HP/MP |
 | `evt/char/death` | `{ victim_char: true, lost_items[], corpse, respawn { location_id, delay_s } }` | смерть ПЕРСОНАЖА, полная потеря лута |
 | `evt/location/changed` | `{ location: LocationSnapshot }` | новая локация (broadcast в ней же) |
