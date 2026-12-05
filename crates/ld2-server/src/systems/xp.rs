@@ -56,22 +56,6 @@ pub fn profession_level_up(
     (xp, level)
 }
 
-/// M94: потолок опыта за одно действие — не больше, чем осталось до
-/// следующего уровня профессии (нельзя перескочить два уровня даже с
-/// премиум-множителем).
-pub fn cap_gain_to_one_level(
-    cfg: &crate::config::ProfessionsSection,
-    xp: i64,
-    level: u32,
-    gain: i64,
-) -> i64 {
-    if gain <= 0 || level >= cfg.max_level {
-        return 0;
-    }
-    let need = profession_level_xp(cfg, level);
-    gain.min((need - xp).max(0)).max(0)
-}
-
 /// M43e: привести сохранённый прогресс к инварианту
 /// `xp < xp_to_next` (старые записи с перенесённым «хвостом» после
 /// смены правила). Опыт не теряется — он превращается в уровни.

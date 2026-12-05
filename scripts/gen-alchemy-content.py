@@ -100,25 +100,25 @@ EXTRACT_LEVELS = [1, 10, 20, 30, 40]
 # M93: отвары на экстрактах каждые пять уровней — опыт идёт без провалов.
 TONICS = [
     ("potion_heal_tonic", "Лечебный отвар", "heal", 45, "common", 45, 5,
-     "extract_mint", 55, 4),
+     "extract_mint", 45, 4),
     ("potion_mana_tonic", "Отвар маны", "restore_mp", 40, "common", 55, 10,
-     "extract_mint", 65, 4),
+     "extract_mint", 50, 4),
     ("potion_heal_strong", "Крепкий лечебный отвар", "heal", 70, "uncommon", 80, 15,
-     "extract_yarrow", 75, 5),
+     "extract_yarrow", 55, 5),
     ("potion_mana_strong", "Крепкий отвар маны", "restore_mp", 60, "uncommon", 95, 20,
-     "extract_yarrow", 85, 5),
+     "extract_yarrow", 60, 5),
     ("potion_heal_greater", "Большой лечебный отвар", "heal", 100, "rare", 130, 25,
-     "extract_wormwood", 95, 6),
+     "extract_wormwood", 65, 6),
     ("potion_mana_greater", "Большой отвар маны", "restore_mp", 85, "rare", 150, 30,
-     "extract_wormwood", 105, 6),
+     "extract_wormwood", 70, 6),
     ("potion_heal_superior", "Превосходный лечебный отвар", "heal", 135, "epic", 190, 35,
-     "extract_centaury", 115, 7),
+     "extract_centaury", 75, 7),
     ("potion_mana_superior", "Превосходный отвар маны", "restore_mp", 115, "epic", 210, 40,
-     "extract_centaury", 125, 7),
+     "extract_centaury", 80, 7),
     ("potion_heal_ultimate", "Великий лечебный отвар", "heal", 180, "legendary", 260, 45,
-     "extract_moon", 140, 8),
+     "extract_moon", 90, 8),
     ("potion_mana_ultimate", "Великий отвар маны", "restore_mp", 150, "legendary", 280, 45,
-     "extract_moon", 140, 8),
+     "extract_moon", 90, 8),
 ]
 
 # M92: эликсиры мастерства — ступень, плюс ко всем основным атрибутам, 30 минут.
@@ -297,27 +297,29 @@ def main():
             f"rec_alc_essence_{rank}", f"{ESSENCES[rank][0]} (дистилляция)",
             rank, [1, 50, 100, 150, 200][rank - 1],
             [{"type": "herb", "id": herb, "qty": 2}],
-            f"essence_q{rank}", 40 + 20 * rank, 5,
+            f"essence_q{rank}", [35, 50, 65, 80, 95][rank - 1], 5,
         ))
 
     heal_base = [r for r in recipes if r["id"] == "rec_potion_heal"][0]
     heal_base["learned_by_default"] = True
     heal_base["rank"] = 1
     heal_base["required_level"] = 1
+    # M95: стартовое зелье не даёт «пачку» опыта.
+    heal_base["xp"]["profession"] = 45
 
     upsert(recipes, "id", recipe(
         "rec_potion_mana", "Зелье маны", 1, 1,
         [{"type": "herb", "qty": 2}, {"type": "material", "id": "essence_q1", "qty": 1}],
-        "potion_mana", 65, 3,
+        "potion_mana", 45, 3,
     ))
     upsert(recipes, "id", recipe(
         "rec_potion_heal_small", "Малое зелье лечения", 1, 1,
-        [{"type": "herb", "qty": 1}], "potion_heal_small", 25, 2,
+        [{"type": "herb", "qty": 1}], "potion_heal_small", 15, 2,
     ))
     upsert(recipes, "id", recipe(
         "rec_potion_mana_small", "Малое зелье маны", 1, 1,
         [{"type": "herb", "qty": 1}, {"type": "material", "id": "essence_q1", "qty": 1}],
-        "potion_mana_small", 30, 2,
+        "potion_mana_small", 18, 2,
     ))
     upsert(recipes, "id", recipe(
         "rec_potion_elixir", "Эликсир бодрости", 2, 20,
@@ -325,7 +327,7 @@ def main():
             {"type": "herb", "id": "herb_q2", "qty": 1},
             {"type": "material", "id": "essence_q1", "qty": 1},
         ],
-        "potion_elixir", 60, 3,
+        "potion_elixir", 35, 3,
     ))
 
     # M92: эликсиры мастерства — эссенция, колба, травы и покупные реагенты.
@@ -334,31 +336,31 @@ def main():
              {"type": "material", "id": "essence_q1", "qty": 2},
              {"type": "flask", "id": "flask_q2", "qty": 2},
              {"type": "material", "id": "reagent_amber", "qty": 2},
-             {"type": "material", "id": "extract_mint", "qty": 1}], 20, 150),
+             {"type": "material", "id": "extract_mint", "qty": 1}], 20, 70),
         2: ([{"type": "herb", "id": "herb_q3", "qty": 5},
              {"type": "material", "id": "essence_q2", "qty": 3},
              {"type": "flask", "id": "flask_q3", "qty": 2},
              {"type": "material", "id": "reagent_amber", "qty": 4},
-             {"type": "material", "id": "extract_yarrow", "qty": 1}], 25, 250),
+             {"type": "material", "id": "extract_yarrow", "qty": 1}], 25, 130),
         3: ([{"type": "herb", "id": "herb_q4", "qty": 6},
              {"type": "material", "id": "essence_q3", "qty": 3},
              {"type": "flask", "id": "flask_q4", "qty": 2},
              {"type": "material", "id": "reagent_amber", "qty": 3},
              {"type": "material", "id": "reagent_crystal", "qty": 1},
-             {"type": "material", "id": "extract_wormwood", "qty": 1}], 30, 400),
+             {"type": "material", "id": "extract_wormwood", "qty": 1}], 30, 220),
         4: ([{"type": "herb", "id": "herb_q5", "qty": 8},
              {"type": "material", "id": "essence_q4", "qty": 4},
              {"type": "flask", "id": "flask_q5", "qty": 2},
              {"type": "material", "id": "reagent_amber", "qty": 4},
              {"type": "material", "id": "reagent_crystal", "qty": 2},
-             {"type": "material", "id": "extract_centaury", "qty": 1}], 35, 600),
+             {"type": "material", "id": "extract_centaury", "qty": 1}], 35, 340),
         5: ([{"type": "herb", "id": "herb_q5", "qty": 12},
              {"type": "material", "id": "essence_q5", "qty": 5},
              {"type": "flask", "id": "flask_q5", "qty": 3},
              {"type": "material", "id": "reagent_amber", "qty": 4},
              {"type": "material", "id": "reagent_crystal", "qty": 4},
              {"type": "material", "id": "reagent_void_salt", "qty": 2},
-             {"type": "material", "id": "extract_moon", "qty": 1}], 40, 900),
+             {"type": "material", "id": "extract_moon", "qty": 1}], 40, 520),
     }
     for eid, name, tier, value, level, _price, rarity, _gold in ELIXIRS:
         inputs, time_s, xp = elixir_inputs[tier]
@@ -374,7 +376,7 @@ def main():
         upsert(recipes, "id", recipe(
             f"rec_extract_{tier}", f"{name} (вытяжка)", 1, EXTRACT_LEVELS[tier - 1],
             [{"type": "herb", "id": herb, "qty": 3}], eid,
-            [50, 65, 80, 100, 120][tier - 1], 5 + tier,
+            [35, 45, 55, 70, 85][tier - 1], 5 + tier,
             learned_by_default=True,
         ))
     for pid, name, _stat, _value, _rarity, _gold, level, extract, xp, time_s in TONICS:

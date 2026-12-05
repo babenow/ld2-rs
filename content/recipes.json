@@ -20,7 +20,7 @@
       ],
       "time_s": 3,
       "xp": {
-        "profession": 65
+        "profession": 45
       },
       "output": {
         "type": "potion_heal",
@@ -7192,7 +7192,7 @@
       ],
       "time_s": 5,
       "xp": {
-        "profession": 60
+        "profession": 35
       },
       "output": {
         "type": "essence_q1",
@@ -7217,7 +7217,7 @@
       ],
       "time_s": 5,
       "xp": {
-        "profession": 80
+        "profession": 50
       },
       "output": {
         "type": "essence_q2",
@@ -7242,7 +7242,7 @@
       ],
       "time_s": 5,
       "xp": {
-        "profession": 100
+        "profession": 65
       },
       "output": {
         "type": "essence_q3",
@@ -7267,7 +7267,7 @@
       ],
       "time_s": 5,
       "xp": {
-        "profession": 120
+        "profession": 80
       },
       "output": {
         "type": "essence_q4",
@@ -7292,7 +7292,7 @@
       ],
       "time_s": 5,
       "xp": {
-        "profession": 140
+        "profession": 95
       },
       "output": {
         "type": "essence_q5",
@@ -7326,7 +7326,7 @@
       ],
       "time_s": 3,
       "xp": {
-        "profession": 65
+        "profession": 45
       },
       "output": {
         "type": "potion_mana",
@@ -7356,7 +7356,7 @@
       ],
       "time_s": 2,
       "xp": {
-        "profession": 25
+        "profession": 15
       },
       "output": {
         "type": "potion_heal_small",
@@ -7391,7 +7391,7 @@
       ],
       "time_s": 2,
       "xp": {
-        "profession": 30
+        "profession": 18
       },
       "output": {
         "type": "potion_mana_small",
@@ -7427,7 +7427,7 @@
       ],
       "time_s": 3,
       "xp": {
-        "profession": 60
+        "profession": 35
       },
       "output": {
         "type": "potion_elixir",
@@ -9647,7 +9647,7 @@
       ],
       "time_s": 20,
       "xp": {
-        "profession": 150
+        "profession": 70
       },
       "output": {
         "type": "elixir_mastery_1",
@@ -9694,7 +9694,7 @@
       ],
       "time_s": 25,
       "xp": {
-        "profession": 250
+        "profession": 130
       },
       "output": {
         "type": "elixir_mastery_2",
@@ -9746,7 +9746,7 @@
       ],
       "time_s": 30,
       "xp": {
-        "profession": 400
+        "profession": 220
       },
       "output": {
         "type": "elixir_mastery_3",
@@ -9798,7 +9798,7 @@
       ],
       "time_s": 35,
       "xp": {
-        "profession": 600
+        "profession": 340
       },
       "output": {
         "type": "elixir_mastery_4",
@@ -9855,7 +9855,7 @@
       ],
       "time_s": 40,
       "xp": {
-        "profession": 900
+        "profession": 520
       },
       "output": {
         "type": "elixir_mastery_5",
@@ -9882,7 +9882,7 @@
       ],
       "time_s": 6,
       "xp": {
-        "profession": 50
+        "profession": 35
       },
       "output": {
         "type": "extract_mint",
@@ -9908,7 +9908,7 @@
       ],
       "time_s": 7,
       "xp": {
-        "profession": 65
+        "profession": 45
       },
       "output": {
         "type": "extract_yarrow",
@@ -9934,7 +9934,7 @@
       ],
       "time_s": 8,
       "xp": {
-        "profession": 80
+        "profession": 55
       },
       "output": {
         "type": "extract_wormwood",
@@ -9960,7 +9960,7 @@
       ],
       "time_s": 9,
       "xp": {
-        "profession": 100
+        "profession": 70
       },
       "output": {
         "type": "extract_centaury",
@@ -9986,7 +9986,7 @@
       ],
       "time_s": 10,
       "xp": {
-        "profession": 120
+        "profession": 85
       },
       "output": {
         "type": "extract_moon",
@@ -10022,7 +10022,7 @@
       ],
       "time_s": 4,
       "xp": {
-        "profession": 55
+        "profession": 45
       },
       "output": {
         "type": "potion_heal_tonic",
@@ -10059,7 +10059,7 @@
       ],
       "time_s": 4,
       "xp": {
-        "profession": 65
+        "profession": 50
       },
       "output": {
         "type": "potion_mana_tonic",
@@ -10096,7 +10096,7 @@
       ],
       "time_s": 5,
       "xp": {
-        "profession": 75
+        "profession": 55
       },
       "output": {
         "type": "potion_heal_strong",
@@ -10133,7 +10133,7 @@
       ],
       "time_s": 5,
       "xp": {
-        "profession": 85
+        "profession": 60
       },
       "output": {
         "type": "potion_mana_strong",
@@ -10170,7 +10170,7 @@
       ],
       "time_s": 6,
       "xp": {
-        "profession": 95
+        "profession": 65
       },
       "output": {
         "type": "potion_heal_greater",
@@ -10207,7 +10207,7 @@
       ],
       "time_s": 6,
       "xp": {
-        "profession": 105
+        "profession": 70
       },
       "output": {
         "type": "potion_mana_greater",
@@ -10244,7 +10244,7 @@
       ],
       "time_s": 7,
       "xp": {
-        "profession": 115
+        "profession": 75
       },
       "output": {
         "type": "potion_heal_superior",
@@ -10281,7 +10281,7 @@
       ],
       "time_s": 7,
       "xp": {
-        "profession": 125
+        "profession": 80
       },
       "output": {
         "type": "potion_mana_superior",
@@ -10318,7 +10318,7 @@
       ],
       "time_s": 8,
       "xp": {
-        "profession": 140
+        "profession": 90
       },
       "output": {
         "type": "potion_heal_ultimate",
@@ -10355,7 +10355,7 @@
       ],
       "time_s": 8,
       "xp": {
-        "profession": 140
+        "profession": 90
       },
       "output": {
         "type": "potion_mana_ultimate",

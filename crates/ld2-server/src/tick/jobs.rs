@@ -808,10 +808,9 @@ pub(super) async fn profession_xp_step(
     if gain <= 0 {
         return None;
     }
-    // M33/M34: премиум и другие множители опыта профессии.
+    // M33/M34: премиум и другие множители опыта профессии. M95: потолок
+    // «один уровень за крафт» отменён — опыт режется наградами рецептов.
     let gain = crate::progress::profession_xp(state, char_id, gain).await;
-    // M94: один крафт — не больше одного уровня (премиум не проскакивает).
-    let gain = crate::systems::cap_gain_to_one_level(cfg, xp, level.max(0) as u32, gain);
     if gain <= 0 {
         return None;
     }

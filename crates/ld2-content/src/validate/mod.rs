@@ -1310,6 +1310,16 @@ mod tests {
                 "{}: крит",
                 recipe.id
             );
+            // M95: стартовые рецепты не «выстреливают» опытом — даже с
+            // премиумом 1.5× прирост держится ниже ~200 XP за порцию.
+            if recipe.required_level <= 50 {
+                assert!(
+                    recipe.xp.profession <= 130,
+                    "{}: слишком много опыта за порцию ({})",
+                    recipe.id,
+                    recipe.xp.profession
+                );
+            }
         }
         let reagents = ["reagent_amber", "reagent_crystal", "reagent_void_salt"];
         for rid in reagents {
