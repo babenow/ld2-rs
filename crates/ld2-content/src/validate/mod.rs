@@ -750,6 +750,111 @@ mod tests {
         );
     }
 
+    /// M86: кожевенное дело — тиры кожи, ветка качества брони
+    /// (q0–q4), перекрафты с кожей старшего ранга и артефакт скребка.
+    #[test]
+    fn leatherworking_quality_tree_is_consistent() {
+        let content = repo_content();
+        for rank in 2..=5usize {
+            let leather = format!("leather_q{rank}");
+            let hide = format!("hide_q{rank}");
+            let recipe = content
+                .recipes
+                .iter()
+                .find(|recipe| recipe.id == format!("rec_lw_tan_{rank}"))
+                .unwrap_or_else(|| panic!("нет рецепта rec_lw_tan_{rank}"));
+            assert_eq!(recipe.profession, "leatherworking", "{rank}: профессия");
+            assert_eq!(recipe.rank, i32::try_from(rank).expect("ранг"), "{rank}");
+            assert!(
+                recipe
+                    .inputs
+                    .iter()
+                    .any(|input| input.def_id.as_deref() == Some(hide.as_str())),
+                "{rank}: нет входа {hide}"
+            );
+            assert_eq!(recipe.output.item_type, leather, "{rank}: выход");
+            assert!(
+                content.items.iter().any(|item| item.id == leather),
+                "нет предмета {leather}"
+            );
+        }
+        let products = [
+            ("armor_leather_vest", "rec_lw_leather_vest", "body"),
+            ("leggings_leather", "rec_lw_leggings_leather", "legs"),
+            ("boots_leather", "rec_lw_boots_leather", "feet"),
+        ];
+        for (base, recipe_base, slot) in products {
+            let mut names = std::collections::HashSet::new();
+            for quality in 0..=4u8 {
+                let id = if quality == 0 {
+                    base.to_string()
+                } else {
+                    format!("{base}_q{quality}")
+                };
+                let item = content
+                    .items
+                    .iter()
+                    .find(|item| item.id == id)
+                    .unwrap_or_else(|| panic!("нет {id}"));
+                assert_eq!(item.item_type, "armor", "{id}: тип");
+                assert_eq!(item.slot.as_deref(), Some(slot), "{id}: слот");
+                assert_eq!(item.quality, quality, "{id}: качество");
+                assert!(names.insert(item.name.clone()), "{id}: имя не уникально");
+            }
+            let base_recipe = content
+                .recipes
+                .iter()
+                .find(|recipe| recipe.id == recipe_base)
+                .unwrap_or_else(|| panic!("нет базового рецепта {recipe_base}"));
+            assert_eq!(
+                base_recipe.crit_output.as_deref(),
+                Some(format!("{base}_q1").as_str()),
+                "{base}: crit_output"
+            );
+            assert!(!base_recipe.destroy_on_fail, "{base}: база не уничтожает");
+            assert!(base_recipe.learned_by_default, "{base}: учится сразу");
+            for quality in 1..=4u8 {
+                let recipe_id = format!("{recipe_base}_q{quality}");
+                let recipe = content
+                    .recipes
+                    .iter()
+                    .find(|recipe| recipe.id == recipe_id)
+                    .unwrap_or_else(|| panic!("нет {recipe_id}"));
+                assert_eq!(recipe.quality_target, Some(quality), "{recipe_id}");
+                assert!(recipe.destroy_on_fail, "{recipe_id}: провал уничтожает");
+                assert!(!recipe.learned_by_default, "{recipe_id}: учится у тренера");
+                let previous = if quality == 1 {
+                    base.to_string()
+                } else {
+                    format!("{base}_q{}", quality - 1)
+                };
+                assert!(
+                    recipe
+                        .inputs
+                        .iter()
+                        .any(|input| input.def_id.as_deref() == Some(previous.as_str())),
+                    "{recipe_id}: нет входа {previous}"
+                );
+                let tier = format!("leather_q{}", quality + 1);
+                assert!(
+                    recipe
+                        .inputs
+                        .iter()
+                        .any(|input| input.def_id.as_deref() == Some(tier.as_str())),
+                    "{recipe_id}: нет кожи {tier}"
+                );
+            }
+        }
+        let artifact = content
+            .items
+            .iter()
+            .find(|item| item.id == "artifact_tanner")
+            .expect("нет скребка кожевника");
+        assert_eq!(artifact.item_type, "artifact");
+        assert_eq!(artifact.slot.as_deref(), Some("artifact"));
+        assert!(artifact.personal, "артефакт персональный");
+    }
+
     /// M44: у ювелирных изделий есть q0–q4, уникальные имена, бонус
     /// атрибута растёт со ступенью, базовый крит и перекрафты; q4 берёт
     /// камень v3 и боссовый материал. Артефакт-лупа — в контенте.

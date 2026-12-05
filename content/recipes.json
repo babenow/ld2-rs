@@ -6145,6 +6145,1026 @@
         "qty": 2
       },
       "learned_by_default": true
+    },
+    {
+      "id": "rec_lw_tan_2",
+      "name": "Хорошая кожа (выделка)",
+      "profession": "leatherworking",
+      "rank": 2,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 50,
+      "inputs": [
+        {
+          "type": "hide",
+          "id": "hide_q2",
+          "qty": 3
+        }
+      ],
+      "time_s": 8,
+      "xp": {
+        "profession": 90
+      },
+      "output": {
+        "type": "leather_q2",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)"
+    },
+    {
+      "id": "rec_lw_tan_3",
+      "name": "Отличная кожа (выделка)",
+      "profession": "leatherworking",
+      "rank": 3,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 100,
+      "inputs": [
+        {
+          "type": "hide",
+          "id": "hide_q3",
+          "qty": 3
+        }
+      ],
+      "time_s": 9,
+      "xp": {
+        "profession": 115
+      },
+      "output": {
+        "type": "leather_q3",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)"
+    },
+    {
+      "id": "rec_lw_tan_4",
+      "name": "Превосходная кожа (выделка)",
+      "profession": "leatherworking",
+      "rank": 4,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "hide",
+          "id": "hide_q4",
+          "qty": 3
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 140
+      },
+      "output": {
+        "type": "leather_q4",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)"
+    },
+    {
+      "id": "rec_lw_tan_5",
+      "name": "Великолепная кожа (выделка)",
+      "profession": "leatherworking",
+      "rank": 5,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 200,
+      "inputs": [
+        {
+          "type": "hide",
+          "id": "hide_q5",
+          "qty": 3
+        }
+      ],
+      "time_s": 11,
+      "xp": {
+        "profession": 165
+      },
+      "output": {
+        "type": "leather_q5",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)"
+    },
+    {
+      "id": "rec_lw_leather_vest",
+      "name": "Кожаный жилет",
+      "profession": "leatherworking",
+      "rank": 1,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "leather",
+          "qty": 8
+        },
+        {
+          "type": "hide_scraps",
+          "qty": 2
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "armor_leather_vest",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)",
+      "crit_output": "armor_leather_vest_q1"
+    },
+    {
+      "id": "rec_lw_leather_vest_q1",
+      "name": "Перекрафт: жилет из хорошей кожи",
+      "profession": "leatherworking",
+      "rank": 1,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 38,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "armor_leather_vest",
+          "qty": 1
+        },
+        {
+          "type": "leather",
+          "id": "leather_q2",
+          "qty": 8
+        },
+        {
+          "type": "hide_scraps",
+          "id": "hide_scraps_q2",
+          "qty": 3
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "armor_leather_vest_q1",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)",
+      "quality_target": 1,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_lw_leather_vest_q2",
+      "name": "Перекрафт: жилет из отличной кожи",
+      "profession": "leatherworking",
+      "rank": 2,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 75,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "armor_leather_vest_q1",
+          "qty": 1
+        },
+        {
+          "type": "leather",
+          "id": "leather_q3",
+          "qty": 10
+        },
+        {
+          "type": "hide_scraps",
+          "id": "hide_scraps_q3",
+          "qty": 4
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "armor_leather_vest_q2",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)",
+      "quality_target": 2,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_lw_leather_vest_q3",
+      "name": "Перекрафт: жилет из превосходной кожи",
+      "profession": "leatherworking",
+      "rank": 3,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 113,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "armor_leather_vest_q2",
+          "qty": 1
+        },
+        {
+          "type": "leather",
+          "id": "leather_q4",
+          "qty": 12
+        },
+        {
+          "type": "hide_scraps",
+          "id": "hide_scraps_q4",
+          "qty": 5
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "armor_leather_vest_q3",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)",
+      "quality_target": 3,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_lw_leather_vest_q4",
+      "name": "Перекрафт: жилет из великолепной кожи",
+      "profession": "leatherworking",
+      "rank": 4,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "armor_leather_vest_q3",
+          "qty": 1
+        },
+        {
+          "type": "leather",
+          "id": "leather_q5",
+          "qty": 14
+        },
+        {
+          "type": "hide_scraps",
+          "id": "hide_scraps_q5",
+          "qty": 6
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "armor_leather_vest_q4",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)",
+      "quality_target": 4,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_lw_leggings_leather",
+      "name": "Кожаные штаны",
+      "profession": "leatherworking",
+      "rank": 1,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 5,
+      "inputs": [
+        {
+          "type": "leather",
+          "qty": 6
+        },
+        {
+          "type": "hide_scraps",
+          "qty": 2
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "leggings_leather",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)",
+      "crit_output": "leggings_leather_q1"
+    },
+    {
+      "id": "rec_lw_leggings_leather_q1",
+      "name": "Перекрафт: штаны из хорошей кожи",
+      "profession": "leatherworking",
+      "rank": 1,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 38,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "leggings_leather",
+          "qty": 1
+        },
+        {
+          "type": "leather",
+          "id": "leather_q2",
+          "qty": 8
+        },
+        {
+          "type": "hide_scraps",
+          "id": "hide_scraps_q2",
+          "qty": 3
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "leggings_leather_q1",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)",
+      "quality_target": 1,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_lw_leggings_leather_q2",
+      "name": "Перекрафт: штаны из отличной кожи",
+      "profession": "leatherworking",
+      "rank": 2,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 75,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "leggings_leather_q1",
+          "qty": 1
+        },
+        {
+          "type": "leather",
+          "id": "leather_q3",
+          "qty": 10
+        },
+        {
+          "type": "hide_scraps",
+          "id": "hide_scraps_q3",
+          "qty": 4
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "leggings_leather_q2",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)",
+      "quality_target": 2,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_lw_leggings_leather_q3",
+      "name": "Перекрафт: штаны из превосходной кожи",
+      "profession": "leatherworking",
+      "rank": 3,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 113,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "leggings_leather_q2",
+          "qty": 1
+        },
+        {
+          "type": "leather",
+          "id": "leather_q4",
+          "qty": 12
+        },
+        {
+          "type": "hide_scraps",
+          "id": "hide_scraps_q4",
+          "qty": 5
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "leggings_leather_q3",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)",
+      "quality_target": 3,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_lw_leggings_leather_q4",
+      "name": "Перекрафт: штаны из великолепной кожи",
+      "profession": "leatherworking",
+      "rank": 4,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "leggings_leather_q3",
+          "qty": 1
+        },
+        {
+          "type": "leather",
+          "id": "leather_q5",
+          "qty": 14
+        },
+        {
+          "type": "hide_scraps",
+          "id": "hide_scraps_q5",
+          "qty": 6
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "leggings_leather_q4",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)",
+      "quality_target": 4,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_lw_boots_leather",
+      "name": "Кожаные сапоги",
+      "profession": "leatherworking",
+      "rank": 1,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 10,
+      "inputs": [
+        {
+          "type": "leather",
+          "qty": 5
+        },
+        {
+          "type": "hide_scraps",
+          "qty": 2
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "boots_leather",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)",
+      "crit_output": "boots_leather_q1"
+    },
+    {
+      "id": "rec_lw_boots_leather_q1",
+      "name": "Перекрафт: сапоги из хорошей кожи",
+      "profession": "leatherworking",
+      "rank": 1,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 38,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "boots_leather",
+          "qty": 1
+        },
+        {
+          "type": "leather",
+          "id": "leather_q2",
+          "qty": 8
+        },
+        {
+          "type": "hide_scraps",
+          "id": "hide_scraps_q2",
+          "qty": 3
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "boots_leather_q1",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)",
+      "quality_target": 1,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_lw_boots_leather_q2",
+      "name": "Перекрафт: сапоги из отличной кожи",
+      "profession": "leatherworking",
+      "rank": 2,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 75,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "boots_leather_q1",
+          "qty": 1
+        },
+        {
+          "type": "leather",
+          "id": "leather_q3",
+          "qty": 10
+        },
+        {
+          "type": "hide_scraps",
+          "id": "hide_scraps_q3",
+          "qty": 4
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "boots_leather_q2",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)",
+      "quality_target": 2,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_lw_boots_leather_q3",
+      "name": "Перекрафт: сапоги из превосходной кожи",
+      "profession": "leatherworking",
+      "rank": 3,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 113,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "boots_leather_q2",
+          "qty": 1
+        },
+        {
+          "type": "leather",
+          "id": "leather_q4",
+          "qty": 12
+        },
+        {
+          "type": "hide_scraps",
+          "id": "hide_scraps_q4",
+          "qty": 5
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "boots_leather_q3",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)",
+      "quality_target": 3,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_lw_boots_leather_q4",
+      "name": "Перекрафт: сапоги из великолепной кожи",
+      "profession": "leatherworking",
+      "rank": 4,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "boots_leather_q3",
+          "qty": 1
+        },
+        {
+          "type": "leather",
+          "id": "leather_q5",
+          "qty": 14
+        },
+        {
+          "type": "hide_scraps",
+          "id": "hide_scraps_q5",
+          "qty": 6
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "boots_leather_q4",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)",
+      "quality_target": 4,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_lw_helm_leather",
+      "name": "Кожаный капюшон",
+      "profession": "leatherworking",
+      "rank": 1,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "leather",
+          "qty": 3
+        },
+        {
+          "type": "hide_scraps",
+          "qty": 1
+        }
+      ],
+      "time_s": 8,
+      "xp": {
+        "profession": 12
+      },
+      "output": {
+        "type": "helm_leather",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)"
+    },
+    {
+      "id": "rec_lw_gloves_leather",
+      "name": "Кожаные перчатки",
+      "profession": "leatherworking",
+      "rank": 1,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "leather",
+          "qty": 2
+        },
+        {
+          "type": "hide_scraps",
+          "qty": 1
+        }
+      ],
+      "time_s": 8,
+      "xp": {
+        "profession": 12
+      },
+      "output": {
+        "type": "gloves_leather",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)"
+    },
+    {
+      "id": "rec_lw_shoulders_leather",
+      "name": "Кожаные наплечники",
+      "profession": "leatherworking",
+      "rank": 1,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 10,
+      "inputs": [
+        {
+          "type": "leather",
+          "qty": 4
+        },
+        {
+          "type": "hide_scraps",
+          "qty": 2
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 16
+      },
+      "output": {
+        "type": "shoulders_leather",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)"
+    },
+    {
+      "id": "rec_lw_bracers_leather",
+      "name": "Кожаные наручи",
+      "profession": "leatherworking",
+      "rank": 1,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 10,
+      "inputs": [
+        {
+          "type": "leather",
+          "qty": 3
+        },
+        {
+          "type": "hide_scraps",
+          "qty": 1
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 16
+      },
+      "output": {
+        "type": "bracers_leather",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)"
+    },
+    {
+      "id": "rec_lw_cloak_leather",
+      "name": "Кожаный плащ",
+      "profession": "leatherworking",
+      "rank": 1,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 25,
+      "inputs": [
+        {
+          "type": "leather",
+          "qty": 5
+        },
+        {
+          "type": "hide_scraps",
+          "qty": 2
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 20
+      },
+      "output": {
+        "type": "cloak_leather",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)"
+    },
+    {
+      "id": "rec_lw_helm_leather_q2",
+      "name": "Капюшон из хорошей кожи",
+      "profession": "leatherworking",
+      "rank": 2,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 50,
+      "inputs": [
+        {
+          "type": "leather",
+          "id": "leather_q2",
+          "qty": 4
+        },
+        {
+          "type": "hide_scraps",
+          "id": "hide_scraps_q2",
+          "qty": 2
+        }
+      ],
+      "time_s": 14,
+      "xp": {
+        "profession": 24
+      },
+      "output": {
+        "type": "helm_leather_q2",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)"
+    },
+    {
+      "id": "rec_lw_gloves_leather_q3",
+      "name": "Перчатки из отличной кожи",
+      "profession": "leatherworking",
+      "rank": 3,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 75,
+      "inputs": [
+        {
+          "type": "leather",
+          "id": "leather_q3",
+          "qty": 4
+        },
+        {
+          "type": "hide_scraps",
+          "id": "hide_scraps_q3",
+          "qty": 2
+        }
+      ],
+      "time_s": 16,
+      "xp": {
+        "profession": 28
+      },
+      "output": {
+        "type": "gloves_leather_q3",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)"
+    },
+    {
+      "id": "rec_lw_shoulders_leather_q3",
+      "name": "Наплечники из отличной кожи",
+      "profession": "leatherworking",
+      "rank": 3,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 100,
+      "inputs": [
+        {
+          "type": "leather",
+          "id": "leather_q3",
+          "qty": 5
+        },
+        {
+          "type": "hide_scraps",
+          "id": "hide_scraps_q3",
+          "qty": 2
+        }
+      ],
+      "time_s": 18,
+      "xp": {
+        "profession": 32
+      },
+      "output": {
+        "type": "shoulders_leather_q3",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)"
+    },
+    {
+      "id": "rec_lw_bracers_leather_q4",
+      "name": "Наручи из превосходной кожи",
+      "profession": "leatherworking",
+      "rank": 3,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 126,
+      "inputs": [
+        {
+          "type": "leather",
+          "id": "leather_q4",
+          "qty": 5
+        },
+        {
+          "type": "hide_scraps",
+          "id": "hide_scraps_q4",
+          "qty": 3
+        }
+      ],
+      "time_s": 20,
+      "xp": {
+        "profession": 36
+      },
+      "output": {
+        "type": "bracers_leather_q4",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)"
+    },
+    {
+      "id": "rec_lw_cloak_leather_q5",
+      "name": "Плащ из великолепной кожи",
+      "profession": "leatherworking",
+      "rank": 4,
+      "station": "workbench",
+      "tool": {
+        "type": "skinning_knife"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "leather",
+          "id": "leather_q5",
+          "qty": 6
+        },
+        {
+          "type": "hide_scraps",
+          "id": "hide_scraps_q5",
+          "qty": 3
+        }
+      ],
+      "time_s": 22,
+      "xp": {
+        "profession": 40
+      },
+      "output": {
+        "type": "cloak_leather_q5",
+        "qty": 1
+      },
+      "station_label": "Верстак (деревня)"
     }
   ]
 }

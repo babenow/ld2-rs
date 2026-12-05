@@ -586,7 +586,57 @@
           "gold_base": 100,
           "gold_per_rank": 50,
           "items": []
-        }
+        },
+        "recipes": [
+          {
+            "id": "rec_lw_leather_vest_q1",
+            "gold": 300
+          },
+          {
+            "id": "rec_lw_leather_vest_q2",
+            "gold": 450
+          },
+          {
+            "id": "rec_lw_leather_vest_q3",
+            "gold": 700
+          },
+          {
+            "id": "rec_lw_leather_vest_q4",
+            "gold": 1200
+          },
+          {
+            "id": "rec_lw_leggings_leather_q1",
+            "gold": 300
+          },
+          {
+            "id": "rec_lw_leggings_leather_q2",
+            "gold": 450
+          },
+          {
+            "id": "rec_lw_leggings_leather_q3",
+            "gold": 700
+          },
+          {
+            "id": "rec_lw_leggings_leather_q4",
+            "gold": 1200
+          },
+          {
+            "id": "rec_lw_boots_leather_q1",
+            "gold": 300
+          },
+          {
+            "id": "rec_lw_boots_leather_q2",
+            "gold": 450
+          },
+          {
+            "id": "rec_lw_boots_leather_q3",
+            "gold": 700
+          },
+          {
+            "id": "rec_lw_boots_leather_q4",
+            "gold": 1200
+          }
+        ]
       },
       "description": "Староста деревни: знает всех жителей и выдаёт первые поручения новичкам.",
       "id": "npc_elder",

@@ -5,13 +5,15 @@ use crate::config::CraftingSection;
 /// M44: артефакты, повышающие шанс качества, по одной штуке на
 /// профессию. Надетый артефакт даёт `quality_artifact_mult` только
 /// рецептам своей профессии.
-pub const QUALITY_ARTIFACTS: [&str; 2] = ["artifact_palenta", "artifact_loupe"];
+pub const QUALITY_ARTIFACTS: [&str; 3] = ["artifact_palenta", "artifact_loupe", "artifact_tanner"];
 
 /// M44: какой артефакт качества относится к профессии.
 pub fn quality_artifact(profession: &str) -> Option<&'static str> {
     match profession {
         "blacksmith" => Some("artifact_palenta"),
         "jeweler" => Some("artifact_loupe"),
+        // M86: кожевенник — скребок.
+        "leatherworking" => Some("artifact_tanner"),
         _ => None,
     }
 }
@@ -88,6 +90,7 @@ mod tests {
     fn quality_artifact_is_per_profession() {
         assert_eq!(quality_artifact("blacksmith"), Some("artifact_palenta"));
         assert_eq!(quality_artifact("jeweler"), Some("artifact_loupe"));
+        assert_eq!(quality_artifact("leatherworking"), Some("artifact_tanner"));
         assert_eq!(quality_artifact("alchemist"), None);
         assert_eq!(quality_artifact(""), None);
         // Все id из таблицы уникальны и покрывают обе профессии.

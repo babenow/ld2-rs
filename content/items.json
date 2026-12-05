@@ -173,14 +173,18 @@
     {
       "id": "boots_leather",
       "type": "armor",
-      "slot": "feet",
       "name": "Кожаные сапоги",
       "rarity": "common",
+      "quality": 0,
+      "slot": "feet",
       "upgrade": 0,
       "stats": {
-        "armor": 1
+        "armor": 2
       },
-      "gold_value": 25
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 45
     },
     {
       "id": "greaves_iron",
@@ -594,12 +598,15 @@
       "type": "armor",
       "name": "Кожаные наплечники",
       "rarity": "common",
+      "slot": "shoulders",
       "upgrade": 0,
       "stats": {
         "armor": 2
       },
-      "gold_value": 45,
-      "slot": "shoulders"
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 38
     },
     {
       "id": "shoulders_steel",
@@ -616,14 +623,17 @@
     {
       "id": "bracers_leather",
       "type": "armor",
-      "name": "Кожаные поручи",
+      "name": "Кожаные наручи",
       "rarity": "common",
+      "slot": "bracers",
       "upgrade": 0,
       "stats": {
-        "armor": 2
+        "armor": 1
       },
-      "gold_value": 45,
-      "slot": "bracers"
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 32
     },
     {
       "id": "bracers_steel",
@@ -653,13 +663,16 @@
       "id": "gloves_leather",
       "type": "armor",
       "name": "Кожаные перчатки",
-      "rarity": "uncommon",
+      "rarity": "common",
+      "slot": "gloves",
       "upgrade": 0,
       "stats": {
-        "armor": 3
+        "armor": 1
       },
-      "gold_value": 95,
-      "slot": "gloves"
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 24
     },
     {
       "id": "cloak_traveler",
@@ -6411,6 +6424,375 @@
       "requires": {
         "level": 25
       }
+    },
+    {
+      "id": "leather_q2",
+      "type": "leather",
+      "name": "Хорошая кожа",
+      "rarity": "common",
+      "gold_value": 60
+    },
+    {
+      "id": "leather_q3",
+      "type": "leather",
+      "name": "Отличная кожа",
+      "rarity": "common",
+      "gold_value": 90
+    },
+    {
+      "id": "leather_q4",
+      "type": "leather",
+      "name": "Превосходная кожа",
+      "rarity": "common",
+      "gold_value": 120
+    },
+    {
+      "id": "leather_q5",
+      "type": "leather",
+      "name": "Великолепная кожа",
+      "rarity": "common",
+      "gold_value": 150
+    },
+    {
+      "id": "armor_leather_vest",
+      "type": "armor",
+      "name": "Кожаный жилет",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "body",
+      "upgrade": 0,
+      "stats": {
+        "armor": 3
+      },
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 50
+    },
+    {
+      "id": "armor_leather_vest_q1",
+      "type": "armor",
+      "name": "Жилет из хорошей кожи",
+      "rarity": "uncommon",
+      "quality": 1,
+      "slot": "body",
+      "upgrade": 0,
+      "stats": {
+        "armor": 4
+      },
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 80
+    },
+    {
+      "id": "armor_leather_vest_q2",
+      "type": "armor",
+      "name": "Жилет из отличной кожи",
+      "rarity": "rare",
+      "quality": 2,
+      "slot": "body",
+      "upgrade": 0,
+      "stats": {
+        "armor": 5
+      },
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 140
+    },
+    {
+      "id": "armor_leather_vest_q3",
+      "type": "armor",
+      "name": "Жилет из превосходной кожи",
+      "rarity": "epic",
+      "quality": 3,
+      "slot": "body",
+      "upgrade": 0,
+      "stats": {
+        "armor": 6
+      },
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 220
+    },
+    {
+      "id": "armor_leather_vest_q4",
+      "type": "armor",
+      "name": "Жилет из великолепной кожи",
+      "rarity": "legendary",
+      "quality": 4,
+      "slot": "body",
+      "upgrade": 0,
+      "stats": {
+        "armor": 8
+      },
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 380
+    },
+    {
+      "id": "leggings_leather",
+      "type": "armor",
+      "name": "Кожаные штаны",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "legs",
+      "upgrade": 0,
+      "stats": {
+        "armor": 2
+      },
+      "requires": {
+        "level": 5
+      },
+      "gold_value": 40
+    },
+    {
+      "id": "leggings_leather_q1",
+      "type": "armor",
+      "name": "Штаны из хорошей кожи",
+      "rarity": "uncommon",
+      "quality": 1,
+      "slot": "legs",
+      "upgrade": 0,
+      "stats": {
+        "armor": 3
+      },
+      "requires": {
+        "level": 5
+      },
+      "gold_value": 60
+    },
+    {
+      "id": "leggings_leather_q2",
+      "type": "armor",
+      "name": "Штаны из отличной кожи",
+      "rarity": "rare",
+      "quality": 2,
+      "slot": "legs",
+      "upgrade": 0,
+      "stats": {
+        "armor": 4
+      },
+      "requires": {
+        "level": 5
+      },
+      "gold_value": 110
+    },
+    {
+      "id": "leggings_leather_q3",
+      "type": "armor",
+      "name": "Штаны из превосходной кожи",
+      "rarity": "epic",
+      "quality": 3,
+      "slot": "legs",
+      "upgrade": 0,
+      "stats": {
+        "armor": 5
+      },
+      "requires": {
+        "level": 5
+      },
+      "gold_value": 180
+    },
+    {
+      "id": "leggings_leather_q4",
+      "type": "armor",
+      "name": "Штаны из великолепной кожи",
+      "rarity": "legendary",
+      "quality": 4,
+      "slot": "legs",
+      "upgrade": 0,
+      "stats": {
+        "armor": 7
+      },
+      "requires": {
+        "level": 5
+      },
+      "gold_value": 300
+    },
+    {
+      "id": "boots_leather_q1",
+      "type": "armor",
+      "name": "Сапоги из хорошей кожи",
+      "rarity": "uncommon",
+      "quality": 1,
+      "slot": "feet",
+      "upgrade": 0,
+      "stats": {
+        "armor": 3
+      },
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 70
+    },
+    {
+      "id": "boots_leather_q2",
+      "type": "armor",
+      "name": "Сапоги из отличной кожи",
+      "rarity": "rare",
+      "quality": 2,
+      "slot": "feet",
+      "upgrade": 0,
+      "stats": {
+        "armor": 4
+      },
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 120
+    },
+    {
+      "id": "boots_leather_q3",
+      "type": "armor",
+      "name": "Сапоги из превосходной кожи",
+      "rarity": "epic",
+      "quality": 3,
+      "slot": "feet",
+      "upgrade": 0,
+      "stats": {
+        "armor": 5
+      },
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 190
+    },
+    {
+      "id": "boots_leather_q4",
+      "type": "armor",
+      "name": "Сапоги из великолепной кожи",
+      "rarity": "legendary",
+      "quality": 4,
+      "slot": "feet",
+      "upgrade": 0,
+      "stats": {
+        "armor": 7
+      },
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 320
+    },
+    {
+      "id": "helm_leather",
+      "type": "armor",
+      "name": "Кожаный капюшон",
+      "rarity": "common",
+      "slot": "head",
+      "upgrade": 0,
+      "stats": {
+        "armor": 1
+      },
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 28
+    },
+    {
+      "id": "cloak_leather",
+      "type": "armor",
+      "name": "Кожаный плащ",
+      "rarity": "uncommon",
+      "slot": "cloak",
+      "upgrade": 0,
+      "stats": {
+        "armor": 2
+      },
+      "requires": {
+        "level": 25
+      },
+      "gold_value": 60
+    },
+    {
+      "id": "helm_leather_q2",
+      "type": "armor",
+      "name": "Капюшон из хорошей кожи",
+      "rarity": "uncommon",
+      "slot": "head",
+      "upgrade": 0,
+      "stats": {
+        "armor": 3
+      },
+      "requires": {
+        "level": 50
+      },
+      "gold_value": 90
+    },
+    {
+      "id": "gloves_leather_q3",
+      "type": "armor",
+      "name": "Перчатки из отличной кожи",
+      "rarity": "rare",
+      "slot": "gloves",
+      "upgrade": 0,
+      "stats": {
+        "armor": 4
+      },
+      "requires": {
+        "level": 75
+      },
+      "gold_value": 140
+    },
+    {
+      "id": "shoulders_leather_q3",
+      "type": "armor",
+      "name": "Наплечники из отличной кожи",
+      "rarity": "rare",
+      "slot": "shoulders",
+      "upgrade": 0,
+      "stats": {
+        "armor": 5
+      },
+      "requires": {
+        "level": 100
+      },
+      "gold_value": 200
+    },
+    {
+      "id": "bracers_leather_q4",
+      "type": "armor",
+      "name": "Наручи из превосходной кожи",
+      "rarity": "epic",
+      "slot": "bracers",
+      "upgrade": 0,
+      "stats": {
+        "armor": 5
+      },
+      "requires": {
+        "level": 126
+      },
+      "gold_value": 260
+    },
+    {
+      "id": "cloak_leather_q5",
+      "type": "armor",
+      "name": "Плащ из великолепной кожи",
+      "rarity": "epic",
+      "slot": "cloak",
+      "upgrade": 0,
+      "stats": {
+        "armor": 7
+      },
+      "requires": {
+        "level": 150
+      },
+      "gold_value": 340
+    },
+    {
+      "id": "artifact_tanner",
+      "type": "artifact",
+      "name": "Скребок кожевника",
+      "description": "Надетый артефакт: ×1.5 к шансу качества кожевенных рецептов. При первом надевании становится персональным.",
+      "personal": true,
+      "rarity": "epic",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 900,
+      "slot": "artifact"
     }
   ]
 }

@@ -101,8 +101,8 @@ description, boss_ai, … }]}`). В `locations.json` у сущности ост�
 | `bonuses` | list | `[{kind, id, value, pct?}]`, `kind ∈ attr \| param \| skill \| damage_vs` (M48: `id` — категория монстра или `all`) |
 | `extra` | obj | неизвестные поля |
 
-Типы (378): `gem` 117, `armor` 74 (M46/M46b/M48), `weapon` 23 (M46),
-`rune` 18, `shield` 11, `bag` 9 (M48), `staff` 7, `artifact` 6, `hide` 6,
+Типы (404): `gem` 117, `armor` 95 (M46/M46b/M48/M86), `weapon` 23 (M46),
+`rune` 18, `shield` 11, `bag` 9 (M48), `staff` 7, `artifact` 7 (M86), `hide` 6,
 `hide_scraps` 5, `wand` 5 (M44b), `scroll` 4, `upgrade_stone` 3,
 `boss_material` 3,
 `pickaxe` 2, `skinning_knife` 2, `quest` 2; `raw_*` 32
@@ -111,11 +111,11 @@ description, boss_ai, … }]}`). В `locations.json` у сущности ост�
 `ore_adamantite`), `ingot_*` 10; `wood_oak`, `sickle`, `quill`,
 `potion`, `parchment`, `offal`, `money`, `meat`, `ink`, `herb`,
 `flask`, `chisel`, `branches`, `axe`, `ammo`, `key`, `tongs`,
-`hammer`, `leather`, `leather_pad`, `wool`, `needle` — по 1;
+`hammer`, `leather_pad`, `wool`, `needle` — по 1; `leather` 5 (M86);
 `cloth` 4 и `bandage` 4 (M48: лён/шёлк/магия/руны).
 
-Редкости: `common` 72, `uncommon` 76, `rare` 55, `epic` 52,
-`legendary` 7.
+Редкости: `common` 105, `uncommon` 128, `rare` 74, `epic` 79,
+`legendary` 18.
 
 Слоты (13): `main_hand`, `off_hand`, `head`, `body`, `legs`, `feet`,
 `gloves`, `shoulders`, `bracers`, `cloak`, `ring`, `amulet`, `artifact`.
