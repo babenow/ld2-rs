@@ -17,6 +17,13 @@ impl Session {
     /// F29a: события списания стаков монет — патч `qty` уцелевшего
     /// стака либо `evt/item/removed` опустевшего (Consumed).
     pub(super) fn money_events(changes: Vec<(String, Option<i64>)>) -> Vec<Out> {
+        Self::money_events_with_reason(changes, ItemRemovalReason::Consumed)
+    }
+    /// M97-fix: то же с явной причиной убыли (квест → `Quest`).
+    pub(super) fn money_events_with_reason(
+        changes: Vec<(String, Option<i64>)>,
+        reason: ItemRemovalReason,
+    ) -> Vec<Out> {
         changes
             .into_iter()
             .map(|(uid, new_qty)| match new_qty {
@@ -32,11 +39,7 @@ impl Session {
                 None => out_event(
                     names::EVT_ITEM_REMOVED,
                     None,
-                    serde_json::to_value(ItemRemoved {
-                        uid,
-                        reason: ItemRemovalReason::Consumed,
-                    })
-                    .unwrap_or_default(),
+                    serde_json::to_value(ItemRemoved { uid, reason }).unwrap_or_default(),
                 ),
             })
             .collect()

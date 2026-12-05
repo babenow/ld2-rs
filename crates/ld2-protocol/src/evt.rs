@@ -335,6 +335,9 @@ pub enum ItemRemovalReason {
     Destroyed,
     /// M69: предмет продан торговцу (`cmd/shop.sell`).
     Sold,
+    /// M97-fix: предмет забрали при сдаче/отказе от квеста — это потеря,
+    /// а не «использование» (журнал: «Вы потеряли …»).
+    Quest,
     #[serde(other)]
     Unknown,
 }

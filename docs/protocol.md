@@ -458,7 +458,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | Событие | Payload | Назначение |
 |---|---|---|
 | `evt/item/added` | `{ item: ItemSnapshot }` | предмет получен |
-| `evt/item/removed` | `{ uid, reason }` | потерян/израсходован (`reason` = consumed\|traded\|dropped\|lost_on_death\|destroyed\|sold; M39: персональный предмет при выбросе; M69: `sold` — продан торговцу) |
+| `evt/item/removed` | `{ uid, reason }` | потерян/израсходован (`reason` = consumed\|traded\|dropped\|lost_on_death\|destroyed\|sold\|quest; M39: персональный предмет при выбросе; M69: `sold` — продан торговцу; M97-fix: `quest` — предмет забрали при сдаче/отказе от квеста, журнал «Вы потеряли …») |
 | `evt/item/state` | `{ uid, patch }` | патч предмета (upgrade, sockets, qty) |
 | `evt/item/dropped` | `{ char_id, by_name, gender, qty, item_name }` | M20: выброс — журнал «{by} выбросил(а)…» / «Вы выбросили…» (всем в локации) |
 | `evt/item/expired` | `{ uid, name }` | M20: предмет в локации исчез по TTL — «{name} исчез» |

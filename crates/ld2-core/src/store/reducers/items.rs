@@ -161,6 +161,7 @@ impl AppStore {
                     let (rname, rqty, rupg) = removed_item;
                     let verb = match removed.reason {
                         ItemRemovalReason::Consumed => "использовали",
+                        ItemRemovalReason::Quest => "потеряли",
                         ItemRemovalReason::Traded => "обменяли",
                         ItemRemovalReason::Destroyed => "уничтожили",
                         _ => "потеряли",

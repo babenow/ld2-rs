@@ -2991,6 +2991,25 @@ mod tests {
         );
     }
 
+    #[test]
+    fn item_removed_quest_reason_logs_loss_with_name() {
+        let mut store = in_game();
+        // M97-fix: предмет квеста — потеря, а не «использование»; строка
+        // строится по имени из ещё актуального рюкзака (события идут до
+        // ack со свежим снапшотом).
+        store.apply(evt(
+            "evt/item/removed",
+            serde_json::json!({ "uid": "i_17", "reason": "quest" }),
+        ));
+        let last = store.log.back().expect("строка журнала");
+        assert!(
+            last.text.contains("Вы потеряли 1 Ясеневый посох +2"),
+            "потеря с именем: {}",
+            last.text
+        );
+        assert!(!last.text.contains("i_17"), "без uid: {}", last.text);
+    }
+
     fn ground_entity(id: &str) -> ld2_protocol::types::Entity {
         let mut extra = serde_json::Map::new();
         extra.insert("ground".into(), serde_json::json!(true));

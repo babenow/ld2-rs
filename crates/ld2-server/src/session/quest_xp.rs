@@ -3,10 +3,16 @@
 use ld2_protocol::evt::CharLevelUp;
 use sqlx::{PgPool, Postgres, Transaction};
 
-use super::Session;
+use super::{Out, Session};
 use crate::{db, systems};
 
 impl Session {
+    /// M97-fix: предметы целей квеста — причина `Quest`: события уходят до
+    /// ack со свежим снапшотом, журнал пишет «Вы потеряли N <имя>».
+    pub(super) fn quest_item_events(changes: Vec<(String, Option<i64>)>) -> Vec<Out> {
+        Self::money_events_with_reason(changes, ld2_protocol::evt::ItemRemovalReason::Quest)
+    }
+
     /// Уровень до награды и уровень после неё (для очков за новые уровни).
     pub(super) async fn quest_xp_start(
         &self,

@@ -347,6 +347,22 @@ async fn quest_limit_from_config_rejects_and_recovers() {
 
 /// M96: сдача сообщает опыт персонажа в ack и событии и прикладывает
 /// свежий лист (иначе HUD не видит прибавку); снапшот несёт поручения.
+/// M97-fix: 20 руды одним стаком — цель `collect` квеста «Заказ Палетна».
+async fn give_ore_stack(db_url: &str, char_id: &str, qty: i64) {
+    let cfg = common::test_config(db_url, |_| {});
+    let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    sqlx::query(
+        "INSERT INTO items (character_id, def_id, qty, container) \
+         VALUES ($1, 'ore_copper', $2, 'backpack')",
+    )
+    .bind(char_id)
+    .bind(qty)
+    .execute(&pool)
+    .await
+    .expect("руда");
+    pool.close().await;
+}
+
 #[tokio::test]
 async fn turn_in_reports_xp_and_snapshot_orders() {
     let Some(db_url) = common::test_url() else {
@@ -420,4 +436,43 @@ async fn turn_in_reports_xp_and_snapshot_orders() {
             .any(|o| o["quest_id"] == "q_lock_return" && o["title"] == "Починка замка"),
         "поручение в снапшоте: {orders:?}"
     );
+}
+
+#[tokio::test]
+async fn turn_in_takes_quest_items_before_ack_as_loss() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let ws = common::start_ws_server(&db_url).await;
+    let (mut c, _login, char_id) = in_world(&ws).await;
+    // Награда q_palent_ore — опыт кузнеца: профессия должна быть изучена.
+    give_gold(&mut c, 1000).await;
+    let seq = c
+        .send("cmd/craft.learn", json!({ "profession_id": "blacksmith" }))
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "learn blacksmith");
+    c.wait_event("evt/craft/profession").await;
+    give_ore_stack(&db_url, &char_id, 20).await;
+    set_quest_state(&db_url, &char_id, "q_palent_ore", "turn_in").await;
+
+    let seq = c
+        .send("cmd/quest.turn_in", json!({ "quest_id": "q_palent_ore" }))
+        .await;
+    // M97-fix: события списания предметов идут ДО ack со свежим снапшотом
+    // — клиент находит имя в ещё актуальном рюкзаке; причина `quest` даёт
+    // журнал «Вы потеряли …» вместо «Вы использовали <uid>».
+    let mut removed = None;
+    let ack = loop {
+        let env = c.recv_json().await;
+        if env["type"] == "evt/item/removed" {
+            removed.get_or_insert(env.clone());
+        }
+        if env["type"] == "ack" && env["seq"] == seq {
+            break env;
+        }
+    };
+    assert_eq!(ack["result"], "ok", "сдача: {ack}");
+    let removed = removed.expect("событие удаления руды");
+    assert_eq!(removed["payload"]["reason"], "quest", "{removed}");
 }

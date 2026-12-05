@@ -476,6 +476,8 @@ impl Session {
         if quest_xp > 0 {
             payload["xp"] = serde_json::json!(quest_xp);
         }
+        // M97-fix: предметы квеста — до ack (имя ещё в рюкзаке), «потеряли».
+        outs.extend(Self::quest_item_events(errand_changes));
         outs.push(Self::ack_payload(seq, &payload));
         outs.push(out_event(names::EVT_QUEST_UPDATED, None, payload));
         // M96: новый уровень персонажа за опыт квеста.
@@ -486,8 +488,6 @@ impl Session {
                 serde_json::to_value(evt).unwrap_or_default(),
             ));
         }
-        // M43e: списанные предметы поручения — патчи/удаления стаков.
-        outs.extend(Self::money_events(errand_changes));
         // M21: награда-ранг — событие после ack (см. объявление выше).
         if let Some(profession) = rank_up_evt {
             outs.push(out_event(
