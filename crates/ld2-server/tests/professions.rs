@@ -35,6 +35,17 @@ async fn give_gold(c: &mut ld2_test_kit::WsClient, amount: i64) {
     assert_eq!(c.ack(seq).await["result"], "ok");
 }
 
+/// M90: лаборатория алхимии — за дверью академии магии.
+async fn move_route(c: &mut ld2_test_kit::WsClient, route: &[&str]) {
+    for exit in route {
+        let seq = c
+            .send("cmd/location.move", json!({ "exit_id": exit }))
+            .await;
+        let ack = c.ack(seq).await;
+        assert_eq!(ack["result"], "ok", "{exit}: {ack}");
+    }
+}
+
 /// Золото персонажа (сумма стаков монет) — проверка цен M21.
 async fn gold_of(db_url: &str, char_id: &str) -> i64 {
     let cfg = common::test_config(db_url, |_| {});
@@ -336,7 +347,16 @@ async fn craft_requires_profession_station_tool_and_items() {
         .clone();
     assert_eq!(potion["profession"], "alchemist");
     assert_eq!(potion["station"], "alchemy_table");
-    assert_eq!(potion["tool"]["type"], "flask");
+    // M90: стол работает без инструмента, но каждое зелье требует колбу.
+    assert!(potion["tool"].is_null(), "без инструмента: {potion}");
+    assert!(
+        potion["inputs"]
+            .as_array()
+            .expect("inputs")
+            .iter()
+            .any(|i| i["id"] == "flask_q1"),
+        "колба q1 в ингредиентах: {potion}"
+    );
 
     // 1) Нет профессии → E_RANK_CAP (ранг проверяется первым).
     let seq = c
@@ -371,11 +391,12 @@ async fn craft_requires_profession_station_tool_and_items() {
         "станка в лесу нет: {ack}"
     );
 
-    // 3) Деревня (спавн, станки есть) → не хватает инструмента.
-    let seq = c
-        .send("cmd/location.move", json!({ "exit_id": "e_south" }))
-        .await;
-    assert_eq!(c.ack(seq).await["result"], "ok", "в деревню");
+    // 3) Лаборатория академии: станок есть, ингредиентов нет.
+    move_route(
+        &mut c,
+        &["e_south", "e_city", "e_north", "e_west", "e_west"],
+    )
+    .await;
     let seq = c
         .send(
             "cmd/craft.start",
@@ -383,10 +404,13 @@ async fn craft_requires_profession_station_tool_and_items() {
         )
         .await;
     let ack = c.ack(seq).await;
-    assert_eq!(ack["error"]["code"], "E_TOOL_MISSING", "нет колбы: {ack}");
+    assert_eq!(
+        ack["error"]["code"], "E_INGREDIENTS",
+        "нет ингредиентов: {ack}"
+    );
 
-    // 4) Колба есть → не хватает ингредиентов.
-    give(&mut c, "tool_flask").await;
+    // 4) Колба есть, травы нет → всё ещё E_INGREDIENTS (колба — расходник).
+    give(&mut c, "flask_q1").await;
     let seq = c
         .send(
             "cmd/craft.start",
@@ -407,13 +431,15 @@ async fn craft_requires_profession_station_tool_and_items() {
     let ack = c.ack(seq).await;
     assert_eq!(ack["error"]["code"], "E_RANK_CAP", "резчик: {ack}");
 
+    // Верстак в деревне: тренер резчика — тоже там.
+    move_route(&mut c, &["e_east", "e_east", "e_south", "e_west"]).await;
     // Резчик — вторая первичная (лимит 2 в конфиге — ок).
     let seq = c
         .send("cmd/craft.learn", json!({ "profession_id": "woodcarver" }))
         .await;
-    assert_eq!(c.ack(seq).await["result"], "ok");
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "резчик: {ack}");
     c.wait_event("evt/craft/profession").await;
-    // Ранг есть → верстак в деревне есть, но нет стамески.
     let seq = c
         .send(
             "cmd/craft.start",
@@ -434,7 +460,11 @@ async fn craft_job_finishes_and_survives_restart() {
         return;
     };
     // Рецепт зелья: 3 с, станок/тул/травы — даём заранее.
-    let server = common::start_server_guarded(&db_url, |_| {}).await;
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        // Джоб должен завершиться уже после переподключения теста.
+        cfg.gameplay.crafting.time_scale = 2.0;
+    })
+    .await;
     let ws = server.ws.clone();
     let (mut c, login, _char) = in_world(&ws).await;
     // M14: обучение у тренера платное — даём золото.
@@ -443,10 +473,13 @@ async fn craft_job_finishes_and_survives_restart() {
     let seq = c
         .send("cmd/craft.learn", json!({ "profession_id": "alchemist" }))
         .await;
-    assert_eq!(c.ack(seq).await["result"], "ok");
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok");
     c.wait_event("evt/craft/profession").await;
+    move_route(&mut c, &["e_city", "e_north", "e_west", "e_west"]).await;
 
-    give(&mut c, "tool_flask").await;
+    give(&mut c, "flask_q1").await;
+    give(&mut c, "flask_q1").await;
     for _ in 0..4 {
         give(&mut c, "herb").await;
     }
@@ -533,7 +566,7 @@ async fn craft_start_consumes_ingredients_immediately() {
 
     give(&mut c, "herb").await;
     give(&mut c, "herb").await;
-    give(&mut c, "tool_flask").await;
+    give(&mut c, "flask_q1").await;
     give_gold(&mut c, 1000).await;
 
     // Учим алхимика; рецепт зелья: 2 травы + колба + станок (в спавне).
@@ -542,6 +575,7 @@ async fn craft_start_consumes_ingredients_immediately() {
         .await;
     assert_eq!(c.ack(seq).await["result"], "ok");
     c.wait_event("evt/craft/profession").await;
+    move_route(&mut c, &["e_city", "e_north", "e_west", "e_west"]).await;
 
     let seq = c
         .send(
@@ -552,7 +586,7 @@ async fn craft_start_consumes_ingredients_immediately() {
     let ack = c.ack(seq).await;
     assert_eq!(ack["result"], "ok", "старт крафта: {ack}");
 
-    // Ингредиенты списаны сразу (трава ×2), колба — инструмент, остаётся.
+    // Ингредиенты списаны сразу (трава ×2 и колба ×1).
     let seq = c
         .send("cmd/state.resync", json!({ "last_state_version": 1 }))
         .await;
@@ -568,7 +602,7 @@ async fn craft_start_consumes_ingredients_immediately() {
         .sum();
     assert_eq!(herbs, 0, "трава списана сразу: {inv:?}");
     assert!(
-        inv.iter().any(|i| i["type"] == "flask"),
-        "инструмент остаётся: {inv:?}"
+        !inv.iter().any(|i| i["type"] == "flask"),
+        "колба-расходник списана: {inv:?}"
     );
 }

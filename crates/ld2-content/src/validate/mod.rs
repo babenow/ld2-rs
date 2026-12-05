@@ -1219,6 +1219,66 @@ mod tests {
         assert_eq!(artifact.slot.as_deref(), Some("artifact"));
         assert!(artifact.personal, "артефакт персональный");
 
+        // M90: колбы — расходник на зелье, стол без инструмента;
+        // лаборатория алхимии — за дверью академии магии.
+        for tier in 1..=5u8 {
+            let flask = format!("flask_q{tier}");
+            assert!(
+                content.items.iter().any(|item| item.id == flask),
+                "нет колбы {flask}"
+            );
+        }
+        for recipe in content
+            .recipes
+            .iter()
+            .filter(|r| r.profession == "alchemist")
+        {
+            assert!(recipe.tool.is_none(), "{}: инструмент у стола", recipe.id);
+            if !recipe.id.starts_with("rec_potion") {
+                continue;
+            }
+            let tier = recipe
+                .id
+                .rsplit_once("_q")
+                .and_then(|(_, n)| n.parse::<u8>().ok())
+                .map_or(1, |q| q + 1);
+            assert!(
+                recipe
+                    .inputs
+                    .iter()
+                    .any(|input| input.def_id.as_deref() == Some(format!("flask_q{tier}").as_str())),
+                "{}: нет колбы q{tier}",
+                recipe.id
+            );
+        }
+        let lab = content
+            .locations
+            .iter()
+            .find(|location| location.id == "l_alchemy")
+            .expect("нет лаборатории");
+        assert!(
+            lab.entities.iter().any(|e| e.id == "st_alchemy_city"),
+            "стол не в лаборатории"
+        );
+        let village = content
+            .locations
+            .iter()
+            .find(|location| location.id == "l_village")
+            .expect("нет деревни");
+        assert!(
+            !village.entities.iter().any(|e| e.id == "st_alchemy"),
+            "стол остался в деревне"
+        );
+        let academy = content
+            .locations
+            .iter()
+            .find(|location| location.id == "l_magic_academy")
+            .expect("нет академии магии");
+        assert!(
+            academy.exits.iter().any(|exit| exit.to == "l_alchemy"),
+            "из академии нет входа в лабораторию"
+        );
+
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let shops: serde_json::Value = serde_json::from_str(
             &std::fs::read_to_string(dir.join("shops.json")).expect("shops.json"),

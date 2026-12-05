@@ -7751,6 +7751,56 @@
       "stats": {},
       "gold_value": 900,
       "slot": "artifact"
+    },
+    {
+      "id": "flask_q1",
+      "type": "flask",
+      "name": "Колба",
+      "rarity": "common",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 15,
+      "qty": 1
+    },
+    {
+      "id": "flask_q2",
+      "type": "flask",
+      "name": "Крепкая колба",
+      "rarity": "uncommon",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 45,
+      "qty": 1
+    },
+    {
+      "id": "flask_q3",
+      "type": "flask",
+      "name": "Гранёная колба",
+      "rarity": "rare",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 110,
+      "qty": 1
+    },
+    {
+      "id": "flask_q4",
+      "type": "flask",
+      "name": "Колба мастера",
+      "rarity": "epic",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 240,
+      "qty": 1
+    },
+    {
+      "id": "flask_q5",
+      "type": "flask",
+      "name": "Колба архимага",
+      "rarity": "legendary",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 500,
+      "qty": 1
     }
   ]
 }

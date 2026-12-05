@@ -26,6 +26,17 @@ async fn grant(db_url: &str, char_id: &str, def_id: &str, qty: i64) {
     pool.close().await;
 }
 
+/// M90: алхимический стол — в лаборатории за академией магии.
+async fn move_route(c: &mut ld2_test_kit::WsClient, route: &[&str]) {
+    for exit in route {
+        let seq = c
+            .send("cmd/location.move", json!({ "exit_id": exit }))
+            .await;
+        let ack = c.ack(seq).await;
+        assert_eq!(ack["result"], "ok", "{exit}: {ack}");
+    }
+}
+
 /// Текущие hp/mp персонажа напрямую (зелье проверяем от низкого старта).
 async fn set_resources(db_url: &str, char_id: &str, hp: i32, mp: i32) {
     let cfg = common::test_config(db_url, |_| {});
@@ -128,10 +139,11 @@ async fn alchemy_crafts_heal_and_mana_potions() {
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
     learn_alchemist(&mut c).await;
+    move_route(&mut c, &["e_city", "e_north", "e_west", "e_west"]).await;
 
-    // Лечение: трава + колба (инструмент), крафт базового зелья.
+    // Лечение: трава + колба-расходник, крафт базового зелья.
     grant(&db_url, &char_id, "herb", 4).await;
-    grant(&db_url, &char_id, "flask", 1).await;
+    grant(&db_url, &char_id, "flask_q1", 2).await;
     let seq = c
         .send(
             "cmd/craft.start",
@@ -210,11 +222,12 @@ async fn alchemy_recraft_makes_quality_potion() {
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
     learn_alchemist(&mut c).await;
+    move_route(&mut c, &["e_city", "e_north", "e_west", "e_west"]).await;
 
     learn_recipe(&db_url, &char_id, "rec_potion_heal_q1").await;
     grant(&db_url, &char_id, "potion_heal", 1).await;
     grant(&db_url, &char_id, "essence_q2", 2).await;
-    grant(&db_url, &char_id, "flask", 1).await;
+    grant(&db_url, &char_id, "flask_q2", 1).await;
     let seq = c
         .send(
             "cmd/craft.start",

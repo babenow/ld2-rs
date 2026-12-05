@@ -254,8 +254,8 @@ async fn npc_reply_validates_links_and_non_npc() {
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, _char) = in_world(&ws).await;
 
-    // Станция алхимии (object) в деревне — не NPC.
-    let ack = talk(&mut c, "st_alchemy").await;
+    // Верстак (object) в деревне — не NPC.
+    let ack = talk(&mut c, "st_workbench").await;
     assert_eq!(ack["error"]["code"], "E_TARGET_GONE", "объект: {ack}");
     assert!(
         ack["error"]["message"]

@@ -345,7 +345,12 @@
             "potion_heal_small",
             "potion_mana_small",
             "potion_mana",
-            "herb_q2"
+            "herb_q2",
+            "flask_q1",
+            "flask_q2",
+            "flask_q3",
+            "flask_q4",
+            "flask_q5"
           ]
         }
       ],
@@ -381,6 +386,26 @@
         "herb_q2": [
           1,
           3
+        ],
+        "flask_q1": [
+          4,
+          8
+        ],
+        "flask_q2": [
+          3,
+          6
+        ],
+        "flask_q3": [
+          2,
+          4
+        ],
+        "flask_q4": [
+          1,
+          3
+        ],
+        "flask_q5": [
+          1,
+          2
         ]
       }
     },

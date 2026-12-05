@@ -6,14 +6,16 @@
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
-      "tool": {
-        "type": "flask"
-      },
       "requires": {},
       "inputs": [
         {
           "type": "herb",
           "qty": 2
+        },
+        {
+          "type": "flask",
+          "id": "flask_q1",
+          "qty": 1
         }
       ],
       "time_s": 3,
@@ -24,7 +26,7 @@
         "type": "potion_heal",
         "qty": 1
       },
-      "station_label": "Алхимический стол (деревня)",
+      "station_label": "Алхимический стол (лаборатория)",
       "crit_output": "potion_heal_q1",
       "learned_by_default": true,
       "required_level": 1
@@ -7179,9 +7181,6 @@
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
-      "tool": {
-        "type": "flask"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -7199,7 +7198,7 @@
         "type": "essence_q1",
         "qty": 1
       },
-      "station_label": "Алхимический стол (деревня)"
+      "station_label": "Алхимический стол (лаборатория)"
     },
     {
       "id": "rec_alc_essence_2",
@@ -7207,9 +7206,6 @@
       "profession": "alchemist",
       "rank": 2,
       "station": "alchemy_table",
-      "tool": {
-        "type": "flask"
-      },
       "requires": {},
       "required_level": 50,
       "inputs": [
@@ -7227,7 +7223,7 @@
         "type": "essence_q2",
         "qty": 1
       },
-      "station_label": "Алхимический стол (деревня)"
+      "station_label": "Алхимический стол (лаборатория)"
     },
     {
       "id": "rec_alc_essence_3",
@@ -7235,9 +7231,6 @@
       "profession": "alchemist",
       "rank": 3,
       "station": "alchemy_table",
-      "tool": {
-        "type": "flask"
-      },
       "requires": {},
       "required_level": 100,
       "inputs": [
@@ -7255,7 +7248,7 @@
         "type": "essence_q3",
         "qty": 1
       },
-      "station_label": "Алхимический стол (деревня)"
+      "station_label": "Алхимический стол (лаборатория)"
     },
     {
       "id": "rec_alc_essence_4",
@@ -7263,9 +7256,6 @@
       "profession": "alchemist",
       "rank": 4,
       "station": "alchemy_table",
-      "tool": {
-        "type": "flask"
-      },
       "requires": {},
       "required_level": 150,
       "inputs": [
@@ -7283,7 +7273,7 @@
         "type": "essence_q4",
         "qty": 1
       },
-      "station_label": "Алхимический стол (деревня)"
+      "station_label": "Алхимический стол (лаборатория)"
     },
     {
       "id": "rec_alc_essence_5",
@@ -7291,9 +7281,6 @@
       "profession": "alchemist",
       "rank": 5,
       "station": "alchemy_table",
-      "tool": {
-        "type": "flask"
-      },
       "requires": {},
       "required_level": 200,
       "inputs": [
@@ -7311,7 +7298,7 @@
         "type": "essence_q5",
         "qty": 1
       },
-      "station_label": "Алхимический стол (деревня)"
+      "station_label": "Алхимический стол (лаборатория)"
     },
     {
       "id": "rec_potion_mana",
@@ -7319,9 +7306,6 @@
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
-      "tool": {
-        "type": "flask"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -7333,6 +7317,11 @@
           "type": "material",
           "id": "essence_q1",
           "qty": 1
+        },
+        {
+          "type": "flask",
+          "id": "flask_q1",
+          "qty": 1
         }
       ],
       "time_s": 3,
@@ -7343,7 +7332,7 @@
         "type": "potion_mana",
         "qty": 1
       },
-      "station_label": "Алхимический стол (деревня)",
+      "station_label": "Алхимический стол (лаборатория)",
       "crit_output": "potion_mana_q1"
     },
     {
@@ -7352,14 +7341,16 @@
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
-      "tool": {
-        "type": "flask"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
         {
           "type": "herb",
+          "qty": 1
+        },
+        {
+          "type": "flask",
+          "id": "flask_q1",
           "qty": 1
         }
       ],
@@ -7371,7 +7362,7 @@
         "type": "potion_heal_small",
         "qty": 1
       },
-      "station_label": "Алхимический стол (деревня)"
+      "station_label": "Алхимический стол (лаборатория)"
     },
     {
       "id": "rec_potion_mana_small",
@@ -7379,9 +7370,6 @@
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
-      "tool": {
-        "type": "flask"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -7393,6 +7381,11 @@
           "type": "material",
           "id": "essence_q1",
           "qty": 1
+        },
+        {
+          "type": "flask",
+          "id": "flask_q1",
+          "qty": 1
         }
       ],
       "time_s": 2,
@@ -7403,7 +7396,7 @@
         "type": "potion_mana_small",
         "qty": 1
       },
-      "station_label": "Алхимический стол (деревня)"
+      "station_label": "Алхимический стол (лаборатория)"
     },
     {
       "id": "rec_potion_elixir",
@@ -7411,9 +7404,6 @@
       "profession": "alchemist",
       "rank": 2,
       "station": "alchemy_table",
-      "tool": {
-        "type": "flask"
-      },
       "requires": {},
       "required_level": 20,
       "inputs": [
@@ -7426,6 +7416,11 @@
           "type": "material",
           "id": "essence_q1",
           "qty": 1
+        },
+        {
+          "type": "flask",
+          "id": "flask_q1",
+          "qty": 1
         }
       ],
       "time_s": 3,
@@ -7436,7 +7431,7 @@
         "type": "potion_elixir",
         "qty": 1
       },
-      "station_label": "Алхимический стол (деревня)"
+      "station_label": "Алхимический стол (лаборатория)"
     },
     {
       "id": "rec_potion_heal_q1",
@@ -7444,9 +7439,6 @@
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
-      "tool": {
-        "type": "flask"
-      },
       "requires": {},
       "required_level": 38,
       "inputs": [
@@ -7459,6 +7451,11 @@
           "type": "material",
           "id": "essence_q2",
           "qty": 2
+        },
+        {
+          "type": "flask",
+          "id": "flask_q2",
+          "qty": 1
         }
       ],
       "time_s": 6,
@@ -7469,7 +7466,7 @@
         "type": "potion_heal_q1",
         "qty": 1
       },
-      "station_label": "Алхимический стол (деревня)",
+      "station_label": "Алхимический стол (лаборатория)",
       "quality_target": 1,
       "destroy_on_fail": true,
       "learned_by_default": false
@@ -7480,9 +7477,6 @@
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
-      "tool": {
-        "type": "flask"
-      },
       "requires": {},
       "required_level": 75,
       "inputs": [
@@ -7495,6 +7489,11 @@
           "type": "material",
           "id": "essence_q3",
           "qty": 2
+        },
+        {
+          "type": "flask",
+          "id": "flask_q3",
+          "qty": 1
         }
       ],
       "time_s": 6,
@@ -7505,7 +7504,7 @@
         "type": "potion_heal_q2",
         "qty": 1
       },
-      "station_label": "Алхимический стол (деревня)",
+      "station_label": "Алхимический стол (лаборатория)",
       "quality_target": 2,
       "destroy_on_fail": true,
       "learned_by_default": false
@@ -7516,9 +7515,6 @@
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
-      "tool": {
-        "type": "flask"
-      },
       "requires": {},
       "required_level": 113,
       "inputs": [
@@ -7531,6 +7527,11 @@
           "type": "material",
           "id": "essence_q4",
           "qty": 2
+        },
+        {
+          "type": "flask",
+          "id": "flask_q4",
+          "qty": 1
         }
       ],
       "time_s": 6,
@@ -7541,7 +7542,7 @@
         "type": "potion_heal_q3",
         "qty": 1
       },
-      "station_label": "Алхимический стол (деревня)",
+      "station_label": "Алхимический стол (лаборатория)",
       "quality_target": 3,
       "destroy_on_fail": true,
       "learned_by_default": false
@@ -7552,9 +7553,6 @@
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
-      "tool": {
-        "type": "flask"
-      },
       "requires": {},
       "required_level": 150,
       "inputs": [
@@ -7567,6 +7565,11 @@
           "type": "material",
           "id": "essence_q5",
           "qty": 2
+        },
+        {
+          "type": "flask",
+          "id": "flask_q5",
+          "qty": 1
         }
       ],
       "time_s": 6,
@@ -7577,7 +7580,7 @@
         "type": "potion_heal_q4",
         "qty": 1
       },
-      "station_label": "Алхимический стол (деревня)",
+      "station_label": "Алхимический стол (лаборатория)",
       "quality_target": 4,
       "destroy_on_fail": true,
       "learned_by_default": false
@@ -7588,9 +7591,6 @@
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
-      "tool": {
-        "type": "flask"
-      },
       "requires": {},
       "required_level": 38,
       "inputs": [
@@ -7603,6 +7603,11 @@
           "type": "material",
           "id": "essence_q2",
           "qty": 2
+        },
+        {
+          "type": "flask",
+          "id": "flask_q2",
+          "qty": 1
         }
       ],
       "time_s": 6,
@@ -7613,7 +7618,7 @@
         "type": "potion_mana_q1",
         "qty": 1
       },
-      "station_label": "Алхимический стол (деревня)",
+      "station_label": "Алхимический стол (лаборатория)",
       "quality_target": 1,
       "destroy_on_fail": true,
       "learned_by_default": false
@@ -7624,9 +7629,6 @@
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
-      "tool": {
-        "type": "flask"
-      },
       "requires": {},
       "required_level": 75,
       "inputs": [
@@ -7639,6 +7641,11 @@
           "type": "material",
           "id": "essence_q3",
           "qty": 2
+        },
+        {
+          "type": "flask",
+          "id": "flask_q3",
+          "qty": 1
         }
       ],
       "time_s": 6,
@@ -7649,7 +7656,7 @@
         "type": "potion_mana_q2",
         "qty": 1
       },
-      "station_label": "Алхимический стол (деревня)",
+      "station_label": "Алхимический стол (лаборатория)",
       "quality_target": 2,
       "destroy_on_fail": true,
       "learned_by_default": false
@@ -7660,9 +7667,6 @@
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
-      "tool": {
-        "type": "flask"
-      },
       "requires": {},
       "required_level": 113,
       "inputs": [
@@ -7675,6 +7679,11 @@
           "type": "material",
           "id": "essence_q4",
           "qty": 2
+        },
+        {
+          "type": "flask",
+          "id": "flask_q4",
+          "qty": 1
         }
       ],
       "time_s": 6,
@@ -7685,7 +7694,7 @@
         "type": "potion_mana_q3",
         "qty": 1
       },
-      "station_label": "Алхимический стол (деревня)",
+      "station_label": "Алхимический стол (лаборатория)",
       "quality_target": 3,
       "destroy_on_fail": true,
       "learned_by_default": false
@@ -7696,9 +7705,6 @@
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
-      "tool": {
-        "type": "flask"
-      },
       "requires": {},
       "required_level": 150,
       "inputs": [
@@ -7711,6 +7717,11 @@
           "type": "material",
           "id": "essence_q5",
           "qty": 2
+        },
+        {
+          "type": "flask",
+          "id": "flask_q5",
+          "qty": 1
         }
       ],
       "time_s": 6,
@@ -7721,7 +7732,7 @@
         "type": "potion_mana_q4",
         "qty": 1
       },
-      "station_label": "Алхимический стол (деревня)",
+      "station_label": "Алхимический стол (лаборатория)",
       "quality_target": 4,
       "destroy_on_fail": true,
       "learned_by_default": false

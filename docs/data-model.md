@@ -28,8 +28,8 @@
 
 | Файл | Содержимое | Куда попадает |
 |---|---|---|
-| `locations.json` | 1200 локаций | `locations` |
-| `items.json` | 472 определения | `item_defs` |
+| `locations.json` | 1201 локация | `locations` |
+| `items.json` | 477 определений | `item_defs` |
 | `skills.json` | 35 навыков | `skills` |
 | `professions.json` | 14 профессий | `professions` |
 | `recipes.json` | 298 рецептов | `recipes` |
@@ -78,7 +78,7 @@ description, boss_ai, … }]}`). В `locations.json` у сущности ост�
 сохраняются, редактор их не теряет. Валидация проверяет обязательные поля
 и типы, но не запрещает расширения.
 
-### 1.1 `items.json` → предметы (472, сид в `item_defs`)
+### 1.1 `items.json` → предметы (477, сид в `item_defs`)
 
 | Поле | Тип | Смысл |
 |---|---|---|
@@ -101,7 +101,7 @@ description, boss_ai, … }]}`). В `locations.json` у сущности ост�
 | `bonuses` | list | `[{kind, id, value, pct?}]`, `kind ∈ attr \| param \| skill \| damage_vs` (M48: `id` — категория монстра или `all`) |
 | `extra` | obj | неизвестные поля |
 
-Типы (472): `gem` 117, `armor` 116 (M46/M46b/M48/M86/M88), `weapon` 23 (M46),
+Типы (477): `gem` 117, `armor` 116 (M46/M46b/M48/M86/M88), `weapon` 23 (M46),
 `rune` 18, `scroll` 18 (M89: три ветки свитков), `potion` 13 (M87),
 `shield` 11, `artifact` 10 (M86/M87/M88/M89), `bag` 9 (M48), `staff` 7,
 `hide` 6, `hide_scraps` 5, `herb` 5 (M87), `parchment` 5 (M89: тиры),
@@ -111,13 +111,13 @@ description, boss_ai, … }]}`). В `locations.json` у сущности ост�
 (12 смешанных + 20 чистых), `ore_*` 9
 (`ore_copper`…`ore_mithril`, включая `ore_bronze`, `ore_platinum`,
 `ore_adamantite`), `ingot_*` 10; `wood_oak`, `sickle`, `quill`,
-`offal`, `money`, `meat`, `flask`, `chisel`,
+`offal`, `money`, `meat`, `chisel`,
 `branches`, `axe`, `ammo`, `key`, `tongs`, `hammer`, `leather_pad`,
-`wool`, `needle` — по 1; `cloth` 5 (M48: лён/шёлк/магия/руны;
+`wool`, `needle` — по 1; `flask` 6 (M90: колбы-расходники и инструмент); `cloth` 5 (M48: лён/шёлк/магия/руны;
 M88: небесная ткань) и `bandage` 4.
 
-Редкости: `common` 124, `uncommon` 140, `rare` 86, `epic` 93,
-`legendary` 29.
+Редкости: `common` 125, `uncommon` 141, `rare` 87, `epic` 94,
+`legendary` 30.
 
 Слоты (13): `main_hand`, `off_hand`, `head`, `body`, `legs`, `feet`,
 `gloves`, `shoulders`, `bracers`, `cloak`, `ring`, `amulet`, `artifact`.
@@ -238,7 +238,7 @@ level)`. Две шкалы: **уровень** 0…250 и **ранг** 1…5; р
 
 | `id` | Профессия | Станок | Инструмент | Вход | Время | XP | Выход |
 |---|---|---|---|---|---|---|---|
-| `rec_potion_heal` | alchemist | `alchemy_table` | `flask` | `herb` ×2 | 3 с | 65 | `potion_heal` |
+| `rec_potion_heal` | alchemist | `alchemy_table` | — | `herb` ×2, `flask_q1` | 3 с | 65 | `potion_heal` |
 | `rec_staff_oak` | woodcarver | `workbench` | `chisel` | `wood_oak` ×3 | 5 с | 65 | `staff_apprentice` |
 | `rec_scroll_frost` | scribe | `scribe_table` | `quill` | `parchment` ×1, `ink` ×1 | 4 с | 65 | `scroll_frost` |
 
@@ -267,7 +267,7 @@ level)`. Две шкалы: **уровень** 0…250 и **ранг** 1…5; р
 `character_quests.progress`. Награда `reward.xp` идёт в общий пул опыта
 (`characters.xp_pool`), а не сразу в уровень.
 
-### 1.6 `locations.json` → локации (1189, сид в `locations`)
+### 1.6 `locations.json` → локации (1201, сид в `locations`)
 
 | Поле | Тип | Смысл |
 |---|---|---|

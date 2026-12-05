@@ -44,6 +44,15 @@ ESSENCES = {
     5: ("Великолепный экстракт трав", 60),
 }
 
+# M90: колбы — расходник на каждое зелье; чем выше ступень, тем крепче колба.
+FLASKS = {
+    1: ("Колба", "common", 15, [4, 8]),
+    2: ("Крепкая колба", "uncommon", 45, [3, 6]),
+    3: ("Гранёная колба", "rare", 110, [2, 4]),
+    4: ("Колба мастера", "epic", 240, [1, 3]),
+    5: ("Колба архимага", "legendary", 500, [1, 2]),
+}
+
 HEAL = [
     ("potion_heal", "Зелье лечения", 30, "common", 25, None),
     ("potion_heal_q1", "Улучшенное зелье лечения", 45, "uncommon", 45, 1),
@@ -79,6 +88,11 @@ def potion_def(row, stat):
     return item
 
 
+def with_flask(inputs, tier):
+    """M90: на каждое зелье нужна колба ступени, соответствующей качеству."""
+    return inputs + [{"type": "flask", "id": f"flask_q{tier}", "qty": 1}]
+
+
 def recipe(rid, name, rank, level, inputs, output, xp, time_s, **extra):
     row = {
         "id": rid,
@@ -86,14 +100,13 @@ def recipe(rid, name, rank, level, inputs, output, xp, time_s, **extra):
         "profession": "alchemist",
         "rank": rank,
         "station": "alchemy_table",
-        "tool": {"type": "flask"},
         "requires": {},
         "required_level": level,
         "inputs": inputs,
         "time_s": time_s,
         "xp": {"profession": xp},
         "output": {"type": output, "qty": 1},
-        "station_label": "Алхимический стол (деревня)",
+        "station_label": "Алхимический стол (лаборатория)",
     }
     row.update(extra)
     return row
@@ -118,6 +131,13 @@ def main():
         upsert(items, "id", {
             "id": f"essence_q{rank}", "type": "material", "name": name,
             "rarity": "common", "upgrade": 0, "stats": {}, "gold_value": gold,
+            "qty": 1,
+        })
+
+    for tier, (name, rarity, gold, _stock) in FLASKS.items():
+        upsert(items, "id", {
+            "id": f"flask_q{tier}", "type": "flask", "name": name,
+            "rarity": rarity, "upgrade": 0, "stats": {}, "gold_value": gold,
             "qty": 1,
         })
 
@@ -200,6 +220,19 @@ def main():
                 quality_target=q, destroy_on_fail=True, learned_by_default=False,
             ))
 
+    # M90: стол работает без инструмента, но каждое зелье требует колбу.
+    for row in recipes:
+        rid = row["id"]
+        if not rid.startswith("rec_potion"):
+            continue
+        row.pop("tool", None)
+        tier = 1
+        if rid.rsplit("_q", 1)[-1].isdigit():
+            tier = int(rid.rsplit("_q", 1)[-1]) + 1
+        if not any(i.get("type") == "flask" for i in row["inputs"]):
+            row["inputs"] = with_flask(row["inputs"], tier)
+        row["station_label"] = "Алхимический стол (лаборатория)"
+
     nodes = {
         "l_bandit_camp": ("r_bandit_herb", "Заросли травы", "herb_q2", 2),
         "l_graveyard": ("r_grave_herb", "Кладбищенская трава", "herb_q3", 3),
@@ -217,6 +250,11 @@ def main():
         })
 
     alchemist = [s for s in shops if s["id"] == "npc_alchemist"][0]
+    for tier, (_name, _rarity, _gold, stock) in FLASKS.items():
+        fid = f"flask_q{tier}"
+        if fid not in alchemist["currencies"][0]["items"]:
+            alchemist["currencies"][0]["items"].append(fid)
+        alchemist["stock"].setdefault(fid, stock)
     for pid in ("potion_heal_small", "potion_mana_small", "potion_mana", "herb_q2"):
         if pid not in alchemist["currencies"][0]["items"]:
             alchemist["currencies"][0]["items"].append(pid)
@@ -235,6 +273,37 @@ def main():
             rid = f"rec_{base}_q{q}"
             if not any(row["id"] == rid for row in trainer):
                 trainer.append({"id": rid, "gold": gold})
+
+    # M90: стол — в лабораторию, лаборатория — в академию магии.
+    village = next(l for l in locations if l["id"] == "l_village")
+    village["entities"] = [e for e in village["entities"] if e["id"] != "st_alchemy"]
+    lab = next(l for l in locations if l["id"] == "l_alchemy")
+    for entity in lab["entities"]:
+        if entity["id"] == "st_alchemy_city":
+            entity.pop("tool", None)
+    lab["text"] = "Сосуды с настойками, запах трав. На восток — выход в академию магии."
+    lab["exits"] = [
+        {"id": "e_east", "label": "в академию магии", "dir": "east", "to": "l_magic_academy"}
+    ]
+    academy = next((l for l in locations if l["id"] == "l_magic_academy"), None)
+    if academy is None:
+        locations.append({
+            "id": "l_magic_academy",
+            "name": "Академия магии",
+            "text": "Мраморные арки, витражи и запах пыльных фолиантов. На восток — северная улица, на западе — дверь в алхимическую лабораторию.",
+            "exits": [
+                {"id": "e_east", "label": "на северную улицу", "dir": "east", "to": "l_city_north"},
+                {"id": "e_west", "label": "дверь: алхимическая лаборатория", "dir": "west", "to": "l_alchemy"},
+            ],
+            "entities": [],
+            "flags": ["safe"],
+        })
+    north = next(l for l in locations if l["id"] == "l_city_north")
+    for exit in north["exits"]:
+        if exit["to"] == "l_alchemy":
+            exit["to"] = "l_magic_academy"
+            exit["label"] = "ворота академии магии"
+    north["text"] = "Ровные фасады, лотки у стен. На юг — центральная улица; на западе — ворота академии магии, на востоке — плотницкая мастерская."
 
     save("items.json", {"items": items})
     save("recipes.json", {"recipes": recipes})
