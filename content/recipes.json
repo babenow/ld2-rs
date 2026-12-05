@@ -7435,7 +7435,7 @@
     },
     {
       "id": "rec_potion_heal_q1",
-      "name": "Перекрафт: улучшенное зелье лечения",
+      "name": "Улучшение: улучшенное зелье лечения",
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
@@ -7445,7 +7445,7 @@
         {
           "type": "potion",
           "id": "potion_heal",
-          "qty": 1
+          "qty": 3
         },
         {
           "type": "material",
@@ -7473,7 +7473,7 @@
     },
     {
       "id": "rec_potion_heal_q2",
-      "name": "Перекрафт: отличное зелье лечения",
+      "name": "Улучшение: отличное зелье лечения",
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
@@ -7483,7 +7483,7 @@
         {
           "type": "potion",
           "id": "potion_heal_q1",
-          "qty": 1
+          "qty": 3
         },
         {
           "type": "material",
@@ -7511,7 +7511,7 @@
     },
     {
       "id": "rec_potion_heal_q3",
-      "name": "Перекрафт: превосходное зелье лечения",
+      "name": "Улучшение: превосходное зелье лечения",
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
@@ -7521,7 +7521,7 @@
         {
           "type": "potion",
           "id": "potion_heal_q2",
-          "qty": 1
+          "qty": 3
         },
         {
           "type": "material",
@@ -7549,7 +7549,7 @@
     },
     {
       "id": "rec_potion_heal_q4",
-      "name": "Перекрафт: легендарное зелье лечения",
+      "name": "Улучшение: легендарное зелье лечения",
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
@@ -7559,7 +7559,7 @@
         {
           "type": "potion",
           "id": "potion_heal_q3",
-          "qty": 1
+          "qty": 3
         },
         {
           "type": "material",
@@ -7587,7 +7587,7 @@
     },
     {
       "id": "rec_potion_mana_q1",
-      "name": "Перекрафт: улучшенное зелье маны",
+      "name": "Улучшение: улучшенное зелье маны",
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
@@ -7597,7 +7597,7 @@
         {
           "type": "potion",
           "id": "potion_mana",
-          "qty": 1
+          "qty": 3
         },
         {
           "type": "material",
@@ -7625,7 +7625,7 @@
     },
     {
       "id": "rec_potion_mana_q2",
-      "name": "Перекрафт: отличное зелье маны",
+      "name": "Улучшение: отличное зелье маны",
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
@@ -7635,7 +7635,7 @@
         {
           "type": "potion",
           "id": "potion_mana_q1",
-          "qty": 1
+          "qty": 3
         },
         {
           "type": "material",
@@ -7663,7 +7663,7 @@
     },
     {
       "id": "rec_potion_mana_q3",
-      "name": "Перекрафт: превосходное зелье маны",
+      "name": "Улучшение: превосходное зелье маны",
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
@@ -7673,7 +7673,7 @@
         {
           "type": "potion",
           "id": "potion_mana_q2",
-          "qty": 1
+          "qty": 3
         },
         {
           "type": "material",
@@ -7701,7 +7701,7 @@
     },
     {
       "id": "rec_potion_mana_q4",
-      "name": "Перекрафт: легендарное зелье маны",
+      "name": "Улучшение: легендарное зелье маны",
       "profession": "alchemist",
       "rank": 1,
       "station": "alchemy_table",
@@ -7711,7 +7711,7 @@
         {
           "type": "potion",
           "id": "potion_mana_q3",
-          "qty": 1
+          "qty": 3
         },
         {
           "type": "material",

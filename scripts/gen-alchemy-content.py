@@ -210,10 +210,10 @@ def main():
         for q in range(1, 5):
             prev = base if q == 1 else f"{base}_q{q - 1}"
             upsert(recipes, "id", recipe(
-                f"rec_{base}_q{q}", f"Перекрафт: {tree[q][1].lower()}",
+                f"rec_{base}_q{q}", f"Улучшение: {tree[q][1].lower()}",
                 1, [38, 75, 113, 150][q - 1],
                 [
-                    {"type": "potion", "id": prev, "qty": 1},
+                    {"type": "potion", "id": prev, "qty": 3},
                     {"type": "material", "id": f"essence_q{q + 1}", "qty": 2},
                 ],
                 f"{base}_q{q}", [15, 20, 30, 45][q - 1], 6,

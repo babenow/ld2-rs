@@ -1195,13 +1195,12 @@ mod tests {
                 } else {
                     format!("{base}_q{}", quality - 1)
                 };
-                assert!(
-                    recipe
-                        .inputs
-                        .iter()
-                        .any(|input| input.def_id.as_deref() == Some(previous.as_str())),
-                    "{recipe_id}: нет входа {previous}"
-                );
+                let previous_input = recipe
+                    .inputs
+                    .iter()
+                    .find(|input| input.def_id.as_deref() == Some(previous.as_str()))
+                    .unwrap_or_else(|| panic!("{recipe_id}: нет входа {previous}"));
+                assert_eq!(previous_input.qty, 3, "{recipe_id}: три {previous}");
                 assert!(
                     recipe.inputs.iter().any(|input| input.def_id.as_deref()
                         == Some(format!("essence_q{}", quality + 1).as_str())),

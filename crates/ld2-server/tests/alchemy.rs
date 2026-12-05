@@ -209,7 +209,7 @@ async fn alchemy_crafts_heal_and_mana_potions() {
 /// гарантированном шансе ступень q1 получается базовым критом рецепта
 /// (quality_chances[0] = 1.0).
 #[tokio::test]
-async fn alchemy_recraft_makes_quality_potion() {
+async fn alchemy_merges_three_potions_into_quality_one() {
     let Some(db_url) = common::test_url() else {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
@@ -225,7 +225,7 @@ async fn alchemy_recraft_makes_quality_potion() {
     move_route(&mut c, &["e_city", "e_north", "e_west", "e_west"]).await;
 
     learn_recipe(&db_url, &char_id, "rec_potion_heal_q1").await;
-    grant(&db_url, &char_id, "potion_heal", 1).await;
+    grant(&db_url, &char_id, "potion_heal", 3).await;
     grant(&db_url, &char_id, "essence_q2", 2).await;
     grant(&db_url, &char_id, "flask_q2", 1).await;
     let seq = c
@@ -234,7 +234,7 @@ async fn alchemy_recraft_makes_quality_potion() {
             json!({ "recipe_id": "rec_potion_heal_q1", "qty": 1 }),
         )
         .await;
-    assert_eq!(c.ack(seq).await["result"], "ok", "старт перекрафта");
+    assert_eq!(c.ack(seq).await["result"], "ok", "старт улучшения");
     let result = wait_craft(&mut c).await;
     assert_eq!(result["payload"]["ok"], true, "{result}");
     let uid = result["payload"]["made"][0]["uid"]
