@@ -227,6 +227,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
   "was_player": true,                       // только для corpse — труп игрока (!!)
   "aggro": false,
   "…": "…" }                                // расширимые поля (extra) сохраняются, §11.2
+// M91: extra.orders — активные поручения [{quest_id, title, started_ms, until_ms}]
 
 // Exit
 { "id": "e_north", "label": "тропа на север", "dir": "north" }   // dir — опционально
@@ -369,7 +370,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `craft.queue` | `{recipe_id, qty}` | `{}` (→ `evt/craft/started`, `evt/craft/result`) | − | M43: очередь до 99, один рецепт; материалы списываются по одному, событие прогресса/крита |
 | `craft.cancel` | `{}` | `{}` (→ `evt/craft/queue_cleared`) | − | M43: очистить очередь и вернуть материалы текущего крафта |
 | `quest.list` | `{}` | `{quests[]}` | + | журнал квестов |
-| `quest.accept` / `quest.turn_in` / `quest.abandon` | `{quest_id}` | `{quest}` | − | взаимодействие; `accept` ограничен `quests.max_active` (§5, M18/F36 → `E_QUEST_LIMIT`) |
+| `quest.accept` / `quest.turn_in` / `quest.abandon` | `{quest_id}` | `{quest, pool_left?}` | − | взаимодействие; `accept` ограничен `quests.max_active` (§5, M18/F36 → `E_QUEST_LIMIT`); M91: `pool_left` — XP-пул после сдачи |
 | `crime.log` | `{limit?}` | `{entries[]}` | + | журнал нарушений |
 | `chat.send` | `{channel, text, to?}` | `{}` (→ `evt/chat.message`) | − | сообщение (`system` — только admin/moderator) |
 | `chat.delete` | `{id}` | `{}` (→ `evt/chat.deleted`) | − | удаление сообщения (admin/moderator, M14/F19) |
@@ -472,7 +473,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `evt/craft/profession` | `{ profession: { id, rank, level, xp, xp_to_next }, name?, gain? }` | профессия изучена / уровень растёт / ранг повышен (M21: `level` — вторая шкала; M22: `name` — рус. имя и `gain` — полученный опыт → журнал «{name}: опыт +{n}»/«Уровень профессии {name}: {level}») |
 | `evt/craft/recipe_learned` | `{ recipe_id, name, profession }` | M43e: редкий рецепт выучен (тренер/свиток) → журнал и обновление окна крафта |
 | `evt/quest/progress` | `{ quest: QuestState }` | прогресс цели |
-| `evt/quest/updated` | `{ quest: QuestState }` | смена состояния (взят/сдан/доступен) |
+| `evt/quest/updated` | `{ quest: QuestState, pool_left? }` | смена состояния (взят/сдан/доступен); M91: `pool_left` — пул после сдачи |
 
 ### Преступность (см. §10)
 | Событие | Payload | Назначение |

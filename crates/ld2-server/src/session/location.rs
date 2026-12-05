@@ -295,7 +295,7 @@ impl Session {
             party,
             guild,
             server_ts: crate::time::now_epoch(),
-            extra: Default::default(),
+            extra: crate::db::quests::active_orders_map(&self.state.pool).await,
         };
         vec![
             out_ack(Ack::ok(seq, Some(state_version))),

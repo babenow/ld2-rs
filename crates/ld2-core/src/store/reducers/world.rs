@@ -16,6 +16,17 @@ pub(crate) fn is_world_event(msg_type: &str) -> bool {
 }
 
 impl AppStore {
+    /// M91: применить снапшот — поручения в работе (`extra.orders`) и само
+    /// состояние (полный вход и дельта).
+    pub(crate) fn set_snapshot(&mut self, snap: StateSnapshot) {
+        self.orders = snap
+            .extra
+            .get("orders")
+            .and_then(|value| serde_json::from_value(value.clone()).ok())
+            .unwrap_or_default();
+        self.snapshot = Some(snap);
+    }
+
     /// Диспетчер мировых событий: локация, сущности, персонаж.
     pub(crate) fn reduce_world(
         &mut self,

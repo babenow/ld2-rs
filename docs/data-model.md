@@ -102,6 +102,9 @@ description, boss_ai, … }]}`). В `locations.json` у сущности ост�
 | `extra` | obj | неизвестные поля |
 
 Типы (477): `gem` 117, `armor` 116 (M46/M46b/M48/M86/M88), `weapon` 23 (M46),
+
+M91: у каждого предмета заполнен `description` (карточка/тултип); у всех НПС
+описания есть в `creatures.json` и в сущностях локаций (`Entity.extra.description`).
 `rune` 18, `scroll` 18 (M89: три ветки свитков), `potion` 13 (M87),
 `shield` 11, `artifact` 10 (M86/M87/M88/M89), `bag` 9 (M48), `staff` 7,
 `hide` 6, `hide_scraps` 5, `herb` 5 (M87), `parchment` 5 (M89: тиры),

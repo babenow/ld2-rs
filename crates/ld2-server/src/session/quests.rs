@@ -469,16 +469,8 @@ impl Session {
             .unwrap_or_default();
         let row = progress.iter().find(|(id, _, _)| *id == quest_id);
         let state = db::quests::build_state(def, row);
-        outs.push(Self::ack_payload(
-            seq,
-            &serde_json::json!({ "quest": state }),
-        ));
-        outs.push(out_event(
-            names::EVT_QUEST_UPDATED,
-            None,
-            serde_json::json!({ "quest": state }),
-        ));
-        // Сдача: обновить пул в снапшоте сессии.
+        // Сдача: обновить пул в снапшоте сессии и сообщить клиенту —
+        // M91: без `pool_left` журнал не видит прибавку опыта.
         if op == "turn_in" {
             if let Ok(Some(row)) = db::characters::get(pool, &char_id).await {
                 if let Some(snap) = self.char.as_mut() {
@@ -486,6 +478,12 @@ impl Session {
                 }
             }
         }
+        let mut payload = serde_json::json!({ "quest": state });
+        if let Some(pool_left) = self.char.as_ref().map(|char| char.xp_pool) {
+            payload["pool_left"] = serde_json::json!(pool_left);
+        }
+        outs.push(Self::ack_payload(seq, &payload));
+        outs.push(out_event(names::EVT_QUEST_UPDATED, None, payload));
         // M43e: списанные предметы поручения — патчи/удаления стаков.
         outs.extend(Self::money_events(errand_changes));
         // M21: награда-ранг — событие после ack (см. объявление выше).

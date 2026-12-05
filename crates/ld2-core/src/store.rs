@@ -202,6 +202,7 @@ impl AppStore {
             stun: None,
             admin_target_items: None,
             npc_dialog: None,
+            orders: Vec::new(),
             pending_delete: None,
             deleting_char: None,
             session_login: None,
@@ -337,8 +338,7 @@ impl AppStore {
         });
     }
 
-    /// M25: удалить строки журнала старше TTL (от старых); true — что-то
-    /// удалено (нужен repaint). `ttl_s <= 0` — ничего не удаляется.
+    /// M25: удалить строки журнала старше TTL (true — что-то удалено; нужен repaint).
     pub fn expire_log(&mut self, now_ms: i64, ttl_s: i64) -> bool {
         if ttl_s <= 0 {
             return false;
@@ -4205,6 +4205,76 @@ mod tests {
         assert_eq!(
             store.snapshot.as_ref().unwrap().char.quests[0].state,
             ld2_protocol::types::QuestPhase::Done
+        );
+    }
+
+    /// M91: журнал квестов переведён — фазы не Debug-строками; прибавка
+    /// пула приходит из `pool_left` отдельной строкой.
+    #[test]
+    fn quest_log_lines_are_translated() {
+        let mut store = in_game();
+        store.lang = Lang::En;
+        let old_pool = store.snapshot.as_ref().unwrap().char.xp_pool;
+        store.apply(evt(
+            "evt/quest/updated",
+            serde_json::json!({
+                "quest": { "id": "q_wolves", "title": "Волки", "state": "active" },
+                "pool_left": old_pool + 150
+            }),
+        ));
+        // Сдача квеста с опытом.
+        store.apply(evt(
+            "evt/quest/updated",
+            serde_json::json!({
+                "quest": { "id": "q_wolves", "title": "Волки", "state": "done" },
+                "pool_left": old_pool + 300
+            }),
+        ));
+        let lines: Vec<&str> = store
+            .log
+            .iter()
+            .filter(|line| line.kind == LogKind::Quest)
+            .map(|line| line.text.as_str())
+            .collect();
+        assert!(
+            lines.contains(&"Quest «Волки» accepted"),
+            "взятие переведено: {lines:?}"
+        );
+        assert!(
+            lines.contains(&"Quest «Волки» completed"),
+            "сдача переведена: {lines:?}"
+        );
+        assert!(
+            lines.iter().any(|line| line.contains("XP: +150")),
+            "опыт из пула: {lines:?}"
+        );
+        assert!(
+            lines
+                .iter()
+                .all(|line| !line.contains("Active") && !line.contains("Done")),
+            "Debug-фазы не попадают в журнал: {lines:?}"
+        );
+    }
+
+    /// M91: активные поручения приходят снапшотом (`extra.orders`) —
+    /// вкладка «Поручения» окна квестов.
+    #[test]
+    fn snapshot_orders_are_applied() {
+        let mut store = store_with_session();
+        let IngressEvent::Event(mut envelope) = snapshot_event() else {
+            panic!("снапшот-событие");
+        };
+        envelope.payload.as_mut().unwrap()["orders"] = serde_json::json!([
+            { "quest_id": "q_lock_return", "title": "Починка замка",
+              "started_ms": 1000, "until_ms": 61000 }
+        ]);
+        store.apply(IngressEvent::Event(envelope));
+        assert_eq!(store.orders.len(), 1);
+        assert_eq!(store.orders[0].quest_id, "q_lock_return");
+        assert_eq!(store.orders[0].title, "Починка замка");
+        assert_eq!(
+            store.orders[0].until_ms - store.orders[0].started_ms,
+            60_000
         );
     }
 

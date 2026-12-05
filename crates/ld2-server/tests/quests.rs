@@ -17,6 +17,24 @@ async fn give_gold(c: &mut ld2_test_kit::WsClient, amount: i64) {
     assert_eq!(c.ack(seq).await["result"], "ok");
 }
 
+/// Выставить состояние квеста напрямую (цели «сделаны» — SQL).
+async fn set_quest_state(db_url: &str, char_id: &str, quest: &str, state: &str) {
+    let cfg = common::test_config(db_url, |_| {});
+    let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    sqlx::query(
+        "INSERT INTO character_quests (character_id, quest_id, state, progress) \
+         VALUES ($1, $2, $3, '[]') \
+         ON CONFLICT (character_id, quest_id) DO UPDATE SET state = $3",
+    )
+    .bind(char_id)
+    .bind(quest)
+    .bind(state)
+    .execute(&pool)
+    .await
+    .expect("состояние квеста");
+    pool.close().await;
+}
+
 /// Установить уровень профессии (граница ранга награды — M21).
 async fn set_prof_level(db_url: &str, char_id: &str, profession: &str, level: i32) {
     let cfg = common::test_config(db_url, |_| {});
@@ -320,5 +338,68 @@ async fn quest_limit_from_config_rejects_and_recovers() {
         c.ack(seq).await["result"],
         "ok",
         "слот свободен → снова можно"
+    );
+}
+
+/// M91: сдача сообщает пул (`pool_left`) и в ack, и в событии, а
+/// снапшот несёт активные поручения для вкладки журнала.
+#[tokio::test]
+async fn turn_in_reports_pool_and_snapshot_orders() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let ws = common::start_ws_server(&db_url).await;
+    let (mut c, _login, char_id) = in_world(&ws).await;
+
+    // Награда q_wolf_hunt — ранг «Снятия шкур»: профессия изучена и
+    // уровень на границе ранга (иначе сдача законно блокируется).
+    give_gold(&mut c, 1000).await;
+    let seq = c
+        .send("cmd/craft.learn", json!({ "profession_id": "skinning" }))
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "learn skinning");
+    c.wait_event("evt/craft/profession").await;
+    set_prof_level(&db_url, &char_id, "skinning", 50).await;
+
+    set_quest_state(&db_url, &char_id, "q_wolf_hunt", "turn_in").await;
+    let seq = c
+        .send("cmd/quest.turn_in", json!({ "quest_id": "q_wolf_hunt" }))
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "сдача: {ack}");
+    let pool = ack["payload"]["pool_left"].as_i64().unwrap_or(-1);
+    assert!(pool >= 100, "пул в ack: {ack}");
+    let updated = c.wait_event("evt/quest/updated").await;
+    assert!(
+        updated["payload"]["pool_left"].as_i64().unwrap_or(-1) >= 100,
+        "пул в событии: {updated}"
+    );
+
+    // Активное поручение — строка кулдауна (`reason = unlock`).
+    let cfg = common::test_config(&db_url, |_| {});
+    let db = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    sqlx::query(
+        "INSERT INTO quest_cooldowns (quest_id, until, char_id, updated_at, reason) \
+         VALUES ('q_lock_return', now() + interval '30 minutes', NULL, now(), 'unlock') \
+         ON CONFLICT (quest_id) DO UPDATE SET until = now() + interval '30 minutes', \
+         char_id = NULL, updated_at = now(), reason = 'unlock'",
+    )
+    .execute(&db)
+    .await
+    .expect("кулдаун поручения");
+    db.close().await;
+
+    let seq = c
+        .send("cmd/state.resync", json!({ "last_state_version": 1 }))
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok");
+    let snap = c.wait_event("evt/state/snapshot").await;
+    let orders = snap["payload"]["orders"].as_array().expect("orders");
+    assert!(
+        orders
+            .iter()
+            .any(|o| o["quest_id"] == "q_lock_return" && o["title"] == "Починка замка"),
+        "поручение в снапшоте: {orders:?}"
     );
 }

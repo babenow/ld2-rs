@@ -62,6 +62,41 @@ impl AppStore {
     }
 
     /// Крафт/квесты/криминал: `evt/craft/*`, `evt/quest/*`, `evt/crime/*` (RF4h).
+    /// M91: строки журнала о квесте — взятие/готовность/сдача и полученный
+    /// опыт (переведены; `Available`/`Unknown` в журнал не пишутся).
+    fn log_quest_update(
+        &mut self,
+        quest: &ld2_protocol::types::QuestState,
+        pool: Option<i64>,
+        old_pool: Option<i64>,
+    ) {
+        let title = quest.title.clone().unwrap_or_else(|| quest.id.clone());
+        let phase = match quest.state {
+            ld2_protocol::types::QuestPhase::Active => Some(Key::QuestLogAccepted),
+            ld2_protocol::types::QuestPhase::TurnIn => Some(Key::QuestLogReady),
+            ld2_protocol::types::QuestPhase::Done => Some(Key::QuestLogDone),
+            _ => None,
+        };
+        if let Some(key) = phase {
+            self.push_log(LogKind::Quest, tf(self.lang, key, &[("title", &title)]));
+        }
+        if let (Some(pool), Some(old)) = (pool, old_pool) {
+            if pool > old {
+                self.push_log(
+                    LogKind::Quest,
+                    tf(
+                        self.lang,
+                        Key::QuestLogXp,
+                        &[
+                            ("xp", &(pool - old).to_string()),
+                            ("pool", &pool.to_string()),
+                        ],
+                    ),
+                );
+            }
+        }
+    }
+
     pub(crate) fn reduce_craft(
         &mut self,
         msg_type: &str,
@@ -81,6 +116,8 @@ impl AppStore {
                 let Ok(w) = serde_json::from_value::<WithQuest>(payload) else {
                     return vec![];
                 };
+                // M91: старый пул — для строки «получен опыт» в журнале.
+                let old_pool = self.snapshot.as_ref().map(|snap| snap.char.xp_pool);
                 // ФР-12: замена квеста в снапшоте + пул от сдачи (§7).
                 if let Some(snap) = self.snapshot.as_mut() {
                     if let Some(pool) = w.pool_left {
@@ -99,11 +136,7 @@ impl AppStore {
                         dialog.quests.retain(|q| q.id != w.quest.id);
                     }
                 }
-                let title = w.quest.title.unwrap_or(w.quest.id);
-                self.push_log(
-                    LogKind::Quest,
-                    format!("Квест «{title}»: {:?}", w.quest.state),
-                );
+                self.log_quest_update(&w.quest, w.pool_left, old_pool);
                 vec![]
             }
             names::EVT_CRAFT_RESULT => {

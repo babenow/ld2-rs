@@ -28,7 +28,6 @@ pub(super) fn t(key: Key) -> &'static str {
         StatusAuthExpired => "Сессия истекла",
         StatusStopped => "Нет связи",
         ErrFillFields => "Заполните логин и пароль",
-        // M13: регистрация (D35)
         RegisterTitle => "Создание аккаунта",
         RegisterSubtitle => "Логин — основной идентификатор, email обязателен",
         FieldEmail => "Email",
@@ -284,7 +283,6 @@ pub(super) fn t(key: Key) -> &'static str {
         ProfFishing => "Рыболовство",
         ProfMedic => "Лечение",
         ProfJeweler => "Ювелирное дело",
-        // M8: чат
         ChLabel => "Чат",
         ChSend => "Отправить",
         ChReply => "Ответить",
@@ -414,7 +412,6 @@ pub(super) fn t(key: Key) -> &'static str {
         // M14 F1: шапка окна
         BadgePvp => "PvP",
         BadgeSafe => "Безопасно",
-        // M14 F16: диалог таймера выхода
         ExitCountdown => "Выход через {s} с",
         ExitNowBtn => "Выйти сейчас",
         CancelBtn => "Отмена",
@@ -479,13 +476,10 @@ pub(super) fn t(key: Key) -> &'static str {
         HotbarNoTarget => "Выберите цель",
         HotbarCooldown => "Кулдаун {s} с",
         HotbarCdShort => "{s} с",
-        // M14 F3: инвентарь
         InventoryEmpty => "Нет ни одного предмета",
         SettingsChatFont => "Шрифт чата",
         SettingsLogFont => "Шрифт лога",
-        // M14 F9: вкладка настроек
         SettingsGeneral => "Основные",
-        // M14 F11: вкладка «Подключение»
         SettingsConnection => "Подключение",
         SettingsChangeHost => "Подключиться к другому",
         // M14 F13: стиль строк боя в журнале
@@ -496,7 +490,6 @@ pub(super) fn t(key: Key) -> &'static str {
         SettingsFonts => "Шрифты",
         // M16/F29g: первая вкладка рюкзака
         BpTabAll => "Все предметы",
-        // M16/F29f: вкладка рюкзака
         BpTabArmor => "Броня",
         RememberPassword => "Запомнить пароль",
         // M16/F29e: характеристики, редкости, слоты, типы
@@ -560,9 +553,7 @@ pub(super) fn t(key: Key) -> &'static str {
         BpTabGem => "Самоцветы",
         StatAttr => "Характеристика",
         StatValue => "Бонус",
-        // M16/F29d: группа вкладки «Параметры»
         ParGroupAttack => "Атака",
-        // M16/F29b: окно рюкзака
         BackpackTitle => "Рюкзак",
         BpTabWeapon => "Оружие",
         BpTabPotion => "Зелья",
@@ -613,6 +604,15 @@ pub(super) fn t(key: Key) -> &'static str {
         QuestsStatusCurrent => "Текущие: {cur} / {max}",
         QuestsStatusDone => "Выполнено: {done}",
         QuestsPick => "Выберите квест слева",
+        // M91: поручения в работе и строки журнала квестов.
+        QuestsTabOrders => "Поручения",
+        QuestsStatusOrders => "В работе: {n}",
+        QuestsOrdersEmpty => "Активных поручений нет",
+        QuestsOrdersUntil => "Осталось: {t}",
+        QuestLogAccepted => "Квест «{title}» взят",
+        QuestLogReady => "Квест «{title}»: готов к сдаче",
+        QuestLogDone => "Квест «{title}» сдан",
+        QuestLogXp => "Опыт: +{xp} (в пул: {pool})",
         DialogYou => "Вы",
         BtnTraining => "Обучение",
         BtnShop => "Магазин",

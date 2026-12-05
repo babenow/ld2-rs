@@ -750,6 +750,88 @@ mod tests {
         );
     }
 
+    /// M91: у каждого предмета есть непустое описание — карточка в
+    /// клиенте показывает именно его (`item_desc`).
+    #[test]
+    fn every_item_has_description() {
+        let content = repo_content();
+        for item in &content.items {
+            assert!(
+                !item.description.trim().is_empty(),
+                "нет описания у предмета {}",
+                item.id
+            );
+        }
+    }
+
+    /// M91: травы различаются именами и описаниями (не «Трава 2»).
+    #[test]
+    fn herbs_have_distinct_names() {
+        let content = repo_content();
+        let mut names = std::collections::HashSet::new();
+        let mut herbs = 0;
+        for item in content.items.iter().filter(|item| item.item_type == "herb") {
+            herbs += 1;
+            assert!(
+                names.insert(item.name.clone()),
+                "имя травы повторяется: {}",
+                item.name
+            );
+        }
+        assert!(herbs >= 5, "травы в контенте есть");
+    }
+
+    /// M91: у каждого НПС в `creatures.json` есть описание для
+    /// осмотра (`creature_desc`).
+    #[test]
+    fn every_npc_has_description() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let raw =
+            std::fs::read_to_string(dir.join("creatures.json")).expect("creatures.json читается");
+        let json: serde_json::Value = serde_json::from_str(&raw).expect("JSON");
+        let mut npcs = 0;
+        for npc in json["creatures"].as_array().expect("creatures — массив") {
+            if npc.get("kind").and_then(|v| v.as_str()) != Some("npc") {
+                continue;
+            }
+            npcs += 1;
+            let text = npc
+                .get("description")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            assert!(!text.trim().is_empty(), "нет описания у НПС {}", npc["id"]);
+        }
+        assert!(npcs > 0, "НПС в контенте есть");
+    }
+
+    /// M91: у каждого НПС локации есть описание после слияния с
+    /// определением существа (окно осмотра берёт `entity.extra`).
+    #[test]
+    fn every_location_npc_has_description() {
+        let content = repo_content();
+        let mut count = 0;
+        for location in &content.locations {
+            for entity in &location.entities {
+                if entity.kind != ld2_protocol::types::EntityKind::Npc {
+                    continue;
+                }
+                count += 1;
+                let text = entity
+                    .extra
+                    .get("description")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
+                assert!(
+                    !text.trim().is_empty(),
+                    "нет описания у НПС {} в локации {}",
+                    entity.id,
+                    location.id
+                );
+            }
+        }
+        assert!(count > 0, "НПС в локациях есть");
+    }
+
     /// M86: кожевенное дело — тиры кожи, ветка качества брони
     /// (q0–q4), перекрафты с кожей старшего ранга и артефакт скребка.
     #[test]

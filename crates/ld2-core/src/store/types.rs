@@ -407,6 +407,9 @@ pub struct AppStore {
     pub admin_target_items: Option<Vec<serde_json::Value>>,
     /// M18/F35: открытое окно диалога NPC (реплики + квесты).
     pub npc_dialog: Option<NpcDialogView>,
+    /// M91: активные поручения из снапшота (`extra.orders`) — вкладка
+    /// «Поручения» в журнале квестов.
+    pub orders: Vec<crate::store::npc::NpcOrder>,
     /// M11.7: отложенное удаление персонажа (D20) — не больше одного.
     pub pending_delete: Option<PendingDelete>,
     /// M11.7: цель текущего `char.delete` — снять карточку по ack.

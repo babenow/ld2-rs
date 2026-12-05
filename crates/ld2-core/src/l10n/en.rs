@@ -28,7 +28,6 @@ pub(super) fn t(key: Key) -> &'static str {
         StatusAuthExpired => "Session expired",
         StatusStopped => "Disconnected",
         ErrFillFields => "Enter login and password",
-        // M13: registration (D35)
         RegisterTitle => "Create account",
         RegisterSubtitle => "Login is the primary ID; email is required",
         FieldEmail => "Email",
@@ -284,7 +283,6 @@ pub(super) fn t(key: Key) -> &'static str {
         ProfFishing => "Fishing",
         ProfMedic => "First Aid",
         ProfJeweler => "Jewelcrafting",
-        // M8: chat
         ChLabel => "Chat",
         ChSend => "Send",
         ChReply => "Reply",
@@ -414,7 +412,6 @@ pub(super) fn t(key: Key) -> &'static str {
         // M14 F1: header
         BadgePvp => "PvP",
         BadgeSafe => "Safe",
-        // M14 F16: exit timer dialog
         ExitCountdown => "Exit in {s}s",
         ExitNowBtn => "Exit now",
         CancelBtn => "Cancel",
@@ -479,13 +476,10 @@ pub(super) fn t(key: Key) -> &'static str {
         HotbarNoTarget => "Select a target",
         HotbarCooldown => "Cooldown {s}s",
         HotbarCdShort => "{s}s",
-        // M14 F3: inventory
         InventoryEmpty => "No items yet",
         SettingsChatFont => "Chat font",
         SettingsLogFont => "Log font",
-        // M14 F9: settings tab
         SettingsGeneral => "General",
-        // M14 F11: connection tab
         SettingsConnection => "Connection",
         SettingsChangeHost => "Connect to another",
         // M14 F13: combat line styling in the log
@@ -495,7 +489,6 @@ pub(super) fn t(key: Key) -> &'static str {
         SettingsFonts => "Fonts",
         // M16/F29g: backpack all-items tab (first)
         BpTabAll => "All items",
-        // M16/F29f: backpack armor tab
         BpTabArmor => "Armor",
         RememberPassword => "Remember password",
         // M16/F29e: item stats, rarities, equip slots, types
@@ -559,9 +552,7 @@ pub(super) fn t(key: Key) -> &'static str {
         BpTabGem => "Gems",
         StatAttr => "Attribute",
         StatValue => "Bonus",
-        // M16/F29d: params tab group
         ParGroupAttack => "Attack",
-        // M16/F29b: backpack window
         BackpackTitle => "Backpack",
         BpTabWeapon => "Weapons",
         BpTabPotion => "Potions",
@@ -612,6 +603,15 @@ pub(super) fn t(key: Key) -> &'static str {
         QuestsStatusCurrent => "Current: {cur} / {max}",
         QuestsStatusDone => "Completed: {done}",
         QuestsPick => "Select a quest on the left",
+        // M91: active errands and quest log lines.
+        QuestsTabOrders => "Errands",
+        QuestsStatusOrders => "In progress: {n}",
+        QuestsOrdersEmpty => "No active errands",
+        QuestsOrdersUntil => "Remaining: {t}",
+        QuestLogAccepted => "Quest «{title}» accepted",
+        QuestLogReady => "Quest «{title}»: ready to turn in",
+        QuestLogDone => "Quest «{title}» completed",
+        QuestLogXp => "XP: +{xp} (pool: {pool})",
         DialogYou => "You",
         BtnTraining => "Training",
         BtnShop => "Shop",

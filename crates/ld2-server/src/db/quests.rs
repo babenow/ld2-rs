@@ -348,6 +348,42 @@ pub async fn active_orders(
     .await
 }
 
+/// M91: все активные поручения (для вкладки «Поручения» в журнале) —
+/// без привязки к NPC, только те, что сейчас в работе.
+pub async fn active_orders_all(
+    pool: &PgPool,
+) -> Result<Vec<(String, String, i64, i64)>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT c.quest_id, COALESCE(q.reward->>'order_label', q.title), \
+                (EXTRACT(EPOCH FROM c.updated_at) * 1000)::BIGINT, \
+                (EXTRACT(EPOCH FROM c.until) * 1000)::BIGINT \
+         FROM quest_cooldowns c JOIN quests q ON q.id = c.quest_id \
+         WHERE c.until > now() AND c.reason = 'unlock' \
+         ORDER BY c.until",
+    )
+    .fetch_all(pool)
+    .await
+}
+
+/// M91: активные поручения как JSON-массив для `extra.orders` снапшота.
+pub async fn active_orders_map(pool: &PgPool) -> serde_json::Map<String, serde_json::Value> {
+    let rows = active_orders_all(pool).await.unwrap_or_default();
+    let orders: Vec<serde_json::Value> = rows
+        .into_iter()
+        .map(|(quest_id, title, started_ms, until_ms)| {
+            serde_json::json!({
+                "quest_id": quest_id,
+                "title": title,
+                "started_ms": started_ms,
+                "until_ms": until_ms,
+            })
+        })
+        .collect();
+    let mut extra = serde_json::Map::new();
+    extra.insert("orders".into(), serde_json::Value::Array(orders));
+    extra
+}
+
 /// Продвинуть цели типа `kill <target>` на 1; → `(новый прогресс, все
 /// цели выполнены)`. Чистая функция (юнит-тесты, ФР-12).
 pub fn advance_kill(

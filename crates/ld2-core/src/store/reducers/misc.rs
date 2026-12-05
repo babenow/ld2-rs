@@ -126,7 +126,7 @@ impl AppStore {
                 // §7: снапшот несёт межигровое состояние (пати/гильдия).
                 self.party = snap.party.clone();
                 self.guild = snap.guild.clone();
-                self.snapshot = Some(snap);
+                self.set_snapshot(snap);
                 self.screen = Screen::Game;
                 self.select_error = None;
                 self.world_error = None;
@@ -176,7 +176,7 @@ impl AppStore {
                 }
                 match serde_json::from_value::<StateSnapshot>(value) {
                     Ok(snap) => {
-                        self.snapshot = Some(snap);
+                        self.set_snapshot(snap);
                         vec![]
                     }
                     Err(_) => {

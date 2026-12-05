@@ -36,7 +36,8 @@
         {
           "id": "npc_elder",
           "kind": "npc",
-          "def_id": "npc_elder"
+          "def_id": "npc_elder",
+          "description": "Староста деревни: седой, спокойный, следит за порядком и выдаёт новичкам первые поручения."
         },
         {
           "id": "st_workbench",
@@ -304,7 +305,8 @@
         {
           "id": "npc_armorer",
           "kind": "npc",
-          "def_id": "npc_armorer"
+          "def_id": "npc_armorer",
+          "description": "Бронник из лавки доспехов. Молчаливый широкоплечий мастер: гремит молотом, но охотно расскажет, какая броня чем хороша."
         }
       ],
       "flags": []
@@ -343,17 +345,20 @@
         {
           "id": "npc_city_elder",
           "kind": "npc",
-          "def_id": "npc_city_elder"
+          "def_id": "npc_city_elder",
+          "description": "Староста городского квартала — вершит мелкие тяжбы, торгует полезной мелочью и приглядывает за площадью."
         },
         {
           "id": "npc_weaponsmith",
           "kind": "npc",
-          "def_id": "npc_weaponsmith"
+          "def_id": "npc_weaponsmith",
+          "description": "Оружейник у кузни. Знает цену хорошей стали и не любит торговаться; скупает оружие и платит лучше деревенского старосты."
         },
         {
           "id": "npc_sloven",
           "kind": "npc",
-          "def_id": "npc_sloven"
+          "def_id": "npc_sloven",
+          "description": "Словен — зажиточный горожанин с Центральной улицы. Вечно чем-то занят: то замок у него сломается, то посылка пропадёт."
         }
       ],
       "flags": []
@@ -401,7 +406,8 @@
         {
           "id": "npc_rax",
           "kind": "npc",
-          "def_id": "npc_rax"
+          "def_id": "npc_rax",
+          "description": "Ракс — кузнец городской кузницы. Ремонтирует всё, что несут, и первым берётся за сложные заказы."
         },
         {
           "id": "st_smelter",
@@ -422,7 +428,8 @@
         {
           "id": "npc_palent",
           "kind": "npc",
-          "def_id": "npc_palent"
+          "def_id": "npc_palent",
+          "description": "Палент — старый рудокоп из шахты. Угрюм, но опытен: знает руды по запаху и любит легенды о подземных стражах."
         }
       ],
       "flags": []
@@ -474,7 +481,8 @@
         {
           "id": "npc_alchemist",
           "kind": "npc",
-          "def_id": "npc_alchemist"
+          "def_id": "npc_alchemist",
+          "description": "Аптекарь у деревенской аптеки. Сухой, суетливый, вечно перепачканный чернилами и травяным соком. Скупает травы и варит зелья на заказ."
         }
       ],
       "flags": []
@@ -624,7 +632,8 @@
         {
           "id": "npc_velgard_sloboda_anchor",
           "kind": "npc",
-          "def_id": "npc_velgard_sloboda_anchor"
+          "def_id": "npc_velgard_sloboda_anchor",
+          "description": "Проводник и страж мрачных кварталов Велгарда. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_velgard_sloboda_landmark",
@@ -1363,7 +1372,8 @@
         {
           "id": "npc_velgard_port_anchor",
           "kind": "npc",
-          "def_id": "npc_velgard_port_anchor"
+          "def_id": "npc_velgard_port_anchor",
+          "description": "Проводник и страж мрачных кварталов Велгарда. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_velgard_port_landmark",
@@ -2225,7 +2235,8 @@
         {
           "id": "npc_velgard_market_anchor",
           "kind": "npc",
-          "def_id": "npc_velgard_market_anchor"
+          "def_id": "npc_velgard_market_anchor",
+          "description": "Проводник и страж мрачных кварталов Велгарда. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_velgard_market_landmark",
@@ -2902,7 +2913,8 @@
         {
           "id": "npc_velgard_rotten_row_anchor",
           "kind": "npc",
-          "def_id": "npc_velgard_rotten_row_anchor"
+          "def_id": "npc_velgard_rotten_row_anchor",
+          "description": "Проводник и страж мрачных кварталов Велгарда. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_velgard_rotten_row_landmark",
@@ -3726,7 +3738,8 @@
         {
           "id": "npc_velgard_barracks_anchor",
           "kind": "npc",
-          "def_id": "npc_velgard_barracks_anchor"
+          "def_id": "npc_velgard_barracks_anchor",
+          "description": "Проводник и страж мрачных кварталов Велгарда. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_velgard_barracks_landmark",
@@ -4403,7 +4416,8 @@
         {
           "id": "npc_velgard_cathedral_anchor",
           "kind": "npc",
-          "def_id": "npc_velgard_cathedral_anchor"
+          "def_id": "npc_velgard_cathedral_anchor",
+          "description": "Проводник и страж мрачных кварталов Велгарда. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_velgard_cathedral_landmark",
@@ -5139,7 +5153,8 @@
         {
           "id": "npc_velgard_island_anchor",
           "kind": "npc",
-          "def_id": "npc_velgard_island_anchor"
+          "def_id": "npc_velgard_island_anchor",
+          "description": "Проводник и страж мрачных кварталов Велгарда. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_velgard_island_landmark",
@@ -5755,7 +5770,8 @@
         {
           "id": "npc_velgard_crown_anchor",
           "kind": "npc",
-          "def_id": "npc_velgard_crown_anchor"
+          "def_id": "npc_velgard_crown_anchor",
+          "description": "Проводник и страж мрачных кварталов Велгарда. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_velgard_crown_landmark",
@@ -6482,7 +6498,8 @@
         {
           "id": "npc_meadows_capital_approach_anchor",
           "kind": "npc",
-          "def_id": "npc_meadows_capital_approach_anchor"
+          "def_id": "npc_meadows_capital_approach_anchor",
+          "description": "Проводник на столичный тракт Мидоу: знает все развилки."
         },
         {
           "id": "obj_meadows_capital_approach_landmark",
@@ -6973,7 +6990,8 @@
         {
           "id": "npc_meadows_alder_ford_anchor",
           "kind": "npc",
-          "def_id": "npc_meadows_alder_ford_anchor"
+          "def_id": "npc_meadows_alder_ford_anchor",
+          "description": "Проводник и страж травяных Мидоу. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_meadows_alder_ford_landmark",
@@ -7606,7 +7624,8 @@
         {
           "id": "npc_meadows_mill_pass_anchor",
           "kind": "npc",
-          "def_id": "npc_meadows_mill_pass_anchor"
+          "def_id": "npc_meadows_mill_pass_anchor",
+          "description": "Проводник и страж травяных Мидоу. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_meadows_mill_pass_landmark",
@@ -8289,7 +8308,8 @@
         {
           "id": "npc_meadows_three_sheaves_anchor",
           "kind": "npc",
-          "def_id": "npc_meadows_three_sheaves_anchor"
+          "def_id": "npc_meadows_three_sheaves_anchor",
+          "description": "Проводник и страж травяных Мидоу. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_meadows_three_sheaves_landmark",
@@ -8966,7 +8986,8 @@
         {
           "id": "npc_meadows_crooked_bridge_anchor",
           "kind": "npc",
-          "def_id": "npc_meadows_crooked_bridge_anchor"
+          "def_id": "npc_meadows_crooked_bridge_anchor",
+          "description": "Проводник и страж травяных Мидоу. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_meadows_crooked_bridge_landmark",
@@ -9545,7 +9566,8 @@
         {
           "id": "npc_meadows_bilberry_yard_anchor",
           "kind": "npc",
-          "def_id": "npc_meadows_bilberry_yard_anchor"
+          "def_id": "npc_meadows_bilberry_yard_anchor",
+          "description": "Проводник и страж травяных Мидоу. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_meadows_bilberry_yard_landmark",
@@ -10130,7 +10152,8 @@
         {
           "id": "npc_meadows_royal_road_anchor",
           "kind": "npc",
-          "def_id": "npc_meadows_royal_road_anchor"
+          "def_id": "npc_meadows_royal_road_anchor",
+          "description": "Проводник и страж травяных Мидоу. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_meadows_royal_road_landmark",
@@ -10859,7 +10882,8 @@
         {
           "id": "npc_steppe_salt_bone_anchor",
           "kind": "npc",
-          "def_id": "npc_steppe_salt_bone_anchor"
+          "def_id": "npc_steppe_salt_bone_anchor",
+          "description": "Проводник степного кочевья: встретит путника у Соляных костей."
         },
         {
           "id": "obj_steppe_salt_bone_landmark",
@@ -11592,7 +11616,8 @@
         {
           "id": "npc_steppe_red_clay_anchor",
           "kind": "npc",
-          "def_id": "npc_steppe_red_clay_anchor"
+          "def_id": "npc_steppe_red_clay_anchor",
+          "description": "Проводник и страж жаркой Степи. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_steppe_red_clay_landmark",
@@ -12453,7 +12478,8 @@
         {
           "id": "npc_steppe_black_ford_anchor",
           "kind": "npc",
-          "def_id": "npc_steppe_black_ford_anchor"
+          "def_id": "npc_steppe_black_ford_anchor",
+          "description": "Проводник и страж жаркой Степи. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_steppe_black_ford_landmark",
@@ -13268,7 +13294,8 @@
         {
           "id": "npc_steppe_bone_circle_anchor",
           "kind": "npc",
-          "def_id": "npc_steppe_bone_circle_anchor"
+          "def_id": "npc_steppe_bone_circle_anchor",
+          "description": "Проводник и страж жаркой Степи. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_steppe_bone_circle_landmark",
@@ -13847,7 +13874,8 @@
         {
           "id": "npc_steppe_red_camp_anchor",
           "kind": "npc",
-          "def_id": "npc_steppe_red_camp_anchor"
+          "def_id": "npc_steppe_red_camp_anchor",
+          "description": "Проводник и страж жаркой Степи. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_steppe_red_camp_landmark",
@@ -14479,7 +14507,8 @@
         {
           "id": "npc_steppe_treaty_stone_anchor",
           "kind": "npc",
-          "def_id": "npc_steppe_treaty_stone_anchor"
+          "def_id": "npc_steppe_treaty_stone_anchor",
+          "description": "Проводник и страж жаркой Степи. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_steppe_treaty_stone_landmark",
@@ -14880,7 +14909,8 @@
         {
           "id": "npc_steppe_barrows_anchor",
           "kind": "npc",
-          "def_id": "npc_steppe_barrows_anchor"
+          "def_id": "npc_steppe_barrows_anchor",
+          "description": "Проводник и страж жаркой Степи. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_steppe_barrows_landmark",
@@ -15327,7 +15357,8 @@
         {
           "id": "npc_steppe_seven_winds_anchor",
           "kind": "npc",
-          "def_id": "npc_steppe_seven_winds_anchor"
+          "def_id": "npc_steppe_seven_winds_anchor",
+          "description": "Проводник и страж жаркой Степи. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_steppe_seven_winds_landmark",
@@ -15718,7 +15749,8 @@
         {
           "id": "npc_irven_silence_mire_anchor",
           "kind": "npc",
-          "def_id": "npc_irven_silence_mire_anchor"
+          "def_id": "npc_irven_silence_mire_anchor",
+          "description": "Проводник и страж туманного Ирвена. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_irven_silence_mire_landmark",
@@ -16557,7 +16589,8 @@
         {
           "id": "npc_irven_old_irven_anchor",
           "kind": "npc",
-          "def_id": "npc_irven_old_irven_anchor"
+          "def_id": "npc_irven_old_irven_anchor",
+          "description": "Проводник и страж туманного Ирвена. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_irven_old_irven_landmark",
@@ -17555,7 +17588,8 @@
         {
           "id": "npc_irven_bone_pier_anchor",
           "kind": "npc",
-          "def_id": "npc_irven_bone_pier_anchor"
+          "def_id": "npc_irven_bone_pier_anchor",
+          "description": "Проводник и страж туманного Ирвена. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_irven_bone_pier_landmark",
@@ -18134,7 +18168,8 @@
         {
           "id": "npc_irven_black_peat_anchor",
           "kind": "npc",
-          "def_id": "npc_irven_black_peat_anchor"
+          "def_id": "npc_irven_black_peat_anchor",
+          "description": "Проводник и страж туманного Ирвена. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_irven_black_peat_landmark",
@@ -18819,7 +18854,8 @@
         {
           "id": "npc_irven_sunken_palace_anchor",
           "kind": "npc",
-          "def_id": "npc_irven_sunken_palace_anchor"
+          "def_id": "npc_irven_sunken_palace_anchor",
+          "description": "Проводник и страж туманного Ирвена. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_irven_sunken_palace_landmark",
@@ -19610,7 +19646,8 @@
         {
           "id": "npc_irven_bellless_tower_anchor",
           "kind": "npc",
-          "def_id": "npc_irven_bellless_tower_anchor"
+          "def_id": "npc_irven_bellless_tower_anchor",
+          "description": "Проводник с Безмолвной башни Ирвена: показывает дорогу по мокрым тропам."
         },
         {
           "id": "obj_irven_bellless_tower_landmark",
@@ -20146,7 +20183,8 @@
         {
           "id": "npc_irven_border_path_anchor",
           "kind": "npc",
-          "def_id": "npc_irven_border_path_anchor"
+          "def_id": "npc_irven_border_path_anchor",
+          "description": "Проводник и страж туманного Ирвена. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_irven_border_path_landmark",
@@ -20715,7 +20753,8 @@
         {
           "id": "npc_teeth_stone_tooth_anchor",
           "kind": "npc",
-          "def_id": "npc_teeth_stone_tooth_anchor"
+          "def_id": "npc_teeth_stone_tooth_anchor",
+          "description": "Проводник и страж горных Зубов. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_teeth_stone_tooth_landmark",
@@ -21577,7 +21616,8 @@
         {
           "id": "npc_teeth_copper_spire_anchor",
           "kind": "npc",
-          "def_id": "npc_teeth_copper_spire_anchor"
+          "def_id": "npc_teeth_copper_spire_anchor",
+          "description": "Проводник и страж горных Зубов. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_teeth_copper_spire_landmark",
@@ -22262,7 +22302,8 @@
         {
           "id": "npc_teeth_deaf_mine_anchor",
           "kind": "npc",
-          "def_id": "npc_teeth_deaf_mine_anchor"
+          "def_id": "npc_teeth_deaf_mine_anchor",
+          "description": "Проводник и страж горных Зубов. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_teeth_deaf_mine_landmark",
@@ -22999,7 +23040,8 @@
         {
           "id": "npc_teeth_halder_dam_anchor",
           "kind": "npc",
-          "def_id": "npc_teeth_halder_dam_anchor"
+          "def_id": "npc_teeth_halder_dam_anchor",
+          "description": "Проводник и страж горных Зубов. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_teeth_halder_dam_landmark",
@@ -23708,7 +23750,8 @@
         {
           "id": "npc_teeth_upper_wedge_anchor",
           "kind": "npc",
-          "def_id": "npc_teeth_upper_wedge_anchor"
+          "def_id": "npc_teeth_upper_wedge_anchor",
+          "description": "Проводник и страж горных Зубов. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_teeth_upper_wedge_landmark",
@@ -24239,7 +24282,8 @@
         {
           "id": "npc_teeth_foundry_yard_anchor",
           "kind": "npc",
-          "def_id": "npc_teeth_foundry_yard_anchor"
+          "def_id": "npc_teeth_foundry_yard_anchor",
+          "description": "Проводник и страж горных Зубов. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_teeth_foundry_yard_landmark",
@@ -25035,7 +25079,8 @@
         {
           "id": "npc_teeth_mountain_path_anchor",
           "kind": "npc",
-          "def_id": "npc_teeth_mountain_path_anchor"
+          "def_id": "npc_teeth_mountain_path_anchor",
+          "description": "Проводник и страж горных Зубов. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_teeth_mountain_path_landmark",
@@ -25323,7 +25368,8 @@
         {
           "id": "npc_under_candle_crypt_anchor",
           "kind": "npc",
-          "def_id": "npc_under_candle_crypt_anchor"
+          "def_id": "npc_under_candle_crypt_anchor",
+          "description": "Проводник и страж подземелий Нижнего мира. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_under_candle_crypt_landmark",
@@ -26245,7 +26291,8 @@
         {
           "id": "npc_under_cathedral_stores_anchor",
           "kind": "npc",
-          "def_id": "npc_under_cathedral_stores_anchor"
+          "def_id": "npc_under_cathedral_stores_anchor",
+          "description": "Проводник и страж подземелий Нижнего мира. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_under_cathedral_stores_landmark",
@@ -26888,7 +26935,8 @@
         {
           "id": "npc_under_old_labs_anchor",
           "kind": "npc",
-          "def_id": "npc_under_old_labs_anchor"
+          "def_id": "npc_under_old_labs_anchor",
+          "description": "Проводник и страж подземелий Нижнего мира. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_under_old_labs_landmark",
@@ -27690,7 +27738,8 @@
         {
           "id": "npc_under_contraband_ways_anchor",
           "kind": "npc",
-          "def_id": "npc_under_contraband_ways_anchor"
+          "def_id": "npc_under_contraband_ways_anchor",
+          "description": "Проводник и страж подземелий Нижнего мира. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_under_contraband_ways_landmark",
@@ -28372,7 +28421,8 @@
         {
           "id": "npc_under_irven_vaults_anchor",
           "kind": "npc",
-          "def_id": "npc_under_irven_vaults_anchor"
+          "def_id": "npc_under_irven_vaults_anchor",
+          "description": "Проводник и страж туманного Ирвена. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_under_irven_vaults_landmark",
@@ -29130,7 +29180,8 @@
         {
           "id": "npc_under_lower_mines_anchor",
           "kind": "npc",
-          "def_id": "npc_under_lower_mines_anchor"
+          "def_id": "npc_under_lower_mines_anchor",
+          "description": "Проводник и страж подземелий Нижнего мира. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_under_lower_mines_landmark",
@@ -29692,7 +29743,8 @@
         {
           "id": "npc_under_city_drains_anchor",
           "kind": "npc",
-          "def_id": "npc_under_city_drains_anchor"
+          "def_id": "npc_under_city_drains_anchor",
+          "description": "Проводник и страж подземелий Нижнего мира. Не любит лишних вопросов, но укажет путь и предупредит об опасности."
         },
         {
           "id": "obj_under_city_drains_landmark",

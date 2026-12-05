@@ -7,7 +7,8 @@
       "rarity": "common",
       "gold_value": 25,
       "qty": 1,
-      "bag_slots": 20
+      "bag_slots": 20,
+      "description": "Походный рюкзак из нетолстой кожи. Вмещает двадцать предметов — первое, что покупает путник. Вмещает 20 предметов."
     },
     {
       "id": "linen_bag",
@@ -16,7 +17,8 @@
       "rarity": "uncommon",
       "gold_value": 60,
       "qty": 1,
-      "bag_slots": 8
+      "bag_slots": 8,
+      "description": "Льняная сумка, сшитая портным. Расширяет рюкзак: двадцать ячеек под обычные вещи. Вмещает 8 предметов."
     },
     {
       "id": "wool_bag",
@@ -25,7 +27,8 @@
       "rarity": "rare",
       "gold_value": 150,
       "qty": 1,
-      "bag_slots": 12
+      "bag_slots": 12,
+      "description": "Шерстяная сумка — мягкая и вместительная. Двадцать четыре ячейки рюкзака. Вмещает 12 предметов."
     },
     {
       "id": "silk_bag",
@@ -34,7 +37,8 @@
       "rarity": "epic",
       "gold_value": 320,
       "qty": 1,
-      "bag_slots": 16
+      "bag_slots": 16,
+      "description": "Шёлковая сумка с крепкими швами. Тридцать две ячейки. Вмещает 16 предметов."
     },
     {
       "id": "gold_coin",
@@ -51,7 +55,8 @@
           "duration_s": 5,
           "max_stacks": 1
         }
-      }
+      },
+      "description": "Золотая монета — всё местное золото идёт монетой с одной чеканки."
     },
     {
       "id": "sword_knight",
@@ -68,7 +73,8 @@
         "class": "warrior"
       },
       "gold_value": 180,
-      "skill": "sword"
+      "skill": "sword",
+      "description": "Рыцарский меч с широкой гардой. Уравновешен и надёжен в долгом бою. Урон 6..9."
     },
     {
       "id": "helmet_leather",
@@ -80,7 +86,8 @@
       "stats": {
         "armor": 2
       },
-      "gold_value": 40
+      "gold_value": 40,
+      "description": "Кожаный шлем с войлочной подкладкой — не звенит и не жмёт. Защита 2."
     },
     {
       "id": "armor_bronze",
@@ -93,7 +100,8 @@
       "stats": {
         "armor": 6
       },
-      "gold_value": 120
+      "gold_value": 120,
+      "description": "Бронзовый доспех — надёжен для своего ранга, но тяжеловат для долгой дороги. Защита 6."
     },
     {
       "id": "boots_traveler",
@@ -105,7 +113,8 @@
       "stats": {
         "armor": 3
       },
-      "gold_value": 90
+      "gold_value": 90,
+      "description": "Сапоги странника, с двойной подошвой: не промокают и не натирают. Защита 3."
     },
     {
       "id": "hood_scout",
@@ -117,7 +126,8 @@
       "stats": {
         "armor": 3
       },
-      "gold_value": 70
+      "gold_value": 70,
+      "description": "Капюшон разведчика из мягкой кожи — прикрывает лицо и не мешает слышать. Защита 3."
     },
     {
       "id": "helm_knight",
@@ -130,7 +140,8 @@
       "stats": {
         "armor": 5
       },
-      "gold_value": 180
+      "gold_value": 180,
+      "description": "Шлем рыцаря с узкой прорезью для глаз. Защита 5."
     },
     {
       "id": "armor_leather",
@@ -142,7 +153,8 @@
       "stats": {
         "armor": 3
       },
-      "gold_value": 50
+      "gold_value": 50,
+      "description": "Кожаный доспех из дублёных пластин: лёгкий и почти не сковывает движений. Защита 3."
     },
     {
       "id": "chainmail",
@@ -155,7 +167,8 @@
       "stats": {
         "armor": 9
       },
-      "gold_value": 260
+      "gold_value": 260,
+      "description": "Кольчуга из тяжёлых колец: держит удар, хотя и гудит при беге. Защита 9."
     },
     {
       "id": "plate_steel",
@@ -168,7 +181,8 @@
       "stats": {
         "armor": 12
       },
-      "gold_value": 520
+      "gold_value": 520,
+      "description": "Стальной доспех — работа на годы. Стоит дорого и надевается не спеша. Защита 12."
     },
     {
       "id": "boots_leather",
@@ -184,7 +198,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 45
+      "gold_value": 45,
+      "description": "Кожаные сапоги, простые и удобные. Защита 2. Требует уровень 10."
     },
     {
       "id": "greaves_iron",
@@ -196,7 +211,8 @@
       "stats": {
         "armor": 4
       },
-      "gold_value": 95
+      "gold_value": 95,
+      "description": "Железные поножи: защищают голени в ближнем бою. Защита 4."
     },
     {
       "id": "sword_champion",
@@ -212,7 +228,8 @@
         "dmg": "10..16"
       },
       "gold_value": 900,
-      "skill": "sword"
+      "skill": "sword",
+      "description": "Клинок чемпиона: дорогая сталь, тонкая закалка, гербовая гравировка на пяте. Урон 10..16."
     },
     {
       "id": "staff_archmage",
@@ -228,7 +245,8 @@
       },
       "gold_value": 850,
       "rune_sockets": 3,
-      "sockets": 3
+      "sockets": 3,
+      "description": "Посох архимага: тёмное дерево, три рунных гнезда и тяжёлый набалдашник. Магическая сила 6."
     },
     {
       "id": "helm_champion",
@@ -241,7 +259,8 @@
       "stats": {
         "armor": 8
       },
-      "gold_value": 480
+      "gold_value": 480,
+      "description": "Шлем чемпиона: золотая насечка, тяжёлый подбородник и вмятина от чужого клинка. Защита 8."
     },
     {
       "id": "boots_thunder",
@@ -254,7 +273,8 @@
       "stats": {
         "armor": 6
       },
-      "gold_value": 430
+      "gold_value": 430,
+      "description": "Сапоги грома — легенда горных троп: их подошва не скользит даже на мокром камне. Защита 6."
     },
     {
       "id": "rune_frost",
@@ -272,7 +292,8 @@
         "glyph": "n",
         "class": "mage"
       },
-      "gold_value": 60
+      "gold_value": 60,
+      "description": "Руна мороза: руна, которую вставляют в гнездо предмета. Заклинание «frost_bolt», урон 10. Зарядов 6/8."
     },
     {
       "id": "rune_storm",
@@ -291,7 +312,8 @@
         "glyph": "m",
         "class": "mage"
       },
-      "gold_value": 75
+      "gold_value": 75,
+      "description": "Руна шторма: руна, которую вставляют в гнездо предмета. Заклинание «storm_bolt», урон 14. Зарядов 5/8."
     },
     {
       "id": "bow_hunter",
@@ -306,7 +328,8 @@
       "gold_value": 60,
       "skill": "bow",
       "slot": "main_hand",
-      "hands": 2
+      "hands": 2,
+      "description": "Охотничий лук с коротким натяжением. Популярен у звероловов за тихий выстрел. Урон 4..7."
     },
     {
       "id": "bow_long",
@@ -321,7 +344,8 @@
       "gold_value": 260,
       "skill": "bow",
       "slot": "main_hand",
-      "hands": 2
+      "hands": 2,
+      "description": "Длинный лук — точный и дальнобойный, но требует сноровки и места. Урон 7..11."
     },
     {
       "id": "twohand_sword",
@@ -336,7 +360,8 @@
       "gold_value": 320,
       "skill": "twohand",
       "slot": "main_hand",
-      "hands": 2
+      "hands": 2,
+      "description": "Двуручный меч: требует силы, зато пробивает построение. Урон 9..15."
     },
     {
       "id": "drakkar_axe",
@@ -410,7 +435,8 @@
           "dex": 54
         },
         "level": 60
-      }
+      },
+      "description": "Топор Драккара выщерблен за сотни набегов; рукоять обмотана пропитанной солью кожей. Урон 13..26. Требует уровень 60."
     },
     {
       "id": "sword_1000_true",
@@ -461,7 +487,8 @@
       "slot": "main_hand",
       "hands": 2,
       "sockets": 4,
-      "rune_sockets": 2
+      "rune_sockets": 2,
+      "description": "Клеймор тысячи истин — легендарный двуручник. Его клинок дрожит от сдержанной силы. Урон 19..31."
     },
     {
       "id": "sword_1000_true_1h",
@@ -512,7 +539,8 @@
       "slot": "main_hand",
       "hands": 1,
       "sockets": 4,
-      "rune_sockets": 2
+      "rune_sockets": 2,
+      "description": "Клинок тысячи истин — одноручная версия легендарного меча для тех, кто держит щит. Урон 15..24."
     },
     {
       "id": "shield_1000_true",
@@ -531,7 +559,8 @@
       "gold_value": 2400,
       "slot": "off_hand",
       "sockets": 5,
-      "rune_sockets": 2
+      "rune_sockets": 2,
+      "description": "Щит тысячи истин: каждая царапина — чья-то проигранная битва. Защита 15. Шанс блока 12%."
     },
     {
       "id": "hammer_battle",
@@ -546,7 +575,8 @@
       "gold_value": 210,
       "skill": "twohand",
       "slot": "main_hand",
-      "hands": 2
+      "hands": 2,
+      "description": "Боевой молот: короткий замах, тяжёлый удар. Хорош против щитов и доспехов. Урон 11..16."
     },
     {
       "id": "axe_war",
@@ -561,7 +591,8 @@
       "gold_value": 190,
       "skill": "axe",
       "slot": "main_hand",
-      "hands": 2
+      "hands": 2,
+      "description": "Секира с длинной рукоятью — для широких ударов в толпе. Урон 10..14."
     },
     {
       "id": "shield_wood",
@@ -576,7 +607,8 @@
         }
       },
       "gold_value": 40,
-      "slot": "off_hand"
+      "slot": "off_hand",
+      "description": "Деревянный щит с железной оковкой. Достаётся новобранцам. Защита 3. Шанс блока 5%."
     },
     {
       "id": "shield_iron",
@@ -591,7 +623,8 @@
         }
       },
       "gold_value": 160,
-      "slot": "off_hand"
+      "slot": "off_hand",
+      "description": "Железный щит с кожаным ремнём и следом от чужого топора. Защита 6. Шанс блока 8%."
     },
     {
       "id": "shoulders_leather",
@@ -606,7 +639,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 38
+      "gold_value": 38,
+      "description": "Кожаные наплечники с войлочной прокладкой. Защита 2. Требует уровень 10."
     },
     {
       "id": "shoulders_steel",
@@ -618,7 +652,8 @@
         "armor": 4
       },
       "gold_value": 130,
-      "slot": "shoulders"
+      "slot": "shoulders",
+      "description": "Стальные наплечники — вмятины от прошлых боёв сглажены, но видны. Защита 4."
     },
     {
       "id": "bracers_leather",
@@ -633,7 +668,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 32
+      "gold_value": 32,
+      "description": "Кожаные наручи: ремни отрегулированы под запястье. Защита 1. Требует уровень 10."
     },
     {
       "id": "bracers_steel",
@@ -645,7 +681,8 @@
         "armor": 4
       },
       "gold_value": 130,
-      "slot": "bracers"
+      "slot": "bracers",
+      "description": "Стальные поручи с клёпками. Защита 4."
     },
     {
       "id": "gloves_cloth",
@@ -657,7 +694,8 @@
         "armor": 1
       },
       "gold_value": 30,
-      "slot": "gloves"
+      "slot": "gloves",
+      "description": "Тканевые перчатки — тепло и почти нет защиты. Защита 1."
     },
     {
       "id": "gloves_leather",
@@ -672,7 +710,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 24
+      "gold_value": 24,
+      "description": "Кожаные перчатки с открытыми пальцами: удерживать стебель и натягивать лук сподручнее. Защита 1. Требует уровень 1."
     },
     {
       "id": "cloak_traveler",
@@ -684,7 +723,8 @@
         "armor": 2
       },
       "gold_value": 60,
-      "slot": "cloak"
+      "slot": "cloak",
+      "description": "Плащ странника, поеденный дорожной крошкой. Укрывает и от солнца, и от дождя. Защита 2."
     },
     {
       "id": "cloak_wolf",
@@ -696,7 +736,8 @@
         "armor": 4
       },
       "gold_value": 155,
-      "slot": "cloak"
+      "slot": "cloak",
+      "description": "Волчий плащ — сшит из тяжёлого зимнего меха; пахнет лесом и немного дымом. Защита 4."
     },
     {
       "id": "ring_silver",
@@ -708,7 +749,8 @@
         "armor": 1
       },
       "gold_value": 70,
-      "slot": "ring"
+      "slot": "ring",
+      "description": "Серебряное кольцо — простое и неброское. Защита 1."
     },
     {
       "id": "ring_ruby",
@@ -720,7 +762,8 @@
         "armor": 2
       },
       "gold_value": 180,
-      "slot": "ring"
+      "slot": "ring",
+      "description": "Рубиновое кольцо в thin-1 оправе: камень тёплого алого цвета. Защита 2."
     },
     {
       "id": "amulet_talisman",
@@ -732,7 +775,8 @@
         "armor": 2
       },
       "gold_value": 140,
-      "slot": "amulet"
+      "slot": "amulet",
+      "description": "Талисман охотника на удачу: не ручаемся, но работает. Защита 2."
     },
     {
       "id": "artifact_heart",
@@ -744,7 +788,8 @@
         "magic": 3
       },
       "gold_value": 700,
-      "slot": "artifact"
+      "slot": "artifact",
+      "description": "Сердце пламени — вечный уголёк в оправе. Тёплый на ощупь даже в стужу."
     },
     {
       "id": "artifact_shard",
@@ -756,7 +801,8 @@
         "magic": 4
       },
       "gold_value": 720,
-      "slot": "artifact"
+      "slot": "artifact",
+      "description": "Грозовой осколок: в нём оттиск молнии, от которой пахнет озоном."
     },
     {
       "id": "gem_str",
@@ -768,7 +814,8 @@
         "attr": "str",
         "value": 3
       },
-      "gold_value": 120
+      "gold_value": 120,
+      "description": "Огранённый камень на силе. +3 к силе."
     },
     {
       "id": "gem_str_fine",
@@ -780,7 +827,8 @@
         "attr": "str",
         "value": 6
       },
-      "gold_value": 420
+      "gold_value": 420,
+      "description": "Крупный камень — двойная сила огранки. +6 к силе."
     },
     {
       "id": "gem_dex",
@@ -792,7 +840,8 @@
         "attr": "dex",
         "value": 3
       },
-      "gold_value": 120
+      "gold_value": 120,
+      "description": "Огранённый камень на ловкости. +3 к ловкости."
     },
     {
       "id": "gem_dex_fine",
@@ -804,7 +853,8 @@
         "attr": "dex",
         "value": 6
       },
-      "gold_value": 420
+      "gold_value": 420,
+      "description": "Крупный камень — двойная сила огранки. +6 к ловкости."
     },
     {
       "id": "gem_vit",
@@ -816,7 +866,8 @@
         "attr": "vit",
         "value": 3
       },
-      "gold_value": 120
+      "gold_value": 120,
+      "description": "Огранённый камень на живучести. +3 к живучести."
     },
     {
       "id": "gem_vit_fine",
@@ -828,7 +879,8 @@
         "attr": "vit",
         "value": 6
       },
-      "gold_value": 420
+      "gold_value": 420,
+      "description": "Крупный камень — двойная сила огранки. +6 к живучести."
     },
     {
       "id": "gem_int",
@@ -840,7 +892,8 @@
         "attr": "int",
         "value": 3
       },
-      "gold_value": 120
+      "gold_value": 120,
+      "description": "Огранённый камень на интеллекту. +3 к интеллекту."
     },
     {
       "id": "gem_int_fine",
@@ -852,7 +905,8 @@
         "attr": "int",
         "value": 6
       },
-      "gold_value": 420
+      "gold_value": 420,
+      "description": "Крупный камень — двойная сила огранки. +6 к интеллекту."
     },
     {
       "id": "gem_str_weak",
@@ -864,7 +918,8 @@
         "attr": "str",
         "value": 2
       },
-      "gold_value": 40
+      "gold_value": 40,
+      "description": "Тусклый камень: сила огранки ниже обычной. +2 к силе."
     },
     {
       "id": "gem_str_brilliant",
@@ -876,7 +931,8 @@
         "attr": "str",
         "value": 10
       },
-      "gold_value": 1000
+      "gold_value": 1000,
+      "description": "Сияющий камень: огранка выводит свет наружу. +10 к силе."
     },
     {
       "id": "gem_str_legendary",
@@ -888,7 +944,8 @@
         "attr": "str",
         "value": 15
       },
-      "gold_value": 2400
+      "gold_value": 2400,
+      "description": "Легендарный камень — предел огранки. +15 к силе."
     },
     {
       "id": "gem_dex_weak",
@@ -900,7 +957,8 @@
         "attr": "dex",
         "value": 2
       },
-      "gold_value": 40
+      "gold_value": 40,
+      "description": "Тусклый камень: сила огранки ниже обычной. +2 к ловкости."
     },
     {
       "id": "gem_dex_brilliant",
@@ -912,7 +970,8 @@
         "attr": "dex",
         "value": 10
       },
-      "gold_value": 1000
+      "gold_value": 1000,
+      "description": "Сияющий камень: огранка выводит свет наружу. +10 к ловкости."
     },
     {
       "id": "gem_dex_legendary",
@@ -924,7 +983,8 @@
         "attr": "dex",
         "value": 15
       },
-      "gold_value": 2400
+      "gold_value": 2400,
+      "description": "Легендарный камень — предел огранки. +15 к ловкости."
     },
     {
       "id": "gem_vit_weak",
@@ -936,7 +996,8 @@
         "attr": "vit",
         "value": 2
       },
-      "gold_value": 40
+      "gold_value": 40,
+      "description": "Тусклый камень: сила огранки ниже обычной. +2 к живучести."
     },
     {
       "id": "gem_vit_brilliant",
@@ -948,7 +1009,8 @@
         "attr": "vit",
         "value": 10
       },
-      "gold_value": 1000
+      "gold_value": 1000,
+      "description": "Сияющий камень: огранка выводит свет наружу. +10 к живучести."
     },
     {
       "id": "gem_vit_legendary",
@@ -960,7 +1022,8 @@
         "attr": "vit",
         "value": 15
       },
-      "gold_value": 2400
+      "gold_value": 2400,
+      "description": "Легендарный камень — предел огранки. +15 к живучести."
     },
     {
       "id": "gem_int_weak",
@@ -972,7 +1035,8 @@
         "attr": "int",
         "value": 2
       },
-      "gold_value": 40
+      "gold_value": 40,
+      "description": "Тусклый камень: сила огранки ниже обычной. +2 к интеллекту."
     },
     {
       "id": "gem_int_brilliant",
@@ -984,7 +1048,8 @@
         "attr": "int",
         "value": 10
       },
-      "gold_value": 1000
+      "gold_value": 1000,
+      "description": "Сияющий камень: огранка выводит свет наружу. +10 к интеллекту."
     },
     {
       "id": "gem_int_legendary",
@@ -996,7 +1061,8 @@
         "attr": "int",
         "value": 15
       },
-      "gold_value": 2400
+      "gold_value": 2400,
+      "description": "Легендарный камень — предел огранки. +15 к интеллекту."
     },
     {
       "id": "dagger_knife",
@@ -1010,7 +1076,8 @@
         "dmg": "2..4"
       },
       "gold_value": 35,
-      "skill": "dagger"
+      "skill": "dagger",
+      "description": "Кинжал — быстрый и тихий. Лучший друг разведчика. Урон 2..4."
     },
     {
       "id": "potion_heal",
@@ -1023,7 +1090,8 @@
         "heal": 30
       },
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Зелье лечения: травы и вода, заживляет порезы в пути. Восстанавливает 30 HP."
     },
     {
       "id": "staff_apprentice",
@@ -1039,7 +1107,8 @@
       },
       "gold_value": 60,
       "rune_sockets": 2,
-      "sockets": 2
+      "sockets": 2,
+      "description": "Посох подмастерья с обмоткой у основания. Учебная вещь для начинающего мага. Магическая сила 2."
     },
     {
       "id": "rune_fire",
@@ -1057,7 +1126,8 @@
         "glyph": "f",
         "class": "mage"
       },
-      "gold_value": 40
+      "gold_value": 40,
+      "description": "Руна огня: руна, которую вставляют в гнездо предмета. Заклинание «fire_dart», урон 12. Зарядов 7/10."
     },
     {
       "id": "rune_marksman",
@@ -1081,7 +1151,8 @@
         },
         "class": "archer"
       },
-      "gold_value": 55
+      "gold_value": 55,
+      "description": "Руна меткости: руна, которую вставляют в гнездо предмета. Заклинание «precision», урон 8. Зарядов 6/8."
     },
     {
       "id": "rune_fury",
@@ -1105,7 +1176,8 @@
         },
         "class": "warrior"
       },
-      "gold_value": 60
+      "gold_value": 60,
+      "description": "Руна ярости: руна, которую вставляют в гнездо предмета. Заклинание «fury», урон 10. Зарядов 6/8."
     },
     {
       "id": "rune_warding",
@@ -1129,7 +1201,8 @@
         },
         "class": "warrior"
       },
-      "gold_value": 55
+      "gold_value": 55,
+      "description": "Руна стойкости: руна, которую вставляют в гнездо предмета. Заклинание «fortitude», урон 6. Зарядов 6/8."
     },
     {
       "id": "rune_bloodletter",
@@ -1152,7 +1225,8 @@
         },
         "class": "warrior"
       },
-      "gold_value": 80
+      "gold_value": 80,
+      "description": "Руна кровотечения: руна, которую вставляют в гнездо предмета. Заклинание «hemorrhage», урон 7. Зарядов 5/8."
     },
     {
       "id": "rune_stunning",
@@ -1174,7 +1248,8 @@
         },
         "class": "warrior"
       },
-      "gold_value": 85
+      "gold_value": 85,
+      "description": "Руна оглушения: руна, которую вставляют в гнездо предмета. Заклинание «concussion», урон 6. Зарядов 5/8."
     },
     {
       "id": "rune_binding",
@@ -1196,7 +1271,8 @@
         },
         "class": "archer"
       },
-      "gold_value": 80
+      "gold_value": 80,
+      "description": "Руна опутывания: руна, которую вставляют в гнездо предмета. Заклинание «entangle», урон 6. Зарядов 5/8."
     },
     {
       "id": "rune_wolf_rage",
@@ -1220,7 +1296,8 @@
         },
         "class": "warrior"
       },
-      "gold_value": 60
+      "gold_value": 60,
+      "description": "Руна волка: Ярость: руна, которую вставляют в гнездо предмета. Заклинание «wolves_rage», урон 8. Зарядов 6/8."
     },
     {
       "id": "rune_wolf_blood",
@@ -1251,7 +1328,8 @@
         },
         "class": "warrior"
       },
-      "gold_value": 130
+      "gold_value": 130,
+      "description": "Руна волка: Ярость-Кровь: руна, которую вставляют в гнездо предмета. Заклинание «wolves_rage», урон 9. Зарядов 5/8."
     },
     {
       "id": "rune_wolf_wail",
@@ -1287,7 +1365,8 @@
         },
         "class": "warrior"
       },
-      "gold_value": 260
+      "gold_value": 260,
+      "description": "Руна волка: Ярость-Кровь-Воя: руна, которую вставляют в гнездо предмета. Заклинание «wolves_rage», урон 10. Зарядов 4/8."
     },
     {
       "id": "rune_hawk_eye",
@@ -1311,7 +1390,8 @@
         },
         "class": "archer"
       },
-      "gold_value": 55
+      "gold_value": 55,
+      "description": "Руна сокола: Око: руна, которую вставляют в гнездо предмета. Заклинание «hawks_eye», урон 8. Зарядов 6/8."
     },
     {
       "id": "rune_hawk_wind",
@@ -1342,7 +1422,8 @@
         },
         "class": "archer"
       },
-      "gold_value": 130
+      "gold_value": 130,
+      "description": "Руна сокола: Око-Ветер: руна, которую вставляют в гнездо предмета. Заклинание «hawks_eye», урон 9. Зарядов 5/8."
     },
     {
       "id": "rune_hawk_sting",
@@ -1377,7 +1458,8 @@
         },
         "class": "archer"
       },
-      "gold_value": 260
+      "gold_value": 260,
+      "description": "Руна сокола: Око-Ветер-Жало: руна, которую вставляют в гнездо предмета. Заклинание «hawks_eye», урон 10. Зарядов 4/8."
     },
     {
       "id": "rune_flame_spark",
@@ -1402,7 +1484,8 @@
         },
         "class": "mage"
       },
-      "gold_value": 60
+      "gold_value": 60,
+      "description": "Руна пламени: Искра: руна, которую вставляют в гнездо предмета. Заклинание «flame_word», урон 10. Зарядов 6/10."
     },
     {
       "id": "rune_flame_gust",
@@ -1434,7 +1517,8 @@
         },
         "class": "mage"
       },
-      "gold_value": 130
+      "gold_value": 130,
+      "description": "Руна пламени: Искра-Порыв: руна, которую вставляют в гнездо предмета. Заклинание «flame_word», урон 11. Зарядов 5/10."
     },
     {
       "id": "rune_flame_ash",
@@ -1472,7 +1556,8 @@
         },
         "class": "mage"
       },
-      "gold_value": 260
+      "gold_value": 260,
+      "description": "Руна пламени: Искра-Порыв-Пепел: руна, которую вставляют в гнездо предмета. Заклинание «flame_word», урон 12. Зарядов 4/10."
     },
     {
       "id": "scroll_frost",
@@ -1491,7 +1576,8 @@
       "quality": 0,
       "requires": {
         "level": 1
-      }
+      },
+      "description": "Свиток мороза: разовый каст «Морозной стрелы». Урон 9. Требует уровень 1."
     },
     {
       "id": "skinning_knife",
@@ -1501,7 +1587,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 40,
-      "qty": 1
+      "qty": 1,
+      "description": "Нож для снятия шкур с узким лезвием."
     },
     {
       "id": "hide_scraps_q1",
@@ -1511,7 +1598,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 2,
-      "qty": 1
+      "qty": 1,
+      "description": "Обрезки простой шкуры — на накладки и шнуры."
     },
     {
       "id": "hide_q1",
@@ -1521,7 +1609,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 12,
-      "qty": 1
+      "qty": 1,
+      "description": "Шкура с простого зверя: обрезка (обрезки), выделка в кожу."
     },
     {
       "id": "hide_q2",
@@ -1531,7 +1620,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 24,
-      "qty": 1
+      "qty": 1,
+      "description": "Хорошая шкура — плотная, почти без проплешин."
     },
     {
       "id": "hide_scraps_q2",
@@ -1541,7 +1631,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 4,
-      "qty": 1
+      "qty": 1,
+      "description": "Хорошие обрезки: ровные куски пригодятся в деле."
     },
     {
       "id": "hide_q3",
@@ -1551,7 +1642,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 36,
-      "qty": 1
+      "qty": 1,
+      "description": "Отличная шкура: шерсть ровная, кожа крепкая."
     },
     {
       "id": "hide_scraps_q3",
@@ -1561,7 +1653,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 6,
-      "qty": 1
+      "qty": 1,
+      "description": "Отличные обрезки — плотные и чистые."
     },
     {
       "id": "hide_q4",
@@ -1571,7 +1664,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 48,
-      "qty": 1
+      "qty": 1,
+      "description": "Превосходная шкура — редкий трофей опытного охотника."
     },
     {
       "id": "hide_scraps_q4",
@@ -1581,7 +1675,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 8,
-      "qty": 1
+      "qty": 1,
+      "description": "Превосходные обрезки: дорогая кожа без изъянов."
     },
     {
       "id": "hide_q5",
@@ -1591,7 +1686,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 60,
-      "qty": 1
+      "qty": 1,
+      "description": "Великолепная шкура: с таких выходили вещи для вождей."
     },
     {
       "id": "hide_scraps_q5",
@@ -1601,7 +1697,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 10,
-      "qty": 1
+      "qty": 1,
+      "description": "Великолепные обрезки — редкость даже у мастеров."
     },
     {
       "id": "pelt_white_wolf",
@@ -1611,7 +1708,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 500,
-      "qty": 1
+      "qty": 1,
+      "description": "Шкура белого волка: зимний мех, белый до голубизны."
     },
     {
       "id": "meat",
@@ -1621,7 +1719,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 8,
-      "qty": 1
+      "qty": 1,
+      "description": "Мясо: приготовить похлёбку или привадить зверя."
     },
     {
       "id": "offal",
@@ -1631,7 +1730,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 3,
-      "qty": 1
+      "qty": 1,
+      "description": "Потроха — на приманку и в отвар."
     },
     {
       "id": "axe",
@@ -1641,7 +1741,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Рабочий топор — рубить сучья и дрова."
     },
     {
       "id": "pickaxe",
@@ -1651,7 +1752,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Кирка для горных пород."
     },
     {
       "id": "sickle",
@@ -1661,7 +1763,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 15,
-      "qty": 1
+      "qty": 1,
+      "description": "Серп для сбора трав: срезает стебель чисто и быстро."
     },
     {
       "id": "branches",
@@ -1671,17 +1774,19 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 1,
-      "qty": 1
+      "qty": 1,
+      "description": "Охапка сучьев — топливо и материал."
     },
     {
       "id": "herb",
       "type": "herb",
-      "name": "Трава",
+      "name": "Полевая мята",
       "rarity": "common",
       "upgrade": 0,
       "stats": {},
       "gold_value": 2,
-      "qty": 1
+      "qty": 1,
+      "description": "Полевая мята растёт у дорог и на опушках. Свежий лист успокаивает боль и придаёт зельям мягкий травяной запах."
     },
     {
       "id": "wood_oak",
@@ -1691,7 +1796,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 4,
-      "qty": 1
+      "qty": 1,
+      "description": "Дубовое бревно: прочное, ровное, хорошо сохнет."
     },
     {
       "id": "parchment",
@@ -1701,7 +1807,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 3,
-      "qty": 1
+      "qty": 1,
+      "description": "Пергамент: основа свитка, чистый и ровный лист."
     },
     {
       "id": "ink",
@@ -1711,7 +1818,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 3,
-      "qty": 1
+      "qty": 1,
+      "description": "Чернила: тёмные и обычные, для обычных записей."
     },
     {
       "id": "tool_flask",
@@ -1721,7 +1829,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 15,
-      "qty": 1
+      "qty": 1,
+      "description": "Стеклянная колба для точной дозировки."
     },
     {
       "id": "tool_chisel",
@@ -1731,7 +1840,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 15,
-      "qty": 1
+      "qty": 1,
+      "description": "Резец для твёрдого дерева и мягкого камня."
     },
     {
       "id": "tool_quill",
@@ -1741,7 +1851,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 15,
-      "qty": 1
+      "qty": 1,
+      "description": "Перо для письма, срезанное по всем правилам."
     },
     {
       "id": "stone_upgrade_small",
@@ -1753,7 +1864,8 @@
         "quality": -5
       },
       "gold_value": 10,
-      "qty": 1
+      "qty": 1,
+      "description": "Малый камень усиления: повышает шанс заточки незначительно."
     },
     {
       "id": "stone_upgrade_medium",
@@ -1765,7 +1877,8 @@
         "quality": 0
       },
       "gold_value": 30,
-      "qty": 1
+      "qty": 1,
+      "description": "Средний камень усиления: уверенный прирост шанса заточки."
     },
     {
       "id": "stone_upgrade_large",
@@ -1777,7 +1890,8 @@
         "quality": 5
       },
       "gold_value": 60,
-      "qty": 1
+      "qty": 1,
+      "description": "Большой камень усиления — выверенный шанс на удачу."
     },
     {
       "id": "item_new_1",
@@ -1789,7 +1903,8 @@
       "stats": {
         "dmg": "4..8"
       },
-      "sockets": 0
+      "sockets": 0,
+      "description": "Резервная запись предмета: появится, когда контент заполнит автор."
     },
     {
       "id": "arrow",
@@ -1797,7 +1912,8 @@
       "name": "Стрела",
       "rarity": "common",
       "gold_value": 1,
-      "qty": 200
+      "qty": 200,
+      "description": "Стрела с оперением из гусиного перья."
     },
     {
       "id": "quiver",
@@ -1810,7 +1926,8 @@
       "bag_types": [
         "ammo"
       ],
-      "bag_kind": "quiver"
+      "bag_kind": "quiver",
+      "description": "Колчан для стрел: их не придётся искать по карманам. Вмещает 10 предметов."
     },
     {
       "id": "herbalist_bag",
@@ -1823,7 +1940,8 @@
       "bag_types": [
         "herb"
       ],
-      "bag_kind": "reagent"
+      "bag_kind": "reagent",
+      "description": "Сумка травника: только травы, зато двенадцать ячеек под сборы и корешки. Вмещает 12 предметов."
     },
     {
       "id": "reagent_bag",
@@ -1846,7 +1964,8 @@
         "ink",
         "flask"
       ],
-      "bag_kind": "reagent"
+      "bag_kind": "reagent",
+      "description": "Сумка реагентов — для алхимика, что носит ампулы и эссенции отдельно от брони. Вмещает 14 предметов."
     },
     {
       "id": "keyring",
@@ -1859,7 +1978,8 @@
       "bag_types": [
         "key"
       ],
-      "bag_kind": "keyring"
+      "bag_kind": "keyring",
+      "description": "Ключница: ключи не теряются в рюкзаке. Вмещает 8 предметов."
     },
     {
       "id": "old_key",
@@ -1867,7 +1987,8 @@
       "name": "Старый ключ",
       "rarity": "common",
       "gold_value": 5,
-      "qty": 1
+      "qty": 1,
+      "description": "Старый ключ с зубчатым бородкой. Замок, вероятно, уже сломан."
     },
     {
       "id": "ore_copper",
@@ -1877,7 +1998,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 6,
-      "qty": 1
+      "qty": 1,
+      "description": "Медная руда: руда медной породы. Плавится в слиток у горна."
     },
     {
       "id": "ore_tin",
@@ -1887,7 +2009,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 12,
-      "qty": 1
+      "qty": 1,
+      "description": "Оловянная руда: руда оловянной породы. Плавится в слиток у горна."
     },
     {
       "id": "ore_iron",
@@ -1897,7 +2020,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 24,
-      "qty": 1
+      "qty": 1,
+      "description": "Железная руда: руда железной породы. Плавится в слиток у горна."
     },
     {
       "id": "ore_bronze",
@@ -1907,7 +2031,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 36,
-      "qty": 1
+      "qty": 1,
+      "description": "Бронзовая руда: руда бронзовой породы. Плавится в слиток у горна."
     },
     {
       "id": "ore_silver",
@@ -1917,7 +2042,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 48,
-      "qty": 1
+      "qty": 1,
+      "description": "Серебряная руда: руда серебряной породы. Плавится в слиток у горна."
     },
     {
       "id": "ore_gold",
@@ -1927,7 +2053,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 120,
-      "qty": 1
+      "qty": 1,
+      "description": "Золотая руда: руда золотой породы. Плавится в слиток у горна."
     },
     {
       "id": "ore_platinum",
@@ -1937,7 +2064,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 180,
-      "qty": 1
+      "qty": 1,
+      "description": "Платиновая руда: руда платиновой породы. Плавится в слиток у горна."
     },
     {
       "id": "ore_adamantite",
@@ -1947,7 +2075,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 240,
-      "qty": 1
+      "qty": 1,
+      "description": "Адамантитовая руда: руда адамантитовой породы. Плавится в слиток у горна."
     },
     {
       "id": "ore_mithril",
@@ -1957,7 +2086,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 300,
-      "qty": 1
+      "qty": 1,
+      "description": "Мифриловая руда: руда мифриловой породы. Плавится в слиток у горна."
     },
     {
       "id": "raw_agate",
@@ -1967,7 +2097,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 40,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный агат: сырьё для ювелира. Огранить — и камень займёт своё гнездо."
     },
     {
       "id": "gem_agate_1",
@@ -1988,7 +2119,8 @@
           "value": 1
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный агат: сырьё для дальнейшей огранки. +1 к силе. +1 к живучести."
     },
     {
       "id": "gem_agate_2",
@@ -2009,7 +2141,8 @@
           "value": 2
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Гранёный агат: сырьё для дальнейшей огранки. +2 к силе. +2 к живучести."
     },
     {
       "id": "gem_agate_3",
@@ -2030,7 +2163,8 @@
           "value": 4
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Гранёный агат: сырьё для дальнейшей огранки. +4 к силе. +4 к живучести."
     },
     {
       "id": "raw_malachite",
@@ -2040,7 +2174,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 40,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный малахит: сырьё для ювелира. Огранить — и камень займёт своё гнездо."
     },
     {
       "id": "gem_malachite_1",
@@ -2061,7 +2196,8 @@
           "value": 1
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный малахит: сырьё для дальнейшей огранки. +1 к ловкости. +1 к accuracy."
     },
     {
       "id": "gem_malachite_2",
@@ -2082,7 +2218,8 @@
           "value": 2
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Гранёный малахит: сырьё для дальнейшей огранки. +2 к ловкости. +2 к accuracy."
     },
     {
       "id": "gem_malachite_3",
@@ -2103,7 +2240,8 @@
           "value": 3
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Гранёный малахит: сырьё для дальнейшей огранки. +4 к ловкости. +3 к accuracy."
     },
     {
       "id": "raw_obsidian",
@@ -2113,7 +2251,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 40,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный обсидиан: сырьё для ювелира. Огранить — и камень займёт своё гнездо."
     },
     {
       "id": "gem_obsidian_1",
@@ -2134,7 +2273,8 @@
           "value": 1
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный обсидиан: сырьё для дальнейшей огранки. +1 к живучести. +1 к armor."
     },
     {
       "id": "gem_obsidian_2",
@@ -2155,7 +2295,8 @@
           "value": 2
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Гранёный обсидиан: сырьё для дальнейшей огранки. +2 к живучести. +2 к armor."
     },
     {
       "id": "gem_obsidian_3",
@@ -2176,7 +2317,8 @@
           "value": 3
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Гранёный обсидиан: сырьё для дальнейшей огранки. +4 к живучести. +3 к armor."
     },
     {
       "id": "raw_amethyst",
@@ -2186,7 +2328,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 40,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный аметист: сырьё для ювелира. Огранить — и камень займёт своё гнездо."
     },
     {
       "id": "gem_amethyst_1",
@@ -2208,7 +2351,8 @@
           "pct": true
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный аметист: сырьё для дальнейшей огранки. +1 к интеллекту. +1% к magic_resist."
     },
     {
       "id": "gem_amethyst_2",
@@ -2230,7 +2374,8 @@
           "pct": true
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Гранёный аметист: сырьё для дальнейшей огранки. +2 к интеллекту. +1% к magic_resist."
     },
     {
       "id": "gem_amethyst_3",
@@ -2252,7 +2397,8 @@
           "pct": true
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Гранёный аметист: сырьё для дальнейшей огранки. +4 к интеллекту. +2% к magic_resist."
     },
     {
       "id": "raw_topaz",
@@ -2262,7 +2408,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 40,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный топаз: сырьё для ювелира. Огранить — и камень займёт своё гнездо."
     },
     {
       "id": "gem_topaz_1",
@@ -2284,7 +2431,8 @@
           "pct": true
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный топаз: сырьё для дальнейшей огранки. +1 к accuracy. +1% к crit_chance."
     },
     {
       "id": "gem_topaz_2",
@@ -2306,7 +2454,8 @@
           "pct": true
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Гранёный топаз: сырьё для дальнейшей огранки. +2 к accuracy. +1% к crit_chance."
     },
     {
       "id": "gem_topaz_3",
@@ -2328,7 +2477,8 @@
           "pct": true
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Гранёный топаз: сырьё для дальнейшей огранки. +3 к accuracy. +2% к crit_chance."
     },
     {
       "id": "raw_ruby",
@@ -2338,7 +2488,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 40,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный рубин: сырьё для ювелира. Огранить — и камень займёт своё гнездо."
     },
     {
       "id": "gem_ruby_1",
@@ -2360,7 +2511,8 @@
           "pct": true
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный рубин: сырьё для дальнейшей огранки. +1 к damage. +2% к crit_damage."
     },
     {
       "id": "gem_ruby_2",
@@ -2382,7 +2534,8 @@
           "pct": true
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Гранёный рубин: сырьё для дальнейшей огранки. +2 к damage. +4% к crit_damage."
     },
     {
       "id": "gem_ruby_3",
@@ -2404,7 +2557,8 @@
           "pct": true
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Гранёный рубин: сырьё для дальнейшей огранки. +3 к damage. +6% к crit_damage."
     },
     {
       "id": "raw_sapphire",
@@ -2414,7 +2568,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 40,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный сапфир: сырьё для ювелира. Огранить — и камень займёт своё гнездо."
     },
     {
       "id": "gem_sapphire_1",
@@ -2445,7 +2600,8 @@
           "value": 1
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный сапфир: сырьё для дальнейшей огранки. +1 к parry_min. +1 к parry_max. +1 к block_min. +1 к block_max."
     },
     {
       "id": "gem_sapphire_2",
@@ -2476,7 +2632,8 @@
           "value": 2
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Гранёный сапфир: сырьё для дальнейшей огранки. +2 к parry_min. +2 к parry_max. +2 к block_min. +2 к block_max."
     },
     {
       "id": "gem_sapphire_3",
@@ -2507,7 +2664,8 @@
           "value": 3
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Гранёный сапфир: сырьё для дальнейшей огранки. +3 к parry_min. +3 к parry_max. +3 к block_min. +3 к block_max."
     },
     {
       "id": "raw_emerald",
@@ -2517,7 +2675,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 40,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный изумруд: сырьё для ювелира. Огранить — и камень займёт своё гнездо."
     },
     {
       "id": "gem_emerald_1",
@@ -2540,7 +2699,8 @@
           "pct": true
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный изумруд: сырьё для дальнейшей огранки. +1% к dodge. +1% к parry_chance."
     },
     {
       "id": "gem_emerald_2",
@@ -2563,7 +2723,8 @@
           "pct": true
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Гранёный изумруд: сырьё для дальнейшей огранки. +1% к dodge. +1% к parry_chance."
     },
     {
       "id": "gem_emerald_3",
@@ -2586,7 +2747,8 @@
           "pct": true
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Гранёный изумруд: сырьё для дальнейшей огранки. +2% к dodge. +2% к parry_chance."
     },
     {
       "id": "raw_onyx",
@@ -2596,7 +2758,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 40,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный оникс: сырьё для ювелира. Огранить — и камень займёт своё гнездо."
     },
     {
       "id": "gem_onyx_1",
@@ -2622,7 +2785,8 @@
           "value": 1
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный оникс: сырьё для дальнейшей огранки. +1 к block_min. +1 к block_max. +1 к armor."
     },
     {
       "id": "gem_onyx_2",
@@ -2648,7 +2812,8 @@
           "value": 2
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Гранёный оникс: сырьё для дальнейшей огранки. +2 к block_min. +2 к block_max. +2 к armor."
     },
     {
       "id": "gem_onyx_3",
@@ -2674,7 +2839,8 @@
           "value": 3
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Гранёный оникс: сырьё для дальнейшей огранки. +3 к block_min. +3 к block_max. +3 к armor."
     },
     {
       "id": "raw_opal",
@@ -2684,7 +2850,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 40,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный опал: сырьё для ювелира. Огранить — и камень займёт своё гнездо."
     },
     {
       "id": "gem_opal_1",
@@ -2706,7 +2873,8 @@
           "value": 1
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный опал: сырьё для дальнейшей огранки. +1% к magic_crit_chance. +1 к magic_defense."
     },
     {
       "id": "gem_opal_2",
@@ -2728,7 +2896,8 @@
           "value": 2
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Гранёный опал: сырьё для дальнейшей огранки. +1% к magic_crit_chance. +2 к magic_defense."
     },
     {
       "id": "gem_opal_3",
@@ -2750,7 +2919,8 @@
           "value": 3
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Гранёный опал: сырьё для дальнейшей огранки. +2% к magic_crit_chance. +3 к magic_defense."
     },
     {
       "id": "raw_garnet",
@@ -2760,7 +2930,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 40,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный гранат: сырьё для ювелира. Огранить — и камень займёт своё гнездо."
     },
     {
       "id": "gem_garnet_1",
@@ -2781,7 +2952,8 @@
           "value": 1
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный гранат: сырьё для дальнейшей огранки. +1 к силе. +1 к damage."
     },
     {
       "id": "gem_garnet_2",
@@ -2802,7 +2974,8 @@
           "value": 2
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Гранёный гранат: сырьё для дальнейшей огранки. +2 к силе. +2 к damage."
     },
     {
       "id": "gem_garnet_3",
@@ -2823,7 +2996,8 @@
           "value": 3
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Гранёный гранат: сырьё для дальнейшей огранки. +4 к силе. +3 к damage."
     },
     {
       "id": "raw_aquamarine",
@@ -2833,7 +3007,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 40,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный аквамарин: сырьё для ювелира. Огранить — и камень займёт своё гнездо."
     },
     {
       "id": "gem_aquamarine_1",
@@ -2855,7 +3030,8 @@
           "pct": true
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный аквамарин: сырьё для дальнейшей огранки. +1 к ловкости. +1% к dodge."
     },
     {
       "id": "gem_aquamarine_2",
@@ -2877,7 +3053,8 @@
           "pct": true
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Гранёный аквамарин: сырьё для дальнейшей огранки. +2 к ловкости. +1% к dodge."
     },
     {
       "id": "gem_aquamarine_3",
@@ -2899,7 +3076,8 @@
           "pct": true
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Гранёный аквамарин: сырьё для дальнейшей огранки. +4 к ловкости. +2% к dodge."
     },
     {
       "id": "raw_stone_str",
@@ -2909,7 +3087,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный str. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_str_1",
@@ -2925,7 +3104,8 @@
           "value": 2
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный str_1: огранка под гнездо, камень параметра. +2 к силе."
     },
     {
       "id": "gem_stone_str_2",
@@ -2941,7 +3121,8 @@
           "value": 4
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый str_2: огранка под гнездо, камень параметра. +4 к силе."
     },
     {
       "id": "gem_stone_str_3",
@@ -2957,7 +3138,8 @@
           "value": 7
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный str_3: огранка под гнездо, камень параметра. +7 к силе."
     },
     {
       "id": "raw_stone_dex",
@@ -2967,7 +3149,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный dex. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_dex_1",
@@ -2983,7 +3166,8 @@
           "value": 2
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный dex_1: огранка под гнездо, камень параметра. +2 к ловкости."
     },
     {
       "id": "gem_stone_dex_2",
@@ -2999,7 +3183,8 @@
           "value": 4
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый dex_2: огранка под гнездо, камень параметра. +4 к ловкости."
     },
     {
       "id": "gem_stone_dex_3",
@@ -3015,7 +3200,8 @@
           "value": 7
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный dex_3: огранка под гнездо, камень параметра. +7 к ловкости."
     },
     {
       "id": "raw_stone_vit",
@@ -3025,7 +3211,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный vit. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_vit_1",
@@ -3041,7 +3228,8 @@
           "value": 2
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный vit_1: огранка под гнездо, камень параметра. +2 к живучести."
     },
     {
       "id": "gem_stone_vit_2",
@@ -3057,7 +3245,8 @@
           "value": 4
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый vit_2: огранка под гнездо, камень параметра. +4 к живучести."
     },
     {
       "id": "gem_stone_vit_3",
@@ -3073,7 +3262,8 @@
           "value": 7
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный vit_3: огранка под гнездо, камень параметра. +7 к живучести."
     },
     {
       "id": "raw_stone_int",
@@ -3083,7 +3273,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный int. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_int_1",
@@ -3099,7 +3290,8 @@
           "value": 2
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный int_1: огранка под гнездо, камень параметра. +2 к интеллекту."
     },
     {
       "id": "gem_stone_int_2",
@@ -3115,7 +3307,8 @@
           "value": 4
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый int_2: огранка под гнездо, камень параметра. +4 к интеллекту."
     },
     {
       "id": "gem_stone_int_3",
@@ -3131,7 +3324,8 @@
           "value": 7
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный int_3: огранка под гнездо, камень параметра. +7 к интеллекту."
     },
     {
       "id": "raw_stone_accuracy",
@@ -3141,7 +3335,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный accuracy. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_accuracy_1",
@@ -3157,7 +3352,8 @@
           "value": 2
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный accuracy_1: огранка под гнездо, камень параметра. +2 к accuracy."
     },
     {
       "id": "gem_stone_accuracy_2",
@@ -3173,7 +3369,8 @@
           "value": 3
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый accuracy_2: огранка под гнездо, камень параметра. +3 к accuracy."
     },
     {
       "id": "gem_stone_accuracy_3",
@@ -3189,7 +3386,8 @@
           "value": 5
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный accuracy_3: огранка под гнездо, камень параметра. +5 к accuracy."
     },
     {
       "id": "raw_stone_damage",
@@ -3199,7 +3397,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный damage. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_damage_1",
@@ -3215,7 +3414,8 @@
           "value": 2
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный damage_1: огранка под гнездо, камень параметра. +2 к damage."
     },
     {
       "id": "gem_stone_damage_2",
@@ -3231,7 +3431,8 @@
           "value": 3
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый damage_2: огранка под гнездо, камень параметра. +3 к damage."
     },
     {
       "id": "gem_stone_damage_3",
@@ -3247,7 +3448,8 @@
           "value": 5
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный damage_3: огранка под гнездо, камень параметра. +5 к damage."
     },
     {
       "id": "raw_stone_crit_chance",
@@ -3257,7 +3459,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный crit chance. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_crit_chance_1",
@@ -3274,7 +3477,8 @@
           "pct": true
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный crit_chance_1: огранка под гнездо, камень параметра. +1% к crit_chance."
     },
     {
       "id": "gem_stone_crit_chance_2",
@@ -3291,7 +3495,8 @@
           "pct": true
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый crit_chance_2: огранка под гнездо, камень параметра. +2% к crit_chance."
     },
     {
       "id": "gem_stone_crit_chance_3",
@@ -3308,7 +3513,8 @@
           "pct": true
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный crit_chance_3: огранка под гнездо, камень параметра. +3% к crit_chance."
     },
     {
       "id": "raw_stone_crit_damage",
@@ -3318,7 +3524,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный crit damage. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_crit_damage_1",
@@ -3335,7 +3542,8 @@
           "pct": true
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный crit_damage_1: огранка под гнездо, камень параметра. +3% к crit_damage."
     },
     {
       "id": "gem_stone_crit_damage_2",
@@ -3352,7 +3560,8 @@
           "pct": true
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый crit_damage_2: огранка под гнездо, камень параметра. +7% к crit_damage."
     },
     {
       "id": "gem_stone_crit_damage_3",
@@ -3369,7 +3578,8 @@
           "pct": true
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный crit_damage_3: огранка под гнездо, камень параметра. +10% к crit_damage."
     },
     {
       "id": "raw_stone_armor",
@@ -3379,7 +3589,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный armor. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_armor_1",
@@ -3395,7 +3606,8 @@
           "value": 2
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный armor_1: огранка под гнездо, камень параметра. +2 к armor."
     },
     {
       "id": "gem_stone_armor_2",
@@ -3411,7 +3623,8 @@
           "value": 3
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый armor_2: огранка под гнездо, камень параметра. +3 к armor."
     },
     {
       "id": "gem_stone_armor_3",
@@ -3427,7 +3640,8 @@
           "value": 5
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный armor_3: огранка под гнездо, камень параметра. +5 к armor."
     },
     {
       "id": "raw_stone_dodge",
@@ -3437,7 +3651,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный dodge. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_dodge_1",
@@ -3454,7 +3669,8 @@
           "pct": true
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный dodge_1: огранка под гнездо, камень параметра. +1% к dodge."
     },
     {
       "id": "gem_stone_dodge_2",
@@ -3471,7 +3687,8 @@
           "pct": true
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый dodge_2: огранка под гнездо, камень параметра. +2% к dodge."
     },
     {
       "id": "gem_stone_dodge_3",
@@ -3488,7 +3705,8 @@
           "pct": true
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный dodge_3: огранка под гнездо, камень параметра. +3% к dodge."
     },
     {
       "id": "raw_stone_parry",
@@ -3498,7 +3716,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный parry. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_parry_1",
@@ -3519,7 +3738,8 @@
           "value": 2
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный parry_1: огранка под гнездо, камень параметра. +2 к parry_min. +2 к parry_max."
     },
     {
       "id": "gem_stone_parry_2",
@@ -3540,7 +3760,8 @@
           "value": 3
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый parry_2: огранка под гнездо, камень параметра. +3 к parry_min. +3 к parry_max."
     },
     {
       "id": "gem_stone_parry_3",
@@ -3561,7 +3782,8 @@
           "value": 5
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный parry_3: огранка под гнездо, камень параметра. +5 к parry_min. +5 к parry_max."
     },
     {
       "id": "raw_stone_parry_chance",
@@ -3571,7 +3793,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный parry chance. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_parry_chance_1",
@@ -3588,7 +3811,8 @@
           "pct": true
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный parry_chance_1: огранка под гнездо, камень параметра. +1% к parry_chance."
     },
     {
       "id": "gem_stone_parry_chance_2",
@@ -3605,7 +3829,8 @@
           "pct": true
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый parry_chance_2: огранка под гнездо, камень параметра. +2% к parry_chance."
     },
     {
       "id": "gem_stone_parry_chance_3",
@@ -3622,7 +3847,8 @@
           "pct": true
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный parry_chance_3: огранка под гнездо, камень параметра. +3% к parry_chance."
     },
     {
       "id": "raw_stone_block",
@@ -3632,7 +3858,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный block. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_block_1",
@@ -3653,7 +3880,8 @@
           "value": 2
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный block_1: огранка под гнездо, камень параметра. +2 к block_min. +2 к block_max."
     },
     {
       "id": "gem_stone_block_2",
@@ -3674,7 +3902,8 @@
           "value": 3
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый block_2: огранка под гнездо, камень параметра. +3 к block_min. +3 к block_max."
     },
     {
       "id": "gem_stone_block_3",
@@ -3695,7 +3924,8 @@
           "value": 5
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный block_3: огранка под гнездо, камень параметра. +5 к block_min. +5 к block_max."
     },
     {
       "id": "raw_stone_block_chance",
@@ -3705,7 +3935,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный block chance. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_block_chance_1",
@@ -3722,7 +3953,8 @@
           "pct": true
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный block_chance_1: огранка под гнездо, камень параметра. +1% к block_chance."
     },
     {
       "id": "gem_stone_block_chance_2",
@@ -3739,7 +3971,8 @@
           "pct": true
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый block_chance_2: огранка под гнездо, камень параметра. +2% к block_chance."
     },
     {
       "id": "gem_stone_block_chance_3",
@@ -3756,7 +3989,8 @@
           "pct": true
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный block_chance_3: огранка под гнездо, камень параметра. +3% к block_chance."
     },
     {
       "id": "raw_stone_magic_defense",
@@ -3766,7 +4000,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный magic defense. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_magic_defense_1",
@@ -3782,7 +4017,8 @@
           "value": 2
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный magic_defense_1: огранка под гнездо, камень параметра. +2 к magic_defense."
     },
     {
       "id": "gem_stone_magic_defense_2",
@@ -3798,7 +4034,8 @@
           "value": 3
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый magic_defense_2: огранка под гнездо, камень параметра. +3 к magic_defense."
     },
     {
       "id": "gem_stone_magic_defense_3",
@@ -3814,7 +4051,8 @@
           "value": 5
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный magic_defense_3: огранка под гнездо, камень параметра. +5 к magic_defense."
     },
     {
       "id": "raw_stone_magic_dodge",
@@ -3824,7 +4062,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный magic dodge. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_magic_dodge_1",
@@ -3841,7 +4080,8 @@
           "pct": true
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный magic_dodge_1: огранка под гнездо, камень параметра. +1% к magic_dodge."
     },
     {
       "id": "gem_stone_magic_dodge_2",
@@ -3858,7 +4098,8 @@
           "pct": true
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый magic_dodge_2: огранка под гнездо, камень параметра. +2% к magic_dodge."
     },
     {
       "id": "gem_stone_magic_dodge_3",
@@ -3875,7 +4116,8 @@
           "pct": true
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный magic_dodge_3: огранка под гнездо, камень параметра. +3% к magic_dodge."
     },
     {
       "id": "raw_stone_magic_resist",
@@ -3885,7 +4127,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный magic resist. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_magic_resist_1",
@@ -3902,7 +4145,8 @@
           "pct": true
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный magic_resist_1: огранка под гнездо, камень параметра. +1% к magic_resist."
     },
     {
       "id": "gem_stone_magic_resist_2",
@@ -3919,7 +4163,8 @@
           "pct": true
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый magic_resist_2: огранка под гнездо, камень параметра. +2% к magic_resist."
     },
     {
       "id": "gem_stone_magic_resist_3",
@@ -3936,7 +4181,8 @@
           "pct": true
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный magic_resist_3: огранка под гнездо, камень параметра. +3% к magic_resist."
     },
     {
       "id": "raw_stone_magic_dispel",
@@ -3946,7 +4192,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный magic dispel. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_magic_dispel_1",
@@ -3963,7 +4210,8 @@
           "pct": true
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный magic_dispel_1: огранка под гнездо, камень параметра. +1% к magic_dispel."
     },
     {
       "id": "gem_stone_magic_dispel_2",
@@ -3980,7 +4228,8 @@
           "pct": true
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый magic_dispel_2: огранка под гнездо, камень параметра. +2% к magic_dispel."
     },
     {
       "id": "gem_stone_magic_dispel_3",
@@ -3997,7 +4246,8 @@
           "pct": true
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный magic_dispel_3: огранка под гнездо, камень параметра. +3% к magic_dispel."
     },
     {
       "id": "raw_stone_magic_crit_damage",
@@ -4007,7 +4257,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный magic crit damage. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_magic_crit_damage_1",
@@ -4024,7 +4275,8 @@
           "pct": true
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный magic_crit_damage_1: огранка под гнездо, камень параметра. +3% к magic_crit_damage."
     },
     {
       "id": "gem_stone_magic_crit_damage_2",
@@ -4041,7 +4293,8 @@
           "pct": true
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый magic_crit_damage_2: огранка под гнездо, камень параметра. +7% к magic_crit_damage."
     },
     {
       "id": "gem_stone_magic_crit_damage_3",
@@ -4058,7 +4311,8 @@
           "pct": true
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный magic_crit_damage_3: огранка под гнездо, камень параметра. +10% к magic_crit_damage."
     },
     {
       "id": "raw_stone_magic_crit_chance",
@@ -4068,7 +4322,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 25,
-      "qty": 1
+      "qty": 1,
+      "description": "Необработанный magic crit chance. После огранки пойдёт в гнездо предмета как камень параметра."
     },
     {
       "id": "gem_stone_magic_crit_chance_1",
@@ -4085,7 +4340,8 @@
           "pct": true
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Гранёный magic_crit_chance_1: огранка под гнездо, камень параметра. +1% к magic_crit_chance."
     },
     {
       "id": "gem_stone_magic_crit_chance_2",
@@ -4102,7 +4358,8 @@
           "pct": true
         }
       ],
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Огранённый magic_crit_chance_2: огранка под гнездо, камень параметра. +2% к magic_crit_chance."
     },
     {
       "id": "gem_stone_magic_crit_chance_3",
@@ -4119,7 +4376,8 @@
           "pct": true
         }
       ],
-      "gold_value": 1200
+      "gold_value": 1200,
+      "description": "Совершенный magic_crit_chance_3: огранка под гнездо, камень параметра. +3% к magic_crit_chance."
     },
     {
       "id": "pickaxe_master",
@@ -4255,7 +4513,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 15,
-      "qty": 1
+      "qty": 1,
+      "description": "Медный слиток: чистый opper металл, готовый под молот кузнеца или ювелира."
     },
     {
       "id": "ingot_tin",
@@ -4266,7 +4525,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 28,
-      "qty": 1
+      "qty": 1,
+      "description": "Оловянный слиток: чистый in металл, готовый под молот кузнеца или ювелира."
     },
     {
       "id": "ingot_bronze",
@@ -4277,7 +4537,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 80,
-      "qty": 1
+      "qty": 1,
+      "description": "Бронзовый слиток: чистый ronze металл, готовый под молот кузнеца или ювелира."
     },
     {
       "id": "ingot_iron",
@@ -4288,7 +4549,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 55,
-      "qty": 1
+      "qty": 1,
+      "description": "Железный слиток: чистый ron металл, готовый под молот кузнеца или ювелира."
     },
     {
       "id": "ingot_silver",
@@ -4299,7 +4561,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 110,
-      "qty": 1
+      "qty": 1,
+      "description": "Серебряный слиток: чистый ilver металл, готовый под молот кузнеца или ювелира."
     },
     {
       "id": "ingot_gold",
@@ -4310,7 +4573,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 280,
-      "qty": 1
+      "qty": 1,
+      "description": "Золотой слиток: чистый old металл, готовый под молот кузнеца или ювелира."
     },
     {
       "id": "ingot_platinum",
@@ -4321,7 +4585,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 400,
-      "qty": 1
+      "qty": 1,
+      "description": "Платиновый слиток: чистый latinum металл, готовый под молот кузнеца или ювелира."
     },
     {
       "id": "ingot_adamantite",
@@ -4332,7 +4597,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 560,
-      "qty": 1
+      "qty": 1,
+      "description": "Адамантитовый слиток: чистый damantite металл, готовый под молот кузнеца или ювелира."
     },
     {
       "id": "ingot_mithril",
@@ -4343,7 +4609,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 700,
-      "qty": 1
+      "qty": 1,
+      "description": "Мифриловый слиток: чистый ithril металл, готовый под молот кузнеца или ювелира."
     },
     {
       "id": "ingot_steel",
@@ -4354,7 +4621,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 120,
-      "qty": 1
+      "qty": 1,
+      "description": "Стальной слиток: чистый teel металл, готовый под молот кузнеца или ювелира."
     },
     {
       "id": "tongs",
@@ -4365,7 +4633,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 40,
-      "qty": 1
+      "qty": 1,
+      "description": "Кузнечные клещи: держать раскалённую заготовку."
     },
     {
       "id": "hammer",
@@ -4376,7 +4645,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 60,
-      "qty": 1
+      "qty": 1,
+      "description": "Кузнечный молот — привычный продолжение руки кузнеца."
     },
     {
       "id": "leather",
@@ -4387,7 +4657,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 30,
-      "qty": 1
+      "qty": 1,
+      "description": "Кожа — выделанная шкура, готовая под нож портного или кожевника."
     },
     {
       "id": "leather_pad",
@@ -4398,7 +4669,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 70,
-      "qty": 1
+      "qty": 1,
+      "description": "Кожаные накладки под клёпки: смягчают удар и удерживают детали."
     },
     {
       "id": "boss_core_copper",
@@ -4409,7 +4681,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 500,
-      "qty": 1
+      "qty": 1,
+      "description": "Сердце медного стража: пульсирующий сгусток металла."
     },
     {
       "id": "boss_obsidian_scale",
@@ -4420,7 +4693,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 500,
-      "qty": 1
+      "qty": 1,
+      "description": "Обсидиановая чешуя — тяжёлая и чёрная, как ночь в пещере."
     },
     {
       "id": "boss_deep_tear",
@@ -4431,7 +4705,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 500,
-      "qty": 1
+      "qty": 1,
+      "description": "Слеза глубин: капля, что застыла в холоде подземелья."
     },
     {
       "id": "sword_copper",
@@ -4449,7 +4724,8 @@
       },
       "cooldown_s": 1.0,
       "skill": "sword",
-      "gold_value": 45
+      "gold_value": 45,
+      "description": "Медный меч. Простой клинок мастерской ковки: закалка держит кромку. Урон 3..5. Требует уровень 1."
     },
     {
       "id": "sword_copper_q1",
@@ -4467,7 +4743,8 @@
       },
       "cooldown_s": 1.0,
       "skill": "sword",
-      "gold_value": 68
+      "gold_value": 68,
+      "description": "Клинок медной закалки. Улучшенный клинок мастерской ковки: закалка держит кромку. Урон 3..6. Требует уровень 1."
     },
     {
       "id": "sword_copper_q2",
@@ -4485,7 +4762,8 @@
       },
       "cooldown_s": 1.0,
       "skill": "sword",
-      "gold_value": 113
+      "gold_value": 113,
+      "description": "Медный клинок бури. Отличный клинок мастерской ковки: закалка держит кромку. Урон 4..6. Требует уровень 1."
     },
     {
       "id": "sword_copper_q3",
@@ -4503,7 +4781,8 @@
       },
       "cooldown_s": 1.0,
       "skill": "sword",
-      "gold_value": 180
+      "gold_value": 180,
+      "description": "Безупречный медный клинок. Превосходный клинок мастерской ковки: закалка держит кромку. Урон 5..8. Требует уровень 1."
     },
     {
       "id": "sword_copper_q4",
@@ -4521,7 +4800,8 @@
       },
       "cooldown_s": 1.0,
       "skill": "sword",
-      "gold_value": 315
+      "gold_value": 315,
+      "description": "Клинок алого пламени. Легендарный клинок мастерской ковки: закалка держит кромку. Урон 6..10. Требует уровень 1."
     },
     {
       "id": "armor_bronze_forged",
@@ -4537,7 +4817,8 @@
       "requires": {
         "level": 8
       },
-      "gold_value": 120
+      "gold_value": 120,
+      "description": "Бронзовый доспех ковки. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 6. Требует уровень 8."
     },
     {
       "id": "armor_bronze_forged_q1",
@@ -4553,7 +4834,8 @@
       "requires": {
         "level": 8
       },
-      "gold_value": 180
+      "gold_value": 180,
+      "description": "Бронзовый доспех с заклёпками. Улучшенный образец доспешной работы: швы ровные, детали подогнаны. Защита 7. Требует уровень 8."
     },
     {
       "id": "armor_bronze_forged_q2",
@@ -4569,7 +4851,8 @@
       "requires": {
         "level": 8
       },
-      "gold_value": 300
+      "gold_value": 300,
+      "description": "Доспех бронзовой волны. Отличный образец доспешной работы: швы ровные, детали подогнаны. Защита 8. Требует уровень 8."
     },
     {
       "id": "armor_bronze_forged_q3",
@@ -4585,7 +4868,8 @@
       "requires": {
         "level": 8
       },
-      "gold_value": 480
+      "gold_value": 480,
+      "description": "Безупречный бронзовый доспех. Превосходный образец доспешной работы: швы ровные, детали подогнаны. Защита 9. Требует уровень 8."
     },
     {
       "id": "armor_bronze_forged_q4",
@@ -4601,7 +4885,8 @@
       "requires": {
         "level": 8
       },
-      "gold_value": 840
+      "gold_value": 840,
+      "description": "Доспех медного владыки. Легендарный образец доспешной работы: швы ровные, детали подогнаны. Защита 12. Требует уровень 8."
     },
     {
       "id": "shield_iron_forged",
@@ -4620,7 +4905,8 @@
       "requires": {
         "level": 12
       },
-      "gold_value": 160
+      "gold_value": 160,
+      "description": "Железный щит ковки. Простой щит: доска плотная, оковка без люфта. Защита 6. Шанс блока 8%. Требует уровень 12."
     },
     {
       "id": "shield_iron_forged_q1",
@@ -4639,7 +4925,8 @@
       "requires": {
         "level": 12
       },
-      "gold_value": 240
+      "gold_value": 240,
+      "description": "Железный щит с умбоном. Улучшенный щит: доска плотная, оковка без люфта. Защита 7. Шанс блока 9%. Требует уровень 12."
     },
     {
       "id": "shield_iron_forged_q2",
@@ -4658,7 +4945,8 @@
       "requires": {
         "level": 12
       },
-      "gold_value": 400
+      "gold_value": 400,
+      "description": "Щит железной стены. Отличный щит: доска плотная, оковка без люфта. Защита 8. Шанс блока 10%. Требует уровень 12."
     },
     {
       "id": "shield_iron_forged_q3",
@@ -4677,7 +4965,8 @@
       "requires": {
         "level": 12
       },
-      "gold_value": 640
+      "gold_value": 640,
+      "description": "Безупречный железный щит. Превосходный щит: доска плотная, оковка без люфта. Защита 9. Шанс блока 12%. Требует уровень 12."
     },
     {
       "id": "shield_iron_forged_q4",
@@ -4696,7 +4985,8 @@
       "requires": {
         "level": 12
       },
-      "gold_value": 1120
+      "gold_value": 1120,
+      "description": "Щит последнего рубежа. Легендарный щит: доска плотная, оковка без люфта. Защита 12. Шанс блока 16%. Требует уровень 12."
     },
     {
       "id": "dagger_copper",
@@ -4714,7 +5004,8 @@
       },
       "cooldown_s": 0.8,
       "skill": "dagger",
-      "gold_value": 30
+      "gold_value": 30,
+      "description": "Медный кинжал. Простой клинок мастерской ковки: закалка держит кромку. Урон 2..4. Требует уровень 1."
     },
     {
       "id": "helm_copper",
@@ -4730,7 +5021,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 28
+      "gold_value": 28,
+      "description": "Медный шлем. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 1. Требует уровень 1."
     },
     {
       "id": "gloves_copper",
@@ -4753,7 +5045,8 @@
           "value": 1
         }
       ],
-      "gold_value": 40
+      "gold_value": 40,
+      "description": "Медные рукавицы. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 1. Требует уровень 3."
     },
     {
       "id": "boots_tin",
@@ -4769,7 +5062,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 40
+      "gold_value": 40,
+      "description": "Оловянные сапоги. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 2. Требует уровень 10."
     },
     {
       "id": "bracers_tin",
@@ -4792,7 +5086,8 @@
           "value": 1
         }
       ],
-      "gold_value": 55
+      "gold_value": 55,
+      "description": "Оловянные наручи. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 2. Требует уровень 10."
     },
     {
       "id": "buckler_tin",
@@ -4819,7 +5114,8 @@
           "pct": true
         }
       ],
-      "gold_value": 70
+      "gold_value": 70,
+      "description": "Оловянный баклер. Простой щит: доска плотная, оковка без люфта. Защита 2. Шанс блока 4%. Требует уровень 10."
     },
     {
       "id": "mace_tin",
@@ -4837,7 +5133,8 @@
       },
       "cooldown_s": 1.1,
       "skill": "axe",
-      "gold_value": 80
+      "gold_value": 80,
+      "description": "Оловянная булава. Простой клинок мастерской ковки: закалка держит кромку. Урон 5..8. Требует уровень 25."
     },
     {
       "id": "pauldrons_tin",
@@ -4861,7 +5158,8 @@
           "pct": true
         }
       ],
-      "gold_value": 95
+      "gold_value": 95,
+      "description": "Оловянные наплечники. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 3. Требует уровень 25."
     },
     {
       "id": "cloak_tin",
@@ -4884,7 +5182,8 @@
           "value": 1
         }
       ],
-      "gold_value": 95
+      "gold_value": 95,
+      "description": "Оловянный плащ. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 2. Требует уровень 25."
     },
     {
       "id": "sword_iron_short",
@@ -4902,7 +5201,8 @@
       },
       "cooldown_s": 1.0,
       "skill": "sword",
-      "gold_value": 130
+      "gold_value": 130,
+      "description": "Железный короткий меч. Простой клинок мастерской ковки: закалка держит кромку. Урон 8..12. Требует уровень 50."
     },
     {
       "id": "legs_iron",
@@ -4925,7 +5225,8 @@
           "value": 1
         }
       ],
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Железные поножи. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 5. Требует уровень 50."
     },
     {
       "id": "body_iron",
@@ -4949,7 +5250,8 @@
           "pct": true
         }
       ],
-      "gold_value": 160
+      "gold_value": 160,
+      "description": "Железная кираса. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 6. Требует уровень 50."
     },
     {
       "id": "axe_bronze",
@@ -4968,7 +5270,8 @@
       "cooldown_s": 1.4,
       "hands": 2,
       "skill": "axe",
-      "gold_value": 200
+      "gold_value": 200,
+      "description": "Бронзовый топор. Простой клинок мастерской ковки: закалка держит кромку. Урон 12..18. Требует уровень 75."
     },
     {
       "id": "helm_bronze",
@@ -4996,7 +5299,8 @@
           "value": 1
         }
       ],
-      "gold_value": 230
+      "gold_value": 230,
+      "description": "Бронзовый шлем. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 7. Требует уровень 75."
     },
     {
       "id": "gauntlets_bronze",
@@ -5020,7 +5324,8 @@
           "pct": true
         }
       ],
-      "gold_value": 230
+      "gold_value": 230,
+      "description": "Бронзовые рукавицы. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 6. Требует уровень 75."
     },
     {
       "id": "sword_silver",
@@ -5038,7 +5343,8 @@
       },
       "cooldown_s": 1.0,
       "skill": "sword",
-      "gold_value": 280
+      "gold_value": 280,
+      "description": "Серебряный меч. Простой клинок мастерской ковки: закалка держит кромку. Урон 14..20. Требует уровень 100."
     },
     {
       "id": "body_silver",
@@ -5061,7 +5367,8 @@
           "value": 2
         }
       ],
-      "gold_value": 340
+      "gold_value": 340,
+      "description": "Серебряная кираса. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 9. Требует уровень 100."
     },
     {
       "id": "bracers_silver",
@@ -5085,7 +5392,8 @@
           "pct": true
         }
       ],
-      "gold_value": 300
+      "gold_value": 300,
+      "description": "Серебряные наручи. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 7. Требует уровень 100."
     },
     {
       "id": "helm_gold",
@@ -5114,7 +5422,8 @@
           "pct": true
         }
       ],
-      "gold_value": 420
+      "gold_value": 420,
+      "description": "Золотой шлем. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 10. Требует уровень 126."
     },
     {
       "id": "legs_gold",
@@ -5138,7 +5447,8 @@
           "pct": true
         }
       ],
-      "gold_value": 420
+      "gold_value": 420,
+      "description": "Золотые поножи. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 10. Требует уровень 126."
     },
     {
       "id": "buckler_gold",
@@ -5165,7 +5475,8 @@
           "pct": true
         }
       ],
-      "gold_value": 460
+      "gold_value": 460,
+      "description": "Золотой баклер. Простой щит: доска плотная, оковка без люфта. Защита 8. Шанс блока 12%. Требует уровень 126."
     },
     {
       "id": "sword_platinum",
@@ -5183,7 +5494,8 @@
       },
       "cooldown_s": 1.0,
       "skill": "sword",
-      "gold_value": 560
+      "gold_value": 560,
+      "description": "Платиновый меч. Простой клинок мастерской ковки: закалка держит кромку. Урон 20..28. Требует уровень 150."
     },
     {
       "id": "body_platinum",
@@ -5206,7 +5518,8 @@
           "value": 3
         }
       ],
-      "gold_value": 640
+      "gold_value": 640,
+      "description": "Платиновая кираса. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 13. Требует уровень 150."
     },
     {
       "id": "buckler_platinum",
@@ -5233,7 +5546,8 @@
           "pct": true
         }
       ],
-      "gold_value": 620
+      "gold_value": 620,
+      "description": "Платиновый баклер. Простой щит: доска плотная, оковка без люфта. Защита 11. Шанс блока 18%. Требует уровень 150."
     },
     {
       "id": "helm_adamantite",
@@ -5262,7 +5576,8 @@
           "pct": true
         }
       ],
-      "gold_value": 720
+      "gold_value": 720,
+      "description": "Адамантитовый шлем. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 14. Требует уровень 176."
     },
     {
       "id": "legs_adamantite",
@@ -5286,7 +5601,8 @@
           "pct": true
         }
       ],
-      "gold_value": 720
+      "gold_value": 720,
+      "description": "Адамантитовые поножи. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 14. Требует уровень 176."
     },
     {
       "id": "axe_adamantite",
@@ -5313,7 +5629,8 @@
         }
       ],
       "skill": "axe",
-      "gold_value": 780
+      "gold_value": 780,
+      "description": "Адамантитовый топор. Простой клинок мастерской ковки: закалка держит кромку. Урон 26..36. Требует уровень 176."
     },
     {
       "id": "ring_copper",
@@ -5336,7 +5653,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 45
+      "gold_value": 45,
+      "description": "Медное кольцо. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 1. Требует уровень 1."
     },
     {
       "id": "ring_copper_q1",
@@ -5359,7 +5677,8 @@
       "requires": {
         "level": 38
       },
-      "gold_value": 68
+      "gold_value": 68,
+      "description": "Кольцо медной закалки. Улучшенный образец доспешной работы: швы ровные, детали подогнаны. Защита 1. Требует уровень 38."
     },
     {
       "id": "ring_copper_q2",
@@ -5382,7 +5701,8 @@
       "requires": {
         "level": 75
       },
-      "gold_value": 113
+      "gold_value": 113,
+      "description": "Медное кольцо бури. Отличный образец доспешной работы: швы ровные, детали подогнаны. Защита 2. Требует уровень 75."
     },
     {
       "id": "ring_copper_q3",
@@ -5405,7 +5725,8 @@
       "requires": {
         "level": 113
       },
-      "gold_value": 180
+      "gold_value": 180,
+      "description": "Безупречное медное кольцо. Превосходный образец доспешной работы: швы ровные, детали подогнаны. Защита 2. Требует уровень 113."
     },
     {
       "id": "ring_copper_q4",
@@ -5428,7 +5749,8 @@
       "requires": {
         "level": 150
       },
-      "gold_value": 315
+      "gold_value": 315,
+      "description": "Кольцо алого пламени. Легендарный образец доспешной работы: швы ровные, детали подогнаны. Защита 3. Требует уровень 150."
     },
     {
       "id": "amulet_bronze_forged",
@@ -5451,7 +5773,8 @@
       "requires": {
         "level": 75
       },
-      "gold_value": 120
+      "gold_value": 120,
+      "description": "Бронзовый амулет. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 2. Требует уровень 75."
     },
     {
       "id": "amulet_bronze_forged_q1",
@@ -5474,7 +5797,8 @@
       "requires": {
         "level": 75
       },
-      "gold_value": 180
+      "gold_value": 180,
+      "description": "Амулет бронзовой закалки. Улучшенный образец доспешной работы: швы ровные, детали подогнаны. Защита 2. Требует уровень 75."
     },
     {
       "id": "amulet_bronze_forged_q2",
@@ -5497,7 +5821,8 @@
       "requires": {
         "level": 75
       },
-      "gold_value": 270
+      "gold_value": 270,
+      "description": "Амулет стража рубежа. Отличный образец доспешной работы: швы ровные, детали подогнаны. Защита 3. Требует уровень 75."
     },
     {
       "id": "amulet_bronze_forged_q3",
@@ -5520,7 +5845,8 @@
       "requires": {
         "level": 75
       },
-      "gold_value": 405
+      "gold_value": 405,
+      "description": "Безупречный бронзовый амулет. Превосходный образец доспешной работы: швы ровные, детали подогнаны. Защита 3. Требует уровень 75."
     },
     {
       "id": "amulet_bronze_forged_q4",
@@ -5543,7 +5869,8 @@
       "requires": {
         "level": 75
       },
-      "gold_value": 610
+      "gold_value": 610,
+      "description": "Амулет обсидианового стража. Легендарный образец доспешной работы: швы ровные, детали подогнаны. Защита 4. Требует уровень 75."
     },
     {
       "id": "ring_silver_forged",
@@ -5566,7 +5893,8 @@
       "requires": {
         "level": 100
       },
-      "gold_value": 200
+      "gold_value": 200,
+      "description": "Серебряный перстень. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 2. Требует уровень 100."
     },
     {
       "id": "ring_silver_forged_q1",
@@ -5589,7 +5917,8 @@
       "requires": {
         "level": 100
       },
-      "gold_value": 300
+      "gold_value": 300,
+      "description": "Перстень лунной закалки. Улучшенный образец доспешной работы: швы ровные, детали подогнаны. Защита 2. Требует уровень 100."
     },
     {
       "id": "ring_silver_forged_q2",
@@ -5612,7 +5941,8 @@
       "requires": {
         "level": 100
       },
-      "gold_value": 450
+      "gold_value": 450,
+      "description": "Перстень серебряной бури. Отличный образец доспешной работы: швы ровные, детали подогнаны. Защита 3. Требует уровень 100."
     },
     {
       "id": "ring_silver_forged_q3",
@@ -5635,7 +5965,8 @@
       "requires": {
         "level": 100
       },
-      "gold_value": 675
+      "gold_value": 675,
+      "description": "Безупречный серебряный перстень. Превосходный образец доспешной работы: швы ровные, детали подогнаны. Защита 3. Требует уровень 100."
     },
     {
       "id": "ring_silver_forged_q4",
@@ -5658,7 +5989,8 @@
       "requires": {
         "level": 100
       },
-      "gold_value": 1010
+      "gold_value": 1010,
+      "description": "Перстень глубокой слезы. Легендарный образец доспешной работы: швы ровные, детали подогнаны. Защита 4. Требует уровень 100."
     },
     {
       "id": "staff_copper",
@@ -5685,7 +6017,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 80
+      "gold_value": 80,
+      "description": "Посох медной оправы. Простой магический предмет: оправа и рунные гнёзда без перекосов. Магическая сила 3. Требует уровень 1."
     },
     {
       "id": "staff_copper_q1",
@@ -5712,7 +6045,8 @@
       "requires": {
         "level": 38
       },
-      "gold_value": 120
+      "gold_value": 120,
+      "description": "Посох оловянной искры. Улучшенный магический предмет: оправа и рунные гнёзда без перекосов. Магическая сила 4. Требует уровень 38."
     },
     {
       "id": "staff_copper_q2",
@@ -5739,7 +6073,8 @@
       "requires": {
         "level": 75
       },
-      "gold_value": 200
+      "gold_value": 200,
+      "description": "Посох бронзового пламени. Отличный магический предмет: оправа и рунные гнёзда без перекосов. Магическая сила 5. Требует уровень 75."
     },
     {
       "id": "staff_copper_q3",
@@ -5766,7 +6101,8 @@
       "requires": {
         "level": 113
       },
-      "gold_value": 320
+      "gold_value": 320,
+      "description": "Безупречный серебряный посох. Превосходный магический предмет: оправа и рунные гнёзда без перекосов. Магическая сила 6. Требует уровень 113."
     },
     {
       "id": "staff_copper_q4",
@@ -5793,7 +6129,8 @@
       "requires": {
         "level": 150
       },
-      "gold_value": 520
+      "gold_value": 520,
+      "description": "Посох алмазной звезды. Легендарный магический предмет: оправа и рунные гнёзда без перекосов. Магическая сила 8. Требует уровень 150."
     },
     {
       "id": "wand_copper",
@@ -5820,7 +6157,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 45
+      "gold_value": 45,
+      "description": "Медный жезл. Простой магический предмет: оправа и рунные гнёзда без перекосов. Магическая сила 2. Требует уровень 1."
     },
     {
       "id": "wand_copper_q1",
@@ -5847,7 +6185,8 @@
       "requires": {
         "level": 38
       },
-      "gold_value": 68
+      "gold_value": 68,
+      "description": "Жезл лунного света. Улучшенный магический предмет: оправа и рунные гнёзда без перекосов. Магическая сила 3. Требует уровень 38."
     },
     {
       "id": "wand_copper_q2",
@@ -5874,7 +6213,8 @@
       "requires": {
         "level": 75
       },
-      "gold_value": 113
+      "gold_value": 113,
+      "description": "Жезл бронзовой звезды. Отличный магический предмет: оправа и рунные гнёзда без перекосов. Магическая сила 3. Требует уровень 75."
     },
     {
       "id": "wand_copper_q3",
@@ -5901,7 +6241,8 @@
       "requires": {
         "level": 113
       },
-      "gold_value": 180
+      "gold_value": 180,
+      "description": "Безупречный серебряный жезл. Превосходный магический предмет: оправа и рунные гнёзда без перекосов. Магическая сила 4. Требует уровень 113."
     },
     {
       "id": "wand_copper_q4",
@@ -5928,7 +6269,8 @@
       "requires": {
         "level": 150
       },
-      "gold_value": 300
+      "gold_value": 300,
+      "description": "Жезл глубокой слезы. Легендарный магический предмет: оправа и рунные гнёзда без перекосов. Магическая сила 5. Требует уровень 150."
     },
     {
       "id": "ring_tin",
@@ -5951,7 +6293,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 40
+      "gold_value": 40,
+      "description": "Оловянное кольцо. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 1. Требует уровень 10."
     },
     {
       "id": "amulet_tin",
@@ -5975,7 +6318,8 @@
       "requires": {
         "level": 25
       },
-      "gold_value": 60
+      "gold_value": 60,
+      "description": "Оловянный амулет. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 1. Требует уровень 25."
     },
     {
       "id": "ring_iron",
@@ -6003,7 +6347,8 @@
       "requires": {
         "level": 50
       },
-      "gold_value": 90
+      "gold_value": 90,
+      "description": "Железное кольцо. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 2. Требует уровень 50."
     },
     {
       "id": "amulet_bronze",
@@ -6031,7 +6376,8 @@
       "requires": {
         "level": 75
       },
-      "gold_value": 120
+      "gold_value": 120,
+      "description": "Бронзовый оберег. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 3. Требует уровень 75."
     },
     {
       "id": "ring_silver_simple",
@@ -6054,7 +6400,8 @@
       "requires": {
         "level": 100
       },
-      "gold_value": 180
+      "gold_value": 180,
+      "description": "Серебряный обруч. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 3. Требует уровень 100."
     },
     {
       "id": "amulet_gold_simple",
@@ -6083,7 +6430,8 @@
       "requires": {
         "level": 126
       },
-      "gold_value": 240
+      "gold_value": 240,
+      "description": "Золотой оберег. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 4. Требует уровень 126."
     },
     {
       "id": "ring_platinum",
@@ -6106,7 +6454,8 @@
       "requires": {
         "level": 150
       },
-      "gold_value": 300
+      "gold_value": 300,
+      "description": "Платиновое кольцо. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 4. Требует уровень 150."
     },
     {
       "id": "amulet_platinum",
@@ -6135,7 +6484,8 @@
       "requires": {
         "level": 150
       },
-      "gold_value": 320
+      "gold_value": 320,
+      "description": "Платиновый амулет. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 5. Требует уровень 150."
     },
     {
       "id": "ring_platinum_str",
@@ -6163,7 +6513,8 @@
       "requires": {
         "level": 150
       },
-      "gold_value": 300
+      "gold_value": 300,
+      "description": "Платиновый перстень силы. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 4. Требует уровень 150."
     },
     {
       "id": "ring_adamantite",
@@ -6192,7 +6543,8 @@
       "requires": {
         "level": 176
       },
-      "gold_value": 360
+      "gold_value": 360,
+      "description": "Адамантитовое кольцо. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 5. Требует уровень 176."
     },
     {
       "id": "amulet_adamantite",
@@ -6221,7 +6573,8 @@
       "requires": {
         "level": 176
       },
-      "gold_value": 380
+      "gold_value": 380,
+      "description": "Адамантитовый оберег. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 6. Требует уровень 176."
     },
     {
       "id": "ring_adamantite_int",
@@ -6250,7 +6603,8 @@
       "requires": {
         "level": 176
       },
-      "gold_value": 380
+      "gold_value": 380,
+      "description": "Адамантитовый перстень. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 5. Требует уровень 176."
     },
     {
       "id": "artifact_loupe",
@@ -6272,7 +6626,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 4,
-      "qty": 1
+      "qty": 1,
+      "description": "Шерсть с волчьей шкуры и овчарни. Прядётся в ткань."
     },
     {
       "id": "cloth_linen",
@@ -6282,7 +6637,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 6,
-      "qty": 1
+      "qty": 1,
+      "description": "Льняная ткань — плотная, дышит, красится."
     },
     {
       "id": "cloth_silk",
@@ -6292,7 +6648,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 20,
-      "qty": 1
+      "qty": 1,
+      "description": "Шёлковая ткань с блеском: шьётся под платье и лёгкие рубахи."
     },
     {
       "id": "cloth_magic",
@@ -6302,7 +6659,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 70,
-      "qty": 1
+      "qty": 1,
+      "description": "Магическая ткань: узор на ней сама себя сшивает."
     },
     {
       "id": "cloth_rune",
@@ -6312,7 +6670,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 220,
-      "qty": 1
+      "qty": 1,
+      "description": "Рунная ткань — на ней проступают знаки от касания."
     },
     {
       "id": "bandage_linen",
@@ -6325,7 +6684,8 @@
         "heal": 30
       },
       "gold_value": 12,
-      "qty": 1
+      "qty": 1,
+      "description": "Льняные бинты — стянуть порез в пути. Восстанавливает 30 HP."
     },
     {
       "id": "bandage_silk",
@@ -6338,7 +6698,8 @@
         "heal": 80
       },
       "gold_value": 40,
-      "qty": 1
+      "qty": 1,
+      "description": "Шёлковые бинты: лёгкие, почти не чувствуются. Восстанавливает 80 HP."
     },
     {
       "id": "bandage_magic",
@@ -6351,7 +6712,8 @@
         "heal": 160
       },
       "gold_value": 120,
-      "qty": 1
+      "qty": 1,
+      "description": "Магические бинты: прижгут и затянут рану. Восстанавливает 160 HP."
     },
     {
       "id": "bandage_rune",
@@ -6364,7 +6726,8 @@
         "heal": 300
       },
       "gold_value": 300,
-      "qty": 1
+      "qty": 1,
+      "description": "Рунные бинты с вплетённым знаком заживления. Восстанавливает 300 HP."
     },
     {
       "id": "rune_bag",
@@ -6373,7 +6736,8 @@
       "rarity": "epic",
       "gold_value": 600,
       "qty": 1,
-      "bag_slots": 20
+      "bag_slots": 20,
+      "description": "Рунная сумка с прокладками под руны. Двенадцать ячеек. Вмещает 20 предметов."
     },
     {
       "id": "tool_needle",
@@ -6383,7 +6747,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 15,
-      "qty": 1
+      "qty": 1,
+      "description": "Игла портного из хорошей стали."
     },
     {
       "id": "amulet_dark_power",
@@ -6405,7 +6770,8 @@
       "slot": "amulet",
       "requires": {
         "level": 75
-      }
+      },
+      "description": "Амулет тёмной власти — из обсидиана и безымянных костей. С ним вождь огров крепче, чем кажется. Защита 4. Требует уровень 75."
     },
     {
       "id": "ring_repose",
@@ -6427,35 +6793,40 @@
       "slot": "ring",
       "requires": {
         "level": 25
-      }
+      },
+      "description": "Кольцо упокоения стягивает кости скелета-рыцаря; носить его не советуют. Защита 3. Требует уровень 25."
     },
     {
       "id": "leather_q2",
       "type": "leather",
       "name": "Хорошая кожа",
       "rarity": "common",
-      "gold_value": 60
+      "gold_value": 60,
+      "description": "Хорошая кожа: мягкая, ровная, ровного цвета."
     },
     {
       "id": "leather_q3",
       "type": "leather",
       "name": "Отличная кожа",
       "rarity": "common",
-      "gold_value": 90
+      "gold_value": 90,
+      "description": "Отличная кожа — из неё выходят лучшие изделия."
     },
     {
       "id": "leather_q4",
       "type": "leather",
       "name": "Превосходная кожа",
       "rarity": "common",
-      "gold_value": 120
+      "gold_value": 120,
+      "description": "Превосходная кожа: шов ложится как влитой."
     },
     {
       "id": "leather_q5",
       "type": "leather",
       "name": "Великолепная кожа",
       "rarity": "common",
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Великолепная кожа — редкость, достойная мастера."
     },
     {
       "id": "armor_leather_vest",
@@ -6471,7 +6842,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 50
+      "gold_value": 50,
+      "description": "Кожаный жилет. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 3. Требует уровень 1."
     },
     {
       "id": "armor_leather_vest_q1",
@@ -6487,7 +6859,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 80
+      "gold_value": 80,
+      "description": "Жилет из хорошей кожи. Улучшенный образец доспешной работы: швы ровные, детали подогнаны. Защита 4. Требует уровень 1."
     },
     {
       "id": "armor_leather_vest_q2",
@@ -6503,7 +6876,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 140
+      "gold_value": 140,
+      "description": "Жилет из отличной кожи. Отличный образец доспешной работы: швы ровные, детали подогнаны. Защита 5. Требует уровень 1."
     },
     {
       "id": "armor_leather_vest_q3",
@@ -6519,7 +6893,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 220
+      "gold_value": 220,
+      "description": "Жилет из превосходной кожи. Превосходный образец доспешной работы: швы ровные, детали подогнаны. Защита 6. Требует уровень 1."
     },
     {
       "id": "armor_leather_vest_q4",
@@ -6535,7 +6910,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 380
+      "gold_value": 380,
+      "description": "Жилет из великолепной кожи. Легендарный образец доспешной работы: швы ровные, детали подогнаны. Защита 8. Требует уровень 1."
     },
     {
       "id": "leggings_leather",
@@ -6551,7 +6927,8 @@
       "requires": {
         "level": 5
       },
-      "gold_value": 40
+      "gold_value": 40,
+      "description": "Кожаные штаны. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 2. Требует уровень 5."
     },
     {
       "id": "leggings_leather_q1",
@@ -6567,7 +6944,8 @@
       "requires": {
         "level": 5
       },
-      "gold_value": 60
+      "gold_value": 60,
+      "description": "Штаны из хорошей кожи. Улучшенный образец доспешной работы: швы ровные, детали подогнаны. Защита 3. Требует уровень 5."
     },
     {
       "id": "leggings_leather_q2",
@@ -6583,7 +6961,8 @@
       "requires": {
         "level": 5
       },
-      "gold_value": 110
+      "gold_value": 110,
+      "description": "Штаны из отличной кожи. Отличный образец доспешной работы: швы ровные, детали подогнаны. Защита 4. Требует уровень 5."
     },
     {
       "id": "leggings_leather_q3",
@@ -6599,7 +6978,8 @@
       "requires": {
         "level": 5
       },
-      "gold_value": 180
+      "gold_value": 180,
+      "description": "Штаны из превосходной кожи. Превосходный образец доспешной работы: швы ровные, детали подогнаны. Защита 5. Требует уровень 5."
     },
     {
       "id": "leggings_leather_q4",
@@ -6615,7 +6995,8 @@
       "requires": {
         "level": 5
       },
-      "gold_value": 300
+      "gold_value": 300,
+      "description": "Штаны из великолепной кожи. Легендарный образец доспешной работы: швы ровные, детали подогнаны. Защита 7. Требует уровень 5."
     },
     {
       "id": "boots_leather_q1",
@@ -6631,7 +7012,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 70
+      "gold_value": 70,
+      "description": "Сапоги из хорошей кожи. Улучшенный образец доспешной работы: швы ровные, детали подогнаны. Защита 3. Требует уровень 10."
     },
     {
       "id": "boots_leather_q2",
@@ -6647,7 +7029,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 120
+      "gold_value": 120,
+      "description": "Сапоги из отличной кожи. Отличный образец доспешной работы: швы ровные, детали подогнаны. Защита 4. Требует уровень 10."
     },
     {
       "id": "boots_leather_q3",
@@ -6663,7 +7046,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 190
+      "gold_value": 190,
+      "description": "Сапоги из превосходной кожи. Превосходный образец доспешной работы: швы ровные, детали подогнаны. Защита 5. Требует уровень 10."
     },
     {
       "id": "boots_leather_q4",
@@ -6679,7 +7063,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 320
+      "gold_value": 320,
+      "description": "Сапоги из великолепной кожи. Легендарный образец доспешной работы: швы ровные, детали подогнаны. Защита 7. Требует уровень 10."
     },
     {
       "id": "helm_leather",
@@ -6694,7 +7079,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 28
+      "gold_value": 28,
+      "description": "Кожаный капюшон: часть доспеха. Защита 1. Требует уровень 1."
     },
     {
       "id": "cloak_leather",
@@ -6709,7 +7095,8 @@
       "requires": {
         "level": 25
       },
-      "gold_value": 60
+      "gold_value": 60,
+      "description": "Кожаный плащ: часть доспеха. Защита 2. Требует уровень 25."
     },
     {
       "id": "helm_leather_q2",
@@ -6724,7 +7111,8 @@
       "requires": {
         "level": 50
       },
-      "gold_value": 90
+      "gold_value": 90,
+      "description": "Капюшон из хорошей кожи: часть доспеха. Защита 3. Требует уровень 50."
     },
     {
       "id": "gloves_leather_q3",
@@ -6739,7 +7127,8 @@
       "requires": {
         "level": 75
       },
-      "gold_value": 140
+      "gold_value": 140,
+      "description": "Перчатки из отличной кожи: часть доспеха. Защита 4. Требует уровень 75."
     },
     {
       "id": "shoulders_leather_q3",
@@ -6754,7 +7143,8 @@
       "requires": {
         "level": 100
       },
-      "gold_value": 200
+      "gold_value": 200,
+      "description": "Наплечники из отличной кожи: часть доспеха. Защита 5. Требует уровень 100."
     },
     {
       "id": "bracers_leather_q4",
@@ -6769,7 +7159,8 @@
       "requires": {
         "level": 126
       },
-      "gold_value": 260
+      "gold_value": 260,
+      "description": "Наручи из превосходной кожи: часть доспеха. Защита 5. Требует уровень 126."
     },
     {
       "id": "cloak_leather_q5",
@@ -6784,7 +7175,8 @@
       "requires": {
         "level": 150
       },
-      "gold_value": 340
+      "gold_value": 340,
+      "description": "Плащ из великолепной кожи: часть доспеха. Защита 7. Требует уровень 150."
     },
     {
       "id": "artifact_tanner",
@@ -6801,42 +7193,46 @@
     {
       "id": "herb_q2",
       "type": "herb",
-      "name": "Хорошая трава",
+      "name": "Тысячелистник",
       "rarity": "common",
       "upgrade": 0,
       "stats": {},
       "gold_value": 6,
-      "qty": 1
+      "qty": 1,
+      "description": "Тысячелистник — резная трава с горьковатым соком. Стягивает раны и идёт в крепкие настои для опытного алхимика."
     },
     {
       "id": "herb_q3",
       "type": "herb",
-      "name": "Отличная трава",
+      "name": "Пустырник",
       "rarity": "common",
       "upgrade": 0,
       "stats": {},
       "gold_value": 12,
-      "qty": 1
+      "qty": 1,
+      "description": "Пустырник цветёт лиловыми свечками в тени кладбищенских стен. Его сок успокаивает сердце и придаёт зельям силу."
     },
     {
       "id": "herb_q4",
       "type": "herb",
-      "name": "Превосходная трава",
+      "name": "Золототысячник",
       "rarity": "common",
       "upgrade": 0,
       "stats": {},
       "gold_value": 20,
-      "qty": 1
+      "qty": 1,
+      "description": "Золототысячник пахнет тёплой пылью и мёдом. Считается травой мастеров: без него не выварить превосходное зелье."
     },
     {
       "id": "herb_q5",
       "type": "herb",
-      "name": "Великолепная трава",
+      "name": "Лунный цвет",
       "rarity": "common",
       "upgrade": 0,
       "stats": {},
       "gold_value": 30,
-      "qty": 1
+      "qty": 1,
+      "description": "Лунный цвет раскрывается только в полнолуние. Легенды говорят, что его свет делает зелья почти волшебными."
     },
     {
       "id": "essence_q1",
@@ -6846,7 +7242,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 5,
-      "qty": 1
+      "qty": 1,
+      "description": "Экстракт травы — основа любого алхимического опыта."
     },
     {
       "id": "essence_q2",
@@ -6856,7 +7253,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 12,
-      "qty": 1
+      "qty": 1,
+      "description": "Хороший экстракт: пахнет мятой и влажным лугом."
     },
     {
       "id": "essence_q3",
@@ -6866,7 +7264,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 24,
-      "qty": 1
+      "qty": 1,
+      "description": "Отличный экстракт трав — тягучий, тёмно-зелёный."
     },
     {
       "id": "essence_q4",
@@ -6876,7 +7275,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 40,
-      "qty": 1
+      "qty": 1,
+      "description": "Превосходный экстракт: в нём держится свет травы."
     },
     {
       "id": "essence_q5",
@@ -6886,7 +7286,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 60,
-      "qty": 1
+      "qty": 1,
+      "description": "Великолепный экстракт — почти готовое зелье."
     },
     {
       "id": "potion_heal_q1",
@@ -6900,7 +7301,8 @@
       },
       "gold_value": 45,
       "qty": 1,
-      "quality": 1
+      "quality": 1,
+      "description": "Улучшенное зелье лечения: три зелья и экстракт эссенции сделали его крепче. Восстанавливает 45 HP."
     },
     {
       "id": "potion_heal_q2",
@@ -6914,7 +7316,8 @@
       },
       "gold_value": 80,
       "qty": 1,
-      "quality": 2
+      "quality": 2,
+      "description": "Отличное зелье лечения. Густое, тёмно-янтарное. Восстанавливает 60 HP."
     },
     {
       "id": "potion_heal_q3",
@@ -6928,7 +7331,8 @@
       },
       "gold_value": 140,
       "qty": 1,
-      "quality": 3
+      "quality": 3,
+      "description": "Превосходное зелье лечения — пахнет травами и тёплым металлом. Восстанавливает 80 HP."
     },
     {
       "id": "potion_heal_q4",
@@ -6942,7 +7346,8 @@
       },
       "gold_value": 220,
       "qty": 1,
-      "quality": 4
+      "quality": 4,
+      "description": "Легендарное зелье лечения: светится изнутри и затягивает раны почти мгновенно. Восстанавливает 105 HP."
     },
     {
       "id": "potion_mana",
@@ -6955,7 +7360,8 @@
         "restore_mp": 25
       },
       "gold_value": 30,
-      "qty": 1
+      "qty": 1,
+      "description": "Зелье маны: возвращает силу заклинаний. Восстанавливает 25 MP."
     },
     {
       "id": "potion_mana_q1",
@@ -6969,7 +7375,8 @@
       },
       "gold_value": 55,
       "qty": 1,
-      "quality": 1
+      "quality": 1,
+      "description": "Улучшенное зелье маны — крепче и чище обычного. Восстанавливает 40 MP."
     },
     {
       "id": "potion_mana_q2",
@@ -6983,7 +7390,8 @@
       },
       "gold_value": 95,
       "qty": 1,
-      "quality": 2
+      "quality": 2,
+      "description": "Отличное зелье маны: на дне мерцает лазурь. Восстанавливает 55 MP."
     },
     {
       "id": "potion_mana_q3",
@@ -6997,7 +7405,8 @@
       },
       "gold_value": 160,
       "qty": 1,
-      "quality": 3
+      "quality": 3,
+      "description": "Превосходное зелье маны — в нём слышен шёпот рун. Восстанавливает 75 MP."
     },
     {
       "id": "potion_mana_q4",
@@ -7011,7 +7420,8 @@
       },
       "gold_value": 250,
       "qty": 1,
-      "quality": 4
+      "quality": 4,
+      "description": "Легендарное зелье маны: звёздный свет в стекле. Восстанавливает 100 MP."
     },
     {
       "id": "potion_heal_small",
@@ -7024,7 +7434,8 @@
         "heal": 15
       },
       "gold_value": 10,
-      "qty": 1
+      "qty": 1,
+      "description": "Малое зелье лечения — на один укус или ссадину. Восстанавливает 15 HP."
     },
     {
       "id": "potion_mana_small",
@@ -7037,7 +7448,8 @@
         "restore_mp": 15
       },
       "gold_value": 12,
-      "qty": 1
+      "qty": 1,
+      "description": "Малое зелье маны — для короткого заклинания. Восстанавливает 15 MP."
     },
     {
       "id": "potion_elixir",
@@ -7051,7 +7463,8 @@
         "restore_mp": 20
       },
       "gold_value": 45,
-      "qty": 1
+      "qty": 1,
+      "description": "Эликсир бодрости: разом поднимает и здоровье, и ману. Восстанавливает 20 HP. Восстанавливает 20 MP."
     },
     {
       "id": "artifact_alembic",
@@ -7072,7 +7485,8 @@
       "rarity": "legendary",
       "upgrade": 0,
       "stats": {},
-      "gold_value": 500
+      "gold_value": 500,
+      "description": "Небесная ткань редчайшего плетения: светится изнутри."
     },
     {
       "id": "robe_linen",
@@ -7088,7 +7502,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 40
+      "gold_value": 40,
+      "description": "Льняная роба. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 2. Требует уровень 1."
     },
     {
       "id": "robe_linen_q1",
@@ -7104,7 +7519,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 65
+      "gold_value": 65,
+      "description": "Шёлковая роба. Улучшенный образец доспешной работы: швы ровные, детали подогнаны. Защита 3. Требует уровень 1."
     },
     {
       "id": "robe_linen_q2",
@@ -7120,7 +7536,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 110
+      "gold_value": 110,
+      "description": "Магическая роба. Отличный образец доспешной работы: швы ровные, детали подогнаны. Защита 4. Требует уровень 1."
     },
     {
       "id": "robe_linen_q3",
@@ -7136,7 +7553,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 180
+      "gold_value": 180,
+      "description": "Рунная роба. Превосходный образец доспешной работы: швы ровные, детали подогнаны. Защита 5. Требует уровень 1."
     },
     {
       "id": "robe_linen_q4",
@@ -7152,7 +7570,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 300
+      "gold_value": 300,
+      "description": "Небесная роба. Легендарный образец доспешной работы: швы ровные, детали подогнаны. Защита 7. Требует уровень 1."
     },
     {
       "id": "hat_wool",
@@ -7168,7 +7587,8 @@
       "requires": {
         "level": 5
       },
-      "gold_value": 35
+      "gold_value": 35,
+      "description": "Шерстяной колпак. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 1. Требует уровень 5."
     },
     {
       "id": "hat_wool_q1",
@@ -7184,7 +7604,8 @@
       "requires": {
         "level": 5
       },
-      "gold_value": 55
+      "gold_value": 55,
+      "description": "Шёлковый колпак. Улучшенный образец доспешной работы: швы ровные, детали подогнаны. Защита 2. Требует уровень 5."
     },
     {
       "id": "hat_wool_q2",
@@ -7200,7 +7621,8 @@
       "requires": {
         "level": 5
       },
-      "gold_value": 95
+      "gold_value": 95,
+      "description": "Магический колпак. Отличный образец доспешной работы: швы ровные, детали подогнаны. Защита 3. Требует уровень 5."
     },
     {
       "id": "hat_wool_q3",
@@ -7216,7 +7638,8 @@
       "requires": {
         "level": 5
       },
-      "gold_value": 150
+      "gold_value": 150,
+      "description": "Рунный колпак. Превосходный образец доспешной работы: швы ровные, детали подогнаны. Защита 4. Требует уровень 5."
     },
     {
       "id": "hat_wool_q4",
@@ -7232,7 +7655,8 @@
       "requires": {
         "level": 5
       },
-      "gold_value": 260
+      "gold_value": 260,
+      "description": "Небесный колпак. Легендарный образец доспешной работы: швы ровные, детали подогнаны. Защита 6. Требует уровень 5."
     },
     {
       "id": "cloak_linen",
@@ -7248,7 +7672,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 55
+      "gold_value": 55,
+      "description": "Льняной плащ. Простой образец доспешной работы: швы ровные, детали подогнаны. Защита 1. Требует уровень 10."
     },
     {
       "id": "cloak_linen_q1",
@@ -7264,7 +7689,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 85
+      "gold_value": 85,
+      "description": "Шёлковый плащ. Улучшенный образец доспешной работы: швы ровные, детали подогнаны. Защита 2. Требует уровень 10."
     },
     {
       "id": "cloak_linen_q2",
@@ -7280,7 +7706,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 140
+      "gold_value": 140,
+      "description": "Магический плащ. Отличный образец доспешной работы: швы ровные, детали подогнаны. Защита 3. Требует уровень 10."
     },
     {
       "id": "cloak_linen_q3",
@@ -7296,7 +7723,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 220
+      "gold_value": 220,
+      "description": "Рунный плащ. Превосходный образец доспешной работы: швы ровные, детали подогнаны. Защита 4. Требует уровень 10."
     },
     {
       "id": "cloak_linen_q4",
@@ -7312,7 +7740,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 360
+      "gold_value": 360,
+      "description": "Небесный плащ. Легендарный образец доспешной работы: швы ровные, детали подогнаны. Защита 6. Требует уровень 10."
     },
     {
       "id": "shoulders_cloth",
@@ -7327,7 +7756,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 38
+      "gold_value": 38,
+      "description": "Тканевые наплечники: часть доспеха. Защита 1. Требует уровень 10."
     },
     {
       "id": "bracers_cloth",
@@ -7342,7 +7772,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 32
+      "gold_value": 32,
+      "description": "Тканевые наручи: часть доспеха. Защита 1. Требует уровень 10."
     },
     {
       "id": "hat_silk",
@@ -7357,7 +7788,8 @@
       "requires": {
         "level": 50
       },
-      "gold_value": 95
+      "gold_value": 95,
+      "description": "Шёлковая шляпа: часть доспеха. Защита 3. Требует уровень 50."
     },
     {
       "id": "gloves_silk",
@@ -7372,7 +7804,8 @@
       "requires": {
         "level": 75
       },
-      "gold_value": 140
+      "gold_value": 140,
+      "description": "Шёлковые перчатки: часть доспеха. Защита 2. Требует уровень 75."
     },
     {
       "id": "boots_cloth",
@@ -7387,7 +7820,8 @@
       "requires": {
         "level": 100
       },
-      "gold_value": 190
+      "gold_value": 190,
+      "description": "Тканевые сапоги: часть доспеха. Защита 2. Требует уровень 100."
     },
     {
       "id": "cloak_silk",
@@ -7402,7 +7836,8 @@
       "requires": {
         "level": 126
       },
-      "gold_value": 250
+      "gold_value": 250,
+      "description": "Шёлковый плащ: часть доспеха. Защита 3. Требует уровень 126."
     },
     {
       "id": "artifact_spindle",
@@ -7423,7 +7858,8 @@
       "rarity": "uncommon",
       "upgrade": 0,
       "stats": {},
-      "gold_value": 8
+      "gold_value": 8,
+      "description": "Плотный пергамент — под крепкие чернила."
     },
     {
       "id": "parchment_q3",
@@ -7432,7 +7868,8 @@
       "rarity": "rare",
       "upgrade": 0,
       "stats": {},
-      "gold_value": 18
+      "gold_value": 18,
+      "description": "Выделанный пергамент — ложится как ткань."
     },
     {
       "id": "parchment_q4",
@@ -7441,7 +7878,8 @@
       "rarity": "epic",
       "upgrade": 0,
       "stats": {},
-      "gold_value": 40
+      "gold_value": 40,
+      "description": "Магический пергамент: чернила на нём не высыхают годами."
     },
     {
       "id": "parchment_q5",
@@ -7450,7 +7888,8 @@
       "rarity": "legendary",
       "upgrade": 0,
       "stats": {},
-      "gold_value": 90
+      "gold_value": 90,
+      "description": "Рунный пергамент: знаки на нём носят силу слога."
     },
     {
       "id": "ink_q2",
@@ -7459,7 +7898,8 @@
       "rarity": "uncommon",
       "upgrade": 0,
       "stats": {},
-      "gold_value": 10
+      "gold_value": 10,
+      "description": "Тёмные чернила — глубже и плотнее обычных."
     },
     {
       "id": "ink_q3",
@@ -7468,7 +7908,8 @@
       "rarity": "rare",
       "upgrade": 0,
       "stats": {},
-      "gold_value": 24
+      "gold_value": 24,
+      "description": "Лазурные чернила: синева, которая не выцветает."
     },
     {
       "id": "ink_q4",
@@ -7477,7 +7918,8 @@
       "rarity": "epic",
       "upgrade": 0,
       "stats": {},
-      "gold_value": 55
+      "gold_value": 55,
+      "description": "Мерцающие чернила — по строке бегут искры."
     },
     {
       "id": "ink_q5",
@@ -7486,7 +7928,8 @@
       "rarity": "legendary",
       "upgrade": 0,
       "stats": {},
-      "gold_value": 120
+      "gold_value": 120,
+      "description": "Звёздные чернила: в них ночной свет."
     },
     {
       "id": "scroll_frost_q1",
@@ -7504,7 +7947,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 50
+      "gold_value": 50,
+      "description": "Свиток стужи: усиленная морозная стрела. Урон 12. Требует уровень 1."
     },
     {
       "id": "scroll_frost_q2",
@@ -7522,7 +7966,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 85
+      "gold_value": 85,
+      "description": "Свиток ледяного шипа: пробивает тёплую броню. Урон 16. Требует уровень 1."
     },
     {
       "id": "scroll_frost_q3",
@@ -7540,7 +7985,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 140
+      "gold_value": 140,
+      "description": "Свиток зимней бури: мороз крепчает. Урон 21. Требует уровень 1."
     },
     {
       "id": "scroll_frost_q4",
@@ -7558,7 +8004,8 @@
       "requires": {
         "level": 1
       },
-      "gold_value": 230
+      "gold_value": 230,
+      "description": "Свиток вечной мерзлоты: стужа, от которой трескается камень. Урон 27. Требует уровень 1."
     },
     {
       "id": "scroll_fire",
@@ -7576,7 +8023,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 35
+      "gold_value": 35,
+      "description": "Свиток огня: разовый каст «Огненного шара». Урон 11. Требует уровень 10."
     },
     {
       "id": "scroll_fire_q1",
@@ -7594,7 +8042,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 60
+      "gold_value": 60,
+      "description": "Свиток искры: быстрый огненный укол. Урон 15. Требует уровень 10."
     },
     {
       "id": "scroll_fire_q2",
@@ -7612,7 +8061,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 100
+      "gold_value": 100,
+      "description": "Свиток пламени: огненный шар покрупнее. Урон 20. Требует уровень 10."
     },
     {
       "id": "scroll_fire_q3",
@@ -7630,7 +8080,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 165
+      "gold_value": 165,
+      "description": "Свиток пожара: пламя липнет к доспеху. Урон 26. Требует уровень 10."
     },
     {
       "id": "scroll_fire_q4",
@@ -7648,7 +8099,8 @@
       "requires": {
         "level": 10
       },
-      "gold_value": 270
+      "gold_value": 270,
+      "description": "Свиток адского пламени — жар, от которого плавится сталь. Урон 33. Требует уровень 10."
     },
     {
       "id": "scroll_storm",
@@ -7666,7 +8118,8 @@
       "requires": {
         "level": 20
       },
-      "gold_value": 40
+      "gold_value": 40,
+      "description": "Свиток шторма: разовый каст «Грозового разряда». Урон 13. Требует уровень 20."
     },
     {
       "id": "scroll_storm_q1",
@@ -7684,7 +8137,8 @@
       "requires": {
         "level": 20
       },
-      "gold_value": 70
+      "gold_value": 70,
+      "description": "Свиток порыва: ветер бьёт и опрокидывает. Урон 18. Требует уровень 20."
     },
     {
       "id": "scroll_storm_q2",
@@ -7702,7 +8156,8 @@
       "requires": {
         "level": 20
       },
-      "gold_value": 115
+      "gold_value": 115,
+      "description": "Свиток молнии: электрический разряд с треском. Урон 24. Требует уровень 20."
     },
     {
       "id": "scroll_storm_q3",
@@ -7720,7 +8175,8 @@
       "requires": {
         "level": 20
       },
-      "gold_value": 190
+      "gold_value": 190,
+      "description": "Свиток грозы: гром бьёт раньше, чем видно вспышку. Урон 31. Требует уровень 20."
     },
     {
       "id": "scroll_storm_q4",
@@ -7738,7 +8194,8 @@
       "requires": {
         "level": 20
       },
-      "gold_value": 310
+      "gold_value": 310,
+      "description": "Свиток небесной кары: разряд в несколько грёз. Урон 40. Требует уровень 20."
     },
     {
       "id": "artifact_quill",
@@ -7760,7 +8217,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 15,
-      "qty": 1
+      "qty": 1,
+      "description": "Колба для одного зелья. Стекло простое, но не трескается."
     },
     {
       "id": "flask_q2",
@@ -7770,7 +8228,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 45,
-      "qty": 1
+      "qty": 1,
+      "description": "Крепкая колба: стенки толще, горлышко точнее."
     },
     {
       "id": "flask_q3",
@@ -7780,7 +8239,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 110,
-      "qty": 1
+      "qty": 1,
+      "description": "Гранёная колба — держит жар и не мутнеет."
     },
     {
       "id": "flask_q4",
@@ -7790,7 +8250,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 240,
-      "qty": 1
+      "qty": 1,
+      "description": "Колба мастера: в такой зелье не потеряет ни капли."
     },
     {
       "id": "flask_q5",
@@ -7800,7 +8261,8 @@
       "upgrade": 0,
       "stats": {},
       "gold_value": 500,
-      "qty": 1
+      "qty": 1,
+      "description": "Колба архимага — с алмазной искрой в стекле."
     }
   ]
 }

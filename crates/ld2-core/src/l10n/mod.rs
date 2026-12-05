@@ -64,7 +64,6 @@ pub enum Key {
     StatusAuthExpired,
     StatusStopped,
     ErrFillFields,
-    // M13: регистрация (D35)
     RegisterTitle,
     RegisterSubtitle,
     FieldEmail,
@@ -108,7 +107,6 @@ pub enum Key {
     HpLabel,
     MpLabel,
     XpPoolLabel,
-    // M3: мир (ФР-03, ФР-17)
     ExitsLabel,
     PlayersLabel,
     MonstersLabel,
@@ -150,14 +148,11 @@ pub enum Key {
     // M4: лист/инвентарь/смерть (ФР-04, ФР-06, ФР-07)
     SheetSkills,
     SheetAttrs,
-    // M17/F30d: основные характеристики (харизма убрана)
     AttrStr,
     AttrDex,
     AttrVit,
     AttrInt,
-    // M30: духовность — макс. мана и реген (character-params.md §1.1)
     AttrSpir,
-    // M31: тултипы-описания атрибутов (character-params.md §1)
     AttrStrTip,
     AttrDexTip,
     AttrVitTip,
@@ -204,15 +199,12 @@ pub enum Key {
     TakeLoot,
     LootPlayerWarn,
     NoStatuses,
-    // M18/F58f: активные баффы рун в окне персонажа (ADR-012 §6)
     BuffsHeader,
     NoBuffs,
-    // M18/F58f: заполненность рюкзака в статус-баре (новая фича)
     BackpackUsage,
     // M18: подсказка выбора в слот окна инкрустации (по типу слота)
     PickRune,
     PickGem,
-    // M19: discovery подключения (§15): поле домена и ошибки резолва
     SettingsDomain,
     DiscUnreachable,
     DiscBadDoc,
@@ -220,7 +212,6 @@ pub enum Key {
     DiscMinClient,
     DiscInsecure,
     StatusResolveFailed,
-    // M20: окно выбора количества (переиспользуемое)
     QtyLabel,
     // M20: execute-диалог — отправка ввода
     DialogSend,
@@ -755,6 +746,15 @@ pub enum Key {
     QuestsStatusCurrent,
     QuestsStatusDone,
     QuestsPick,
+    // M91: вкладка активных поручений и журнальные строки квестов.
+    QuestsTabOrders,
+    QuestsStatusOrders,
+    QuestsOrdersEmpty,
+    QuestsOrdersUntil,
+    QuestLogAccepted,
+    QuestLogReady,
+    QuestLogDone,
+    QuestLogXp,
     // M18/F37: реплики персонажа в транскрипте диалога.
     DialogYou,
     // M18/F38: кнопка «Обучение» в статус-баре диалога (тренер).
@@ -1032,7 +1032,6 @@ mod tests {
         Key::CorpsePlayerHint,
         Key::SheetSkills,
         Key::SheetAttrs,
-        // M17/F30d: основные характеристики (харизма убрана)
         Key::AttrStr,
         Key::AttrDex,
         Key::AttrVit,
@@ -1531,6 +1530,14 @@ mod tests {
         Key::QuestsStatusCurrent,
         Key::QuestsStatusDone,
         Key::QuestsPick,
+        Key::QuestsTabOrders,
+        Key::QuestsStatusOrders,
+        Key::QuestsOrdersEmpty,
+        Key::QuestsOrdersUntil,
+        Key::QuestLogAccepted,
+        Key::QuestLogReady,
+        Key::QuestLogDone,
+        Key::QuestLogXp,
         Key::DialogYou,
         Key::BtnTraining,
         Key::BtnShop,

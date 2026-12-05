@@ -27,13 +27,16 @@ pub(crate) enum QuestsTab {
     #[default]
     Current,
     Completed,
+    /// M91: поручения в работе (общие заказы, в которых участвует игрок).
+    Orders,
 }
 
 impl QuestsTab {
-    pub(crate) fn all() -> [(QuestsTab, Key); 2] {
+    pub(crate) fn all() -> [(QuestsTab, Key); 3] {
         [
             (QuestsTab::Current, Key::QuestsTabCurrent),
             (QuestsTab::Completed, Key::QuestsTabDone),
+            (QuestsTab::Orders, Key::QuestsTabOrders),
         ]
     }
 
@@ -41,12 +44,14 @@ impl QuestsTab {
         match self {
             QuestsTab::Current => "current",
             QuestsTab::Completed => "completed",
+            QuestsTab::Orders => "orders",
         }
     }
 
     pub(crate) fn parse(s: &str) -> Self {
         match s {
             "completed" => QuestsTab::Completed,
+            "orders" => QuestsTab::Orders,
             _ => QuestsTab::Current,
         }
     }
@@ -105,6 +110,8 @@ pub(crate) fn quest_status_text(
             &[("cur", &cur.to_string()), ("max", &max.to_string())],
         ),
         QuestsTab::Completed => tf(lang, Key::QuestsStatusDone, &[("done", &done.to_string())]),
+        // M91: счётчик активных поручений передаётся в `cur`.
+        QuestsTab::Orders => tf(lang, Key::QuestsStatusOrders, &[("n", &cur.to_string())]),
     }
 }
 
@@ -274,6 +281,10 @@ impl Root {
             );
         };
 
+        if tab == QuestsTab::Orders {
+            return Some(self.quests_orders_dialog(window, cx, pal, lang, tabs));
+        }
+
         // Разбиение по вкладкам + счётчики статус-бара.
         let mut cur = 0usize;
         let mut done = 0usize;
@@ -297,7 +308,8 @@ impl Root {
                     }
                 }
                 // Доступные (не взятые) — принимаются в диалогах NPC.
-                None => {}
+                // «Поручения» — отдельная вкладка, сюда квесты не идут.
+                None | Some(QuestsTab::Orders) => {}
             }
         }
         // Лимит — из конфига сервера (§5; старый сервер → serde-default).
@@ -420,6 +432,118 @@ impl Root {
             Some(footer),
         ))
     }
+
+    /// M91: вкладка «Поручения» — общие заказы в работе (полоса прогресса и
+    /// остаток времени); данные приходят снапшотом (`extra.orders`).
+    fn quests_orders_dialog(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<'_, Self>,
+        pal: &Palette,
+        lang: Lang,
+        tabs: Tabs,
+    ) -> AnyElement {
+        let now = self.now_ms();
+        let orders: Vec<(String, i64, i64)> = self
+            .store
+            .orders
+            .iter()
+            .filter(|order| order.until_ms > now)
+            .map(|order| (order.title.clone(), order.started_ms, order.until_ms))
+            .collect();
+        let count = orders.len();
+        let mut list = div().flex().flex_col().gap_2().w_full();
+        if orders.is_empty() {
+            list = list.child(
+                div()
+                    .px_2()
+                    .py_1()
+                    .text_color(rgb(pal.muted))
+                    .child(t(lang, Key::QuestsOrdersEmpty)),
+            );
+        }
+        for (title, started_ms, until_ms) in &orders {
+            let total = (until_ms - started_ms).max(1);
+            let frac = ((now - started_ms) as f32 / total as f32).clamp(0.0, 1.0);
+            let left = ((until_ms - now) / ld2_core::domain::MS_PER_SECOND).max(0);
+            let time = ld2_core::l10n::format_duration(lang, left);
+            list = list.child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .p_2()
+                    .rounded_md()
+                    .bg(rgb(pal.panel))
+                    .border_1()
+                    .border_color(rgb(pal.border))
+                    .child(
+                        div()
+                            .font_weight(gpui::FontWeight::BOLD)
+                            .child(title.clone()),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(crate::ui_tokens::FONT_XS))
+                            .text_color(rgb(pal.muted))
+                            .child(tf(lang, Key::QuestsOrdersUntil, &[("t", &time)])),
+                    )
+                    .child(
+                        div()
+                            .w_full()
+                            .h(px(6.0))
+                            .rounded_md()
+                            .bg(rgb(pal.border))
+                            .child(
+                                div()
+                                    .h_full()
+                                    .w(gpui::relative(frac))
+                                    .rounded_md()
+                                    .bg(rgb(pal.accent)),
+                            ),
+                    ),
+            );
+        }
+        let body = div()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .flex_grow_1()
+            .min_h_0()
+            .child(tabs)
+            .child(div().h(px(1.0)).bg(rgb(pal.border)))
+            .child(scrollable_tab(
+                "ld2-quests-scroll",
+                &self.quests_scroll,
+                list,
+            ));
+        let footer = div()
+            .flex()
+            .flex_row()
+            .items_center()
+            .gap_2()
+            .px_3()
+            .py_2()
+            .bg(rgb(pal.selection))
+            .border_t_1()
+            .border_color(rgb(pal.border))
+            .child(
+                div()
+                    .text_size(px(crate::ui_tokens::FONT_SM))
+                    .text_color(rgb(pal.text))
+                    .child(quest_status_text(lang, QuestsTab::Orders, count, 0, 0)),
+            );
+        self.popup_window(
+            window,
+            cx,
+            pal,
+            PopupKind::Quests,
+            t(lang, Key::QuestsTab),
+            None,
+            body,
+            Some(footer),
+        )
+    }
 }
 
 #[cfg(test)]
@@ -452,5 +576,8 @@ mod tests {
         assert!(!done.contains("10"), "выполненным лимит не нужен: {done}");
         let en = quest_status_text(Lang::En, QuestsTab::Current, 3, 0, 10);
         assert!(en.contains('3') && en.contains("10"), "en: {en}");
+        // M91: у вкладки поручений — счётчик активных.
+        let orders = quest_status_text(Lang::Ru, QuestsTab::Orders, 2, 0, 0);
+        assert!(orders.contains('2'), "поручения: {orders}");
     }
 }
