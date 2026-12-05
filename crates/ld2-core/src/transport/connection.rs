@@ -391,10 +391,12 @@ fn classify(text: &str) -> Result<ServerMsg, serde_json::Error> {
     let env: Envelope = serde_json::from_str(text)?;
     // §2.3/§11.4 (R3): конверт чужой версии нельзя разбирать типами v1 —
     // смещение полей молча исказит данные. Отбрасываем с предупреждением.
-    if env.v != 1 {
+    if env.v != ld2_protocol::PROTOCOL_VERSION {
         warn!(
-            "конверт v={} не поддерживается (ожидалась v1) — отброшено: {}",
-            env.v, env.msg_type
+            "конверт v={} не поддерживается (ожидалась v{}) — отброшено: {}",
+            env.v,
+            ld2_protocol::PROTOCOL_VERSION,
+            env.msg_type
         );
         return Ok(ServerMsg::Unknown(format!("v={} {}", env.v, env.msg_type)));
     }
@@ -405,5 +407,36 @@ fn classify(text: &str) -> Result<ServerMsg, serde_json::Error> {
         Ok(ServerMsg::Event(env))
     } else {
         Ok(ServerMsg::Unknown(env.msg_type))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{classify, ServerMsg};
+    use ld2_protocol::PROTOCOL_VERSION;
+
+    /// Регрессия M96/M97: клиент обязан принимать текущую wire-версию,
+    /// а не зашитую v1 (иначе вход «висит»: сервер отвечает v=2).
+    #[test]
+    fn classify_accepts_current_protocol_version() {
+        let text = format!(r#"{{"v":{PROTOCOL_VERSION},"type":"ack","seq":7,"result":"ok"}}"#);
+        match classify(&text) {
+            Ok(ServerMsg::Ack(ack)) => assert_eq!(ack.seq, 7),
+            _ => panic!("ожидался ack v={PROTOCOL_VERSION}"),
+        }
+    }
+
+    #[test]
+    fn classify_rejects_foreign_protocol_version() {
+        if PROTOCOL_VERSION == 1 {
+            return; // старая версия — нечего проверять
+        }
+        let text = r#"{"v":1,"type":"ack","seq":7,"result":"ok"}"#;
+        match classify(text) {
+            Ok(ServerMsg::Unknown(label)) => {
+                assert!(label.contains("v=1"), "метка: {label}");
+            }
+            _ => panic!("конверт v=1 должен отбрасываться"),
+        }
     }
 }
