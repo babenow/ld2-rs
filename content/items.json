@@ -7060,6 +7060,357 @@
       "stats": {},
       "gold_value": 900,
       "slot": "artifact"
+    },
+    {
+      "id": "cloth_celestial",
+      "type": "cloth",
+      "name": "Небесная ткань",
+      "rarity": "legendary",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 500
+    },
+    {
+      "id": "robe_linen",
+      "type": "armor",
+      "name": "Льняная роба",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "body",
+      "upgrade": 0,
+      "stats": {
+        "armor": 2
+      },
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 40
+    },
+    {
+      "id": "robe_linen_q1",
+      "type": "armor",
+      "name": "Шёлковая роба",
+      "rarity": "uncommon",
+      "quality": 1,
+      "slot": "body",
+      "upgrade": 0,
+      "stats": {
+        "armor": 3
+      },
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 65
+    },
+    {
+      "id": "robe_linen_q2",
+      "type": "armor",
+      "name": "Магическая роба",
+      "rarity": "rare",
+      "quality": 2,
+      "slot": "body",
+      "upgrade": 0,
+      "stats": {
+        "armor": 4
+      },
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 110
+    },
+    {
+      "id": "robe_linen_q3",
+      "type": "armor",
+      "name": "Рунная роба",
+      "rarity": "epic",
+      "quality": 3,
+      "slot": "body",
+      "upgrade": 0,
+      "stats": {
+        "armor": 5
+      },
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 180
+    },
+    {
+      "id": "robe_linen_q4",
+      "type": "armor",
+      "name": "Небесная роба",
+      "rarity": "legendary",
+      "quality": 4,
+      "slot": "body",
+      "upgrade": 0,
+      "stats": {
+        "armor": 7
+      },
+      "requires": {
+        "level": 1
+      },
+      "gold_value": 300
+    },
+    {
+      "id": "hat_wool",
+      "type": "armor",
+      "name": "Шерстяной колпак",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "head",
+      "upgrade": 0,
+      "stats": {
+        "armor": 1
+      },
+      "requires": {
+        "level": 5
+      },
+      "gold_value": 35
+    },
+    {
+      "id": "hat_wool_q1",
+      "type": "armor",
+      "name": "Шёлковый колпак",
+      "rarity": "uncommon",
+      "quality": 1,
+      "slot": "head",
+      "upgrade": 0,
+      "stats": {
+        "armor": 2
+      },
+      "requires": {
+        "level": 5
+      },
+      "gold_value": 55
+    },
+    {
+      "id": "hat_wool_q2",
+      "type": "armor",
+      "name": "Магический колпак",
+      "rarity": "rare",
+      "quality": 2,
+      "slot": "head",
+      "upgrade": 0,
+      "stats": {
+        "armor": 3
+      },
+      "requires": {
+        "level": 5
+      },
+      "gold_value": 95
+    },
+    {
+      "id": "hat_wool_q3",
+      "type": "armor",
+      "name": "Рунный колпак",
+      "rarity": "epic",
+      "quality": 3,
+      "slot": "head",
+      "upgrade": 0,
+      "stats": {
+        "armor": 4
+      },
+      "requires": {
+        "level": 5
+      },
+      "gold_value": 150
+    },
+    {
+      "id": "hat_wool_q4",
+      "type": "armor",
+      "name": "Небесный колпак",
+      "rarity": "legendary",
+      "quality": 4,
+      "slot": "head",
+      "upgrade": 0,
+      "stats": {
+        "armor": 6
+      },
+      "requires": {
+        "level": 5
+      },
+      "gold_value": 260
+    },
+    {
+      "id": "cloak_linen",
+      "type": "armor",
+      "name": "Льняной плащ",
+      "rarity": "common",
+      "quality": 0,
+      "slot": "cloak",
+      "upgrade": 0,
+      "stats": {
+        "armor": 1
+      },
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 55
+    },
+    {
+      "id": "cloak_linen_q1",
+      "type": "armor",
+      "name": "Шёлковый плащ",
+      "rarity": "uncommon",
+      "quality": 1,
+      "slot": "cloak",
+      "upgrade": 0,
+      "stats": {
+        "armor": 2
+      },
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 85
+    },
+    {
+      "id": "cloak_linen_q2",
+      "type": "armor",
+      "name": "Магический плащ",
+      "rarity": "rare",
+      "quality": 2,
+      "slot": "cloak",
+      "upgrade": 0,
+      "stats": {
+        "armor": 3
+      },
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 140
+    },
+    {
+      "id": "cloak_linen_q3",
+      "type": "armor",
+      "name": "Рунный плащ",
+      "rarity": "epic",
+      "quality": 3,
+      "slot": "cloak",
+      "upgrade": 0,
+      "stats": {
+        "armor": 4
+      },
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 220
+    },
+    {
+      "id": "cloak_linen_q4",
+      "type": "armor",
+      "name": "Небесный плащ",
+      "rarity": "legendary",
+      "quality": 4,
+      "slot": "cloak",
+      "upgrade": 0,
+      "stats": {
+        "armor": 6
+      },
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 360
+    },
+    {
+      "id": "shoulders_cloth",
+      "type": "armor",
+      "name": "Тканевые наплечники",
+      "rarity": "common",
+      "slot": "shoulders",
+      "upgrade": 0,
+      "stats": {
+        "armor": 1
+      },
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 38
+    },
+    {
+      "id": "bracers_cloth",
+      "type": "armor",
+      "name": "Тканевые наручи",
+      "rarity": "common",
+      "slot": "bracers",
+      "upgrade": 0,
+      "stats": {
+        "armor": 1
+      },
+      "requires": {
+        "level": 10
+      },
+      "gold_value": 32
+    },
+    {
+      "id": "hat_silk",
+      "type": "armor",
+      "name": "Шёлковая шляпа",
+      "rarity": "uncommon",
+      "slot": "head",
+      "upgrade": 0,
+      "stats": {
+        "armor": 3
+      },
+      "requires": {
+        "level": 50
+      },
+      "gold_value": 95
+    },
+    {
+      "id": "gloves_silk",
+      "type": "armor",
+      "name": "Шёлковые перчатки",
+      "rarity": "rare",
+      "slot": "gloves",
+      "upgrade": 0,
+      "stats": {
+        "armor": 2
+      },
+      "requires": {
+        "level": 75
+      },
+      "gold_value": 140
+    },
+    {
+      "id": "boots_cloth",
+      "type": "armor",
+      "name": "Тканевые сапоги",
+      "rarity": "rare",
+      "slot": "feet",
+      "upgrade": 0,
+      "stats": {
+        "armor": 2
+      },
+      "requires": {
+        "level": 100
+      },
+      "gold_value": 190
+    },
+    {
+      "id": "cloak_silk",
+      "type": "armor",
+      "name": "Шёлковый плащ",
+      "rarity": "epic",
+      "slot": "cloak",
+      "upgrade": 0,
+      "stats": {
+        "armor": 3
+      },
+      "requires": {
+        "level": 126
+      },
+      "gold_value": 250
+    },
+    {
+      "id": "artifact_spindle",
+      "type": "artifact",
+      "name": "Веретено мастера",
+      "description": "Надетый артефакт: ×1.5 к шансу качества портняжных рецептов. При первом надевании становится персональным.",
+      "personal": true,
+      "rarity": "epic",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 900,
+      "slot": "artifact"
     }
   ]
 }

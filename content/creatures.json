@@ -667,6 +667,54 @@
           {
             "id": "rec_potion_mana_q4",
             "gold": 1200
+          },
+          {
+            "id": "rec_tailor_robe_linen_q1",
+            "gold": 300
+          },
+          {
+            "id": "rec_tailor_robe_linen_q2",
+            "gold": 450
+          },
+          {
+            "id": "rec_tailor_robe_linen_q3",
+            "gold": 700
+          },
+          {
+            "id": "rec_tailor_robe_linen_q4",
+            "gold": 1200
+          },
+          {
+            "id": "rec_tailor_hat_wool_q1",
+            "gold": 300
+          },
+          {
+            "id": "rec_tailor_hat_wool_q2",
+            "gold": 450
+          },
+          {
+            "id": "rec_tailor_hat_wool_q3",
+            "gold": 700
+          },
+          {
+            "id": "rec_tailor_hat_wool_q4",
+            "gold": 1200
+          },
+          {
+            "id": "rec_tailor_cloak_linen_q1",
+            "gold": 300
+          },
+          {
+            "id": "rec_tailor_cloak_linen_q2",
+            "gold": 450
+          },
+          {
+            "id": "rec_tailor_cloak_linen_q3",
+            "gold": 700
+          },
+          {
+            "id": "rec_tailor_cloak_linen_q4",
+            "gold": 1200
           }
         ]
       },

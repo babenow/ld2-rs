@@ -855,6 +855,121 @@ mod tests {
         assert!(artifact.personal, "артефакт персональный");
     }
 
+    /// M88: портняжное дело — ткачество тиров, ветки качества одежды,
+    /// артефакт-веретено.
+    #[test]
+    fn tailoring_quality_tree_is_consistent() {
+        let content = repo_content();
+        let weave = [
+            ("rec_tailor_weave_linen", 1, "cloth_linen", "wool"),
+            ("rec_tailor_weave_silk", 2, "cloth_silk", "cloth_linen"),
+            ("rec_tailor_weave_magic", 3, "cloth_magic", "cloth_silk"),
+            ("rec_tailor_weave_rune", 4, "cloth_rune", "cloth_magic"),
+            (
+                "rec_tailor_weave_celestial",
+                5,
+                "cloth_celestial",
+                "cloth_rune",
+            ),
+        ];
+        for (rid, rank, out, mat) in weave {
+            let recipe = content
+                .recipes
+                .iter()
+                .find(|recipe| recipe.id == rid)
+                .unwrap_or_else(|| panic!("нет рецепта {rid}"));
+            assert_eq!(recipe.profession, "tailor", "{rid}: профессия");
+            assert_eq!(recipe.rank, rank, "{rid}: ранг");
+            assert_eq!(recipe.output.item_type, out, "{rid}: выход");
+            assert!(
+                recipe
+                    .inputs
+                    .iter()
+                    .any(|input| input.def_id.as_deref() == Some(mat) || input.item_type == mat),
+                "{rid}: нет входа {mat}"
+            );
+            assert!(
+                content.items.iter().any(|item| item.id == out),
+                "нет предмета {out}"
+            );
+        }
+        for (base, slot) in [
+            ("robe_linen", "body"),
+            ("hat_wool", "head"),
+            ("cloak_linen", "cloak"),
+        ] {
+            let mut names = std::collections::HashSet::new();
+            for quality in 0..=4u8 {
+                let id = if quality == 0 {
+                    base.to_string()
+                } else {
+                    format!("{base}_q{quality}")
+                };
+                let item = content
+                    .items
+                    .iter()
+                    .find(|item| item.id == id)
+                    .unwrap_or_else(|| panic!("нет {id}"));
+                assert_eq!(item.item_type, "armor", "{id}: тип");
+                assert_eq!(item.slot.as_deref(), Some(slot), "{id}: слот");
+                assert_eq!(item.quality, quality, "{id}: качество");
+                assert!(names.insert(item.name.clone()), "{id}: имя не уникально");
+            }
+            let base_recipe = content
+                .recipes
+                .iter()
+                .find(|recipe| recipe.id == format!("rec_tailor_{base}"))
+                .unwrap_or_else(|| panic!("нет базового рецепта rec_tailor_{base}"));
+            assert_eq!(
+                base_recipe.crit_output.as_deref(),
+                Some(format!("{base}_q1").as_str()),
+                "{base}: crit_output"
+            );
+            assert!(!base_recipe.destroy_on_fail, "{base}: база не уничтожает");
+            assert!(base_recipe.learned_by_default, "{base}: учится сразу");
+            for quality in 1..=4u8 {
+                let recipe_id = format!("rec_tailor_{base}_q{quality}");
+                let recipe = content
+                    .recipes
+                    .iter()
+                    .find(|recipe| recipe.id == recipe_id)
+                    .unwrap_or_else(|| panic!("нет {recipe_id}"));
+                assert_eq!(recipe.quality_target, Some(quality), "{recipe_id}");
+                assert!(recipe.destroy_on_fail, "{recipe_id}: провал уничтожает");
+                assert!(!recipe.learned_by_default, "{recipe_id}: учится у тренера");
+                let previous = if quality == 1 {
+                    base.to_string()
+                } else {
+                    format!("{base}_q{}", quality - 1)
+                };
+                assert!(
+                    recipe
+                        .inputs
+                        .iter()
+                        .any(|input| input.def_id.as_deref() == Some(previous.as_str())),
+                    "{recipe_id}: нет входа {previous}"
+                );
+                let cloth = ["cloth_silk", "cloth_magic", "cloth_rune", "cloth_celestial"]
+                    [usize::from(quality) - 1];
+                assert!(
+                    recipe
+                        .inputs
+                        .iter()
+                        .any(|input| input.def_id.as_deref() == Some(cloth)),
+                    "{recipe_id}: нет ткани {cloth}"
+                );
+            }
+        }
+        let artifact = content
+            .items
+            .iter()
+            .find(|item| item.id == "artifact_spindle")
+            .expect("нет веретена мастера");
+        assert_eq!(artifact.item_type, "artifact");
+        assert_eq!(artifact.slot.as_deref(), Some("artifact"));
+        assert!(artifact.personal, "артефакт персональный");
+    }
+
     /// M87: алхимия — травы q2–q5 в логовах, эссенции, две ветки качества
     /// (лечение/мана), артефакт-куб и продажа перекрафтов у тренера.
     #[test]

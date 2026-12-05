@@ -7721,6 +7721,1001 @@
       "quality_target": 4,
       "destroy_on_fail": true,
       "learned_by_default": false
+    },
+    {
+      "id": "rec_tailor_weave_linen",
+      "name": "Льняная ткань (ткачество)",
+      "profession": "tailor",
+      "rank": 1,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "wool",
+          "qty": 3
+        }
+      ],
+      "time_s": 4,
+      "xp": {
+        "profession": 20
+      },
+      "output": {
+        "type": "cloth_linen",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)"
+    },
+    {
+      "id": "rec_tailor_weave_silk",
+      "name": "Шёлковая ткань (ткачество)",
+      "profession": "tailor",
+      "rank": 2,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 50,
+      "inputs": [
+        {
+          "type": "cloth",
+          "id": "cloth_linen",
+          "qty": 3
+        },
+        {
+          "type": "wool",
+          "qty": 2
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 45
+      },
+      "output": {
+        "type": "cloth_silk",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)"
+    },
+    {
+      "id": "rec_tailor_weave_magic",
+      "name": "Магическая ткань (ткачество)",
+      "profession": "tailor",
+      "rank": 3,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 100,
+      "inputs": [
+        {
+          "type": "cloth",
+          "id": "cloth_silk",
+          "qty": 3
+        },
+        {
+          "type": "cloth",
+          "id": "cloth_linen",
+          "qty": 2
+        }
+      ],
+      "time_s": 8,
+      "xp": {
+        "profession": 70
+      },
+      "output": {
+        "type": "cloth_magic",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)"
+    },
+    {
+      "id": "rec_tailor_weave_rune",
+      "name": "Рунная ткань (ткачество)",
+      "profession": "tailor",
+      "rank": 4,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "cloth",
+          "id": "cloth_magic",
+          "qty": 3
+        },
+        {
+          "type": "cloth",
+          "id": "cloth_silk",
+          "qty": 3
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 100
+      },
+      "output": {
+        "type": "cloth_rune",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)"
+    },
+    {
+      "id": "rec_tailor_weave_celestial",
+      "name": "Небесная ткань (ткачество)",
+      "profession": "tailor",
+      "rank": 5,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 200,
+      "inputs": [
+        {
+          "type": "cloth",
+          "id": "cloth_rune",
+          "qty": 3
+        },
+        {
+          "type": "wool",
+          "qty": 4
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 140
+      },
+      "output": {
+        "type": "cloth_celestial",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)"
+    },
+    {
+      "id": "rec_tailor_robe_linen",
+      "name": "Льняная роба",
+      "profession": "tailor",
+      "rank": 1,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "cloth",
+          "id": "cloth_linen",
+          "qty": 5
+        },
+        {
+          "type": "wool",
+          "qty": 2
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "robe_linen",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)",
+      "crit_output": "robe_linen_q1"
+    },
+    {
+      "id": "rec_tailor_robe_linen_q1",
+      "name": "Перекрафт: шёлковая роба",
+      "profession": "tailor",
+      "rank": 1,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 38,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "robe_linen",
+          "qty": 1
+        },
+        {
+          "type": "cloth",
+          "id": "cloth_silk",
+          "qty": 8
+        },
+        {
+          "type": "wool",
+          "qty": 3
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "robe_linen_q1",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)",
+      "quality_target": 1,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_tailor_robe_linen_q2",
+      "name": "Перекрафт: магическая роба",
+      "profession": "tailor",
+      "rank": 2,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 75,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "robe_linen_q1",
+          "qty": 1
+        },
+        {
+          "type": "cloth",
+          "id": "cloth_magic",
+          "qty": 10
+        },
+        {
+          "type": "wool",
+          "qty": 4
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "robe_linen_q2",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)",
+      "quality_target": 2,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_tailor_robe_linen_q3",
+      "name": "Перекрафт: рунная роба",
+      "profession": "tailor",
+      "rank": 3,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 113,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "robe_linen_q2",
+          "qty": 1
+        },
+        {
+          "type": "cloth",
+          "id": "cloth_rune",
+          "qty": 12
+        },
+        {
+          "type": "wool",
+          "qty": 5
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "robe_linen_q3",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)",
+      "quality_target": 3,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_tailor_robe_linen_q4",
+      "name": "Перекрафт: небесная роба",
+      "profession": "tailor",
+      "rank": 4,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "robe_linen_q3",
+          "qty": 1
+        },
+        {
+          "type": "cloth",
+          "id": "cloth_celestial",
+          "qty": 14
+        },
+        {
+          "type": "wool",
+          "qty": 6
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "robe_linen_q4",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)",
+      "quality_target": 4,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_tailor_hat_wool",
+      "name": "Шерстяной колпак",
+      "profession": "tailor",
+      "rank": 1,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 5,
+      "inputs": [
+        {
+          "type": "wool",
+          "qty": 4
+        },
+        {
+          "type": "cloth",
+          "id": "cloth_linen",
+          "qty": 2
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "hat_wool",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)",
+      "crit_output": "hat_wool_q1"
+    },
+    {
+      "id": "rec_tailor_hat_wool_q1",
+      "name": "Перекрафт: шёлковый колпак",
+      "profession": "tailor",
+      "rank": 1,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 38,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "hat_wool",
+          "qty": 1
+        },
+        {
+          "type": "cloth",
+          "id": "cloth_silk",
+          "qty": 8
+        },
+        {
+          "type": "wool",
+          "qty": 3
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "hat_wool_q1",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)",
+      "quality_target": 1,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_tailor_hat_wool_q2",
+      "name": "Перекрафт: магический колпак",
+      "profession": "tailor",
+      "rank": 2,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 75,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "hat_wool_q1",
+          "qty": 1
+        },
+        {
+          "type": "cloth",
+          "id": "cloth_magic",
+          "qty": 10
+        },
+        {
+          "type": "wool",
+          "qty": 4
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "hat_wool_q2",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)",
+      "quality_target": 2,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_tailor_hat_wool_q3",
+      "name": "Перекрафт: рунный колпак",
+      "profession": "tailor",
+      "rank": 3,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 113,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "hat_wool_q2",
+          "qty": 1
+        },
+        {
+          "type": "cloth",
+          "id": "cloth_rune",
+          "qty": 12
+        },
+        {
+          "type": "wool",
+          "qty": 5
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "hat_wool_q3",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)",
+      "quality_target": 3,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_tailor_hat_wool_q4",
+      "name": "Перекрафт: небесный колпак",
+      "profession": "tailor",
+      "rank": 4,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "hat_wool_q3",
+          "qty": 1
+        },
+        {
+          "type": "cloth",
+          "id": "cloth_celestial",
+          "qty": 14
+        },
+        {
+          "type": "wool",
+          "qty": 6
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "hat_wool_q4",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)",
+      "quality_target": 4,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_tailor_cloak_linen",
+      "name": "Льняной плащ",
+      "profession": "tailor",
+      "rank": 1,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 10,
+      "inputs": [
+        {
+          "type": "cloth",
+          "id": "cloth_linen",
+          "qty": 6
+        },
+        {
+          "type": "wool",
+          "qty": 3
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "cloak_linen",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)",
+      "crit_output": "cloak_linen_q1"
+    },
+    {
+      "id": "rec_tailor_cloak_linen_q1",
+      "name": "Перекрафт: шёлковый плащ",
+      "profession": "tailor",
+      "rank": 1,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 38,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "cloak_linen",
+          "qty": 1
+        },
+        {
+          "type": "cloth",
+          "id": "cloth_silk",
+          "qty": 8
+        },
+        {
+          "type": "wool",
+          "qty": 3
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "cloak_linen_q1",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)",
+      "quality_target": 1,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_tailor_cloak_linen_q2",
+      "name": "Перекрафт: магический плащ",
+      "profession": "tailor",
+      "rank": 2,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 75,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "cloak_linen_q1",
+          "qty": 1
+        },
+        {
+          "type": "cloth",
+          "id": "cloth_magic",
+          "qty": 10
+        },
+        {
+          "type": "wool",
+          "qty": 4
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "cloak_linen_q2",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)",
+      "quality_target": 2,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_tailor_cloak_linen_q3",
+      "name": "Перекрафт: рунный плащ",
+      "profession": "tailor",
+      "rank": 3,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 113,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "cloak_linen_q2",
+          "qty": 1
+        },
+        {
+          "type": "cloth",
+          "id": "cloth_rune",
+          "qty": 12
+        },
+        {
+          "type": "wool",
+          "qty": 5
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "cloak_linen_q3",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)",
+      "quality_target": 3,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_tailor_cloak_linen_q4",
+      "name": "Перекрафт: небесный плащ",
+      "profession": "tailor",
+      "rank": 4,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "armor",
+          "id": "cloak_linen_q3",
+          "qty": 1
+        },
+        {
+          "type": "cloth",
+          "id": "cloth_celestial",
+          "qty": 14
+        },
+        {
+          "type": "wool",
+          "qty": 6
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "cloak_linen_q4",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)",
+      "quality_target": 4,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_tailor_gloves_cloth",
+      "name": "Тканевые перчатки",
+      "profession": "tailor",
+      "rank": 1,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "cloth",
+          "id": "cloth_linen",
+          "qty": 2
+        },
+        {
+          "type": "wool",
+          "qty": 1
+        }
+      ],
+      "time_s": 8,
+      "xp": {
+        "profession": 12
+      },
+      "output": {
+        "type": "gloves_cloth",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)"
+    },
+    {
+      "id": "rec_tailor_cloak_traveler",
+      "name": "Плащ путника",
+      "profession": "tailor",
+      "rank": 1,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 10,
+      "inputs": [
+        {
+          "type": "cloth",
+          "id": "cloth_linen",
+          "qty": 4
+        },
+        {
+          "type": "wool",
+          "qty": 2
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 16
+      },
+      "output": {
+        "type": "cloak_traveler",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)"
+    },
+    {
+      "id": "rec_tailor_shoulders_cloth",
+      "name": "Тканевые наплечники",
+      "profession": "tailor",
+      "rank": 1,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 10,
+      "inputs": [
+        {
+          "type": "cloth",
+          "id": "cloth_linen",
+          "qty": 3
+        },
+        {
+          "type": "wool",
+          "qty": 2
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 16
+      },
+      "output": {
+        "type": "shoulders_cloth",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)"
+    },
+    {
+      "id": "rec_tailor_bracers_cloth",
+      "name": "Тканевые наручи",
+      "profession": "tailor",
+      "rank": 1,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 10,
+      "inputs": [
+        {
+          "type": "cloth",
+          "id": "cloth_linen",
+          "qty": 2
+        },
+        {
+          "type": "wool",
+          "qty": 1
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 16
+      },
+      "output": {
+        "type": "bracers_cloth",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)"
+    },
+    {
+      "id": "rec_tailor_hat_silk",
+      "name": "Шёлковая шляпа",
+      "profession": "tailor",
+      "rank": 2,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 50,
+      "inputs": [
+        {
+          "type": "cloth",
+          "id": "cloth_silk",
+          "qty": 4
+        },
+        {
+          "type": "wool",
+          "qty": 2
+        }
+      ],
+      "time_s": 14,
+      "xp": {
+        "profession": 24
+      },
+      "output": {
+        "type": "hat_silk",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)"
+    },
+    {
+      "id": "rec_tailor_gloves_silk",
+      "name": "Шёлковые перчатки",
+      "profession": "tailor",
+      "rank": 3,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 75,
+      "inputs": [
+        {
+          "type": "cloth",
+          "id": "cloth_silk",
+          "qty": 3
+        },
+        {
+          "type": "cloth",
+          "id": "cloth_linen",
+          "qty": 2
+        }
+      ],
+      "time_s": 16,
+      "xp": {
+        "profession": 28
+      },
+      "output": {
+        "type": "gloves_silk",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)"
+    },
+    {
+      "id": "rec_tailor_boots_cloth",
+      "name": "Тканевые сапоги",
+      "profession": "tailor",
+      "rank": 3,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 100,
+      "inputs": [
+        {
+          "type": "cloth",
+          "id": "cloth_magic",
+          "qty": 4
+        },
+        {
+          "type": "cloth",
+          "id": "cloth_silk",
+          "qty": 2
+        }
+      ],
+      "time_s": 18,
+      "xp": {
+        "profession": 32
+      },
+      "output": {
+        "type": "boots_cloth",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)"
+    },
+    {
+      "id": "rec_tailor_cloak_silk",
+      "name": "Шёлковый плащ",
+      "profession": "tailor",
+      "rank": 3,
+      "station": "tailor_table",
+      "tool": {
+        "type": "needle"
+      },
+      "requires": {},
+      "required_level": 126,
+      "inputs": [
+        {
+          "type": "cloth",
+          "id": "cloth_magic",
+          "qty": 5
+        },
+        {
+          "type": "cloth",
+          "id": "cloth_silk",
+          "qty": 3
+        }
+      ],
+      "time_s": 20,
+      "xp": {
+        "profession": 36
+      },
+      "output": {
+        "type": "cloak_silk",
+        "qty": 1
+      },
+      "station_label": "Швейный стол (деревня)"
     }
   ]
 }

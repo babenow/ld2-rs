@@ -81,6 +81,7 @@
             "tool_needle",
             "bandage_linen",
             "artifact_alembic",
+            "artifact_spindle",
             "potion_mana"
           ]
         }
@@ -177,6 +178,10 @@
         "potion_mana": [
           2,
           5
+        ],
+        "artifact_spindle": [
+          1,
+          1
         ]
       }
     },
