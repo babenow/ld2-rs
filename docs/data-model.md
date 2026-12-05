@@ -544,7 +544,8 @@ buyback_price = max(round(paid × npc_markup), 1)   # markup из shops.json
 |---|---|---|
 | `accounts` | `id`, `login UNIQUE`, `password_hash`, `created_at`, `last_login_at`, `banned_until`, `last_char_id`, `email`, `role`, `shop_discount_bp` | аккаунт; `role ∈ player\|admin\|moderator`; скидка 0…10000 bp |
 | `refresh_tokens` | `id`, `account_id FK CASCADE`, `token_hash UNIQUE`, `expires_at`, `revoked_at`, `created_at` | refresh-сессии |
-| `characters` | `id TEXT PK`, `account_id FK`, `name`, `profile`, `location_id`, `hp_cur/hp_max`, `mp_cur/mp_max`, `xp_points`, `talent_points`, `state_version`, `created_at`, `deleted_at`, `attrs`, `total_xp`, `gender` | персонаж; уникальное имя среди живых; `deleted_at` — soft-delete; M96: `xp_points`/`talent_points` — очки за уровни (миграция 0050, `xp_pool` удалён) |
+| `characters` | `id TEXT PK`, `account_id FK`, `name`, `profile`, `location_id`, `hp_cur/hp_max`, `mp_cur/mp_max`, `xp_points`, `talent_points`, `state_version`, `created_at`, `deleted_at`, `attrs`, `total_xp`, `gender` | персонаж; уникальное имя среди живых; `deleted_at` — soft-delete; M96: `xp_points`/`talent_points` — очки за уровни (миграция 0050, `xp_pool` удалён); M97: `talent_points` начисляются с 10 уровня (`max(0, level − 9)`) |
+| `character_talents` | `character_id TEXT FK CASCADE`, `talent_id TEXT`, `rank INTEGER CHECK (rank >= 1)`, `PRIMARY KEY (character_id, talent_id)` | M97: изученные таланты и их ранги (1–5); миграция `0051_character_talents`; очки — `characters.talent_points` |
 | `meta` | `key PK`, `value` | `content_version`, `spawn_location` |
 
 `characters.attrs` — JSONB `{str, dex, vit, int}` (без `cha` с 0018),
@@ -742,7 +743,8 @@ CharacterState {
   hp, mp, xp_points, talent_points,
   level?, total_xp?, xp_in_level?, xp_to_next?,
   derived?, profile?, gender,
-  equip, inventory, crime, quests, buffs, extra
+  equip, inventory, crime, quests, buffs,
+  talents, talent_trees, extra
 }
 ```
 
@@ -751,7 +753,12 @@ CharacterState {
   `ProfessionSnapshot` (`rank`, `level`, `xp`, `xp_to_next`).
 - `level`/`total_xp`/`xp_in_level`/`xp_to_next` — производные от
   `characters.total_xp`; `xp_points` — очки для обучения у тренеров навыков
-  (M96), `talent_points` — очки для будущих талантов.
+  (M96), `talent_points` — очки талантов (M97: начисляются с 10 уровня,
+  `макс(0, уровень − 9)`).
+- `talents: Vec<TalentState>` (`id`, `rank`) — изученные таланты;
+  `talent_trees: Vec<TalentTreeSnapshot>` — деревья профиля с талантами
+  и их `requires` (M97). Эффекты талантов применяются в `stats`:
+  атрибуты, проценты пулов, производные параметры.
 - `derived` — `DerivedParams` (19 полей): `accuracy`, `damage_min/max`,
   `crit_chance`, `crit_damage`, `armor`, `dodge`, `parry_*`, `block_*`,
   `magic_defense`, `magic_dodge`, `magic_resist`, `magic_dispel`,

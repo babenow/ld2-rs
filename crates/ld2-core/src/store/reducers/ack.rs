@@ -1,9 +1,7 @@
 //! Редьюсер ack-ответов (`apply_ack`): корреляция команд, ошибки формы
 //! и успешные payload-ы (§7). Вынесен из `store.rs` и разложен по доменам
 //! (RF4c); тела веток перенесены без изменений.
-
 use super::super::*;
-
 impl AppStore {
     /// M70g: сброс корреляции (обрыв связи, таймаут, смена экрана).
     pub(crate) fn clear_pending(&mut self) {
@@ -76,7 +74,9 @@ impl AppStore {
             | Act::Socket
             | Act::Learn
             | Act::CraftRankUp
-            | Act::ProfessionReset => self.ack_char(act, &ack),
+            | Act::ProfessionReset
+            | Act::TalentLearn
+            | Act::TalentReset => self.ack_char(act, &ack),
             Act::Sharpen | Act::Preview => self.ack_sharpen(act, &ack),
             Act::Party | Act::GuildBrowse | Act::Guild | Act::CrimeLog | Act::Craft => {
                 self.ack_social(act, &ack)
@@ -139,6 +139,8 @@ impl AppStore {
             // (тосты), как и весь прочий фидбек.
             Act::Invest
             | Act::Equip
+            | Act::TalentLearn
+            | Act::TalentReset
             | Act::Unequip
             | Act::Drop
             | Act::Sharpen
@@ -281,8 +283,8 @@ impl AppStore {
     /// Персонаж: экипировка, сокеты, профессии.
     fn ack_char(&mut self, act: Act, ack: &ld2_protocol::Ack) {
         match act {
-            Act::Equip | Act::Unequip => {
-                // §7: ack несёт обновлённый `char` — события на смену экипировки нет.
+            Act::Equip | Act::Unequip | Act::TalentLearn | Act::TalentReset => {
+                // §7/M97: ack несёт обновлённый `char` — отдельного события нет.
                 if let (Some(snap), Some(payload)) = (self.snapshot.as_mut(), ack.payload.as_ref())
                 {
                     if let Ok(ch) = serde_json::from_value::<ld2_protocol::types::CharacterState>(

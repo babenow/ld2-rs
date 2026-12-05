@@ -4,6 +4,7 @@ use ld2_protocol::{evt::CharLevelUp, names};
 use tracing::warn;
 
 use crate::state::SharedState;
+use crate::systems::talents as rules;
 
 /// Начислить очки за новые уровни и разослать `evt/char/level_up`.
 #[allow(clippy::too_many_arguments)]
@@ -18,10 +19,15 @@ pub(super) async fn grant_level_points(
     gain: i64,
     xp_to_next: i64,
 ) {
+    // M97: очки талантов — только за уровни с 10-го.
+    let talent_levels = i64::from(
+        level_after.saturating_sub(old_level.max((rules::TALENT_FIRST_LEVEL - 1) as u32)),
+    );
     let (xp_points, talent_points) = match crate::db::characters::add_level_points(
         &state.pool,
         char_id,
         i64::from(level_after - old_level),
+        talent_levels,
     )
     .await
     {

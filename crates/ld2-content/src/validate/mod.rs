@@ -11,6 +11,7 @@ mod items;
 mod npc;
 mod refs;
 mod report;
+mod talents;
 
 pub use items::*;
 pub use npc::*;

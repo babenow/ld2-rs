@@ -293,20 +293,23 @@ pub async fn add_total_xp<'e, E: sqlx::Executor<'e, Database = sqlx::Postgres>>(
     Ok(())
 }
 
-/// M96: по +1 очку опыта и талантов за каждый новый уровень персонажа.
-/// Возвращает новые остатки `(xp_points, talent_points)`.
+/// M96: очки опыта за каждый новый уровень; M97: очки талантов — только
+/// за уровни начиная с 10-го. Возвращает новые остатки
+/// `(xp_points, talent_points)`.
 pub async fn add_level_points<'e, E: sqlx::Executor<'e, Database = sqlx::Postgres>>(
     exec: E,
     char_id: &str,
-    levels: i64,
+    xp_levels: i64,
+    talent_levels: i64,
 ) -> Result<(i64, i64), sqlx::Error> {
     sqlx::query_as::<_, (i64, i64)>(
         "UPDATE characters SET xp_points = xp_points + $2, \
-                talent_points = talent_points + $2 \
+                talent_points = talent_points + $3 \
          WHERE id = $1 RETURNING xp_points, talent_points",
     )
     .bind(char_id)
-    .bind(levels.max(0))
+    .bind(xp_levels.max(0))
+    .bind(talent_levels.max(0))
     .fetch_one(exec)
     .await
 }

@@ -144,8 +144,7 @@ impl Session {
                 warn!("quest (прогресс): {e}");
                 return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
             }
-        };
-        // M43e: перед сдачей пересчитываем collect/deliver — `active` устарело.
+        }; // M43e: перед сдачей пересчитываем collect/deliver — `active` устарело.
         if op == "turn_in" {
             if let Err(e) =
                 errand::refresh_errand_progress(pool, &char_id, &location, &defs, &mut progress)
@@ -156,13 +155,10 @@ impl Session {
         }
         let row = progress.iter().find(|(id, _, _)| *id == quest_id);
 
-        let mut outs = Vec::new();
-        // M21: награда-ранг — после ack (иначе клиент проглотит событие).
-        let mut rank_up_evt: Option<ProfessionSnapshot> = None;
-        // M43e: награда опытом профессии и списание предметов поручения.
+        let mut outs = Vec::new(); // M21: награда-ранг — после ack (иначе клиент проглотит событие).
+        let mut rank_up_evt: Option<ProfessionSnapshot> = None; // M43e: награда опытом профессии и списание предметов поручения.
         let mut prof_xp_evt: Option<(String, i64, i32, u32, i64)> = None;
-        let mut errand_changes: Vec<(String, Option<i64>)> = Vec::new();
-        // M96: опыт персонажа за сдачу и очки за новые уровни.
+        let mut errand_changes: Vec<(String, Option<i64>)> = Vec::new(); // M96: опыт персонажа за сдачу и очки за новые уровни.
         let mut quest_xp = 0i64;
         let mut level_after: Option<(u32, i64, i64)> = None;
         match op {
@@ -187,9 +183,8 @@ impl Session {
                 };
                 if state != "turn_in" {
                     return vec![Self::err(seq, ErrorCode::Internal, "цели ещё не выполнены")];
-                }
-                // M43e: цели collect/deliver — предметы в рюкзаке и
-                // (для deliver) локация получателя; списываются в tx.
+                } // M43e: цели collect/deliver — предметы в рюкзаке и
+                  // (для deliver) локация получателя; списываются в tx.
                 let goals = def.3.as_array().cloned().unwrap_or_default();
                 let mut take_items: Vec<(String, i64)> = Vec::new();
                 for goal in &goals {
@@ -237,8 +232,7 @@ impl Session {
                             )];
                         }
                     }
-                }
-                // M43e: награда опытом профессии (`reward.profession_xp`).
+                } // M43e: награда опытом профессии (`reward.profession_xp`).
                 if let Some(reward) = def.4.get("profession_xp") {
                     let prof_id = reward
                         .get("profession")
@@ -342,7 +336,7 @@ impl Session {
                     })
                     .unwrap_or_default();
                 let (old_level, after) = self.quest_xp_start(pool, &char_id, reward_xp).await;
-                let level_delta = i64::from(after.0.saturating_sub(old_level));
+                let (level_delta, talent_delta) = Self::level_deltas(old_level, after.0);
                 quest_xp = reward_xp;
                 level_after = Some(after);
                 {
@@ -375,8 +369,14 @@ impl Session {
                             }
                         }
                     }
-                    if let Err(e) =
-                        Self::grant_quest_xp(&mut tx, &char_id, reward_xp, level_delta).await
+                    if let Err(e) = Self::grant_quest_xp(
+                        &mut tx,
+                        &char_id,
+                        reward_xp,
+                        level_delta,
+                        talent_delta,
+                    )
+                    .await
                     {
                         warn!("quest (награда XP): {e}");
                         return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];

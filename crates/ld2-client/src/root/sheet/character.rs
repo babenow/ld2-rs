@@ -1,7 +1,5 @@
 //! Окно персонажа: character (RF3l).
-
 use super::*;
-
 const CRIME_LOG_LIMIT: u32 = 50;
 const CRIME_LOG_TAKE: usize = 60;
 
@@ -205,6 +203,7 @@ impl Root {
                 .text_color(rgb(pal.muted))
                 .child(t(lang, Key::CharComingSoon)),
             SheetTab::Skills => self.tab_skills(cx, pal),
+            SheetTab::Talents => self.tab_talents(cx, pal),
             SheetTab::Guild => self.tab_guild(cx, pal),
         };
         // M16/F29f: справа запас под скроллбар — цифры значений не
@@ -215,6 +214,7 @@ impl Root {
         col = col.child(match tab {
             SheetTab::Skills => scrollable_tab("ld2-skills-scroll", &self.skills_scroll, body),
             SheetTab::Params => scrollable_tab("ld2-params-scroll", &self.params_scroll, body),
+            SheetTab::Talents => scrollable_tab("ld2-talents-scroll", &self.talents_scroll, body),
             _ => body,
         });
         col

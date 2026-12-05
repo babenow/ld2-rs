@@ -67,8 +67,7 @@ pub(super) fn t(key: Key) -> &'static str {
         LocationLabel => "Локация",
         HpLabel => "Здоровье",
         MpLabel => "Мана",
-        XpPointsLabel => "Очки опыта",
-        // M3: мир
+        XpPointsLabel => "Очки опыта", // M3: мир
         ExitsLabel => "Выходы",
         PlayersLabel => "Игроки",
         MonstersLabel => "Монстры",
@@ -102,8 +101,7 @@ pub(super) fn t(key: Key) -> &'static str {
         AltNavHint => "Alt+↑↓←→ — переходы",
         LootLabel => "Лут",
         NoExits => "Выходов нет",
-        CorpsePlayerHint => "труп игрока: лут вешает статус «Мародёр»",
-        // M4: лист/инвентарь/смерть
+        CorpsePlayerHint => "труп игрока: лут вешает статус «Мародёр»", // M4: лист/инвентарь/смерть
         SheetSkills => "Навыки",
         SheetAttrs => "Атрибуты",
         AttrStr => "Сила",
@@ -427,6 +425,8 @@ pub(super) fn t(key: Key) -> &'static str {
         BtnCharacter => "Персонаж",
         SheetParams => "Параметры",
         SheetReputation => "Репутация",
+        SheetTalents => "Таланты",
+        TalentReset => "Сбросить",
         HkOpenCharacter => "Окно персонажа",
         CharLevel => "Уровень {n}",
         CharXpTotal => "Всего опыта",

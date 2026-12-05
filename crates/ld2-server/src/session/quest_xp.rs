@@ -26,18 +26,29 @@ impl Session {
         (old_level, after)
     }
 
+    /// M97: дельты «очков опыта» и «очков талантов» за закрытые уровни.
+    pub(super) fn level_deltas(old_level: u32, new_level: u32) -> (i64, i64) {
+        (
+            i64::from(new_level.saturating_sub(old_level)),
+            i64::from(crate::systems::talents::levels_with_talents(
+                old_level, new_level,
+            )),
+        )
+    }
+
     /// Опыт персонажа и очки за уровни — в транзакции сдачи квеста (R6).
     pub(super) async fn grant_quest_xp(
         tx: &mut Transaction<'_, Postgres>,
         char_id: &str,
         xp: i64,
         levels: i64,
+        talent_levels: i64,
     ) -> Result<(), sqlx::Error> {
         if xp > 0 {
             db::characters::add_total_xp(&mut **tx, char_id, xp).await?;
         }
         if levels > 0 {
-            db::characters::add_level_points(&mut **tx, char_id, levels).await?;
+            db::characters::add_level_points(&mut **tx, char_id, levels, talent_levels).await?;
         }
         Ok(())
     }

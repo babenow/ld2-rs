@@ -61,6 +61,7 @@ async fn migrations_up_idempotent_and_revert_cycle() {
         "character_quests",
         "character_recipes",
         "character_skills",
+        "character_talents",
         "characters",
         "chat_history",
         "craft_active",

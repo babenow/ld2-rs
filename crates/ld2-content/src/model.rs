@@ -146,6 +146,57 @@ pub struct ContentItemDef {
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
+/// Эффект таланта (M97): плоское (`pct = false`) или процентное
+/// (`pct = true`, `value` = проценты) значение на ранг.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ContentTalentEffect {
+    /// Параметр: атрибут (`str`…), `hp`/`mp`/`resource` или производная
+    /// характеристика (`damage`, `crit_chance`, …).
+    pub param: String,
+    /// Значение за один ранг.
+    pub value: i64,
+    /// `true` — процент от базы (`value` = проценты).
+    #[serde(default)]
+    pub pct: bool,
+    /// Неизвестные поля схемы (открытый контент, §6/§11).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// Талант из `talents.json` (M97): до `max_rank` рангов, ярус и порог
+/// вложенных в дерево очков.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ContentTalent {
+    pub id: String,
+    pub name: String,
+    /// Максимум рангов (1 очко за ранг).
+    pub max_rank: u32,
+    /// Ярус (1…6) — для порядка отображения.
+    pub tier: u32,
+    /// Сколько очков должно быть вложено в дерево, чтобы открыть ярус.
+    #[serde(default)]
+    pub requires: u32,
+    #[serde(default)]
+    pub description: String,
+    pub effects: Vec<ContentTalentEffect>,
+    /// Неизвестные поля схемы (открытый контент, §6/§11).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// Дерево талантов профиля (M97): три дерева на класс.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ContentTalentTree {
+    pub id: String,
+    /// Профиль-владелец (`warrior`/`archer`/`mage`).
+    pub profile: String,
+    pub name: String,
+    pub talents: Vec<ContentTalent>,
+    /// Неизвестные поля схемы (открытый контент, §6/§11).
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
 /// Профессия из `professions.json` (skills.md §5.1: первичная/вторичная).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContentProfession {
@@ -561,4 +612,7 @@ pub struct GameContent {
     pub professions: Vec<ContentProfession>,
     pub recipes: Vec<ContentRecipe>,
     pub quests: Vec<ContentQuest>,
+    /// M97: деревья талантов по профилям (9 деревьев, 54 таланта).
+    #[serde(default)]
+    pub talents: Vec<ContentTalentTree>,
 }

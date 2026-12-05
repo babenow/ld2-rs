@@ -47,6 +47,7 @@ mod guild;
 mod item_desc;
 mod popup;
 mod socket;
+mod talents;
 mod upgrade;
 mod widgets;
 
@@ -66,6 +67,8 @@ pub(crate) enum SheetTab {
     Skills,
     /// Репутация фракций — наполняется в F27.
     Reputation,
+    /// M97: деревья талантов класса.
+    Talents,
     // M18/F36: «Квесты» переехали в отдельное окно (правило дубликатов).
     Guild,
 }
@@ -75,12 +78,13 @@ const TAB_GUILD: &str = "guild";
 impl SheetTab {
     /// M16/F29b: «Инвентарь» убран из окна — он живёт в отдельном
     /// окне рюкзака (правило дубликатов).
-    fn all() -> [(SheetTab, Key); 4] {
+    fn all() -> [(SheetTab, Key); 5] {
         [
             (SheetTab::Params, Key::SheetParams),
             (SheetTab::Skills, Key::SheetSkills),
             (SheetTab::Reputation, Key::SheetReputation),
             (SheetTab::Guild, Key::GuildTab),
+            (SheetTab::Talents, Key::SheetTalents),
         ]
     }
 
@@ -91,6 +95,7 @@ impl SheetTab {
             SheetTab::Skills => IconName::Zap,
             SheetTab::Reputation => IconName::Shield,
             SheetTab::Guild => IconName::Flag,
+            SheetTab::Talents => IconName::Sparkles,
         }
     }
 
@@ -100,6 +105,7 @@ impl SheetTab {
             SheetTab::Skills => "skills",
             SheetTab::Reputation => "reputation",
             SheetTab::Guild => TAB_GUILD,
+            SheetTab::Talents => "talents",
         }
     }
 
@@ -108,6 +114,7 @@ impl SheetTab {
             "skills" => SheetTab::Skills,
             "reputation" => SheetTab::Reputation,
             TAB_GUILD => SheetTab::Guild,
+            "talents" => SheetTab::Talents,
             // M15/F25: старые значения удалённых вкладок (attrs/statuses)
             // из сохранённого конфига → «Параметры» (ближайшая инфо-вкладка);
             // M16/F29b: «inventory» переехал в окно рюкзака;
@@ -568,13 +575,13 @@ mod tests {
     /// M15/F25: состав и порядок вкладок окна — по спеке пользователя
     /// (Параметры | Навыки | Репутация + нетронутые); M16/F29b:
     /// «Инвентарь» убран (окно рюкзака — отдельное); M21: «Профессии»
-    /// убраны (отдельное окно, как квесты).
+    /// убраны (отдельное окно, как квесты); M97: добавлена «Таланты».
     #[test]
     fn character_window_tabs_cover_spec() {
         let tabs: Vec<&'static str> = SheetTab::all().iter().map(|(t, _)| t.as_str()).collect();
         assert_eq!(
             tabs,
-            ["params", "skills", "reputation", "guild"],
+            ["params", "skills", "reputation", "guild", "talents"],
             "порядок вкладок правой колонки"
         );
         for (tab, _) in SheetTab::all() {

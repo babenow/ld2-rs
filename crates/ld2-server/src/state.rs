@@ -26,6 +26,9 @@ pub struct ContentState {
     pub dialogs: HashMap<String, DialogNpc>,
     /// Магазины NPC (M18/F39, `content/shops.json`).
     pub shops: HashMap<String, ShopNpc>,
+    /// M97: деревья талантов (`content/talents.json`); пусто — старый
+    /// каталог без талантов (окно покажет «нет деревьев»).
+    pub talents: Vec<ld2_content::ContentTalentTree>,
 }
 
 /// Разделяемое состояние: конфиг (D25), пул PostgreSQL (D24) и
@@ -68,6 +71,9 @@ impl AppState {
                 .unwrap_or_default(),
             shops: crate::shops::load(&config.world.content_dir)
                 .map_err(|e| tracing::warn!("магазины NPC не загружены: {e}"))
+                .unwrap_or_default(),
+            talents: crate::content::load_talents(&config.world.content_dir)
+                .map_err(|e| tracing::warn!("деревья талантов не загружены: {e}"))
                 .unwrap_or_default(),
         };
         // M32: ГПСЧ боевых бросков — фиксированное зерно у тестов.

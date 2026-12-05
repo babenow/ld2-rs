@@ -8,7 +8,6 @@
 //! изменилась → upsert локаций/навыков/предметов и обновление версии.
 //! Удалённые из контента сущности из БД **не** дропаются (на них могут
 //! ссылаться персонажи).
-
 use std::path::{Path, PathBuf};
 
 use sqlx::PgPool;
@@ -19,9 +18,10 @@ pub use seed::{fingerprint, load, reload, seed, validate};
 
 // E1 (M27): схема контента — общая с редактором (`ld2-content`).
 pub use ld2_content::{
-    ContentExit, ContentGoal, ContentInput, ContentItemDef, ContentLocation, ContentOutput,
-    ContentProfession, ContentQuest, ContentRecipe, ContentRecipeXp, ContentRequires, ContentSkill,
-    ContentTool, GameContent, CONTENT_FILES,
+    load_talents, ContentExit, ContentGoal, ContentInput, ContentItemDef, ContentLocation,
+    ContentOutput, ContentProfession, ContentQuest, ContentRecipe, ContentRecipeXp,
+    ContentRequires, ContentSkill, ContentTalent, ContentTalentEffect, ContentTalentTree,
+    ContentTool, GameContent, CONTENT_FILES, TALENTS_FILE,
 };
 
 #[derive(Debug, thiserror::Error)]

@@ -574,6 +574,8 @@ pub struct Root {
     quests_scroll: ScrollHandle,
     /// M15/F26: прокрутка вкладки «Параметры» (16 строк).
     params_scroll: ScrollHandle,
+    /// M97: прокрутка вкладки «Таланты» (3 дерева по 6).
+    talents_scroll: ScrollHandle,
     /// M14/F7: активная вкладка блока журнала (Лог/Чат), состояние сессии.
     /// M14/F9: вкладка настроек и её прокрутка (состояние сессии).
     settings_tab: SettingsTab,
@@ -772,7 +774,6 @@ impl Root {
             drag_item: None,
             drop_confirm: None,
             bp_hold: None,
-
             chat_channel: "location".into(),
             // M50 (заказчик): «Журнал» — первая вкладка, активна по
             // умолчанию, когда режим включён настройкой.
@@ -794,6 +795,7 @@ impl Root {
             backpack_scroll: ScrollHandle::new(),
             quests_scroll: ScrollHandle::new(),
             params_scroll: ScrollHandle::new(),
+            talents_scroll: ScrollHandle::new(),
             settings_tab: SettingsTab::General,
             settings_scroll: ScrollHandle::new(),
             host_editing: false,

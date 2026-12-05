@@ -133,6 +133,9 @@ pub fn validate_report(content: &GameContent) -> ValidationReport {
         }
     }
 
+    // M97: деревья талантов (9 деревьев, 54 таланта).
+    talents::validate(content, &mut problems, &mut warnings);
+
     ValidationReport {
         errors: problems,
         warnings,

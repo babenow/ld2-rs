@@ -1,0 +1,102 @@
+//! M97: деревья талантов — очки, изучение, ярусы, сброс.
+
+mod common;
+
+use serde_json::json;
+
+/// Подготовить персонажа: 10 уровень и очки талантов.
+async fn set_level(db_url: &str, char_id: &str, level: i64, points: i64) {
+    let cfg = common::test_config(db_url, |_| {});
+    let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    // Порог уровня L: 50·(L−1)·L·(L+1)/3 (a=50,b=50,c=0).
+    let total_xp = 50 * (level - 1) * level * (level + 1) / 3;
+    sqlx::query("UPDATE characters SET total_xp = $1, talent_points = $2 WHERE id = $3")
+        .bind(total_xp)
+        .bind(points)
+        .bind(char_id)
+        .execute(&pool)
+        .await
+        .expect("level");
+    pool.close().await;
+}
+
+#[tokio::test]
+async fn warrior_learns_talents_and_tier_gates() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let ws = common::start_ws_server(&db_url).await;
+    let (mut c, _login, char_id) = common::in_world(&ws).await;
+
+    // 10 уровень, 2 очка.
+    set_level(&db_url, &char_id, 10, 2).await;
+    let before = learn_talent(&mut c, "war_arms_power").await;
+    let ch = &before["payload"]["char"];
+    assert_eq!(ch["level"], 10, "уровень пересчитан по total_xp: {ch}");
+    assert_eq!(ch["talent_points"], 1);
+    assert_eq!(ch["talents"][0]["id"], "war_arms_power");
+    assert_eq!(ch["talents"][0]["rank"], 1);
+    // Эффект (damage +2 %) применён к производным.
+    assert!(
+        ch["derived"]["damage_max"].as_i64().unwrap_or(0) > 0,
+        "урон посчитан"
+    );
+
+    // Второй ранг — очков не остаётся.
+    let second = learn_talent(&mut c, "war_arms_power").await;
+    assert_eq!(second["payload"]["char"]["talent_points"], 0);
+    assert_eq!(second["payload"]["char"]["talents"][0]["rank"], 2);
+
+    // Очков нет → ошибка.
+    let seq = c
+        .send("cmd/talent.learn", json!({ "talent_id": "war_arms_power" }))
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "error");
+    assert_eq!(ack["error"]["code"], "E_XP_POINTS", "{ack}");
+
+    // Ярус 2 требует 5 очков в дереве: даём 5 очков, вложено 2 → отказ.
+    set_level(&db_url, &char_id, 10, 5).await;
+    let seq = c
+        .send(
+            "cmd/talent.learn",
+            json!({ "talent_id": "war_arms_precision" }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "error");
+    assert_eq!(ack["error"]["code"], "E_REQUIREMENT_ATTR", "{ack}");
+    assert!(
+        ack["error"]["message"]
+            .as_str()
+            .unwrap_or_default()
+            .contains("очков"),
+        "{ack}"
+    );
+
+    // Талант другого класса — отказ.
+    let seq = c
+        .send(
+            "cmd/talent.learn",
+            json!({ "talent_id": "mag_fire_ignite" }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["error"]["code"], "E_REQUIREMENT_ATTR");
+
+    // Сброс: пусто, очки по уровню (10 → 1).
+    let seq = c.send("cmd/talent.reset", json!({})).await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "{ack}");
+    let ch = &ack["payload"]["char"];
+    assert_eq!(ch["talents"].as_array().map(|a| a.len()), Some(0));
+    assert_eq!(ch["talent_points"], 1);
+}
+
+/// Изучить талант и вернуть ack (при успехе).
+async fn learn_talent(c: &mut ld2_test_kit::WsClient, id: &str) -> serde_json::Value {
+    let seq = c.send("cmd/talent.learn", json!({ "talent_id": id })).await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "{id}: {ack}");
+    ack
+}

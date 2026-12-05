@@ -60,6 +60,16 @@ pub fn version_raw(raw: &RawContent) -> Result<String, ContentError> {
     {
         files.insert("creatures".to_string(), raw.creature_defs.clone());
     }
+    // M97: деревья талантов — отдельный файл, но его правка тоже
+    // обязана менять версию контента (hot reload).
+    if raw
+        .talents
+        .get("trees")
+        .and_then(|v| v.as_array())
+        .is_some_and(|list| !list.is_empty())
+    {
+        files.insert("talents".to_string(), raw.talents.clone());
+    }
     hash_value(serde_json::Value::Object(files))
 }
 

@@ -12,7 +12,7 @@ pub mod raw;
 pub mod validate;
 pub mod version;
 
-pub use load::{load, CONTENT_FILES};
+pub use load::{load, load_talents, CONTENT_FILES, TALENTS_FILE};
 pub use model::*;
 pub use raw::{ContentFile, RawContent};
 pub use validate::{

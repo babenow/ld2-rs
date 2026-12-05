@@ -5,12 +5,14 @@ use crate::config::{LevelSection, SkillsSection, UpgradeSection};
 mod combat;
 mod crafting;
 mod runes;
+pub mod talents;
 mod upgrade;
 mod xp;
 
 pub use combat::*;
 pub use crafting::*;
 pub use runes::*;
+pub use talents::*;
 pub use upgrade::*;
 pub use xp::*;
 

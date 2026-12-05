@@ -334,6 +334,8 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `char.select` | `{char_id}` | `{}` (→ `evt/state/snapshot`) | + | вход в мир |
 | `char.delete` | `{char_id}` | `{}` | − | удаление |
 | `skill.train` | `{entity_id, skill_id}` | `{rank, xp, xp_to_next, xp_points_left}` | − | повышение ранга навыка **у тренера в диалоге** (M18/F44, ADR-009): гейты — тренер в локации (`E_NO_TRAINER`), **шкала 100 %** (`E_SKILL_NOT_READY`), очки опыта (`E_XP_POINTS`, M96), плата из контента диалога (`E_INGREDIENTS`), потолок/атрибут (`E_RANK_CAP`/`E_REQUIREMENT_ATTR`); списывает очки опыта персонажа, шкала обнуляется; заменяет `char.xp_invest` |
+| `talent.learn` | `{talent_id}` | `{char, talent_id, rank}` | − | M97: изучить талант (ранг +1) — очки талантов (с 10 уровня, +1 за уровень), ярус открыт при `requires` очках в дереве (`E_REQUIREMENT_ATTR`), профиль дерева = профиль персонажа, ранг ≤ `max_rank`; в ack — обновлённый `char` (очки, таланты, статы) |
+| `talent.reset` | `{}` | `{char, talent_points}` | − | M97: сбросить все таланты бесплатно, очки возвращаются по уровню (`max(0, level − 9)`), в ack — обновлённый `char` |
 | `location.look` | `{}` | `{location}` | + | перерисовать локацию |
 | `location.move` | `{exit_id}` | `{location}` | − | переход |
 | `map.world` | `{offset?}` | `{locations[], offset, total, root}` | + | M26: чанк графа мира (статический контент, ~0.5 МБ — не влезает в лимит WS 64 КБ); повторять с `offset` до `offset >= total`; кэш на процесс сбрасывается hot reload (M27) |
@@ -589,6 +591,11 @@ T_new = min( T_MAX ,  T + k · t · (1 − T / T_MAX) )
 4. Несовпадение `v` (например, клиент `v=1`, сервер `v=2`) → клиент показывает «Требуется обновление клиента» (блокирует вход, кроме dev-сборки); discovery `version` тоже обязан совпасть (§15).
 5. Незнакомый `type` — игнорировать с логом (никогда не ронять).
 6. Типы — только в `ld2-protocol`; правки контракта = PR `[tz-amend]` + golden-тесты **до** изменений клиента.
+
+M97: в `CharacterState` аддитивно добавлены `talents` (`[{id, rank}]` — изученные ранги)
+и `talent_trees` (`[{id, name, talents:[{id,name,max_rank,tier,requires,description,effects}]}]` —
+только деревья профиля персонажа); команды `talent.learn`/`talent.reset`; эффекты талантов
+входят в серверный пересчёт статов (атрибуты, проценты пулов, `derived`).
 
 ---
 

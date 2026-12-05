@@ -67,6 +67,10 @@ pub enum Act {
     Learn,
     /// M43e: `craft.learn_recipe` — редкий рецепт у тренера.
     LearnRecipe,
+    /// M97: `talent.learn` — ack несёт обновлённый `char`.
+    TalentLearn,
+    /// M97: `talent.reset` — ack несёт обновлённый `char`.
+    TalentReset,
     /// `chat.send` — ack несёт только ошибки (лимиты §5), события — отдельно.
     Chat,
     /// `chat.delete` (M14/F19) — ошибки прав/лимиты → notice.

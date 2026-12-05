@@ -36,8 +36,7 @@ pub(super) fn t(key: Key) -> &'static str {
         ErrRegisterFill => "Fill in all fields",
         ErrPasswordMismatch => "Passwords do not match",
         ErrBadEmail => "Invalid email (expected name@domain.tld)",
-        ErrRetryAfter => "Too many attempts — retry in {s}s",
-        // M2: characters
+        ErrRetryAfter => "Too many attempts — retry in {s}s", // M2: characters
         CharactersTitle => "Characters",
         CharactersEmpty => "No characters yet — create the first one",
         SlotsUsed => "{used} of {limit} slots",
@@ -102,8 +101,7 @@ pub(super) fn t(key: Key) -> &'static str {
         AltNavHint => "Alt+arrows — move",
         LootLabel => "Loot",
         NoExits => "No exits",
-        CorpsePlayerHint => "player corpse: looting applies Marauder status",
-        // M4: sheet/inventory/death
+        CorpsePlayerHint => "player corpse: looting applies Marauder status", // M4: sheet/inventory/death
         SheetSkills => "Skills",
         SheetAttrs => "Attributes",
         AttrStr => "Strength",
@@ -427,6 +425,8 @@ pub(super) fn t(key: Key) -> &'static str {
         BtnCharacter => "Character",
         SheetParams => "Parameters",
         SheetReputation => "Reputation",
+        SheetTalents => "Talents",
+        TalentReset => "Reset",
         HkOpenCharacter => "Character window",
         CharLevel => "Level {n}",
         CharXpTotal => "Total XP",

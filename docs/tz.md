@@ -363,6 +363,11 @@ cmd/session.refresh — продление access-token (клиент треки
                             "upgrade": 2, "slot": "main_hand", "hands": 2,
                             "sockets":[{"index":0,"rune":{"name":"Руна огня","charges":7,"max":10}},{"index":1,"rune":null}],"stats":{}} ],
             "crime": {"statuses": [{"kind":"murderer","severity":"high","expires_at": 1762150000}]},
+            "talents": [{"id":"war_arms_power","rank":2}],
+            "talent_trees": [{"id":"war_arms","name":"Оружие","talents":[
+              {"id":"war_arms_power","name":"Сила удара","max_rank":5,"tier":1,
+               "requires":0,"description":"Урон +2% за ранг.",
+               "effects":[{"param":"damage","value":2,"pct":true}]}]}],
             "quests": [{"id":"q_boars","state":"active","goals":[{"text":" Кабанов: 2/5"}]}] },
   "location": { "id": "l_forest", "name": "Чёрный лес", "flags": ["pvp"],
                 "text": "Сосны давят тьмою…",
@@ -373,6 +378,11 @@ cmd/session.refresh — продление access-token (клиент треки
   "party": null, "guild": null, "server_ts": 1762140311
 }
 ```
+
+M97: поля `talents`/`talent_trees` аддитивны (`serde(default)`); `talent_trees`
+содержит только деревья профиля персонажа, `rank` в `talents` — 1…5.
+Команды трат: `cmd/talent.learn {talent_id}` (ack с полным `char`,
+`E_XP_POINTS`/`E_REQUIREMENT_ATTR`) и `cmd/talent.reset` (то же).
 
 **4.8.3 `evt/char/xp`** `{ skill_id, amount, skill_xp, rank?, xp_to_next?, xp_points_left? }`
 (rank присутствует при повышении; M96: `xp_points_left` — остаток очков опыта после обучения у тренера).

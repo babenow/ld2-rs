@@ -36,10 +36,15 @@ pub async fn reload_state(state: &SharedState) -> Result<ReloadOutcome, ContentE
     let previous = state.content().version.clone();
     // Подмена памяти — только после успешного сида: читатели видят либо
     // старое, либо полностью новое состояние.
+    let talents = content::load_talents(&state.config.world.content_dir).unwrap_or_else(|e| {
+        warn!("деревья талантов не перезагружены: {e}");
+        state.content().talents.clone()
+    });
     state.set_content(ContentState {
         version: report.version.clone(),
         dialogs: report.dialogs,
         shops: report.shops,
+        talents,
     });
     // M70: настройки респавна магазинов живут в мире — обновляем их.
     // M75: новые торговцы получают склад сразу и сохраняются в БД.

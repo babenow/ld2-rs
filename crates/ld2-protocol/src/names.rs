@@ -163,6 +163,10 @@ pub const CMD_CHAR_SELECT: &str = <super::cmd::CharSelect as Command>::TYPE;
 pub const CMD_CHAR_DELETE: &str = <super::cmd::CharDelete as Command>::TYPE;
 /// `cmd/skill.train`
 pub const CMD_SKILL_TRAIN: &str = <super::cmd::SkillTrain as Command>::TYPE;
+/// `cmd/talent.learn` (M97)
+pub const CMD_TALENT_LEARN: &str = <super::cmd::TalentLearn as Command>::TYPE;
+/// `cmd/talent.reset` (M97)
+pub const CMD_TALENT_RESET: &str = <super::cmd::TalentReset as Command>::TYPE;
 /// `cmd/location.look`
 pub const CMD_LOCATION_LOOK: &str = <super::cmd::LocationLook as Command>::TYPE;
 /// `cmd/location.move`

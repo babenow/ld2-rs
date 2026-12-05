@@ -99,14 +99,8 @@ pub struct CharDelete {
     pub char_id: String,
 }
 
-/// M18/F44/ADR-009: повышение ранга навыка у тренера через диалог —
-/// шкала навыка 100 % + очки опыта (пул) + плата из диалога NPC.
-/// Заменяет `char.xp_invest` (обходил гейт 100 %).
-#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
-pub struct SkillTrain {
-    pub entity_id: String,
-    pub skill_id: String,
-}
+mod progress;
+pub use progress::*;
 
 // ─── мир / навигация (ФР-03) ─────────────────────────────────────────────────
 
@@ -637,6 +631,8 @@ impl_commands!(
     (CharSelect, "cmd/char.select", true),
     (CharDelete, "cmd/char.delete", false),
     (SkillTrain, "cmd/skill.train", false),
+    (TalentLearn, "cmd/talent.learn", false),
+    (TalentReset, "cmd/talent.reset", false),
     (LocationLook, "cmd/location.look", true),
     (LocationMove, "cmd/location.move", false),
     (MapWorld, "cmd/map.world", true),

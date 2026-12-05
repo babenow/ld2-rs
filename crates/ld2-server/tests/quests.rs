@@ -383,7 +383,10 @@ async fn turn_in_reports_pool_and_snapshot_orders() {
     let up = c.wait_event("evt/char/level_up").await;
     assert_eq!(up["payload"]["level"], 2, "уровень за 100 XP: {up}");
     assert_eq!(up["payload"]["xp_points"], 1, "очко опыта за уровень");
-    assert_eq!(up["payload"]["talent_points"], 1, "очко таланта за уровень");
+    assert_eq!(
+        up["payload"]["talent_points"], 0,
+        "M97: таланты начисляются только с 10 уровня"
+    );
 
     // Активное поручение — строка кулдауна (`reason = unlock`).
     let cfg = common::test_config(&db_url, |_| {});

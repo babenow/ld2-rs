@@ -24,6 +24,7 @@ pub mod professions;
 pub mod quests;
 pub mod shop;
 pub mod skills;
+pub mod talents;
 
 use sqlx::postgres::PgPoolOptions;
 use sqlx::PgPool;

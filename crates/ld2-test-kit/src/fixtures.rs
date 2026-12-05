@@ -1,8 +1,6 @@
 //! Фикстуры контракта — эталонные тестовые данные из канонических примеров:
 //! `docs/protocol.md` §5 (session.start, дословно), §6 (типы),
 //! `docs/tz.md` §4.8.2 (снапшот), `docs/skills.md` §9 (рецепты/профессии).
-use std::collections::BTreeMap;
-
 use ld2_protocol::evt::StateSnapshot;
 use ld2_protocol::features::{
     ChatConfig, CrimeConfig, CrimeKind, InventoryConfig, MagicConfig, ManaConfig, QuestsConfig,
@@ -14,7 +12,7 @@ use ld2_protocol::types::{
     Severity, SkillSnapshot, Socket,
 };
 use serde_json::{json, Value};
-
+use std::collections::BTreeMap;
 pub const LOGIN: &str = "demo";
 pub const PASSWORD: &str = "demo123";
 pub const REFRESH_TOKEN: &str = "rt_mock_refresh";
@@ -44,7 +42,6 @@ pub fn session_config_for(login: &str, char_slot_limit: u32) -> SessionConfig {
     cfg.session.refresh.token = refresh_token_for(login);
     cfg
 }
-
 /// Refresh-токен фикстурного аккаунта: `demo` — свой, остальные — `rt_{login}`.
 fn refresh_token_for(login: &str) -> String {
     if login == LOGIN {
@@ -491,6 +488,9 @@ pub fn character(id: &str, name: &str) -> CharacterState {
         buffs: Vec::new(),
         profile: Some("warrior".into()),
         gender: "male".into(),
+        // M97: талантов по умолчанию нет (тесты доходят до окна сами).
+        talents: Vec::new(),
+        talent_trees: Vec::new(),
         attrs: BTreeMap::from([("str".to_string(), 14i64), ("int".to_string(), 9i64)]),
         skills: vec![
             SkillSnapshot {

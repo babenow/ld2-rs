@@ -14,7 +14,7 @@ use crate::ContentError;
 /// обязательных файлов сида + диалоги/магазины (читаются сервером/редактором
 /// отдельно, но входят в «каталог контента» как единое целое) +
 /// `creatures.json` (M63: определения НПС/монстров).
-pub const CONTENT_FILES: [&str; 9] = [
+pub const CONTENT_FILES: [&str; 10] = [
     "locations.json",
     "creatures.json",
     "skills.json",
@@ -22,6 +22,7 @@ pub const CONTENT_FILES: [&str; 9] = [
     "professions.json",
     "recipes.json",
     "quests.json",
+    "talents.json",
     "dialogs.json",
     "shops.json",
 ];
@@ -56,9 +57,19 @@ pub(crate) struct QuestsRoot {
     pub(crate) quests: Vec<ContentQuest>,
 }
 
+#[derive(Debug, Deserialize)]
+pub(crate) struct TalentsRoot {
+    #[serde(default)]
+    pub(crate) trees: Vec<ContentTalentTree>,
+}
+
 /// M63: определения существ (`creatures.json`): НПС и монстры живут
 /// отдельно от локаций; в локации — `def_id`, `respawn` и `drops`.
 pub const CREATURES_FILE: &str = "creatures.json";
+
+/// M97: деревья талантов — необязательный файл каталога (старые
+/// каталоги без него грузятся с пустым списком деревьев).
+pub const TALENTS_FILE: &str = "talents.json";
 
 /// Подмешать определения существ в локации: локальные поля важнее
 /// определения (`respawn`/`drops`/`description`-переопределения),
@@ -118,6 +129,19 @@ pub(crate) fn merge_creature_defs(
 
 /// Загрузка обязательных файлов каталога (M27: `pub` — hot reload и
 /// подкоманда `seed` переиспользуют её).
+/// M97: только деревья талантов (`talents.json`, нет файла — пусто) —
+/// серверу нужен каталог без полной перезагрузки/валидации контента.
+pub fn load_talents(dir: &Path) -> Result<Vec<ContentTalentTree>, ContentError> {
+    let path = dir.join(TALENTS_FILE);
+    match std::fs::read_to_string(&path) {
+        Ok(text) => Ok(serde_json::from_str::<TalentsRoot>(&text)
+            .map_err(|e| ContentError::Json(path, e))?
+            .trees),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
+        Err(e) => Err(ContentError::Io(path, e)),
+    }
+}
+
 pub fn load(dir: &Path) -> Result<GameContent, ContentError> {
     let read = |name: &str| -> Result<String, ContentError> {
         let path = dir.join(name);
@@ -145,6 +169,12 @@ pub fn load(dir: &Path) -> Result<GameContent, ContentError> {
         .map_err(|e| ContentError::Json(dir.join("recipes.json"), e))?;
     let quests: QuestsRoot = serde_json::from_str(&read("quests.json")?)
         .map_err(|e| ContentError::Json(dir.join("quests.json"), e))?;
+    // M97: деревья талантов необязательны (старый каталог — без них).
+    let talents: TalentsRoot = match read(TALENTS_FILE) {
+        Ok(text) => serde_json::from_str(&text)
+            .map_err(|e| ContentError::Json(dir.join(TALENTS_FILE), e))?,
+        Err(_) => TalentsRoot { trees: Vec::new() },
+    };
 
     if locations.locations.is_empty() {
         return Err(ContentError::Empty(dir.to_path_buf()));
@@ -156,5 +186,6 @@ pub fn load(dir: &Path) -> Result<GameContent, ContentError> {
         professions: professions.professions,
         recipes: recipes.recipes,
         quests: quests.quests,
+        talents: talents.trees,
     })
 }

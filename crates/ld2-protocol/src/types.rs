@@ -3,16 +3,11 @@
 //! Правило: клиент рендерит любые значения (открытые строки `kind`/`rarity`/`severity`
 //! расширимы сервером), незнакомые поля в структурах с `#[serde(flatten)] extra`
 //! сохраняются и не ломают десериализацию (§2.3, §11).
-
-use std::collections::BTreeMap;
-
 use serde::{Deserialize, Serialize};
-
+use std::collections::BTreeMap;
 /// Открытый JSON-объект (статы предмета, патчи, «затраты» и т.п.).
 pub type JsonMap = serde_json::Map<String, serde_json::Value>;
-
 // ─── §6: базовые типы ────────────────────────────────────────────────────────
-
 /// Здоровье. `Mp` — ресурс заклинаний (D4, ADR-002): руна тратит ману + заряд,
 /// свиток — без маны.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -20,12 +15,10 @@ pub struct Bar {
     pub cur: i64,
     pub max: i64,
 }
-
 /// Тип-синоним для читаемости: `hp`.
 pub type Hp = Bar;
 /// Тип-синоним для читаемости: `mp`.
 pub type Mp = Bar;
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum EntityKind {
@@ -44,7 +37,6 @@ pub enum EntityKind {
     #[serde(other)]
     Unknown,
 }
-
 /// Строка в `location.entities` (§6). `was_player` — ключевой маркер трупа
 /// игрока (ФР-11: лут с него = статус «Мародёр»).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -78,7 +70,6 @@ pub struct Entity {
     #[serde(flatten, default)]
     pub extra: JsonMap,
 }
-
 /// M25: состояние босса в списке монстров — текущая фаза по времени
 /// боя (сервер — истина; аддитивно §11: поля нет у старого сервера).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -470,6 +461,9 @@ pub struct CrimeLogEntry {
 /// Экипировка: слот → `item_uid` (или `null`, если пусто) — §4.8.2.
 pub type EquipMap = BTreeMap<String, Option<String>>;
 
+mod talents;
+pub use talents::*;
+
 /// M15/F26: производные характеристики — вкладка «Параметры» окна
 /// персонажа. Чистое представление серверных формул (skills.md §1, §A/B);
 /// additive §11 — `None` у серверов без M15.
@@ -533,6 +527,12 @@ pub struct CharacterState {
     pub xp_points: i64,
     #[serde(default)]
     pub talent_points: i64,
+    /// M97: изученные таланты (id + ранги).
+    #[serde(default)]
+    pub talents: Vec<TalentState>,
+    /// M97: деревья талантов своего профиля (каталог для окна).
+    #[serde(default)]
+    pub talent_trees: Vec<TalentTreeSnapshot>,
     /// M15/F24: уровень персонажа (`None` — сервер без уровня, шкалу
     /// не показываем; аддитивно §11).
     #[serde(default, skip_serializing_if = "Option::is_none")]

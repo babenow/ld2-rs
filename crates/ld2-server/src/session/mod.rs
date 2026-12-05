@@ -1,19 +1,16 @@
 //! Сессия WS: seq-окно с кэшем ack (§2.4.2), диспетчер `cmd/*` → `ack` +
 //! `evt/*` (§2.2: события — строго после своего ack), авторизация (ADR-006).
-use ld2_protocol::names;
-
-use std::collections::{HashMap, VecDeque};
-use std::net::SocketAddr;
-
+use crate::db;
+use crate::state::SharedState;
 use ld2_protocol::envelope::{Ack, Envelope, PROTOCOL_VERSION};
 use ld2_protocol::evt::{Pong, TimeSync};
+use ld2_protocol::names;
 use ld2_protocol::types::CharacterState;
 use ld2_protocol::ErrorCode;
 use serde_json::Value;
+use std::collections::{HashMap, VecDeque};
+use std::net::SocketAddr;
 use tracing::warn;
-
-use crate::db;
-use crate::state::SharedState;
 
 mod admin;
 mod auth;
@@ -40,6 +37,7 @@ mod quest_xp;
 pub(crate) mod quests;
 pub(crate) mod rules;
 mod socketing;
+mod talents;
 mod trade;
 mod upgrade;
 
@@ -235,12 +233,10 @@ impl Session {
     }
 
     async fn dispatch(&mut self, env: &Envelope) -> Vec<Out> {
-        let seq = env.seq.unwrap_or(0);
-        // M24: разделка занята — блок действий персонажа (§9 E_BUSY).
-        // Исключения: item-* (прерывают — M23), информационные
-        // (осмотр/снапшот/чат/диалоги), admin-панель, corpse.harvest
-        // (переключение на другой труп разрешено; E_COOLDOWN — только
-        // повторный старт на том же трупе).
+        let seq = env.seq.unwrap_or(0); // M24: разделка занята — блок действий персонажа (§9 E_BUSY).
+                                        // Исключения: item-* (прерывают — M23), информационные // (осмотр/снапшот/чат/диалоги), admin-панель, corpse.harvest
+                                        // (переключение на другой труп разрешено; E_COOLDOWN — только
+                                        // повторный старт на том же трупе).
         if gates::HARVEST_BLOCKED.contains(&env.msg_type.as_str()) && self.char_is_harvesting() {
             return vec![Self::err(seq, ErrorCode::Busy, "персонаж занят")];
         }
@@ -362,6 +358,8 @@ impl Session {
             names::CMD_ADMIN_CONTENT_RELOAD => self.admin_content_reload(env, seq).await,
             // лист/инвентарь/опыт (ФР-04/07, M12.4)
             names::CMD_SKILL_TRAIN => self.skill_train(env, seq).await,
+            names::CMD_TALENT_LEARN => self.talent_learn(env, seq).await,
+            names::CMD_TALENT_RESET => self.talent_reset(env, seq).await,
             names::CMD_ITEM_USE => {
                 let mut outs = self.maybe_interrupt_harvest(seq).await;
                 outs.extend(self.item_use(env, seq).await);

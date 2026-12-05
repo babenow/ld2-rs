@@ -4,13 +4,11 @@
 //! Игровые тексты (бойлог, описания локаций) приходят с сервера и не локализуются.
 pub mod en;
 pub mod ru;
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Lang {
     Ru,
     En,
 }
-
 impl Lang {
     pub fn from_code(code: &str) -> Self {
         match code {
@@ -18,14 +16,12 @@ impl Lang {
             _ => Self::Ru,
         }
     }
-
     pub fn code(self) -> &'static str {
         match self {
             Self::Ru => "ru",
             Self::En => "en",
         }
     }
-
     pub fn toggle(self) -> Self {
         match self {
             Self::Ru => Self::En,
@@ -542,6 +538,10 @@ pub enum Key {
     SheetParams,
     /// Вкладка «Репутация» окна персонажа.
     SheetReputation,
+    /// M97: вкладка «Таланты» окна персонажа.
+    SheetTalents,
+    /// M97: кнопка сброса деревьев талантов.
+    TalentReset,
     /// Строка хоткея «окно персонажа» в настройках.
     HkOpenCharacter,
     /// «Уровень {n}» — шкала опыта (tf).
@@ -1350,6 +1350,8 @@ mod tests {
         Key::BtnCharacter,
         Key::SheetParams,
         Key::SheetReputation,
+        Key::SheetTalents,
+        Key::TalentReset,
         Key::HkOpenCharacter,
         Key::CharLevel,
         Key::CharXpTotal,

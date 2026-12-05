@@ -1,0 +1,877 @@
+{
+  "trees": [
+    {
+      "id": "war_arms",
+      "profile": "warrior",
+      "name": "Оружие",
+      "talents": [
+        {
+          "id": "war_arms_power",
+          "name": "Сила удара",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "damage",
+              "value": 2,
+              "pct": true
+            }
+          ],
+          "description": "+2% к показателю «урон» за ранг",
+          "tier": 1,
+          "requires": 0
+        },
+        {
+          "id": "war_arms_precision",
+          "name": "Точность",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "accuracy",
+              "value": 2,
+              "pct": false
+            }
+          ],
+          "description": "+2 к показателю «точность» за ранг",
+          "tier": 2,
+          "requires": 5
+        },
+        {
+          "id": "war_arms_bleed",
+          "name": "Кровопускание",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "crit_chance",
+              "value": 2,
+              "pct": true
+            }
+          ],
+          "description": "+2% к показателю «шанс крита» за ранг",
+          "tier": 3,
+          "requires": 10
+        },
+        {
+          "id": "war_arms_mastery",
+          "name": "Мастерство",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "crit_damage",
+              "value": 4,
+              "pct": true
+            }
+          ],
+          "description": "+4% к показателю «сила крита» за ранг",
+          "tier": 4,
+          "requires": 15
+        },
+        {
+          "id": "war_arms_crush",
+          "name": "Сокрушение",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "str",
+              "value": 1,
+              "pct": false
+            }
+          ],
+          "description": "+1 к показателю «сила» за ранг",
+          "tier": 5,
+          "requires": 20
+        },
+        {
+          "id": "war_arms_execute",
+          "name": "Казнь",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "damage",
+              "value": 4,
+              "pct": true
+            }
+          ],
+          "description": "+4% к показателю «урон» за ранг",
+          "tier": 6,
+          "requires": 25
+        }
+      ]
+    },
+    {
+      "id": "war_protection",
+      "profile": "warrior",
+      "name": "Защита",
+      "talents": [
+        {
+          "id": "war_prot_fortress",
+          "name": "Крепость",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "armor",
+              "value": 3,
+              "pct": true
+            }
+          ],
+          "description": "+3% к показателю «броня» за ранг",
+          "tier": 1,
+          "requires": 0
+        },
+        {
+          "id": "war_prot_stamina",
+          "name": "Стойкость",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "vit",
+              "value": 1,
+              "pct": false
+            }
+          ],
+          "description": "+1 к показателю «выносливость» за ранг",
+          "tier": 2,
+          "requires": 5
+        },
+        {
+          "id": "war_prot_shield",
+          "name": "Щит",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "block_chance",
+              "value": 2,
+              "pct": true
+            }
+          ],
+          "description": "+2% к показателю «блок» за ранг",
+          "tier": 3,
+          "requires": 10
+        },
+        {
+          "id": "war_prot_parry",
+          "name": "Парирование",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "parry_chance",
+              "value": 2,
+              "pct": true
+            }
+          ],
+          "description": "+2% к показателю «парирование» за ранг",
+          "tier": 4,
+          "requires": 15
+        },
+        {
+          "id": "war_prot_unbroken",
+          "name": "Несокрушимость",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "hp",
+              "value": 1,
+              "pct": true
+            }
+          ],
+          "description": "+1% к показателю «здоровье» за ранг",
+          "tier": 5,
+          "requires": 20
+        },
+        {
+          "id": "war_prot_bastion",
+          "name": "Бастион",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "armor",
+              "value": 5,
+              "pct": true
+            }
+          ],
+          "description": "+5% к показателю «броня» за ранг",
+          "tier": 6,
+          "requires": 25
+        }
+      ]
+    },
+    {
+      "id": "war_fury",
+      "profile": "warrior",
+      "name": "Неистовство",
+      "talents": [
+        {
+          "id": "war_fury_rage",
+          "name": "Ярость",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "damage",
+              "value": 2,
+              "pct": true
+            }
+          ],
+          "description": "+2% к показателю «урон» за ранг",
+          "tier": 1,
+          "requires": 0
+        },
+        {
+          "id": "war_fury_double",
+          "name": "Двойной удар",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "crit_chance",
+              "value": 2,
+              "pct": true
+            }
+          ],
+          "description": "+2% к показателю «шанс крита» за ранг",
+          "tier": 2,
+          "requires": 5
+        },
+        {
+          "id": "war_fury_swift",
+          "name": "Быстрота",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "dodge",
+              "value": 1,
+              "pct": true
+            }
+          ],
+          "description": "+1% к показателю «уклонение» за ранг",
+          "tier": 3,
+          "requires": 10
+        },
+        {
+          "id": "war_fury_thirst",
+          "name": "Жажда боя",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "str",
+              "value": 1,
+              "pct": false
+            }
+          ],
+          "description": "+1 к показателю «сила» за ранг",
+          "tier": 4,
+          "requires": 15
+        },
+        {
+          "id": "war_fury_berserk",
+          "name": "Берсерк",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "crit_damage",
+              "value": 4,
+              "pct": true
+            }
+          ],
+          "description": "+4% к показателю «сила крита» за ранг",
+          "tier": 5,
+          "requires": 20
+        },
+        {
+          "id": "war_fury_blood",
+          "name": "Кровожадность",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "hp",
+              "value": 2,
+              "pct": true
+            }
+          ],
+          "description": "+2% к показателю «здоровье» за ранг",
+          "tier": 6,
+          "requires": 25
+        }
+      ]
+    },
+    {
+      "id": "arc_marks",
+      "profile": "archer",
+      "name": "Меткость",
+      "talents": [
+        {
+          "id": "arc_marks_aim",
+          "name": "Верный прицел",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "accuracy",
+              "value": 3,
+              "pct": false
+            }
+          ],
+          "description": "+3 к показателю «точность» за ранг",
+          "tier": 1,
+          "requires": 0
+        },
+        {
+          "id": "arc_marks_eye",
+          "name": "Острый глаз",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "crit_chance",
+              "value": 2,
+              "pct": true
+            }
+          ],
+          "description": "+2% к показателю «шанс крита» за ранг",
+          "tier": 2,
+          "requires": 5
+        },
+        {
+          "id": "arc_marks_pierce",
+          "name": "Пронзающий выстрел",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "damage",
+              "value": 2,
+              "pct": true
+            }
+          ],
+          "description": "+2% к показателю «урон» за ранг",
+          "tier": 3,
+          "requires": 10
+        },
+        {
+          "id": "arc_marks_dex",
+          "name": "Ловкость",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "dex",
+              "value": 1,
+              "pct": false
+            }
+          ],
+          "description": "+1 к показателю «ловкость» за ранг",
+          "tier": 4,
+          "requires": 15
+        },
+        {
+          "id": "arc_marks_lethal",
+          "name": "Смертоносность",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "crit_damage",
+              "value": 3,
+              "pct": true
+            }
+          ],
+          "description": "+3% к показателю «сила крита» за ранг",
+          "tier": 5,
+          "requires": 20
+        },
+        {
+          "id": "arc_marks_death",
+          "name": "Смертельный выстрел",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "damage",
+              "value": 4,
+              "pct": true
+            }
+          ],
+          "description": "+4% к показателю «урон» за ранг",
+          "tier": 6,
+          "requires": 25
+        }
+      ]
+    },
+    {
+      "id": "arc_survival",
+      "profile": "archer",
+      "name": "Выживание",
+      "talents": [
+        {
+          "id": "arc_surv_tough",
+          "name": "Закалка",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "vit",
+              "value": 1,
+              "pct": false
+            }
+          ],
+          "description": "+1 к показателю «выносливость» за ранг",
+          "tier": 1,
+          "requires": 0
+        },
+        {
+          "id": "arc_surv_evasion",
+          "name": "Уворот",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "dodge",
+              "value": 1,
+              "pct": true
+            }
+          ],
+          "description": "+1% к показателю «уклонение» за ранг",
+          "tier": 2,
+          "requires": 5
+        },
+        {
+          "id": "arc_surv_parry",
+          "name": "Отведение удара",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "parry_chance",
+              "value": 1,
+              "pct": true
+            }
+          ],
+          "description": "+1% к показателю «парирование» за ранг",
+          "tier": 3,
+          "requires": 10
+        },
+        {
+          "id": "arc_surv_skin",
+          "name": "Толстая кожа",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "armor",
+              "value": 2,
+              "pct": true
+            }
+          ],
+          "description": "+2% к показателю «броня» за ранг",
+          "tier": 4,
+          "requires": 15
+        },
+        {
+          "id": "arc_surv_vitality",
+          "name": "Живучесть",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "hp",
+              "value": 1,
+              "pct": true
+            }
+          ],
+          "description": "+1% к показателю «здоровье» за ранг",
+          "tier": 5,
+          "requires": 20
+        },
+        {
+          "id": "arc_surv_resist",
+          "name": "Природная стойкость",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "magic_resist",
+              "value": 3,
+              "pct": false
+            }
+          ],
+          "description": "+3 к показателю «маг. сопротивление» за ранг",
+          "tier": 6,
+          "requires": 25
+        }
+      ]
+    },
+    {
+      "id": "arc_subtlety",
+      "profile": "archer",
+      "name": "Скрытность",
+      "talents": [
+        {
+          "id": "arc_subtle_aim",
+          "name": "Точный глаз",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "accuracy",
+              "value": 2,
+              "pct": false
+            }
+          ],
+          "description": "+2 к показателю «точность» за ранг",
+          "tier": 1,
+          "requires": 0
+        },
+        {
+          "id": "arc_subtle_shadow",
+          "name": "Удар из тени",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "crit_chance",
+              "value": 2,
+              "pct": true
+            }
+          ],
+          "description": "+2% к показателю «шанс крита» за ранг",
+          "tier": 2,
+          "requires": 5
+        },
+        {
+          "id": "arc_subtle_swift",
+          "name": "Лёгкая поступь",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "dodge",
+              "value": 1,
+              "pct": true
+            }
+          ],
+          "description": "+1% к показателю «уклонение» за ранг",
+          "tier": 3,
+          "requires": 10
+        },
+        {
+          "id": "arc_subtle_cunning",
+          "name": "Хитрость",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "dex",
+              "value": 1,
+              "pct": false
+            }
+          ],
+          "description": "+1 к показателю «ловкость» за ранг",
+          "tier": 4,
+          "requires": 15
+        },
+        {
+          "id": "arc_subtle_assassin",
+          "name": "Убийца",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "crit_damage",
+              "value": 4,
+              "pct": true
+            }
+          ],
+          "description": "+4% к показателю «сила крита» за ранг",
+          "tier": 5,
+          "requires": 20
+        },
+        {
+          "id": "arc_subtle_mastery",
+          "name": "Мастерство тени",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "damage",
+              "value": 3,
+              "pct": true
+            }
+          ],
+          "description": "+3% к показателю «урон» за ранг",
+          "tier": 6,
+          "requires": 25
+        }
+      ]
+    },
+    {
+      "id": "mag_fire",
+      "profile": "mage",
+      "name": "Огонь",
+      "talents": [
+        {
+          "id": "mag_fire_ignite",
+          "name": "Воспламенение",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "magic_crit_chance",
+              "value": 2,
+              "pct": true
+            }
+          ],
+          "description": "+2% к показателю «шанс маг. крита» за ранг",
+          "tier": 1,
+          "requires": 0
+        },
+        {
+          "id": "mag_fire_searing",
+          "name": "Испепеление",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "magic_crit_damage",
+              "value": 4,
+              "pct": true
+            }
+          ],
+          "description": "+4% к показателю «сила маг. крита» за ранг",
+          "tier": 2,
+          "requires": 5
+        },
+        {
+          "id": "mag_fire_int",
+          "name": "Пламенный разум",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "int",
+              "value": 1,
+              "pct": false
+            }
+          ],
+          "description": "+1 к показателю «интеллект» за ранг",
+          "tier": 3,
+          "requires": 10
+        },
+        {
+          "id": "mag_fire_power",
+          "name": "Мощь пламени",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "magic_crit_chance",
+              "value": 3,
+              "pct": true
+            }
+          ],
+          "description": "+3% к показателю «шанс маг. крита» за ранг",
+          "tier": 4,
+          "requires": 15
+        },
+        {
+          "id": "mag_fire_pyro",
+          "name": "Пиромантия",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "magic_crit_damage",
+              "value": 6,
+              "pct": true
+            }
+          ],
+          "description": "+6% к показателю «сила маг. крита» за ранг",
+          "tier": 5,
+          "requires": 20
+        },
+        {
+          "id": "mag_fire_storm",
+          "name": "Огненный шквал",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "magic_crit_damage",
+              "value": 6,
+              "pct": true
+            }
+          ],
+          "description": "+6% к показателю «сила маг. крита» за ранг",
+          "tier": 6,
+          "requires": 25
+        }
+      ]
+    },
+    {
+      "id": "mag_frost",
+      "profile": "mage",
+      "name": "Лёд",
+      "talents": [
+        {
+          "id": "mag_frost_ward",
+          "name": "Морозный оберег",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "magic_resist",
+              "value": 2,
+              "pct": false
+            }
+          ],
+          "description": "+2 к показателю «маг. сопротивление» за ранг",
+          "tier": 1,
+          "requires": 0
+        },
+        {
+          "id": "mag_frost_armor",
+          "name": "Ледяная броня",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "armor",
+              "value": 3,
+              "pct": true
+            }
+          ],
+          "description": "+3% к показателю «броня» за ранг",
+          "tier": 2,
+          "requires": 5
+        },
+        {
+          "id": "mag_frost_blood",
+          "name": "Хладнокровие",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "vit",
+              "value": 1,
+              "pct": false
+            }
+          ],
+          "description": "+1 к показателю «выносливость» за ранг",
+          "tier": 3,
+          "requires": 10
+        },
+        {
+          "id": "mag_frost_shatter",
+          "name": "Раскол",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "magic_dodge",
+              "value": 2,
+              "pct": false
+            }
+          ],
+          "description": "+2 к показателю «маг. уклонение» за ранг",
+          "tier": 4,
+          "requires": 15
+        },
+        {
+          "id": "mag_frost_barrier",
+          "name": "Ледяной барьер",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "hp",
+              "value": 2,
+              "pct": true
+            }
+          ],
+          "description": "+2% к показателю «здоровье» за ранг",
+          "tier": 5,
+          "requires": 20
+        },
+        {
+          "id": "mag_frost_zero",
+          "name": "Абсолютный ноль",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "magic_defense",
+              "value": 3,
+              "pct": false
+            }
+          ],
+          "description": "+3 к показателю «маг. защита» за ранг",
+          "tier": 6,
+          "requires": 25
+        }
+      ]
+    },
+    {
+      "id": "mag_arcane",
+      "profile": "mage",
+      "name": "Тайная магия",
+      "talents": [
+        {
+          "id": "mag_arcane_mind",
+          "name": "Арканный разум",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "int",
+              "value": 1,
+              "pct": false
+            }
+          ],
+          "description": "+1 к показателю «интеллект» за ранг",
+          "tier": 1,
+          "requires": 0
+        },
+        {
+          "id": "mag_arcane_flow",
+          "name": "Поток маны",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "mp",
+              "value": 1,
+              "pct": true
+            }
+          ],
+          "description": "+1% к показателю «мана» за ранг",
+          "tier": 2,
+          "requires": 5
+        },
+        {
+          "id": "mag_arcane_spirit",
+          "name": "Созерцание",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "spir",
+              "value": 1,
+              "pct": false
+            }
+          ],
+          "description": "+1 к показателю «духовность» за ранг",
+          "tier": 3,
+          "requires": 10
+        },
+        {
+          "id": "mag_arcane_dispel",
+          "name": "Рассеивание",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "magic_dispel",
+              "value": 2,
+              "pct": false
+            }
+          ],
+          "description": "+2 к показателю «маг. рассеивание» за ранг",
+          "tier": 4,
+          "requires": 15
+        },
+        {
+          "id": "mag_arcane_power",
+          "name": "Мощь тайной магии",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "magic_crit_chance",
+              "value": 2,
+              "pct": true
+            }
+          ],
+          "description": "+2% к показателю «шанс маг. крита» за ранг",
+          "tier": 5,
+          "requires": 20
+        },
+        {
+          "id": "mag_arcane_mastery",
+          "name": "Арканное мастерство",
+          "max_rank": 5,
+          "effects": [
+            {
+              "param": "mp",
+              "value": 2,
+              "pct": true
+            }
+          ],
+          "description": "+2% к показателю «мана» за ранг",
+          "tier": 6,
+          "requires": 25
+        }
+      ]
+    }
+  ]
+}

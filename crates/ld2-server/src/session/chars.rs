@@ -452,10 +452,8 @@ impl Session {
         &self,
         row: &db::characters::CharacterRow,
     ) -> Result<CharacterState, sqlx::Error> {
-        let pool = &self.state.pool;
-        // M68: возврат материалов крафта, прерванного падением сервера.
-        crate::tick::refund_on_login(&self.state, &row.id).await;
-        // M55: предметы без позиции раскладываем до чтения инвентаря.
+        let pool = &self.state.pool; // M68: возврат материалов крафта, прерванного падением сервера.
+        crate::tick::refund_on_login(&self.state, &row.id).await; // M55: предметы без позиции раскладываем до чтения инвентаря.
         crate::db::items::place_unplaced(
             pool,
             &row.id,
@@ -465,8 +463,7 @@ impl Session {
         let mut attrs: BTreeMap<String, i64> =
             serde_json::from_value(row.attrs.clone()).unwrap_or_default();
 
-        // M15/F24: уровень и шкала опыта (окно персонажа) — до навыков:
-        // уровень задаёт потолок ранга (M31).
+        // M15/F24: уровень и шкала опыта (окно персонажа) — до навыков: // уровень задаёт потолок ранга (M31).
         let (level, xp_in_level, xp_to_next) =
             crate::systems::level_for_total(row.total_xp, &self.state.config.gameplay.level);
 
@@ -477,18 +474,15 @@ impl Session {
         let mut skills = Vec::new();
         for skill in db::skills::content_skills(pool).await? {
             let (xp, rank) = learned.get(&skill.id).copied().unwrap_or((0, 0));
-            let rank_u32 = rank.max(0) as u32;
-            // M31: потолок ранга по уровню — только когда он ниже
-            // rank_max (иначе ограничение неинформативно → None).
+            let rank_u32 = rank.max(0) as u32; // M31: потолок ранга по уровню — только когда он ниже
+                                               // rank_max (иначе ограничение неинформативно → None).
             let group = skill.skill_group;
             let cap = crate::systems::skill_rank_cap(&self.state.config.skills, &group, level);
             let rank_cap = (cap < self.state.config.skills.rank_max).then_some(cap);
             skills.push(SkillSnapshot {
                 id: skill.id,
-                name: Some(skill.name),
-                // M14/F17: пустое описание старого сида → None (без поля).
-                description: (!skill.description.is_empty()).then_some(skill.description),
-                // M15/F28: группа (skills.md §3) — группировка вкладки.
+                name: Some(skill.name), // M14/F17: пустое описание старого сида → None (без поля).
+                description: (!skill.description.is_empty()).then_some(skill.description), // M15/F28: группа (skills.md §3) — группировка вкладки.
                 group: (!group.is_empty()).then_some(group),
                 rank: rank_u32,
                 xp,
@@ -506,11 +500,10 @@ impl Session {
             .iter()
             .map(|slot| (slot.clone(), None))
             .collect();
-        let mut inventory = Vec::new();
-        // M17/F30c: raw-сокеты надетой экипировки — из них считаются
-        // бонусы самоцветов (правило контента, вручную). M18/F58f
-        // (ADR-012): самоцветы разрешены и в оружии — бонус берётся
-        // из любой надетой экипировки, не только брони.
+        let mut inventory = Vec::new(); // M17/F30c: raw-сокеты надетой экипировки — из них считаются
+                                        // бонусы самоцветов (правило контента, вручную). M18/F58f
+                                        // (ADR-012): самоцветы разрешены и в оружии — бонус берётся
+                                        // из любой надетой экипировки, не только брони.
         let mut equipped_sockets: Vec<(String, Value)> = Vec::new();
         for item in db::items::inventory(pool, &row.id).await? {
             let Some(def) = db::items::def(pool, &item.def_id).await? else {
@@ -592,14 +585,22 @@ impl Session {
             )
             .collect();
         crate::stats::apply_attr_buffs(&mut attrs, &buff_rows);
-        let recalc = crate::stats::recalculate(crate::stats::RecalcInput {
-            attrs: &attrs,
-            skills: &skills,
-            equipped: &equipped,
-            level,
-            profile: row.profile.as_str(),
-            cfg: &self.state.config,
-        });
+        // M97: таланты — отдельная таблица, эффекты входят в пересчёт.
+        let content_snapshot = self.state.content();
+        let (talent_state, talent_trees, talent_mods) =
+            super::talents::snapshot_parts(pool, &content_snapshot.talents, &row.id, &row.profile)
+                .await;
+        let recalc = crate::stats::recalculate_with_talents(
+            crate::stats::RecalcInput {
+                attrs: &attrs,
+                skills: &skills,
+                equipped: &equipped,
+                level,
+                profile: row.profile.as_str(),
+                cfg: &self.state.config,
+            },
+            &talent_mods,
+        );
         if recalc.hp_max != i64::from(row.hp_max) || recalc.mp_max != i64::from(row.mp_max) {
             if let Err(e) =
                 db::characters::set_max(pool, &row.id, recalc.hp_max, recalc.mp_max).await
@@ -695,6 +696,9 @@ impl Session {
             profile: Some(row.profile.clone()),
             // M18/F34: пол для диалогов NPC (F35).
             gender: row.gender.clone(),
+            // M97: изученные таланты и деревья своего класса.
+            talents: talent_state,
+            talent_trees,
             attrs,
             skills,
             // Изученные профессии (§6, M12.6).

@@ -6,6 +6,31 @@
 полные списки изменений, только дневник работ и решения).
 ## 2026-12-05
 
+### M97: деревья талантов
+
+- Очки талантов теперь начисляются **с 10 уровня** (`max(0, уровень − 9)`,
+  на 60 — 51 очко); миграция `0051_character_talents` пересчитывает выданное
+  ранее по M96 и создаёт таблицу `character_talents(character_id, talent_id, rank)`.
+- Контент `content/talents.json` (генератор `scripts/gen-talents-content.py`):
+  по три дерева на класс — воин (`war_arms`/`war_protection`/`war_fury`),
+  лучник (`arc_marks`/`arc_survival`/`arc_subtlety`), маг (`mag_fire`/`mag_frost`/
+  `mag_arcane`); по шесть талантов, до пяти рангов, ярус `N` открыт при
+  `5·(N−1)` вложенных очках. Эффекты — данные `{param, value, pct}`; валидация
+  в `crates/ld2-content/src/validate/talents.rs`.
+- Сервер: правила в `crates/ld2-server/src/systems/talents.rs` (очки, ярусы,
+  профиль, `TalentMods`), `db/talents.rs`, `session/talents.rs`
+  (`cmd/talent.learn`/`cmd/talent.reset`); таланты применяются в
+  `stats::recalculate_with_talents` (атрибуты, проценты пулов, производные),
+  снапшот получил `talents`/`talent_trees`.
+- Клиент: пятая вкладка «Таланты» в окне персонажа — деревья, ранги, кнопки
+  «+» с учётом очков и `requires`, бесплатный сброс; ответ — полный `char`.
+- Контракт аддитивный (``PROTOCOL_VERSION`` остаётся 2): типы
+  `TalentState`/`TalentTreeSnapshot`/`TalentSnapshot`, команды и имена.
+- Тесты: content 38/0, юниты талантов 4/0, e2e `crates/ld2-server/tests/talents.rs`
+  1/0, протокол 21/0 + 11/0, клиент 84/0.
+- Доки: `docs/talents.md`, ADR-015, `docs/plans/M97-talents.md`, `data-model.md`,
+  `user-manual.md` §3, `tz.md` §4.8.2, `protocol.md` §7.
+
 ### M96: опыт персонажа, очки опыта и очки талантов
 
 - Понятие «пул опыта» убрано: колонка `characters.xp_pool` и поле снапшота

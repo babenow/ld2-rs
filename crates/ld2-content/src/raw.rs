@@ -98,6 +98,9 @@ pub struct RawContent {
     /// но `typed()` подмешивает определения, чтобы валидация видела
     /// полные сущности.
     pub creature_defs: Value,
+    /// M97: деревья талантов (`talents.json`); редактор их пока не
+    /// правит, но `typed()`/версия контента учитывают файл.
+    pub talents: Value,
 }
 
 impl RawContent {
@@ -113,6 +116,7 @@ impl RawContent {
             dialogs: read_value(dir, ContentFile::Dialogs)?,
             shops: read_value(dir, ContentFile::Shops)?,
             creature_defs: read_optional_value(dir, crate::load::CREATURES_FILE),
+            talents: read_optional_value(dir, crate::load::TALENTS_FILE),
         })
     }
 
@@ -157,6 +161,8 @@ impl RawContent {
         let professions: ProfessionsRoot = parse_root(&self.professions, ContentFile::Professions)?;
         let recipes: RecipesRoot = parse_root(&self.recipes, ContentFile::Recipes)?;
         let quests: QuestsRoot = parse_root(&self.quests, ContentFile::Quests)?;
+        let talents: crate::load::TalentsRoot = serde_json::from_value(self.talents.clone())
+            .map_err(|e| ContentError::Json(PathBuf::from(crate::load::TALENTS_FILE), e))?;
         Ok(GameContent {
             locations: locations.locations,
             skills: skills.skills,
@@ -164,6 +170,7 @@ impl RawContent {
             professions: professions.professions,
             recipes: recipes.recipes,
             quests: quests.quests,
+            talents: talents.trees,
         })
     }
 

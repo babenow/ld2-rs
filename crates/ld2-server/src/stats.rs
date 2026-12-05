@@ -345,17 +345,44 @@ pub struct Recalc {
 /// вызывающая точка. Регенерация сюда не входит: это тик-дельты
 /// (`regen_step`), а не параметры.
 pub fn recalculate(input: RecalcInput<'_>) -> Recalc {
-    let hp_max = max_hp(input.attrs, input.level, input.cfg);
-    let mp_max = max_mp(input.attrs, input.skills, input.cfg);
-    let resource_max =
-        crate::systems::resource_max(input.profile, &input.cfg.gameplay.resource, mp_max);
-    let derived = derive(
-        input.attrs,
+    recalculate_with_talents(input, &crate::systems::talents::TalentMods::default())
+}
+
+/// M97: фасад пересчёта с бонусами талантов (атрибуты → производные →
+/// пулы; проценты пулов применяются к максимуму).
+pub fn recalculate_with_talents(
+    input: RecalcInput<'_>,
+    talents: &crate::systems::talents::TalentMods,
+) -> Recalc {
+    let mut attrs = input.attrs.clone();
+    for (id, value) in &talents.attrs {
+        *attrs.entry(id.clone()).or_insert(0) += value;
+    }
+    let use_attrs = if talents.attrs.is_empty() {
+        input.attrs
+    } else {
+        &attrs
+    };
+    let hp_max = crate::systems::talents::with_pool_pct(
+        max_hp(use_attrs, input.level, input.cfg),
+        talents.pool_pct("hp"),
+    );
+    let mp_max = crate::systems::talents::with_pool_pct(
+        max_mp(use_attrs, input.skills, input.cfg),
+        talents.pool_pct("mp"),
+    );
+    let resource_max = crate::systems::talents::with_pool_pct(
+        crate::systems::resource_max(input.profile, &input.cfg.gameplay.resource, mp_max),
+        talents.pool_pct("resource"),
+    );
+    let mut derived = derive(
+        use_attrs,
         input.skills,
         input.equipped,
         input.cfg.gameplay.combat.base_damage,
     );
-    let magic_power = magic_attack(input.attrs, input.equipped);
+    apply_derived_maps(&mut derived, &talents.flat, &talents.pct);
+    let magic_power = magic_attack(use_attrs, input.equipped);
     Recalc {
         hp_max,
         mp_max,
@@ -363,6 +390,18 @@ pub fn recalculate(input: RecalcInput<'_>) -> Recalc {
         derived,
         magic_power,
     }
+}
+
+/// M97: применить плоские/процентные бонусы талантов к производным
+/// (тот же `apply_maps`, что у предметов и баффов).
+pub(crate) fn apply_derived_maps(
+    params: &mut DerivedParams,
+    flat: &BTreeMap<String, i64>,
+    pct: &BTreeMap<String, i64>,
+) {
+    let flat_ref: BTreeMap<&str, i64> = flat.iter().map(|(k, v)| (k.as_str(), *v)).collect();
+    let pct_ref: BTreeMap<&str, i64> = pct.iter().map(|(k, v)| (k.as_str(), *v)).collect();
+    apply_maps(params, &flat_ref, &pct_ref);
 }
 
 /// M45 (заказчик): сила магического удара — `magic` экипированного
