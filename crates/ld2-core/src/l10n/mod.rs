@@ -2,7 +2,6 @@
 //!
 //! `t()` — полный `match` по `Key` в каждом языке: пропуск ключа = ошибка сборки.
 //! Игровые тексты (бойлог, описания локаций) приходят с сервера и не локализуются.
-
 pub mod en;
 pub mod ru;
 
@@ -105,7 +104,7 @@ pub enum Key {
     LocationLabel,
     HpLabel,
     MpLabel,
-    XpPoolLabel,
+    XpPointsLabel,
     ExitsLabel,
     PlayersLabel,
     MonstersLabel,
@@ -549,11 +548,12 @@ pub enum Key {
     CharLevel,
     /// «Всего опыта» под шкалой.
     CharXpTotal,
-    /// «Очки опыта» — свободный пул (D3/D4).
-    CharXpPool,
+    /// M96: «Очки опыта» (тренеры) и «Очки талантов» (уровнем, трата позже).
+    CharXpPoints,
+    CharTalentPoints,
     /// Заглушка вкладки, которую ещё не сделали (F26/F27).
     CharComingSoon,
-    // ── M15/F26: вкладка «Параметры» (16 строк) ──
+    // ── M15/F26: «Параметры» (16 строк) ──
     ParAccuracy,
     ParDamage,
     ParCritChance,
@@ -995,7 +995,7 @@ mod tests {
         Key::LocationLabel,
         Key::HpLabel,
         Key::MpLabel,
-        Key::XpPoolLabel,
+        Key::XpPointsLabel,
         Key::ExitsLabel,
         Key::PlayersLabel,
         Key::MonstersLabel,
@@ -1353,7 +1353,8 @@ mod tests {
         Key::HkOpenCharacter,
         Key::CharLevel,
         Key::CharXpTotal,
-        Key::CharXpPool,
+        Key::CharXpPoints,
+        Key::CharTalentPoints,
         Key::CharComingSoon,
         Key::ParAccuracy,
         Key::ParDamage,

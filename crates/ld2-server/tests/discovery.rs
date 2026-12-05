@@ -27,7 +27,11 @@ async fn discovery_doc_returns_address_and_version() {
         doc["address"], "wss://game.example.com/ws",
         "адрес из конфига: {doc}"
     );
-    assert_eq!(doc["version"], 1, "версия WS-контракта: {doc}");
+    assert_eq!(
+        doc["version"],
+        ld2_protocol::PROTOCOL_VERSION,
+        "версия WS-контракта: {doc}"
+    );
     assert_eq!(doc["min_client"], "0.17.0", "min_client из [server]: {doc}");
 }
 

@@ -1,6 +1,5 @@
 //! Сессия WS: seq-окно с кэшем ack (§2.4.2), диспетчер `cmd/*` → `ack` +
 //! `evt/*` (§2.2: события — строго после своего ack), авторизация (ADR-006).
-
 use ld2_protocol::names;
 
 use std::collections::{HashMap, VecDeque};
@@ -37,6 +36,7 @@ mod magic;
 mod npc;
 mod party;
 pub(crate) mod presence;
+mod quest_xp;
 pub(crate) mod quests;
 pub(crate) mod rules;
 mod socketing;

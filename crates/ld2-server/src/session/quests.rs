@@ -157,12 +157,14 @@ impl Session {
         let row = progress.iter().find(|(id, _, _)| *id == quest_id);
 
         let mut outs = Vec::new();
-        // M21: событие награды-ранга — отправляется ПОСЛЕ ack (иначе
-        // клиент, ждущий ack, поглощает событие раньше времени).
+        // M21: награда-ранг — после ack (иначе клиент проглотит событие).
         let mut rank_up_evt: Option<ProfessionSnapshot> = None;
         // M43e: награда опытом профессии и списание предметов поручения.
         let mut prof_xp_evt: Option<(String, i64, i32, u32, i64)> = None;
         let mut errand_changes: Vec<(String, Option<i64>)> = Vec::new();
+        // M96: опыт персонажа за сдачу и очки за новые уровни.
+        let mut quest_xp = 0i64;
+        let mut level_after: Option<(u32, i64, i64)> = None;
         match op {
             "accept" => {
                 match Self::accept_quest_with(
@@ -303,9 +305,7 @@ impl Session {
                             let cfg = &self.state.config.gameplay.professions;
                             let rank_u32 = rank.max(1) as u32;
                             if rank_u32 >= crate::systems::profession_rank_max(cfg) {
-                                // Высший ранг достигнут — награда
-                                // деградирует, квест сдаётся (без
-                                // изменения pending).
+                                // Высший ранг — награда деградирует, pending без изменений.
                             } else {
                                 let need_level = rank_u32.saturating_mul(cfg.rank_span);
                                 if (level.max(0) as u32) < need_level {
@@ -324,7 +324,7 @@ impl Session {
                         }
                     }
                 }
-                // Награда: XP в пул (D3/D4) + предметы (слоты — из конфига).
+                // Награда: опыт персонажа (M96) + предметы (слоты из конфига).
                 let reward_xp = def.4.get("xp").and_then(|x| x.as_i64()).unwrap_or(0);
                 let reward_items: Vec<(String, i64)> = def
                     .4
@@ -341,9 +341,10 @@ impl Session {
                             .collect()
                     })
                     .unwrap_or_default();
-                // R6: награда и завершение — одной транзакцией; обрыв
-                // после выдачи награды больше не оставляет квест
-                // «к сдаче» (повторная сдача = дюп XP/предметов).
+                let (old_level, after) = self.quest_xp_start(pool, &char_id, reward_xp).await;
+                let level_delta = i64::from(after.0.saturating_sub(old_level));
+                quest_xp = reward_xp;
+                level_after = Some(after);
                 {
                     let mut tx = match pool.begin().await {
                         Ok(tx) => tx,
@@ -374,13 +375,11 @@ impl Session {
                             }
                         }
                     }
-                    if reward_xp > 0 {
-                        if let Err(e) =
-                            db::characters::add_xp_pool(&mut *tx, &char_id, reward_xp).await
-                        {
-                            warn!("quest (награда XP): {e}");
-                            return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
-                        }
+                    if let Err(e) =
+                        Self::grant_quest_xp(&mut tx, &char_id, reward_xp, level_delta).await
+                    {
+                        warn!("quest (награда XP): {e}");
+                        return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
                     }
                     // M43e: опыт профессии за поручение.
                     if let Some((prof_id, xp_new, rank, level_new, _)) = &prof_xp_evt {
@@ -447,8 +446,7 @@ impl Session {
                         return vec![Self::err(seq, ErrorCode::Internal, "квест завершён")];
                     }
                 }
-                // M43e: выданные «при взятии» предметы не остаются
-                // у игрока после отказа от квеста.
+                // M43e: предметы «при взятии» не остаются после отказа.
                 for (item, qty) in accept_items_of(def) {
                     match db::items::consume_by_def(pool, &char_id, &item, qty).await {
                         Ok(Some(changes)) => errand_changes.extend(changes),
@@ -469,21 +467,25 @@ impl Session {
             .unwrap_or_default();
         let row = progress.iter().find(|(id, _, _)| *id == quest_id);
         let state = db::quests::build_state(def, row);
-        // Сдача: обновить пул в снапшоте сессии и сообщить клиенту —
-        // M91: без `pool_left` журнал не видит прибавку опыта.
-        if op == "turn_in" {
-            if let Ok(Some(row)) = db::characters::get(pool, &char_id).await {
-                if let Some(snap) = self.char.as_mut() {
-                    snap.xp_pool = row.xp_pool;
-                }
-            }
-        }
+        // Сдача: опыт/уровень/очки в снапшоте и событие уровня (M96).
+        let level_up_evt = match (op, level_after) {
+            ("turn_in", Some(after)) => self.quest_xp_after(&char_id, after).await,
+            _ => None,
+        };
         let mut payload = serde_json::json!({ "quest": state });
-        if let Some(pool_left) = self.char.as_ref().map(|char| char.xp_pool) {
-            payload["pool_left"] = serde_json::json!(pool_left);
+        if quest_xp > 0 {
+            payload["xp"] = serde_json::json!(quest_xp);
         }
         outs.push(Self::ack_payload(seq, &payload));
         outs.push(out_event(names::EVT_QUEST_UPDATED, None, payload));
+        // M96: новый уровень персонажа за опыт квеста.
+        if let Some(evt) = level_up_evt {
+            outs.push(out_event(
+                names::EVT_CHAR_LEVEL_UP,
+                None,
+                serde_json::to_value(evt).unwrap_or_default(),
+            ));
+        }
         // M43e: списанные предметы поручения — патчи/удаления стаков.
         outs.extend(Self::money_events(errand_changes));
         // M21: награда-ранг — событие после ack (см. объявление выше).

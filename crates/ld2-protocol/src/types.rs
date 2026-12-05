@@ -514,11 +514,9 @@ pub struct DerivedParams {
     /// Шанс маг. крита, %.
     pub magic_crit_chance: i64,
 }
-
 /// Полное состояние персонажа в `evt/state/snapshot` (§3, §4.8.2 ТЗ).
 ///
-/// `xp_pool` — свободные очки опыта от квестов (D3/D4: вкладываются командой
-/// `char.xp_invest`).
+/// M96: очки опыта (тренеры навыков) и талантов — по +1 за уровень.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CharacterState {
     pub id: String,
@@ -532,12 +530,14 @@ pub struct CharacterState {
     pub hp: Hp,
     pub mp: Mp,
     #[serde(default)]
-    pub xp_pool: i64,
+    pub xp_points: i64,
+    #[serde(default)]
+    pub talent_points: i64,
     /// M15/F24: уровень персонажа (`None` — сервер без уровня, шкалу
     /// не показываем; аддитивно §11).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub level: Option<u32>,
-    /// M15/F24: весь опыт за убийства.
+    /// M15/F24: весь опыт за убийства и квесты.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub total_xp: Option<i64>,
     /// M15/F24: опыт в текущем уровне.

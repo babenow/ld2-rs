@@ -1,5 +1,5 @@
 //! M12.4 против реального сервера (гейт: LD2_TEST_DATABASE_URL):
-//! навыки/XP-пул (гейты/потолок, skills.md §2.2), инвентарь (лут →
+//! навыки/очки опыта (гейты/потолок, skills.md §2.2), инвентарь (лут →
 //! экипировка → расход → выброс, ФР-07), смерть с потерей **только лута**
 //! (ФР-06) и персистентность прогресса после рестарта (D27).
 
@@ -44,7 +44,7 @@ async fn skill_train_gates_and_cap() {
     // Пул наполняем напрямую (квестовые награды — M12.6).
     let cfg = common::test_config(&db_url, |_| {});
     let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
-    sqlx::query("UPDATE characters SET xp_pool = 100000 WHERE id = $1")
+    sqlx::query("UPDATE characters SET xp_points = 100000 WHERE id = $1")
         .bind(&char_id)
         .execute(&pool)
         .await
@@ -86,7 +86,7 @@ async fn skill_train_gates_and_cap() {
     assert_eq!(ack["result"], "ok", "обучение: {ack}");
     assert_eq!(ack["payload"]["rank"], 1, "ранг +1");
     assert_eq!(ack["payload"]["xp"], 0, "шкала обнулена");
-    assert_eq!(ack["payload"]["pool_left"], 99990, "100000 − 10 очков");
+    assert_eq!(ack["payload"]["xp_points_left"], 99990, "100000 − 10 очков");
     let xp = c.wait_event("evt/char/xp").await;
     assert_eq!(xp["payload"]["skill_id"], "sword");
     assert_eq!(xp["payload"]["rank"], 1);
@@ -147,8 +147,8 @@ async fn skill_train_gates_and_cap() {
         .await
         .expect("уровень персонажа");
 
-    // Не хватает очков опыта → E_XP_POOL (шкала полная, пул не тронут).
-    sqlx::query("UPDATE characters SET xp_pool = 5 WHERE id = $1")
+    // Не хватает очков опыта → E_XP_POINTS (шкала полная, пул не тронут).
+    sqlx::query("UPDATE characters SET xp_points = 5 WHERE id = $1")
         .bind(&char_id)
         .execute(&pool)
         .await
@@ -160,11 +160,11 @@ async fn skill_train_gates_and_cap() {
             json!({ "entity_id": "npc_elder", "skill_id": "sword" }),
         )
         .await;
-    assert_eq!(c.ack(seq).await["error"]["code"], "E_XP_POOL");
+    assert_eq!(c.ack(seq).await["error"]["code"], "E_XP_POINTS");
 
     // Гейт атрибутов (§2.2): ранг 9 + шкала 100 % → ранг 10 требует
     // атрибут 12 (у персонажа 10) → E_REQUIREMENT_ATTR, пул не списан.
-    sqlx::query("UPDATE characters SET xp_pool = 100000 WHERE id = $1")
+    sqlx::query("UPDATE characters SET xp_points = 100000 WHERE id = $1")
         .bind(&char_id)
         .execute(&pool)
         .await
@@ -187,12 +187,12 @@ async fn skill_train_gates_and_cap() {
     let _ = c.ack(seq).await;
     let snap = c.wait_event("evt/state/snapshot").await;
     assert_eq!(
-        snap["payload"]["char"]["xp_pool"], 100000,
+        snap["payload"]["char"]["xp_points"], 100000,
         "неудачное обучение не списало пул"
     );
 
     // Потолок ранга (§2.2): rank = 30 (конфиг) + шкала 100 % → E_RANK_CAP.
-    sqlx::query("UPDATE characters SET xp_pool = 1000000 WHERE id = $1")
+    sqlx::query("UPDATE characters SET xp_points = 1000000 WHERE id = $1")
         .bind(&char_id)
         .execute(&pool)
         .await
@@ -413,7 +413,7 @@ async fn death_loses_lut_but_keeps_progress() {
 
     // «Прогресс»: повышение ранга у тренера (M18/F44, ADR-009) — шкала
     // 100 % (SQL), плата из диалога: 10 очков пула + 100 золота.
-    sqlx::query("UPDATE characters SET xp_pool = 1000 WHERE id = $1")
+    sqlx::query("UPDATE characters SET xp_points = 1000 WHERE id = $1")
         .bind(&char_id)
         .execute(&pool)
         .await
@@ -490,7 +490,7 @@ async fn death_loses_lut_but_keeps_progress() {
         .filter(|i| i["container"].as_str() != Some(ld2_server::db::items::BAGS))
         .collect();
     assert!(inv.is_empty(), "инвентарь пуст после смерти: {inv:?}");
-    assert_eq!(snap["payload"]["char"]["xp_pool"], 990, "пул сохранён");
+    assert_eq!(snap["payload"]["char"]["xp_points"], 990, "пул сохранён");
     let sword = snap["payload"]["char"]["skills"]
         .as_array()
         .expect("навыки")
@@ -530,7 +530,7 @@ async fn progress_survives_restart() {
     let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
     // M18/F44: прогресс — шкала 100 % и повышение ранга у тренера
     // (ADR-009): плата 10 очков пула + 100 золота.
-    sqlx::query("UPDATE characters SET xp_pool = 500 WHERE id = $1")
+    sqlx::query("UPDATE characters SET xp_points = 500 WHERE id = $1")
         .bind(&char_id)
         .execute(&pool)
         .await
@@ -595,7 +595,7 @@ async fn progress_survives_restart() {
         "нож пережил рестарт: {inv:?}"
     );
     assert_eq!(
-        snap["payload"]["char"]["xp_pool"], 490,
+        snap["payload"]["char"]["xp_points"], 490,
         "пул пережил рестарт (500 − 10 очков)"
     );
     let sword = snap["payload"]["char"]["skills"]

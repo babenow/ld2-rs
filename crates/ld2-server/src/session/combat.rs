@@ -3,7 +3,6 @@
 //!
 //! Методы `impl Session` переехали как есть; поля `Session` по-прежнему
 //! приватны для модуля сессии.
-
 use ld2_protocol::names;
 
 use ld2_protocol::cmd::{CombatAttack, SkillTrain, SkillUse};
@@ -475,7 +474,7 @@ impl Session {
     /// тренера **из диалога**. Условия: тренер по навыку в локации (M14,
     /// `E_NO_TRAINER`), у NPC есть запись обучения, **шкала навыка
     /// заполнена на 100 %** (`E_SKILL_NOT_READY`), хватает очков опыта
-    /// (`E_XP_POOL`) и платы из контента (`E_INGREDIENTS`). Потолок ранга
+    /// (`E_XP_POINTS`) и платы из контента (`E_INGREDIENTS`). Потолок ранга
     /// и гейт атрибутов — как у прежнего `char.xp_invest` (удалён: он
     /// обходил гейт 100 %).
     pub(super) async fn skill_train(&mut self, env: &Envelope, seq: u32) -> Vec<Out> {
@@ -540,7 +539,7 @@ impl Session {
         let content_skill = match db::skills::content_skill(pool, &cmd.skill_id).await {
             Ok(Some(skill)) => skill,
             Ok(None) => {
-                return vec![Self::err(seq, ErrorCode::XpPool, "нет такого навыка")];
+                return vec![Self::err(seq, ErrorCode::XpPoints, "нет такого навыка")];
             }
             Err(e) => {
                 warn!("skill.train (навык): {e}");
@@ -624,17 +623,17 @@ impl Session {
             }
         }
         // Плата очками опыта (пул квестов).
-        let pool_now = match db::skills::xp_pool(pool, &char_id).await {
+        let points_now = match db::skills::xp_points(pool, &char_id).await {
             Ok(p) => p,
             Err(e) => {
-                warn!("skill.train (пул): {e}");
+                warn!("skill.train (очки): {e}");
                 return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
             }
         };
-        if pool_now < entry.points {
+        if points_now < entry.points {
             return vec![Self::err(
                 seq,
-                ErrorCode::XpPool,
+                ErrorCode::XpPoints,
                 format!("не хватает очков опыта: {}", entry.points),
             )];
         }
@@ -681,7 +680,7 @@ impl Session {
         }
         // R6: списание платы и вклад очков — одной транзакцией; обрыв
         // списания больше не теряет уже списанное (откат всего).
-        let (money_events, pool_left) = {
+        let (money_events, points_left) = {
             let mut tx = match pool.begin().await {
                 Ok(tx) => tx,
                 Err(e) => {
@@ -696,10 +695,11 @@ impl Session {
                 Ok(events) => events,
                 Err(e) => return vec![e],
             };
-            let pool_left = pool_now - entry.points;
+            let points_left = points_now - entry.points;
             // Ранг +1, шкала обнуляется (заполняется использованием заново).
             if let Err(e) =
-                db::skills::invest_core(&mut tx, &char_id, &cmd.skill_id, 0, next, pool_left).await
+                db::skills::invest_core(&mut tx, &char_id, &cmd.skill_id, 0, next, points_left)
+                    .await
             {
                 warn!("skill.train (вклад): {e}");
                 return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
@@ -708,7 +708,7 @@ impl Session {
                 warn!("skill.train (commit): {e}");
                 return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
             }
-            (events, pool_left)
+            (events, points_left)
         };
         // M32: новый ранг навыка → пересчёт урона/защиты в кэше мира.
         self.refresh_char_hits_as(&char_id).await;
@@ -733,7 +733,7 @@ impl Session {
                     "rank": next.max(0) as u32,
                     "xp": 0,
                     "xp_to_next": crate::systems::xp_to_next(next.max(0) as u32, cfg),
-                    "pool_left": pool_left,
+                    "xp_points_left": points_left,
                 }),
             ),
             out_event(
@@ -746,7 +746,7 @@ impl Session {
                     skill_xp: 0,
                     rank: Some(next.max(0) as u32),
                     xp_to_next: Some(crate::systems::xp_to_next(next.max(0) as u32, cfg)),
-                    pool_left: Some(pool_left),
+                    xp_points_left: Some(points_left),
                 })
                 .unwrap_or_default(),
             ),

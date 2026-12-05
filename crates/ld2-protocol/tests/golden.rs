@@ -115,7 +115,8 @@ const SNAPSHOT_JSON: &str = r#"{
     "professions": [ { "id": "scribe", "rank": 2, "xp": 140, "xp_to_next": 200 } ],
     "hp": { "cur": 42, "max": 60 },
     "mp": { "cur": 45, "max": 60 },
-    "xp_pool": 120,
+    "xp_points": 4,
+    "talent_points": 2,
     "level": 7,
     "total_xp": 5734,
     "xp_in_level": 134,
@@ -179,7 +180,11 @@ fn snapshot_matches_doc_example() {
         Mp { cur: 45, max: 60 },
         "D4: mp — объект, не null"
     );
-    assert_eq!(snap.char.xp_pool, 120, "пул опыта квестов");
+    assert_eq!(
+        snap.char.xp_points, 4,
+        "M96: очки опыта (остаток после обучения)"
+    );
+    assert_eq!(snap.char.talent_points, 2, "M96: очки талантов");
     assert_eq!(snap.char.level, Some(7), "M15/F24: уровень");
     assert_eq!(snap.char.total_xp, Some(5734), "M15/F24: общий опыт");
     assert_eq!(snap.char.xp_in_level, Some(134), "M15/F24: опыт в уровне");
@@ -382,7 +387,7 @@ fn command_envelope_round_trip_per_domain() {
     ];
 
     for (domain, env) in &commands {
-        assert_eq!(env.v, 1, "{domain}");
+        assert_eq!(env.v, ld2_protocol::PROTOCOL_VERSION, "{domain}");
         assert!(
             env.msg_type.starts_with("cmd/"),
             "{domain}: {}",

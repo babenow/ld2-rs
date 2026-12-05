@@ -364,7 +364,7 @@ impl Root {
     /// M18/F44: панель обучения внутри окна диалога (паритет магазина,
     /// ADR-009): список навыков тренера с ценой; клик шлёт
     /// `cmd/skill.train` — если обучение невозможно, причину сообщает
-    /// сервер (`E_SKILL_NOT_READY`, `E_XP_POOL`, `E_INGREDIENTS`…) тостом.
+    /// сервер (`E_SKILL_NOT_READY`, `E_XP_POINTS`, `E_INGREDIENTS`…) тостом.
     pub(crate) fn training_view(
         &mut self,
         cx: &mut Context<'_, Self>,

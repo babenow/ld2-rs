@@ -129,7 +129,7 @@ async fn quest_accept_progress_turn_in_flow() {
     );
     assert_eq!(quest_evt["payload"]["quest"]["goals"][0]["cur"], 1);
 
-    // Сдать: награда — XP в пул + предметы.
+    // Сдать: награда — опыт персонажа + предметы (M96).
     let seq = c
         .send("cmd/quest.turn_in", json!({ "quest_id": "q_wolf_hunt" }))
         .await;
@@ -138,14 +138,18 @@ async fn quest_accept_progress_turn_in_flow() {
     assert_eq!(ack["payload"]["quest"]["state"], "done");
     c.wait_event("evt/quest/updated").await;
 
-    // Пул вырос на 100 (награда), зелье в инвентаре.
+    // Опыт персонажа вырос на 100 (награда), зелье в инвентаре.
     let seq = c
         .send("cmd/state.resync", json!({ "last_state_version": 1 }))
         .await;
     assert_eq!(c.ack(seq).await["result"], "ok");
     let snap = c.wait_event("evt/state/snapshot").await;
-    let pool = snap["payload"]["char"]["xp_pool"].as_i64().unwrap_or(0);
-    assert!(pool >= 100, "награда XP в пуле: {pool}");
+    let total = snap["payload"]["char"]["total_xp"].as_i64().unwrap_or(0);
+    assert!(total >= 100, "награда опыта персонажа: {total}");
+    assert!(
+        snap["payload"]["char"]["xp_points"].as_i64().unwrap_or(0) >= 1,
+        "M96: за новый уровень — очко опыта"
+    );
     let inv = snap["payload"]["char"]["inventory"]
         .as_array()
         .expect("инвентарь");
@@ -341,7 +345,7 @@ async fn quest_limit_from_config_rejects_and_recovers() {
     );
 }
 
-/// M91: сдача сообщает пул (`pool_left`) и в ack, и в событии, а
+/// M91: сдача сообщает пул (`xp_points_left`) и в ack, и в событии, а
 /// снапшот несёт активные поручения для вкладки журнала.
 #[tokio::test]
 async fn turn_in_reports_pool_and_snapshot_orders() {
@@ -368,13 +372,18 @@ async fn turn_in_reports_pool_and_snapshot_orders() {
         .await;
     let ack = c.ack(seq).await;
     assert_eq!(ack["result"], "ok", "сдача: {ack}");
-    let pool = ack["payload"]["pool_left"].as_i64().unwrap_or(-1);
-    assert!(pool >= 100, "пул в ack: {ack}");
+    let xp = ack["payload"]["xp"].as_i64().unwrap_or(-1);
+    assert_eq!(xp, 100, "опыт в ack: {ack}");
     let updated = c.wait_event("evt/quest/updated").await;
-    assert!(
-        updated["payload"]["pool_left"].as_i64().unwrap_or(-1) >= 100,
-        "пул в событии: {updated}"
+    assert_eq!(
+        updated["payload"]["xp"].as_i64().unwrap_or(-1),
+        100,
+        "опыт в событии: {updated}"
     );
+    let up = c.wait_event("evt/char/level_up").await;
+    assert_eq!(up["payload"]["level"], 2, "уровень за 100 XP: {up}");
+    assert_eq!(up["payload"]["xp_points"], 1, "очко опыта за уровень");
+    assert_eq!(up["payload"]["talent_points"], 1, "очко таланта за уровень");
 
     // Активное поручение — строка кулдауна (`reason = unlock`).
     let cfg = common::test_config(&db_url, |_| {});

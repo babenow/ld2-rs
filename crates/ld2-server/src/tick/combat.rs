@@ -1319,7 +1319,8 @@ pub(crate) async fn grant_kill_xp(state: &SharedState, work: &KillXp) -> Option<
     // (не более 2 за уровень), он же нужен для анонса level-up.
     let level_cfg = &state.config.gameplay.level;
     let (old_level, ..) = crate::systems::level_for_total(total_xp, level_cfg);
-    let (level_after, ..) = crate::systems::level_for_total(total_xp + gain.max(0), level_cfg);
+    let (level_after, _, xp_to_next_after) =
+        crate::systems::level_for_total(total_xp + gain.max(0), level_cfg);
 
     // M48: знания о монстрах — 20 % опыта убийства идут в «Знание
     // монстров» (все категории) или «Знание животных» (животные);
@@ -1343,25 +1344,19 @@ pub(crate) async fn grant_kill_xp(state: &SharedState, work: &KillXp) -> Option<
             {
                 warn!("set_max (level-up {}): {e}", work.char_id);
             }
-            let payload = ld2_protocol::evt::CharLevelUp {
-                char_id: work.char_id.clone(),
-                name: char_name.clone(),
-                gender: gender.clone(),
-                level: level_after,
-            };
-            let text = crate::session::event_text(
-                names::EVT_CHAR_LEVEL_UP,
-                None,
-                serde_json::to_value(payload).unwrap_or_default(),
-            );
-            if !text.is_empty() {
-                let world = state.world.lock().expect("мир");
-                if let Some(loc) = world.char_location(&work.char_id) {
-                    for addr in world.chars_in_location(&loc) {
-                        world.send_to_char(&addr, text.clone());
-                    }
-                }
-            }
+            // M96: за каждый новый уровень — +1 очко опыта и +1 таланта.
+            super::levelup::grant_level_points(
+                state,
+                &work.char_id,
+                &char_name,
+                gender.clone(),
+                level_after,
+                old_level,
+                total_xp,
+                gain,
+                xp_to_next_after,
+            )
+            .await;
         }
     }
 
@@ -1387,7 +1382,7 @@ pub(crate) async fn grant_kill_xp(state: &SharedState, work: &KillXp) -> Option<
         warn!("тик (XP-вклад {}): {e}", work.char_id);
         return None;
     }
-    // evt/char/xp — навыку; pool_left не трогаем (вклад идёт напрямую).
+    // evt/char/xp — навыку; очки опыта не трогаем (вклад идёт напрямую).
     let need = crate::systems::xp_to_next(new_rank.max(0) as u32, &state.config.skills);
     Some(event_text(
         names::EVT_CHAR_XP,
@@ -1397,7 +1392,7 @@ pub(crate) async fn grant_kill_xp(state: &SharedState, work: &KillXp) -> Option<
             skill_xp: new_xp,
             rank: Some(new_rank.max(0) as u32),
             xp_to_next: Some(need),
-            pool_left: None,
+            xp_points_left: None,
         },
     ))
 }
@@ -1471,7 +1466,7 @@ async fn grant_lore_xp(
             skill_xp: new_xp,
             rank: Some(new_rank.max(0) as u32),
             xp_to_next: Some(need),
-            pool_left: None,
+            xp_points_left: None,
         },
     );
     if !text.is_empty() {

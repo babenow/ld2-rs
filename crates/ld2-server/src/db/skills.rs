@@ -56,9 +56,9 @@ pub async fn learned(pool: &PgPool, char_id: &str) -> Result<Vec<SkillRow>, sqlx
     .await
 }
 
-/// Текущий XP-пул персонажа (вклад — списание пула, §2.1).
-pub async fn xp_pool(pool: &PgPool, char_id: &str) -> Result<i64, sqlx::Error> {
-    sqlx::query_scalar::<_, i64>("SELECT xp_pool FROM characters WHERE id = $1")
+/// Текущие очки опыта персонажа (вклад — списание очков, §2.1).
+pub async fn xp_points(pool: &PgPool, char_id: &str) -> Result<i64, sqlx::Error> {
+    sqlx::query_scalar::<_, i64>("SELECT xp_points FROM characters WHERE id = $1")
         .bind(char_id)
         .fetch_one(pool)
         .await
@@ -72,10 +72,10 @@ pub async fn invest_tx(
     skill_id: &str,
     xp: i64,
     rank: i32,
-    pool_left: i64,
+    points_left: i64,
 ) -> Result<(), sqlx::Error> {
     let mut tx = pool.begin().await?;
-    invest_core(&mut tx, char_id, skill_id, xp, rank, pool_left).await?;
+    invest_core(&mut tx, char_id, skill_id, xp, rank, points_left).await?;
     tx.commit().await?;
     Ok(())
 }
@@ -88,7 +88,7 @@ pub async fn invest_core(
     skill_id: &str,
     xp: i64,
     rank: i32,
-    pool_left: i64,
+    points_left: i64,
 ) -> Result<(), sqlx::Error> {
     sqlx::query(
         "INSERT INTO character_skills (character_id, skill_id, xp, rank) \
@@ -102,9 +102,9 @@ pub async fn invest_core(
     .bind(rank)
     .execute(&mut **tx)
     .await?;
-    sqlx::query("UPDATE characters SET xp_pool = $2 WHERE id = $1")
+    sqlx::query("UPDATE characters SET xp_points = $2 WHERE id = $1")
         .bind(char_id)
-        .bind(pool_left)
+        .bind(points_left)
         .execute(&mut **tx)
         .await?;
     Ok(())

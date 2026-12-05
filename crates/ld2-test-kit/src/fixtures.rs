@@ -1,7 +1,6 @@
 //! Фикстуры контракта — эталонные тестовые данные из канонических примеров:
 //! `docs/protocol.md` §5 (session.start, дословно), §6 (типы),
 //! `docs/tz.md` §4.8.2 (снапшот), `docs/skills.md` §9 (рецепты/профессии).
-
 use std::collections::BTreeMap;
 
 use ld2_protocol::evt::StateSnapshot;
@@ -527,7 +526,8 @@ pub fn character(id: &str, name: &str) -> CharacterState {
         }],
         hp: Hp { cur: 42, max: 60 },
         mp: Mp { cur: 45, max: 60 },
-        xp_pool: 120,
+        xp_points: 4,
+        talent_points: 2,
         // M15/F24: уровень и шкала опыта (образец: 1 уровень, порог 100).
         level: Some(1),
         total_xp: Some(60),

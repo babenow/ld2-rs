@@ -25,8 +25,7 @@ impl Root {
         }
         // Автозагрузки один раз (ФР-08/16 + M15/F25 журнал статусов).
         if self.store.snapshot.is_some() {
-            // M15/F25: журнал нарушений нужен левой колонке окна —
-            // грузим при открытии (вкладки «Статусы» больше нет).
+            // M15/F25: журнал нарушений грузим при открытии (для левой колонки).
             if !self.store.crime_log_loaded {
                 self.store.crime_log_loaded = true;
                 self.send_cmd(
@@ -50,8 +49,7 @@ impl Root {
             .as_ref()
             .map(|s| s.char.name.clone())
             .unwrap_or_else(|| t(lang, Key::BtnCharacter).to_string());
-        // M16/F29b: тело собирается до оболочки — та берёт у Root
-        // только геометрию `PopupState` вида `kind`.
+        // M16/F29b: тело собирается до оболочки (ей нужна геометрия `kind`).
         let body = div()
             .flex()
             .flex_row()
@@ -153,11 +151,13 @@ impl Root {
                 &total.to_string(),
             ));
         }
-        panel = panel.child(xp_kv_row(
-            pal,
-            t(lang, Key::CharXpPool),
-            &snap.char.xp_pool.to_string(),
-        ));
+        let points = [
+            (Key::CharXpPoints, snap.char.xp_points),
+            (Key::CharTalentPoints, snap.char.talent_points),
+        ];
+        for (key, n) in points {
+            panel = panel.child(xp_kv_row(pal, t(lang, key), &n.to_string()));
+        }
         panel
     }
 
@@ -320,7 +320,7 @@ impl Root {
                 .text_color(rgb(pal.muted))
                 .child(t(lang, Key::Loading));
         };
-        let pool = snap.char.xp_pool;
+        let points = snap.char.xp_points;
         // M18: атрибуты сверху, черта-разделитель, затем навыки.
         let mut col = div()
             .flex()
@@ -330,8 +330,8 @@ impl Root {
             .child(div().h(px(1.0)).bg(rgb(pal.border)))
             .child(div().font_weight(gpui::FontWeight::BOLD).child(format!(
                 "{}: {}",
-                t(lang, Key::XpPoolLabel),
-                pool
+                t(lang, Key::XpPointsLabel),
+                points
             )));
         // M15/F28: навыки по группам GDD §3 (A–F) — заголовок группы,
         // если в снапшоте есть хоть один её навык. Заказчик 2026-11-20:

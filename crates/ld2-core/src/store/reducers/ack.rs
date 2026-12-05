@@ -240,11 +240,11 @@ impl AppStore {
     fn ack_world(&mut self, act: Act, ack: &ld2_protocol::Ack) {
         match act {
             Act::Invest => {
-                // §7: ack несёт остаток пула.
+                // §7: ack несёт остаток очков опыта (M96).
                 if let (Some(snap), Some(payload)) = (self.snapshot.as_mut(), ack.payload.as_ref())
                 {
-                    if let Some(pool) = payload["pool_left"].as_i64() {
-                        snap.char.xp_pool = pool;
+                    if let Some(points) = payload["xp_points_left"].as_i64() {
+                        snap.char.xp_points = points;
                     }
                 }
             }

@@ -74,7 +74,7 @@ pub enum ErrorCode {
     GuildPermission,
     /// Недостаточно прав роли аккаунта (модерация чата, M14/F19).
     Permission,
-    XpPool,
+    XpPoints,
     RankCap,
     /// M21: уровень профессии не набран до границы ранга
     /// (`craft.rank_up`, награда квеста с `rank_up`).
@@ -151,7 +151,7 @@ impl ErrorCode {
             Self::GuildLimit => "E_GUILD_LIMIT",
             Self::GuildPermission => "E_GUILD_PERMISSION",
             Self::Permission => "E_PERMISSION",
-            Self::XpPool => "E_XP_POOL",
+            Self::XpPoints => "E_XP_POINTS",
             Self::RankCap => "E_RANK_CAP",
             Self::LevelRequired => "E_LEVEL_REQUIRED",
             Self::SkillNotReady => "E_SKILL_NOT_READY",
@@ -219,7 +219,7 @@ impl FromStr for ErrorCode {
             "E_GUILD_LIMIT" => Self::GuildLimit,
             "E_GUILD_PERMISSION" => Self::GuildPermission,
             "E_PERMISSION" => Self::Permission,
-            "E_XP_POOL" => Self::XpPool,
+            "E_XP_POINTS" => Self::XpPoints,
             "E_RANK_CAP" => Self::RankCap,
             "E_LEVEL_REQUIRED" => Self::LevelRequired,
             "E_PROFESSION_LIMIT" => Self::ProfessionLimit,
@@ -281,7 +281,7 @@ mod tests {
         "E_PARTY_FULL",
         "E_GUILD_LIMIT",
         "E_GUILD_PERMISSION",
-        "E_XP_POOL",
+        "E_XP_POINTS",
         "E_RANK_CAP",
         "E_PROFESSION_LIMIT",
         "E_QUEST_LIMIT",

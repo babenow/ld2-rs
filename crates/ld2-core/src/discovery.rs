@@ -234,7 +234,11 @@ mod tests {
         assert!(parse_doc("{\"version\":1}").is_err(), "нет address");
         assert!(parse_doc("не json").is_err(), "не JSON");
         assert!(parse_doc("{\"address\":\"  \"}").is_err(), "пустой адрес");
-        let doc = parse_doc(r#"{"address":"wss://a/ws","version":1}"#).expect("ок");
+        let doc = parse_doc(&format!(
+            r#"{{"address":"wss://a/ws","version":{}}}"#,
+            DiscoveryDoc::expected_version()
+        ))
+        .expect("ок");
         assert_eq!(doc.address, "wss://a/ws");
     }
 
@@ -242,10 +246,12 @@ mod tests {
 
     #[test]
     fn validate_rejects_wrong_contract_version() {
-        let doc = parse_doc(r#"{"address":"wss://a/ws","version":2}"#).expect("ок");
+        let wrong = DiscoveryDoc::expected_version() + 1;
+        let doc =
+            parse_doc(&format!(r#"{{"address":"wss://a/ws","version":{wrong}}}"#)).expect("ок");
         assert!(matches!(
             validate_doc(doc, false),
-            Err(ResolveError::IncompatibleContract { server: 2, .. })
+            Err(ResolveError::IncompatibleContract { server, .. }) if server == wrong
         ));
     }
 
@@ -253,7 +259,8 @@ mod tests {
     fn validate_gates_min_client() {
         // Клиент этой сборки ≥0.18? Нет (0.17) → «нужно обновление».
         let doc = parse_doc(&format!(
-            r#"{{"address":"wss://a/ws","version":1,"min_client":"{}.99.0"}}"#,
+            r#"{{"address":"wss://a/ws","version":{},"min_client":"{}.99.0"}}"#,
+            DiscoveryDoc::expected_version(),
             u64::MAX
         ))
         .expect("ок");
@@ -264,7 +271,8 @@ mod tests {
         // Минимум ≤ версии клиента — проходит.
         let client = env!("CARGO_PKG_VERSION");
         let doc = parse_doc(&format!(
-            r#"{{"address":"wss://a/ws","version":1,"min_client":"{client}"}}"#
+            r#"{{"address":"wss://a/ws","version":{},"min_client":"{client}"}}"#,
+            DiscoveryDoc::expected_version()
         ))
         .expect("ок");
         assert!(
@@ -276,21 +284,37 @@ mod tests {
     #[test]
     fn validate_guards_address() {
         // Не ws(s):// — отказ.
-        let doc = parse_doc(r#"{"address":"https://a/ws","version":1}"#).expect("ок");
+        let doc = parse_doc(&format!(
+            r#"{{"address":"https://a/ws","version":{}}}"#,
+            DiscoveryDoc::expected_version()
+        ))
+        .expect("ок");
         assert!(matches!(
             validate_doc(doc, false),
             Err(ResolveError::InsecureAddress(_))
         ));
         // Release: внешний ws:// запрещён (§8).
-        let doc = parse_doc(r#"{"address":"ws://a.example/ws","version":1}"#).expect("ок");
+        let doc = parse_doc(&format!(
+            r#"{{"address":"ws://a.example/ws","version":{}}}"#,
+            DiscoveryDoc::expected_version()
+        ))
+        .expect("ок");
         assert!(matches!(
             validate_doc(doc, true),
             Err(ResolveError::InsecureAddress(_))
         ));
         // Dev: localhost ws:// допустим; wss:// — всегда.
-        let doc = parse_doc(r#"{"address":"ws://127.0.0.1:24817/ws","version":1}"#).expect("ок");
+        let doc = parse_doc(&format!(
+            r#"{{"address":"ws://127.0.0.1:24817/ws","version":{}}}"#,
+            DiscoveryDoc::expected_version()
+        ))
+        .expect("ок");
         assert!(validate_doc(doc, false).is_ok(), "dev localhost ws");
-        let doc = parse_doc(r#"{"address":"wss://a.example/ws","version":1}"#).expect("ок");
+        let doc = parse_doc(&format!(
+            r#"{{"address":"wss://a.example/ws","version":{}}}"#,
+            DiscoveryDoc::expected_version()
+        ))
+        .expect("ок");
         assert!(validate_doc(doc, true).is_ok(), "release wss");
     }
 }

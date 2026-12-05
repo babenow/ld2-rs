@@ -723,7 +723,8 @@ impl Session {
                     max,
                 }
             },
-            xp_pool: row.xp_pool,
+            xp_points: row.xp_points,
+            talent_points: row.talent_points,
             level: Some(level),
             total_xp: Some(row.total_xp),
             xp_in_level: Some(xp_in_level),

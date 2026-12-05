@@ -127,7 +127,7 @@ async fn trainer_takes_quest_item_as_payment() {
     // диалога: fire — 100 золота + трава): без травы — отказ.
     let cfg = common::test_config(&db_url, |_| {});
     let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
-    sqlx::query("UPDATE characters SET xp_pool = 1000 WHERE id = $1")
+    sqlx::query("UPDATE characters SET xp_points = 1000 WHERE id = $1")
         .bind(&char_id)
         .execute(&pool)
         .await

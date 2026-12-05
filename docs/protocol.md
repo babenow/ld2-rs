@@ -1,6 +1,6 @@
 # Протокол ld2 — контракт «клиент ↔ сервер»
 
-**Версия контракта (wire):** `v = 1` · **Статус:** нормативный (экспорт и развёртывание §4 [`tz.md`](./tz.md))
+**Версия контракта (wire):** `v = 2` · **Статус:** нормативный (экспорт и развёртывание §4 [`tz.md`](./tz.md))
 **Контракт обязателен для двух сторон:** `ld2-client` и реального сервера `ld2-server` (с M12); тестовая поддержка — `ld2-test-kit`. Историческая редакция предусматривала мок-сервер — он заменён реальным сервером, но типы и правила контракта не менялись.
 **Единственный источник типов:** crate `ld2-protocol` (serde-типы без зависимостей от UI/сети).
 
@@ -35,7 +35,7 @@
 
 ```json
 {
-  "v": 1,
+  "v": 2,
   "type": "cmd/location.move",
   "seq": 42,
   "ts": "2026-11-02T21:05:11Z",
@@ -54,10 +54,10 @@
 ### 2.2 Подтверждение (сервер → клиент)
 
 ```json
-{ "v": 1, "type": "ack", "seq": 42, "state_version": 1337, "result": "ok",
+{ "v": 2, "type": "ack", "seq": 42, "state_version": 1337, "result": "ok",
   "payload": { "location": {} } }
 
-{ "v": 1, "type": "ack", "seq": 42, "state_version": 1337, "result": "error",
+{ "v": 2, "type": "ack", "seq": 42, "state_version": 1337, "result": "error",
   "error": { "code": "E_EXIT_BLOCKED", "message": "Выход завален", "retry_after_s": null } }
 ```
 
@@ -75,7 +75,7 @@
 ### 2.3 Событие (сервер → клиент)
 
 ```json
-{ "v": 1, "type": "evt/chat.message", "ts": "2026-11-02T21:05:12Z",
+{ "v": 2, "type": "evt/chat.message", "ts": "2026-11-02T21:05:12Z",
   "state_version": 1337,
   "payload": { "channel": "location", "from": "p_77", "name": "Марк", "text": "кто в пати?" } }
 ```
@@ -106,7 +106,7 @@
 
 ```json
 // evt/state/delta — минимальный JSON-Patch-like subset (свой формат, не полная RFC 6902)
-{ "v": 1, "type": "evt/state/delta", "ts": "…", "state_version": 1340, "payload": {
+{ "v": 2, "type": "evt/state/delta", "ts": "…", "state_version": 1340, "payload": {
     "from_version": 1337, "to_version": 1340,
     "patch": [
       { "op": "replace", "path": "/char/hp/cur", "value": 31 },
@@ -311,7 +311,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 { "id": "q_boars", "title": "Кабаны", "state": "active",     // available|active|turn_in|done
   "goals": [ { "text": "Кабанов убито", "cur": 2, "need": 5 } ],
   "reward_preview": { "xp": 450, "items": [] },
-  "reward_label": "450 XP в пул",                              // M18/F36, опц.
+  "reward_label": "450 XP",                                    // M18/F36; M96: квест даёт опыт персонажа
   "shared": true }                                             // M43e: общее поручение, опц.
 ```
 
@@ -333,7 +333,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `char.create` | `{name, profile, gender?}` | `{character}` | − | создание (profile: Воин/Лучник/Маг, список — capability сервера; gender `male`\|`female`, без поля → `male` — M18/F34) |
 | `char.select` | `{char_id}` | `{}` (→ `evt/state/snapshot`) | + | вход в мир |
 | `char.delete` | `{char_id}` | `{}` | − | удаление |
-| `skill.train` | `{entity_id, skill_id}` | `{rank, xp, xp_to_next, pool_left}` | − | повышение ранга навыка **у тренера в диалоге** (M18/F44, ADR-009): гейты — тренер в локации (`E_NO_TRAINER`), **шкала 100 %** (`E_SKILL_NOT_READY`), очки опыта (`E_XP_POOL`), плата из контента диалога (`E_INGREDIENTS`), потолок/атрибут (`E_RANK_CAP`/`E_REQUIREMENT_ATTR`); списывает очки пула, шкала обнуляется; заменяет `char.xp_invest` |
+| `skill.train` | `{entity_id, skill_id}` | `{rank, xp, xp_to_next, xp_points_left}` | − | повышение ранга навыка **у тренера в диалоге** (M18/F44, ADR-009): гейты — тренер в локации (`E_NO_TRAINER`), **шкала 100 %** (`E_SKILL_NOT_READY`), очки опыта (`E_XP_POINTS`, M96), плата из контента диалога (`E_INGREDIENTS`), потолок/атрибут (`E_RANK_CAP`/`E_REQUIREMENT_ATTR`); списывает очки опыта персонажа, шкала обнуляется; заменяет `char.xp_invest` |
 | `location.look` | `{}` | `{location}` | + | перерисовать локацию |
 | `location.move` | `{exit_id}` | `{location}` | − | переход |
 | `map.world` | `{offset?}` | `{locations[], offset, total, root}` | + | M26: чанк графа мира (статический контент, ~0.5 МБ — не влезает в лимит WS 64 КБ); повторять с `offset` до `offset >= total`; кэш на процесс сбрасывается hot reload (M27) |
@@ -370,7 +370,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `craft.queue` | `{recipe_id, qty}` | `{}` (→ `evt/craft/started`, `evt/craft/result`) | − | M43: очередь до 99, один рецепт; материалы списываются по одному, событие прогресса/крита |
 | `craft.cancel` | `{}` | `{}` (→ `evt/craft/queue_cleared`) | − | M43: очистить очередь и вернуть материалы текущего крафта |
 | `quest.list` | `{}` | `{quests[]}` | + | журнал квестов |
-| `quest.accept` / `quest.turn_in` / `quest.abandon` | `{quest_id}` | `{quest, pool_left?}` | − | взаимодействие; `accept` ограничен `quests.max_active` (§5, M18/F36 → `E_QUEST_LIMIT`); M91: `pool_left` — XP-пул после сдачи |
+| `quest.accept` / `quest.turn_in` / `quest.abandon` | `{quest_id}` | `{quest, xp?}` | − | взаимодействие; `accept` ограничен `quests.max_active` (§5, M18/F36 → `E_QUEST_LIMIT`); M96: сдача даёт опыт персонажа, в ack/событии — `xp` (опыт квеста), уровень и очки приходят `evt/char/level_up` |
 | `crime.log` | `{limit?}` | `{entries[]}` | + | журнал нарушений |
 | `chat.send` | `{channel, text, to?}` | `{}` (→ `evt/chat.message`) | − | сообщение (`system` — только admin/moderator) |
 | `chat.delete` | `{id}` | `{}` (→ `evt/chat.deleted`) | − | удаление сообщения (admin/moderator, M14/F19) |
@@ -428,7 +428,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 ### Персонаж и мир
 | Событие | Payload | Назначение |
 |---|---|---|
-| `evt/char/xp` | `{ skill_id, amount, skill_xp, rank?, xp_to_next?, pool_left? }` | начисление XP (`rank` — при повышении, `pool_left` — остаток XP-пула после вложения) |
+| `evt/char/xp` | `{ skill_id, amount, skill_xp, rank?, xp_to_next?, xp_points_left? }` | начисление XP навыка (`rank` — при повышении, `xp_points_left` — остаток очков опыта после обучения у тренера) |
 | `evt/char/stats` | `{ patch }` | изменение атрибутов/HP/MP |
 | `evt/char/death` | `{ victim_char: true, lost_items[], corpse, respawn { location_id, delay_s } }` | смерть ПЕРСОНАЖА, полная потеря лута |
 | `evt/location/changed` | `{ location: LocationSnapshot }` | новая локация (broadcast в ней же) |
@@ -460,7 +460,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `evt/item/state` | `{ uid, patch }` | патч предмета (upgrade, sockets, qty) |
 | `evt/item/dropped` | `{ char_id, by_name, gender, qty, item_name }` | M20: выброс — журнал «{by} выбросил(а)…» / «Вы выбросили…» (всем в локации) |
 | `evt/item/expired` | `{ uid, name }` | M20: предмет в локации исчез по TTL — «{name} исчез» |
-| `evt/char/level_up` | `{ char_id, name, gender, level }` | M22: новый уровень персонажа — журнал «Вы получили новый уровень!…» (своему) / «{имя} получил(а) новый уровень!» (в локации) |
+| `evt/char/level_up` | `{ char_id, name, gender, level, xp_points?, talent_points?, total_xp?, xp_to_next? }` | M22: новый уровень персонажа — журнал «Вы получили новый уровень!…» (своему) / «{имя} получил(а) новый уровень!» (в локации); M96: за каждый уровень +1 очко опыта и +1 очко талантов, поля — остатки после начисления |
 | `evt/harvest/result` | `{ entity_id, name, action, ok, ruined?, text? }` | снятие шкур: итог разделки — журнал «Вы освежевали труп …»/«Вы сняли шкуру с трупа …» (при `ok`), прогресс-бар чистится; лут добавляется в труп (`evt/corpse/created` — обновление); `ruined=true` — разделка прервана: взаимодействием с предметом/уроном (skin → «Шкура испорчена», повтор невозможен; gut → отмена, повтор можно) либо переключением на другой труп (M24: шкура брошенного трупа портится всегда); при переключении итог шлётся до ack нового старта. **M39** `action:"gather"` — итог сбора ресурса: бар чистится, руда/камень уже пришли `evt/item/added`/`evt/item/state` (камень из жилы — строка «Найден самоцвет…»), `ok=false` — сбор прерван уроном/жила исчезла/нет места/не повезло с шансом (`ruined` не используется); `text` — готовая строка журнала (например, «Не удалось добыть руду: …») |
 | `evt/resource/gathered` | `{ char_id, by_name, gender }` | M40: успешная добыча руды — общая строка журнала всем в локации: «Вы добыли руду» / «{имя} добыл(а) руду» |
 | `evt/journal/message` | `{ text }` | M43e: готовая строка журнала от сервера (`journal::to_char`/`broadcast`; адресат/чёрный список решает сервер) |
@@ -473,7 +473,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `evt/craft/profession` | `{ profession: { id, rank, level, xp, xp_to_next }, name?, gain? }` | профессия изучена / уровень растёт / ранг повышен (M21: `level` — вторая шкала; M22: `name` — рус. имя и `gain` — полученный опыт → журнал «{name}: опыт +{n}»/«Уровень профессии {name}: {level}») |
 | `evt/craft/recipe_learned` | `{ recipe_id, name, profession }` | M43e: редкий рецепт выучен (тренер/свиток) → журнал и обновление окна крафта |
 | `evt/quest/progress` | `{ quest: QuestState }` | прогресс цели |
-| `evt/quest/updated` | `{ quest: QuestState, pool_left? }` | смена состояния (взят/сдан/доступен); M91: `pool_left` — пул после сдачи |
+| `evt/quest/updated` | `{ quest: QuestState, xp? }` | смена состояния (взят/сдан/доступен); M96: `xp` — опыт персонажа за сдачу (журнал «Опыт: +N») |
 
 ### Преступность (см. §10)
 | Событие | Payload | Назначение |
@@ -546,7 +546,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `E_NOT_LEADER` | M40/F40a: действие доступно только лидеру группы/рейда |
 | `E_GUILD_PERMISSION` | нет прав (ранг) |
 | `E_PERMISSION` | нет прав роли аккаунта (модерация чата, M14/F19) |
-| `E_XP_POOL` | не хватает очков опыта (`skill.train`) |
+| `E_XP_POINTS` | не хватает очков опыта (`skill.train`) |
 | `E_RANK_CAP` | достигнут потолок ранга навыка/профессии |
 | `E_LEVEL_REQUIRED` | M21: уровень профессии не набран до границы ранга (`craft.rank_up`/награда квеста) |
 | `E_SKILL_NOT_READY` | шкала навыка не заполнена на 100 % — повышение ранга недоступно (`skill.train`, M18/F44) |
@@ -583,10 +583,10 @@ T_new = min( T_MAX ,  T + k · t · (1 − T / T_MAX) )
 
 ## 11. Версионирование и совместимость
 
-1. `v` в конверте — wire-версия протокола. Сейчас `v = 1`.
+1. `v` в конверте — wire-версия протокола. Сейчас `v = 2` (M96: `xp_pool` → `xp_points`/`talent_points`, `CharXp.pool_left` → `xp_points_left`).
 2. **Совместимо** (без bump): новые опциональные поля, новые `evt/*`/`cmd/*`, новые значения в списках (`features`, `kinds`, `channels`), новые `error.code` (клиент показывает fallback по `message`).
 3. **Несовместимо** (bump `v → 2`): удаление/переименование полей и команд, смена типов, изменение семантики.
-4. `v > 1` на клиенте `v=1` → клиент показывает «Требуется обновление клиента» (блокирует вход, кроме dev-сборки).
+4. Несовпадение `v` (например, клиент `v=1`, сервер `v=2`) → клиент показывает «Требуется обновление клиента» (блокирует вход, кроме dev-сборки); discovery `version` тоже обязан совпасть (§15).
 5. Незнакомый `type` — игнорировать с логом (никогда не ронять).
 6. Типы — только в `ld2-protocol`; правки контракта = PR `[tz-amend]` + golden-тесты **до** изменений клиента.
 
@@ -672,7 +672,7 @@ T_new = min( T_MAX ,  T + k · t · (1 − T / T_MAX) )
 
 ## 13. Чек-лист автора сервера
 
-- [ ] Протокол `v=1`, `Sec-WebSocket-Protocol: ld2.v1`, лимит фрейма 64 KiB, текстовые JSON.
+- [ ] Протокол `v=2`, `Sec-WebSocket-Protocol: ld2.v1`, лимит фрейма 64 KiB, текстовые JSON.
 - [ ] `seq`-окно 128 с кэшированными ack; ровно один ack на команду; события после своих ack.
 - [ ] `state_version` монотонный на сессию персонажа; snapshot на select/resume; delta/снапшот по `resync`.
 - [ ] `ts` = ISO-8601, игровая истина времени — epoch-секунды; `time.sync` отвечает.
@@ -683,7 +683,7 @@ T_new = min( T_MAX ,  T + k · t · (1 − T / T_MAX) )
       email: синтаксис/нормализация (`E_BAD_EMAIL`), уникальность (`E_EMAIL_TAKEN`, D33).
 - [ ] `craft.learn`/`skill.train`: тренер в локации (`E_NO_TRAINER`), оплата золотом/предметами
       (`E_INGREDIENTS`, M14/M18); у `skill.train` — гейт шкалы 100 % (`E_SKILL_NOT_READY`) и очки
-      опыта (`E_XP_POOL`); кулдаун/гейт `skill.use` (`E_COOLDOWN`/`E_REQUIREMENT_ATTR`).
+      опыта (`E_XP_POINTS`); кулдаун/гейт `skill.use` (`E_COOLDOWN`/`E_REQUIREMENT_ATTR`).
 - [ ] Модель преступности §10 через конфиг `crime.*`; статусы включаются присутствием `kind` в `crime.kinds` (по умолчанию: murderer, marauder, **thief**).
 - [ ] Мана (D4): сервер проверяет `mp` перед кастом руны (`E_NOT_ENOUGH_MP`), свитки — без маны; реген по `magic.mana` из §5.
 - [ ] Неизвестные `cmd` от клиента (старее/новее по версии) — `E_INTERNAL`/игнор по §11, без падений.
@@ -709,7 +709,7 @@ localhost допустим `http://`):
 // 200 OK; секция [discovery] сервера не настроена → 404 (discovery выключен)
 {
   "address": "wss://game.example.com/ws", // единственный обязательный ключ
-  "version": 1,                            // версия WS-контракта (§2, envelope::PROTOCOL_VERSION)
+  "version": 2,                            // версия WS-контракта (§2, envelope::PROTOCOL_VERSION)
   "min_client": "0.18.0"                   // опц.: из [server].min_client (§5); клиент старше → отказ
 }
 ```

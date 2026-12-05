@@ -197,15 +197,15 @@ impl Session {
                 Some(xp) => xp.max(0),
                 None => crate::systems::xp_to_next(rank.max(0) as u32, &self.state.config.skills),
             };
-            let pool_left = match db::skills::xp_pool(pool, &char_id).await {
+            let points_left = match db::skills::xp_points(pool, &char_id).await {
                 Ok(p) => p,
                 Err(e) => {
-                    warn!("scenario skillxp (пул): {e}");
+                    warn!("scenario skillxp (очки): {e}");
                     return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
                 }
             };
             if let Err(e) =
-                db::skills::invest_tx(pool, &char_id, &skill_id, xp, rank, pool_left).await
+                db::skills::invest_tx(pool, &char_id, &skill_id, xp, rank, points_left).await
             {
                 warn!("scenario skillxp: {e}");
                 return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
@@ -222,7 +222,7 @@ impl Session {
                         skill_xp: xp,
                         rank: Some(rank.max(0) as u32),
                         xp_to_next: Some(need),
-                        pool_left: Some(pool_left),
+                        xp_points_left: Some(points_left),
                     })
                     .unwrap_or_default(),
                 ),

@@ -12,7 +12,7 @@ use crate::cmd::Command;
 use crate::errors::{ErrorCode, ProtocolError};
 
 /// Текущая wire-версия контракта (`docs/protocol.md` §11).
-pub const PROTOCOL_VERSION: u32 = 1;
+pub const PROTOCOL_VERSION: u32 = 2;
 
 /// Максимальный размер сообщения (64 KiB, protocol.md §1).
 pub const MAX_MESSAGE_BYTES: usize = 64 * 1024;
@@ -208,7 +208,7 @@ mod tests {
             payload: Some(serde_json::json!({ "exit_id": "e_north" })),
         };
         let json = original.to_json_limited().expect("сериализация");
-        assert!(json.contains("\"v\":1"));
+        assert!(json.contains(&format!("\"v\":{PROTOCOL_VERSION}")));
         assert!(json.contains("\"type\":\"cmd/location.move\""));
         let parsed: Envelope = serde_json::from_str(&json).expect("десериализация");
         assert_eq!(original, parsed);
@@ -217,10 +217,12 @@ mod tests {
     #[test]
     fn unknown_fields_are_ignored() {
         // Клиент МУСТ переживать незнакомые поля (protocol.md §2.3, §11).
-        let json = r#"{"v":1,"type":"evt/whatever","ts":"2026-11-03T12:00:00Z",
-                       "payload":{},"brand_new_field":123}"#;
-        let parsed: Envelope = serde_json::from_str(json).expect("незнакомые поля игнорируются");
-        assert_eq!(parsed.v, 1);
+        let json = format!(
+            r#"{{"v":{PROTOCOL_VERSION},"type":"evt/whatever","ts":"2026-11-03T12:00:00Z",
+                       "payload":{{}},"brand_new_field":123}}"#
+        );
+        let parsed: Envelope = serde_json::from_str(&json).expect("незнакомые поля игнорируются");
+        assert_eq!(parsed.v, PROTOCOL_VERSION);
         assert_eq!(parsed.msg_type, "evt/whatever");
     }
 

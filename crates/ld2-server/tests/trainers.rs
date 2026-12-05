@@ -35,11 +35,11 @@ async fn gold_of(db_url: &str, char_id: &str) -> i64 {
     gold
 }
 
-/// Наполнить XP-пул напрямую (вложение сначала проверяет пул, потом оплату).
+/// Наполнить очки опыта напрямую (вклад проверяет очки, потом оплату).
 async fn set_pool(db_url: &str, char_id: &str, points: i64) {
     let cfg = common::test_config(db_url, |_| {});
     let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
-    sqlx::query("UPDATE characters SET xp_pool = $2 WHERE id = $1")
+    sqlx::query("UPDATE characters SET xp_points = $2 WHERE id = $1")
         .bind(char_id)
         .bind(points)
         .execute(&pool)
@@ -215,7 +215,7 @@ async fn trainer_fee_is_flat_from_dialog() {
     );
     let cfg = common::test_config(&db_url, |_| {});
     let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
-    let left: i64 = sqlx::query_scalar("SELECT xp_pool FROM characters WHERE id = $1")
+    let left: i64 = sqlx::query_scalar("SELECT xp_points FROM characters WHERE id = $1")
         .bind(&char_id)
         .fetch_one(&pool)
         .await

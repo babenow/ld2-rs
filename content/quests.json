@@ -22,7 +22,7 @@
         ],
         "rank_up": "skinning"
       },
-      "reward_label": "100 XP в пул + Зелье лечения +1 ранг Снятия шкур"
+      "reward_label": "100 XP + Зелье лечения +1 ранг Снятия шкур"
     },
     {
       "id": "q_rax_ore",
@@ -64,7 +64,7 @@
       "reward": {
         "xp": 60
       },
-      "reward_label": "60 XP в пул"
+      "reward_label": "60 XP"
     },
     {
       "id": "q_blacksmith_rank_2",
@@ -210,7 +210,7 @@
           }
         ]
       },
-      "reward_label": "50 XP в пул"
+      "reward_label": "50 XP"
     },
     {
       "id": "q_lock_return",
@@ -238,7 +238,7 @@
         "one_shot": true,
         "order_label": "Починка замка"
       },
-      "reward_label": "80 XP в пул"
+      "reward_label": "80 XP"
     },
     {
       "id": "q_rax_forge",

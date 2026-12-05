@@ -47,7 +47,7 @@ impl WsClient {
     /// Отправка команды с **конкретным** seq (проверка кэша §2.4.2).
     pub async fn send_with_seq(&mut self, msg_type: &str, payload: Value, seq: u32) {
         let env = json!({
-            "v": 1, "type": msg_type, "seq": seq,
+            "v": ld2_protocol::PROTOCOL_VERSION, "type": msg_type, "seq": seq,
             "ts": "2026-01-01T00:00:00Z", "payload": payload
         });
         self.sink
@@ -244,7 +244,8 @@ pub mod checks {
     /// (последняя проверка на соединении — оно закрывается).
     pub async fn frame_size_limit(c: &mut WsClient) {
         let big = format!(
-            r#"{{"v":1,"type":"cmd/ping","seq":1,"ts":"2026-01-01T00:00:00Z","payload":{{"pad":"{}"}}"}}"#,
+            r#"{{"v":{},"type":"cmd/ping","seq":1,"ts":"2026-01-01T00:00:00Z","payload":{{"pad":"{}"}}"}}"#,
+            ld2_protocol::PROTOCOL_VERSION,
             "x".repeat(70_000)
         );
         c.send_raw(&big).await;

@@ -258,19 +258,19 @@
 
 ```json
 // → сервер (команда)
-{ "v": 1, "type": "cmd/location.move", "seq": 42,
+{ "v": 2, "type": "cmd/location.move", "seq": 42,
   "ts": "2026-11-02T21:05:11Z", "payload": { "exit_id": "e_north" } }
 
 // ← сервер (подтверждение команды)
-{ "v": 1, "type": "ack", "seq": 42, "state_version": 1337,
+{ "v": 2, "type": "ack", "seq": 42, "state_version": 1337,
   "result": "ok" }
 
 // ← сервер (ошибка команды)
-{ "v": 1, "type": "ack", "seq": 42, "result": "error", "state_version": 1337,
+{ "v": 2, "type": "ack", "seq": 42, "result": "error", "state_version": 1337,
   "error": { "code": "E_EXIT_BLOCKED", "message": "Выход завален — сначала разберите завал" } }
 
 // ← сервер (событие)
-{ "v": 1, "type": "evt/chat.message", "ts": "2026-11-02T21:05:12Z",
+{ "v": 2, "type": "evt/chat.message", "ts": "2026-11-02T21:05:12Z",
   "payload": { "channel": "location", "from": "player_77", "text": "who wants party?" } }
 ```
 
@@ -353,6 +353,7 @@ cmd/session.refresh — продление access-token (клиент треки
 {
   "state_version": 1337,
   "char": { "id": "c1", "name": "Ким", "profile": "mage",
+            "level": 7, "total_xp": 7475, "xp_points": 6, "talent_points": 6,
             "attrs": {"str": 14, "int": 9},
             "skills": [{"id":"sword","rank":3,"xp":612,"xp_to_next":480}],
             "professions": [{"id":"scribe","rank":2,"xp":140}],
@@ -373,7 +374,13 @@ cmd/session.refresh — продление access-token (клиент треки
 }
 ```
 
-**4.8.3 `evt/char/xp`** `{ skill_id, amount, skill_xp, rank?, xp_to_next }` (rank присутствует при повышении).
+**4.8.3 `evt/char/xp`** `{ skill_id, amount, skill_xp, rank?, xp_to_next?, xp_points_left? }`
+(rank присутствует при повышении; M96: `xp_points_left` — остаток очков опыта после обучения у тренера).
+
+**4.8.3a `evt/char/level_up`** `{ char_id, name, gender, level, xp_points?, talent_points?, total_xp?, xp_to_next? }` —
+M96: персонаж получил новый уровень; за каждый уровень +1 очко опыта и +1 очко талантов,
+поля несут остатки после начисления. С M96 wire-версия конверта `v = 2` (удалён `char.xp_pool`,
+`pool_left` переименован в `xp_points_left`).
 **4.8.4 `evt/location/changed`** — новый блок `location` (полностью, компактный).
 **4.8.5 `evt/entity/spawn|move|despawn|hp`** — точечные апдейты списков.
 **4.8.6 `evt/combat/hit`** `{ source, target, kind:"melee|rune|scroll|skill", amount, crit, miss, text }` — `text` серверный (клиент рендерит как есть, локализацию боёвки не дублирует).

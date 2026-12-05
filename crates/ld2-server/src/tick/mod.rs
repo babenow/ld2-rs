@@ -12,6 +12,7 @@ mod craft_queue;
 mod expire;
 mod gather;
 mod jobs;
+mod levelup;
 mod plan;
 mod run;
 

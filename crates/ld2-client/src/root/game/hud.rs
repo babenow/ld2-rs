@@ -226,8 +226,8 @@ impl Root {
                 .text_color(rgb(pal.muted))
                 .child(format!(
                     "{}: {}",
-                    t(lang, Key::XpPoolLabel),
-                    snap.char.xp_pool
+                    t(lang, Key::XpPointsLabel),
+                    snap.char.xp_points
                 )),
         );
         // M24: единый прогресс-бар (разделка/инкрустация/заточка) —

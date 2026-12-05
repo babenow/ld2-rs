@@ -275,6 +275,23 @@ impl AppStore {
                     .as_ref()
                     .is_some_and(|s| s.char.id == up.char_id);
                 if mine {
+                    // M96: снапшот получает уровень и очки из события
+                    // (клиент не ждёт следующего `char.state`).
+                    if let Some(snap) = self.snapshot.as_mut() {
+                        snap.char.level = Some(up.level);
+                        if let Some(points) = up.xp_points {
+                            snap.char.xp_points = points;
+                        }
+                        if let Some(points) = up.talent_points {
+                            snap.char.talent_points = points;
+                        }
+                        if let Some(total) = up.total_xp {
+                            snap.char.total_xp = Some(total);
+                        }
+                        if let Some(next) = up.xp_to_next {
+                            snap.char.xp_to_next = Some(next);
+                        }
+                    }
                     self.push_log(
                         LogKind::Xp,
                         format!("Вы получили новый уровень! Уровень персонажа: {}", up.level),
@@ -297,10 +314,10 @@ impl AppStore {
                 if xp.amount > 0 {
                     self.push_log(LogKind::Xp, format!("Опыт +{}", xp.amount));
                 }
-                // Обновляем лист: навык и остаток пула (ФР-04).
+                // Обновляем лист: навык и остаток очков опыта (ФР-04/M96).
                 if let Some(snap) = self.snapshot.as_mut() {
-                    if let Some(pool) = xp.pool_left {
-                        snap.char.xp_pool = pool;
+                    if let Some(points) = xp.xp_points_left {
+                        snap.char.xp_points = points;
                     }
                     if let Some(skill) = snap.char.skills.iter_mut().find(|s| s.id == xp.skill_id) {
                         skill.xp = xp.skill_xp;

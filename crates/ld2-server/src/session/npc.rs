@@ -594,7 +594,7 @@ impl Session {
 
     /// M43e: сдача любого поручения/квеста в диалоге. Использует общую
     /// ветку `quest.turn_in`: `collect`/`deliver`/`craft`/`kill`,
-    /// списание предметов, XP-пул, предметы, профессия, ранг и unlocks.
+    /// списание предметов, очки опыта, предметы, профессия, ранг и unlocks.
     /// Ack команды остаётся у `npc.reply`.
     async fn complete_errand(
         &mut self,

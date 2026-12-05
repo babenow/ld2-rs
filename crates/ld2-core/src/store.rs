@@ -3336,29 +3336,33 @@ mod tests {
     }
 
     #[test]
-    fn invest_ack_and_xp_event_update_pool_and_skill() {
+    fn invest_ack_and_xp_event_update_points_and_skill() {
         let mut store = in_game();
         store.on_sheet_sent(Act::Invest);
         let ack = ld2_protocol::Ack::ok_with_payload(
             13,
             Some(1011),
-            &serde_json::json!({ "pool_left": 70 }),
+            &serde_json::json!({ "xp_points_left": 70 }),
         )
         .unwrap();
         store.apply(IngressEvent::Ack(ack));
-        assert_eq!(store.snapshot.as_ref().unwrap().char.xp_pool, 70);
+        assert_eq!(
+            store.snapshot.as_ref().unwrap().char.xp_points,
+            70,
+            "M96: остаток очков опыта из ack"
+        );
 
         store.apply(evt(
             "evt/char/xp",
             serde_json::json!({
                 "skill_id": "sword", "amount": 50, "skill_xp": 662,
-                "rank": 3, "xp_to_next": 480, "pool_left": 70
+                "rank": 3, "xp_to_next": 480, "xp_points_left": 70
             }),
         ));
         let snap = store.snapshot.as_ref().unwrap();
         let sword = snap.char.skills.iter().find(|s| s.id == "sword").unwrap();
         assert_eq!(sword.xp, 662, "прогресс навыка обновлён (ФР-04)");
-        assert_eq!(snap.char.xp_pool, 70);
+        assert_eq!(snap.char.xp_points, 70);
         let entry = store.log.back().unwrap();
         assert_eq!(entry.kind, LogKind::Xp);
         // M52 (заказчик): в журнале — название навыка из контента,
@@ -4183,7 +4187,7 @@ mod tests {
     }
 
     #[test]
-    fn debug_quest_updated_applies_pool() {
+    fn debug_quest_updated_applies_quest_and_xp_log() {
         let mut store = in_game();
         store.apply(evt(
             "evt/quest/updated",
@@ -4193,33 +4197,30 @@ mod tests {
                     "goals": [ { "text": "Волков убито", "cur": 5, "need": 5 } ],
                     "reward_preview": { "items": [], "xp": 450 }
                 },
-                "pool_left": 270,
+                "xp": 150,
                 "award": 150
             }),
         ));
         assert_eq!(
-            store.snapshot.as_ref().unwrap().char.xp_pool,
-            270,
-            "пул из quest/updated"
-        );
-        assert_eq!(
             store.snapshot.as_ref().unwrap().char.quests[0].state,
             ld2_protocol::types::QuestPhase::Done
         );
+        assert!(
+            store.log.iter().any(|line| line.text.contains("+150")),
+            "M96: опыт квеста попадает в журнал"
+        );
     }
 
-    /// M91: журнал квестов переведён — фазы не Debug-строками; прибавка
-    /// пула приходит из `pool_left` отдельной строкой.
+    /// M91/M96: журнал квестов переведён — фазы не Debug-строками;
+    /// опыт персонажа за сдачу — отдельной строкой из `xp`.
     #[test]
     fn quest_log_lines_are_translated() {
         let mut store = in_game();
         store.lang = Lang::En;
-        let old_pool = store.snapshot.as_ref().unwrap().char.xp_pool;
         store.apply(evt(
             "evt/quest/updated",
             serde_json::json!({
-                "quest": { "id": "q_wolves", "title": "Волки", "state": "active" },
-                "pool_left": old_pool + 150
+                "quest": { "id": "q_wolves", "title": "Волки", "state": "active" }
             }),
         ));
         // Сдача квеста с опытом.
@@ -4227,7 +4228,7 @@ mod tests {
             "evt/quest/updated",
             serde_json::json!({
                 "quest": { "id": "q_wolves", "title": "Волки", "state": "done" },
-                "pool_left": old_pool + 300
+                "xp": 150
             }),
         ));
         let lines: Vec<&str> = store
@@ -4246,7 +4247,7 @@ mod tests {
         );
         assert!(
             lines.iter().any(|line| line.contains("XP: +150")),
-            "опыт из пула: {lines:?}"
+            "опыт персонажа из события: {lines:?}"
         );
         assert!(
             lines
