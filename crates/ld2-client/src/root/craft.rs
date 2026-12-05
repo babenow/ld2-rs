@@ -1138,39 +1138,39 @@ impl Root {
         // M43e: показываем имя инструмента из контента, а не `item_type`
         // (`hammer` → «Кузнечный молот»).
         let tool_label = recipe["tool"]["name"].as_str().unwrap_or(tool);
-        right = right
-            .child(
-                div()
-                    .flex()
-                    .flex_row()
-                    .gap_2()
-                    .text_size(px(crate::ui_tokens::FONT_SM))
-                    .text_color(rgb(pal.muted))
-                    .child(format!(
-                        "{}: {}",
-                        t(lang, Key::CraftStation),
-                        if station_ok {
-                            recipe["station_label"].as_str().unwrap_or("—")
-                        } else {
-                            "—"
-                        }
-                    ))
-                    .child(format!(
-                        "{}: {}",
-                        t(lang, Key::CraftTool),
-                        if tool_ok {
-                            tool_label
-                        } else {
-                            t(lang, Key::CraftNoTool)
-                        }
-                    )),
-            )
-            .child(
-                div()
-                    .text_size(px(crate::ui_tokens::FONT_SM))
-                    .text_color(rgb(pal.muted))
-                    .child(tf(lang, Key::CraftTime, &[("{n}", &time.to_string())])),
-            );
+        // M90c: без инструмента строку про инструмент не показываем.
+        let mut info = div()
+            .flex()
+            .flex_row()
+            .gap_2()
+            .text_size(px(crate::ui_tokens::FONT_SM))
+            .text_color(rgb(pal.muted))
+            .child(format!(
+                "{}: {}",
+                t(lang, Key::CraftStation),
+                if station_ok {
+                    recipe["station_label"].as_str().unwrap_or("—")
+                } else {
+                    "—"
+                }
+            ));
+        if !tool.is_empty() {
+            info = info.child(format!(
+                "{}: {}",
+                t(lang, Key::CraftTool),
+                if tool_ok {
+                    tool_label
+                } else {
+                    t(lang, Key::CraftNoTool)
+                }
+            ));
+        }
+        right = right.child(info).child(
+            div()
+                .text_size(px(crate::ui_tokens::FONT_SM))
+                .text_color(rgb(pal.muted))
+                .child(tf(lang, Key::CraftTime, &[("{n}", &time.to_string())])),
+        );
         if recipe["destroy_on_fail"].as_bool() == Some(true) {
             right = right.child(
                 div()
