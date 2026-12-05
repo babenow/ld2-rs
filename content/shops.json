@@ -79,7 +79,9 @@
             "artifact_loupe",
             "artifact_tanner",
             "tool_needle",
-            "bandage_linen"
+            "bandage_linen",
+            "artifact_alembic",
+            "potion_mana"
           ]
         }
       ],
@@ -167,6 +169,14 @@
         "artifact_tanner": [
           1,
           1
+        ],
+        "artifact_alembic": [
+          1,
+          1
+        ],
+        "potion_mana": [
+          2,
+          5
         ]
       }
     },
@@ -316,7 +326,11 @@
             "sickle",
             "potion_heal",
             "herb",
-            "scroll_frost"
+            "scroll_frost",
+            "potion_heal_small",
+            "potion_mana_small",
+            "potion_mana",
+            "herb_q2"
           ]
         }
       ],
@@ -336,6 +350,22 @@
         "scroll_frost": [
           1,
           2
+        ],
+        "potion_heal_small": [
+          2,
+          5
+        ],
+        "potion_mana_small": [
+          2,
+          5
+        ],
+        "potion_mana": [
+          2,
+          5
+        ],
+        "herb_q2": [
+          1,
+          3
         ]
       }
     },

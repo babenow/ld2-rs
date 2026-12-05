@@ -42,9 +42,9 @@ pub fn trade_category(item_type: &str) -> &'static str {
         "weapon" | "staff" | "wand" => TRADE_WEAPON,
         "potion" | "bandage" => TRADE_POTION,
         "rune" | "scroll" => TRADE_MAGIC,
-        "herb" | "wood_oak" | "parchment" | "ink" | "ore_copper" | "branches" | "hide_scraps"
-        | "hide" | "meat" | "offal" | "ammo" | "key" | "wool" | "cloth" | "leather"
-        | "leather_pad" | "quest" => TRADE_MATERIAL,
+        "herb" | "material" | "wood_oak" | "parchment" | "ink" | "ore_copper" | "branches"
+        | "hide_scraps" | "hide" | "meat" | "offal" | "ammo" | "key" | "wool" | "cloth"
+        | "leather" | "leather_pad" | "quest" => TRADE_MATERIAL,
         "flask" | "chisel" | "quill" | "upgrade_stone" | "axe" | "pickaxe" | "sickle"
         | "skinning_knife" | "needle" | "hammer" | "tongs" => TRADE_TOOL,
         "bag" => TRADE_BAG,

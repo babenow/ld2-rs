@@ -31333,6 +31333,21 @@
             },
             "potion_heal"
           ]
+        },
+        {
+          "id": "r_bandit_herb",
+          "kind": "resource",
+          "name": "Заросли травы",
+          "resource": "herb_q2",
+          "max": 1,
+          "respawn": {
+            "min_s": 45,
+            "max_s": 90
+          },
+          "despawn_when_empty": true,
+          "profession": "herbalist",
+          "min_rank": 2,
+          "tool": "sickle"
         }
       ]
     },
@@ -31397,6 +31412,21 @@
               "chance": 0.1
             }
           ]
+        },
+        {
+          "id": "r_grave_herb",
+          "kind": "resource",
+          "name": "Кладбищенская трава",
+          "resource": "herb_q3",
+          "max": 1,
+          "respawn": {
+            "min_s": 45,
+            "max_s": 90
+          },
+          "despawn_when_empty": true,
+          "profession": "herbalist",
+          "min_rank": 3,
+          "tool": "sickle"
         }
       ]
     },
@@ -31586,6 +31616,21 @@
               "chance": 0.05
             }
           ]
+        },
+        {
+          "id": "r_swamp_herb",
+          "kind": "resource",
+          "name": "Болотная трава",
+          "resource": "herb_q4",
+          "max": 1,
+          "respawn": {
+            "min_s": 45,
+            "max_s": 90
+          },
+          "despawn_when_empty": true,
+          "profession": "herbalist",
+          "min_rank": 4,
+          "tool": "sickle"
         }
       ]
     },
@@ -31649,6 +31694,21 @@
               "chance": 0.15
             }
           ]
+        },
+        {
+          "id": "r_ogre_herb",
+          "kind": "resource",
+          "name": "Пещерная трава",
+          "resource": "herb_q5",
+          "max": 1,
+          "respawn": {
+            "min_s": 45,
+            "max_s": 90
+          },
+          "despawn_when_empty": true,
+          "profession": "herbalist",
+          "min_rank": 5,
+          "tool": "sickle"
         }
       ]
     }

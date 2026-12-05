@@ -24,7 +24,10 @@
         "type": "potion_heal",
         "qty": 1
       },
-      "station_label": "Алхимический стол (деревня)"
+      "station_label": "Алхимический стол (деревня)",
+      "crit_output": "potion_heal_q1",
+      "learned_by_default": true,
+      "required_level": 1
     },
     {
       "id": "rec_staff_oak",
@@ -7165,6 +7168,559 @@
         "qty": 1
       },
       "station_label": "Верстак (деревня)"
+    },
+    {
+      "id": "rec_alc_essence_1",
+      "name": "Экстракт травы (дистилляция)",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "tool": {
+        "type": "flask"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "herb",
+          "id": "herb",
+          "qty": 2
+        }
+      ],
+      "time_s": 5,
+      "xp": {
+        "profession": 60
+      },
+      "output": {
+        "type": "essence_q1",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (деревня)"
+    },
+    {
+      "id": "rec_alc_essence_2",
+      "name": "Хороший экстракт трав (дистилляция)",
+      "profession": "alchemist",
+      "rank": 2,
+      "station": "alchemy_table",
+      "tool": {
+        "type": "flask"
+      },
+      "requires": {},
+      "required_level": 50,
+      "inputs": [
+        {
+          "type": "herb",
+          "id": "herb_q2",
+          "qty": 2
+        }
+      ],
+      "time_s": 5,
+      "xp": {
+        "profession": 80
+      },
+      "output": {
+        "type": "essence_q2",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (деревня)"
+    },
+    {
+      "id": "rec_alc_essence_3",
+      "name": "Отличный экстракт трав (дистилляция)",
+      "profession": "alchemist",
+      "rank": 3,
+      "station": "alchemy_table",
+      "tool": {
+        "type": "flask"
+      },
+      "requires": {},
+      "required_level": 100,
+      "inputs": [
+        {
+          "type": "herb",
+          "id": "herb_q3",
+          "qty": 2
+        }
+      ],
+      "time_s": 5,
+      "xp": {
+        "profession": 100
+      },
+      "output": {
+        "type": "essence_q3",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (деревня)"
+    },
+    {
+      "id": "rec_alc_essence_4",
+      "name": "Превосходный экстракт трав (дистилляция)",
+      "profession": "alchemist",
+      "rank": 4,
+      "station": "alchemy_table",
+      "tool": {
+        "type": "flask"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "herb",
+          "id": "herb_q4",
+          "qty": 2
+        }
+      ],
+      "time_s": 5,
+      "xp": {
+        "profession": 120
+      },
+      "output": {
+        "type": "essence_q4",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (деревня)"
+    },
+    {
+      "id": "rec_alc_essence_5",
+      "name": "Великолепный экстракт трав (дистилляция)",
+      "profession": "alchemist",
+      "rank": 5,
+      "station": "alchemy_table",
+      "tool": {
+        "type": "flask"
+      },
+      "requires": {},
+      "required_level": 200,
+      "inputs": [
+        {
+          "type": "herb",
+          "id": "herb_q5",
+          "qty": 2
+        }
+      ],
+      "time_s": 5,
+      "xp": {
+        "profession": 140
+      },
+      "output": {
+        "type": "essence_q5",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (деревня)"
+    },
+    {
+      "id": "rec_potion_mana",
+      "name": "Зелье маны",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "tool": {
+        "type": "flask"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "herb",
+          "qty": 2
+        },
+        {
+          "type": "material",
+          "id": "essence_q1",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 65
+      },
+      "output": {
+        "type": "potion_mana",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (деревня)",
+      "crit_output": "potion_mana_q1"
+    },
+    {
+      "id": "rec_potion_heal_small",
+      "name": "Малое зелье лечения",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "tool": {
+        "type": "flask"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "herb",
+          "qty": 1
+        }
+      ],
+      "time_s": 2,
+      "xp": {
+        "profession": 25
+      },
+      "output": {
+        "type": "potion_heal_small",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (деревня)"
+    },
+    {
+      "id": "rec_potion_mana_small",
+      "name": "Малое зелье маны",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "tool": {
+        "type": "flask"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "herb",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q1",
+          "qty": 1
+        }
+      ],
+      "time_s": 2,
+      "xp": {
+        "profession": 30
+      },
+      "output": {
+        "type": "potion_mana_small",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (деревня)"
+    },
+    {
+      "id": "rec_potion_elixir",
+      "name": "Эликсир бодрости",
+      "profession": "alchemist",
+      "rank": 2,
+      "station": "alchemy_table",
+      "tool": {
+        "type": "flask"
+      },
+      "requires": {},
+      "required_level": 20,
+      "inputs": [
+        {
+          "type": "herb",
+          "id": "herb_q2",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q1",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 60
+      },
+      "output": {
+        "type": "potion_elixir",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (деревня)"
+    },
+    {
+      "id": "rec_potion_heal_q1",
+      "name": "Перекрафт: улучшенное зелье лечения",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "tool": {
+        "type": "flask"
+      },
+      "requires": {},
+      "required_level": 38,
+      "inputs": [
+        {
+          "type": "potion",
+          "id": "potion_heal",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q2",
+          "qty": 2
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "potion_heal_q1",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (деревня)",
+      "quality_target": 1,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_potion_heal_q2",
+      "name": "Перекрафт: отличное зелье лечения",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "tool": {
+        "type": "flask"
+      },
+      "requires": {},
+      "required_level": 75,
+      "inputs": [
+        {
+          "type": "potion",
+          "id": "potion_heal_q1",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q3",
+          "qty": 2
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 20
+      },
+      "output": {
+        "type": "potion_heal_q2",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (деревня)",
+      "quality_target": 2,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_potion_heal_q3",
+      "name": "Перекрафт: превосходное зелье лечения",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "tool": {
+        "type": "flask"
+      },
+      "requires": {},
+      "required_level": 113,
+      "inputs": [
+        {
+          "type": "potion",
+          "id": "potion_heal_q2",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q4",
+          "qty": 2
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 30
+      },
+      "output": {
+        "type": "potion_heal_q3",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (деревня)",
+      "quality_target": 3,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_potion_heal_q4",
+      "name": "Перекрафт: легендарное зелье лечения",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "tool": {
+        "type": "flask"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "potion",
+          "id": "potion_heal_q3",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q5",
+          "qty": 2
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 45
+      },
+      "output": {
+        "type": "potion_heal_q4",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (деревня)",
+      "quality_target": 4,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_potion_mana_q1",
+      "name": "Перекрафт: улучшенное зелье маны",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "tool": {
+        "type": "flask"
+      },
+      "requires": {},
+      "required_level": 38,
+      "inputs": [
+        {
+          "type": "potion",
+          "id": "potion_mana",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q2",
+          "qty": 2
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 15
+      },
+      "output": {
+        "type": "potion_mana_q1",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (деревня)",
+      "quality_target": 1,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_potion_mana_q2",
+      "name": "Перекрафт: отличное зелье маны",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "tool": {
+        "type": "flask"
+      },
+      "requires": {},
+      "required_level": 75,
+      "inputs": [
+        {
+          "type": "potion",
+          "id": "potion_mana_q1",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q3",
+          "qty": 2
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 20
+      },
+      "output": {
+        "type": "potion_mana_q2",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (деревня)",
+      "quality_target": 2,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_potion_mana_q3",
+      "name": "Перекрафт: превосходное зелье маны",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "tool": {
+        "type": "flask"
+      },
+      "requires": {},
+      "required_level": 113,
+      "inputs": [
+        {
+          "type": "potion",
+          "id": "potion_mana_q2",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q4",
+          "qty": 2
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 30
+      },
+      "output": {
+        "type": "potion_mana_q3",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (деревня)",
+      "quality_target": 3,
+      "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_potion_mana_q4",
+      "name": "Перекрафт: легендарное зелье маны",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "tool": {
+        "type": "flask"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "potion",
+          "id": "potion_mana_q3",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q5",
+          "qty": 2
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 45
+      },
+      "output": {
+        "type": "potion_mana_q4",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (деревня)",
+      "quality_target": 4,
+      "destroy_on_fail": true,
+      "learned_by_default": false
     }
   ]
 }

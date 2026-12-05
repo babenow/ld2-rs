@@ -635,6 +635,38 @@
           {
             "id": "rec_lw_boots_leather_q4",
             "gold": 1200
+          },
+          {
+            "id": "rec_potion_heal_q1",
+            "gold": 300
+          },
+          {
+            "id": "rec_potion_heal_q2",
+            "gold": 450
+          },
+          {
+            "id": "rec_potion_heal_q3",
+            "gold": 700
+          },
+          {
+            "id": "rec_potion_heal_q4",
+            "gold": 1200
+          },
+          {
+            "id": "rec_potion_mana_q1",
+            "gold": 300
+          },
+          {
+            "id": "rec_potion_mana_q2",
+            "gold": 450
+          },
+          {
+            "id": "rec_potion_mana_q3",
+            "gold": 700
+          },
+          {
+            "id": "rec_potion_mana_q4",
+            "gold": 1200
           }
         ]
       },

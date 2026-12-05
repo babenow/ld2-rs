@@ -1,9 +1,6 @@
-//! RF1h: предметы (ФР-04/07, M16–M18) — перемещение в инвентаре,
-//! использование (включая статический лут), экипировка/снятие по слотам
-//! конфига (D25), выброс, подбор лута с трупа и подбор «по стакам».
-//!
-//! Методы `impl Session` переехали как есть; поля `Session` по-прежнему
-//! приватны для модуля сессии.
+//! RF1h: предметы (ФР-04/07, M16–M18) — перемещение, использование,
+//! лут, экипировка по слотам конфига (D25), выброс и подбор по стакам.
+//! Методы `impl Session`; поля `Session` приватны для модуля сессии.
 use ld2_protocol::cmd::{ItemDrop, ItemEquip, ItemMove, ItemUnequip, ItemUse};
 use ld2_protocol::envelope::Envelope;
 use ld2_protocol::evt::{
@@ -29,9 +26,8 @@ use crate::db;
 const TWO_HANDS: i32 = 2;
 
 impl Session {
-    /// `cmd/item.move` (M16/F29g): поменять местами два предмета
-    /// рюкзака (перетаскивание) → ack `{}`; порядок — `items.sort_order`,
-    /// клиент меняет сетку локально при отправке.
+    /// `cmd/item.move` (M16/F29g): перестановка двух предметов рюкзака
+    /// (перетаскивание) → ack `{}`; порядок — `items.sort_order`.
     pub(super) async fn item_move(&mut self, env: &Envelope, seq: u32) -> Vec<Out> {
         if let Some(err) = self.require_auth(seq) {
             return vec![err];
@@ -117,8 +113,7 @@ impl Session {
         }
     }
 
-    /// `cmd/item.use` (§7): взятие статического лута (`loot:*`) или расход
-    /// зелья (heal из stats §6 → HP + убыль стака).
+    /// `cmd/item.use` (§7): лут `loot:*` или расход зелья (§6, +HP/+MP).
     pub(super) async fn item_use(&mut self, env: &Envelope, seq: u32) -> Vec<Out> {
         if let Some(err) = self.require_auth(seq) {
             return vec![err];
@@ -133,8 +128,7 @@ impl Session {
         if cmd.item_uid.starts_with("loot:") || cmd.item_uid.starts_with("inner:") {
             return self.take_loot(seq, &char_id, &cmd.item_uid).await;
         }
-        // M20/F20c: предмет на земле (id `gN`) — подбор любым игроком
-        // в текущей локации (uid инвентаря `i_…` — коллизии нет).
+        // M20/F20c: предмет на земле (id `gN`) — подбор любым игроком.
         let ground = {
             let world = self.state.world.lock().expect("мир");
             world.ground_item(&cmd.item_uid).cloned()
@@ -165,9 +159,7 @@ impl Session {
                 "нет определения предмета",
             )];
         };
-        // M18/F54: камень усиления — не расходник: `item.use` выбирает
-        // активный камень, клиент открывает список предметов для заточки;
-        // 1 шт. списывается сервером при `upgrade.start`.
+        // M18/F54: камень усиления — не расходник (списание в `upgrade.start`).
         if def.item_type == "upgrade_stone" {
             if item.qty <= 0 {
                 return vec![Self::err(
@@ -177,8 +169,7 @@ impl Session {
                 )];
             }
             self.sharpen_stone = Some(item.uid.clone());
-            // Типизированный payload (ld2-protocol) — golden-тест фиксирует
-            // форму ack; клиент читает `stone_uid`/`quality` (M18/F54).
+            // Типизированный ack (golden-тест): `stone_uid`/`quality`.
             let selected = ld2_protocol::StoneSelected {
                 stone_uid: item.uid,
                 quality: i64::from(Self::stone_quality(&def)),
@@ -198,47 +189,49 @@ impl Session {
         if let Some(err) = self.item_cd_gate(seq, &char_id, &def).await {
             return vec![err];
         }
-        // Зелье: heal из stats (открытый объект §6).
-        if def.item_type == ITEM_TYPE_POTION || def.item_type == ITEM_TYPE_BANDAGE {
-            if let Some(heal) = def.stats.get("heal").and_then(|v| v.as_i64()) {
-                // R14: сначала расходуем зелье (ошибка списания — лечения
-                // нет, повторное лечение исключено), затем атомарное
-                // относительное лечение LEAST(hp_max, hp_cur + heal) —
-                // гонка с тик-уроном не теряет ни урон, ни лечение.
-                let mut outs = vec![Self::ack_payload(seq, &serde_json::json!({}))];
-                if item.qty > 1 {
-                    let new_qty = i64::from(item.qty) - 1;
-                    if let Err(e) = db::items::set_qty(pool, &item.uid, new_qty).await {
-                        warn!("item.use (qty): {e}");
-                        return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
-                    }
-                    let mut patch = serde_json::Map::new();
-                    patch.insert("qty".into(), serde_json::json!(new_qty));
-                    outs.push(out_event(
-                        names::EVT_ITEM_STATE,
-                        None,
-                        serde_json::to_value(ItemState {
-                            uid: item.uid.clone(),
-                            patch,
-                        })
-                        .unwrap_or_default(),
-                    ));
-                } else {
-                    if let Err(e) = db::items::delete(pool, &item.uid).await {
-                        warn!("item.use (удаление): {e}");
-                        return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
-                    }
-                    outs.push(out_event(
-                        names::EVT_ITEM_REMOVED,
-                        None,
-                        serde_json::to_value(ItemRemoved {
-                            uid: item.uid.clone(),
-                            reason: ItemRemovalReason::Consumed,
-                        })
-                        .unwrap_or_default(),
-                    ));
+        // Зелья: heal и/или restore_mp из stats (открытый объект §6).
+        let heal = def.stats.get("heal").and_then(|v| v.as_i64());
+        let mana = def.stats.get("restore_mp").and_then(|v| v.as_i64());
+        if (def.item_type == ITEM_TYPE_POTION || def.item_type == ITEM_TYPE_BANDAGE)
+            && (heal.is_some() || mana.is_some())
+        {
+            // R14: сначала тратим, затем LEAST(max, cur + n) атомарно.
+            let mut outs = vec![Self::ack_payload(seq, &serde_json::json!({}))];
+            if item.qty > 1 {
+                let new_qty = i64::from(item.qty) - 1;
+                if let Err(e) = db::items::set_qty(pool, &item.uid, new_qty).await {
+                    warn!("item.use (qty): {e}");
+                    return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
                 }
-                let Some((hp_cur, hp_max)) = db::characters::heal_hp(pool, &char_id, heal)
+                let mut patch = serde_json::Map::new();
+                patch.insert("qty".into(), serde_json::json!(new_qty));
+                outs.push(out_event(
+                    names::EVT_ITEM_STATE,
+                    None,
+                    serde_json::to_value(ItemState {
+                        uid: item.uid.clone(),
+                        patch,
+                    })
+                    .unwrap_or_default(),
+                ));
+            } else {
+                if let Err(e) = db::items::delete(pool, &item.uid).await {
+                    warn!("item.use (удаление): {e}");
+                    return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+                }
+                outs.push(out_event(
+                    names::EVT_ITEM_REMOVED,
+                    None,
+                    serde_json::to_value(ItemRemoved {
+                        uid: item.uid.clone(),
+                        reason: ItemRemovalReason::Consumed,
+                    })
+                    .unwrap_or_default(),
+                ));
+            }
+            let mut patch = serde_json::Map::new();
+            if let Some(heal) = heal {
+                let Some((cur, max)) = db::characters::heal_hp(pool, &char_id, heal)
                     .await
                     .ok()
                     .flatten()
@@ -246,20 +239,29 @@ impl Session {
                     warn!("item.use (hp): персонаж не найден");
                     return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
                 };
-                let mut patch = serde_json::Map::new();
-                patch.insert(
-                    "hp".into(),
-                    serde_json::json!({ "cur": hp_cur, "max": hp_max }),
-                );
+                patch.insert("hp".into(), serde_json::json!({ "cur": cur, "max": max }));
+            }
+            if let Some(mp) = mana {
+                let Some((cur, max)) = db::characters::restore_mp(pool, &char_id, mp)
+                    .await
+                    .ok()
+                    .flatten()
+                else {
+                    warn!("item.use (mp): персонаж не найден");
+                    return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+                };
+                patch.insert("mp".into(), serde_json::json!({ "cur": cur, "max": max }));
+            }
+            if !patch.is_empty() {
                 outs.push(out_event(
                     names::EVT_CHAR_STATS,
                     None,
                     serde_json::to_value(CharStats { patch }).unwrap_or_default(),
                 ));
-                // M17/F30g: кулдаун использования → таймер кнопки.
-                outs.push(self.item_cd_started(&char_id, &def));
-                return outs;
             }
+            // M17/F30g: кулдаун использования → таймер кнопки.
+            outs.push(self.item_cd_started(&char_id, &def));
+            return outs;
         }
         vec![Self::err(
             seq,
@@ -268,8 +270,7 @@ impl Session {
         )]
     }
 
-    /// M43e: свиток рецепта — проверки (профессия/ранг/не изучен),
-    /// атомарно: выучить рецепт + списать один свиток; ack + событие.
+    /// M43e: свиток рецепта — проверки, обучение и списание атомарно.
     async fn learn_recipe_from_scroll(
         &mut self,
         seq: u32,
@@ -361,12 +362,9 @@ impl Session {
 
     /// Взятие лута сущности: `loot:<сущность>:<idx>` — однократно
     /// (`loot_taken`, D27), лимит слотов — из конфига (D25).
-    /// Снятие шкур (M22): взаимодействие с предметом во время
-    /// активной разделки **прерывает** её — кожа испорчена
-    /// (`ruined`, повтор невозможен, «Шкура испорчена» в журнале),
-    /// освежевание просто отменяется (можно повторить). Событие
-    /// чистит прогресс-бар клиента; сама команда предмета при этом
-    /// выполняется как обычно.
+    /// Снятие шкур (M22): предмет во время разделки **прерывает** её —
+    /// кожа испорчена (`ruined`, «Шкура испорчена» в журнале); событие
+    /// чистит прогресс-бар, команда предмета выполняется как обычно.
     pub(super) async fn maybe_interrupt_harvest(&mut self, seq: u32) -> Vec<Out> {
         if self.require_auth(seq).is_some() {
             return Vec::new();

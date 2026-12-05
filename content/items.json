@@ -6793,6 +6793,273 @@
       "stats": {},
       "gold_value": 900,
       "slot": "artifact"
+    },
+    {
+      "id": "herb_q2",
+      "type": "herb",
+      "name": "Хорошая трава",
+      "rarity": "common",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 6,
+      "qty": 1
+    },
+    {
+      "id": "herb_q3",
+      "type": "herb",
+      "name": "Отличная трава",
+      "rarity": "common",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 12,
+      "qty": 1
+    },
+    {
+      "id": "herb_q4",
+      "type": "herb",
+      "name": "Превосходная трава",
+      "rarity": "common",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 20,
+      "qty": 1
+    },
+    {
+      "id": "herb_q5",
+      "type": "herb",
+      "name": "Великолепная трава",
+      "rarity": "common",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 30,
+      "qty": 1
+    },
+    {
+      "id": "essence_q1",
+      "type": "material",
+      "name": "Экстракт травы",
+      "rarity": "common",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 5,
+      "qty": 1
+    },
+    {
+      "id": "essence_q2",
+      "type": "material",
+      "name": "Хороший экстракт трав",
+      "rarity": "common",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 12,
+      "qty": 1
+    },
+    {
+      "id": "essence_q3",
+      "type": "material",
+      "name": "Отличный экстракт трав",
+      "rarity": "common",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 24,
+      "qty": 1
+    },
+    {
+      "id": "essence_q4",
+      "type": "material",
+      "name": "Превосходный экстракт трав",
+      "rarity": "common",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 40,
+      "qty": 1
+    },
+    {
+      "id": "essence_q5",
+      "type": "material",
+      "name": "Великолепный экстракт трав",
+      "rarity": "common",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 60,
+      "qty": 1
+    },
+    {
+      "id": "potion_heal_q1",
+      "type": "potion",
+      "name": "Улучшенное зелье лечения",
+      "rarity": "uncommon",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "heal": 45
+      },
+      "gold_value": 45,
+      "qty": 1,
+      "quality": 1
+    },
+    {
+      "id": "potion_heal_q2",
+      "type": "potion",
+      "name": "Отличное зелье лечения",
+      "rarity": "rare",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "heal": 60
+      },
+      "gold_value": 80,
+      "qty": 1,
+      "quality": 2
+    },
+    {
+      "id": "potion_heal_q3",
+      "type": "potion",
+      "name": "Превосходное зелье лечения",
+      "rarity": "epic",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "heal": 80
+      },
+      "gold_value": 140,
+      "qty": 1,
+      "quality": 3
+    },
+    {
+      "id": "potion_heal_q4",
+      "type": "potion",
+      "name": "Легендарное зелье лечения",
+      "rarity": "legendary",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "heal": 105
+      },
+      "gold_value": 220,
+      "qty": 1,
+      "quality": 4
+    },
+    {
+      "id": "potion_mana",
+      "type": "potion",
+      "name": "Зелье маны",
+      "rarity": "common",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "restore_mp": 25
+      },
+      "gold_value": 30,
+      "qty": 1
+    },
+    {
+      "id": "potion_mana_q1",
+      "type": "potion",
+      "name": "Улучшенное зелье маны",
+      "rarity": "uncommon",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "restore_mp": 40
+      },
+      "gold_value": 55,
+      "qty": 1,
+      "quality": 1
+    },
+    {
+      "id": "potion_mana_q2",
+      "type": "potion",
+      "name": "Отличное зелье маны",
+      "rarity": "rare",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "restore_mp": 55
+      },
+      "gold_value": 95,
+      "qty": 1,
+      "quality": 2
+    },
+    {
+      "id": "potion_mana_q3",
+      "type": "potion",
+      "name": "Превосходное зелье маны",
+      "rarity": "epic",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "restore_mp": 75
+      },
+      "gold_value": 160,
+      "qty": 1,
+      "quality": 3
+    },
+    {
+      "id": "potion_mana_q4",
+      "type": "potion",
+      "name": "Легендарное зелье маны",
+      "rarity": "legendary",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "restore_mp": 100
+      },
+      "gold_value": 250,
+      "qty": 1,
+      "quality": 4
+    },
+    {
+      "id": "potion_heal_small",
+      "type": "potion",
+      "name": "Малое зелье лечения",
+      "rarity": "common",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "heal": 15
+      },
+      "gold_value": 10,
+      "qty": 1
+    },
+    {
+      "id": "potion_mana_small",
+      "type": "potion",
+      "name": "Малое зелье маны",
+      "rarity": "common",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "restore_mp": 15
+      },
+      "gold_value": 12,
+      "qty": 1
+    },
+    {
+      "id": "potion_elixir",
+      "type": "potion",
+      "name": "Эликсир бодрости",
+      "rarity": "uncommon",
+      "upgrade": 0,
+      "cooldown_s": 3.0,
+      "stats": {
+        "heal": 20,
+        "restore_mp": 20
+      },
+      "gold_value": 45,
+      "qty": 1
+    },
+    {
+      "id": "artifact_alembic",
+      "type": "artifact",
+      "name": "Перегонный куб",
+      "description": "Надетый артефакт: ×1.5 к шансу качества алхимических рецептов. При первом надевании становится персональным.",
+      "personal": true,
+      "rarity": "epic",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 900,
+      "slot": "artifact"
     }
   ]
 }

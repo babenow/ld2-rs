@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""M87: алхимия — травы, эссенции, зелья лечения/маны, артефакт.
+
+Идемпотентно правит content/*.json; JSON пишется байт-в-байт как в репо.
+"""
+import json
+import pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+CONTENT = ROOT / "content"
+
+
+def load(name):
+    return json.loads((CONTENT / name).read_text(encoding="utf-8"))
+
+
+def save(name, data):
+    (CONTENT / name).write_text(
+        json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+
+
+def upsert(items, key, row):
+    for i, old in enumerate(items):
+        if old["id"] == row[key]:
+            items[i] = row
+            return
+    items.append(row)
+
+
+HERBS = {
+    "herb": ("Трава", 2),
+    "herb_q2": ("Хорошая трава", 6),
+    "herb_q3": ("Отличная трава", 12),
+    "herb_q4": ("Превосходная трава", 20),
+    "herb_q5": ("Великолепная трава", 30),
+}
+
+ESSENCES = {
+    1: ("Экстракт травы", 5),
+    2: ("Хороший экстракт трав", 12),
+    3: ("Отличный экстракт трав", 24),
+    4: ("Превосходный экстракт трав", 40),
+    5: ("Великолепный экстракт трав", 60),
+}
+
+HEAL = [
+    ("potion_heal", "Зелье лечения", 30, "common", 25, None),
+    ("potion_heal_q1", "Улучшенное зелье лечения", 45, "uncommon", 45, 1),
+    ("potion_heal_q2", "Отличное зелье лечения", 60, "rare", 80, 2),
+    ("potion_heal_q3", "Превосходное зелье лечения", 80, "epic", 140, 3),
+    ("potion_heal_q4", "Легендарное зелье лечения", 105, "legendary", 220, 4),
+]
+
+MANA = [
+    ("potion_mana", "Зелье маны", 25, "common", 30, None),
+    ("potion_mana_q1", "Улучшенное зелье маны", 40, "uncommon", 55, 1),
+    ("potion_mana_q2", "Отличное зелье маны", 55, "rare", 95, 2),
+    ("potion_mana_q3", "Превосходное зелье маны", 75, "epic", 160, 3),
+    ("potion_mana_q4", "Легендарное зелье маны", 100, "legendary", 250, 4),
+]
+
+
+def potion_def(row, stat):
+    pid, name, value, rarity, gold, quality = row
+    item = {
+        "id": pid,
+        "type": "potion",
+        "name": name,
+        "rarity": rarity,
+        "upgrade": 0,
+        "cooldown_s": 1.0,
+        "stats": {stat: value},
+        "gold_value": gold,
+        "qty": 1,
+    }
+    if quality is not None:
+        item["quality"] = quality
+    return item
+
+
+def recipe(rid, name, rank, level, inputs, output, xp, time_s, **extra):
+    row = {
+        "id": rid,
+        "name": name,
+        "profession": "alchemist",
+        "rank": rank,
+        "station": "alchemy_table",
+        "tool": {"type": "flask"},
+        "requires": {},
+        "required_level": level,
+        "inputs": inputs,
+        "time_s": time_s,
+        "xp": {"profession": xp},
+        "output": {"type": output, "qty": 1},
+        "station_label": "Алхимический стол (деревня)",
+    }
+    row.update(extra)
+    return row
+
+
+def main():
+    items = load("items.json")["items"]
+    recipes = load("recipes.json")["recipes"]
+    locations = load("locations.json")["locations"]
+    shops = load("shops.json")["npcs"]
+    creatures = load("creatures.json")["creatures"]
+
+    for hid, (name, gold) in HERBS.items():
+        if hid == "herb":
+            continue
+        upsert(items, "id", {
+            "id": hid, "type": "herb", "name": name, "rarity": "common",
+            "upgrade": 0, "stats": {}, "gold_value": gold, "qty": 1,
+        })
+
+    for rank, (name, gold) in ESSENCES.items():
+        upsert(items, "id", {
+            "id": f"essence_q{rank}", "type": "material", "name": name,
+            "rarity": "common", "upgrade": 0, "stats": {}, "gold_value": gold,
+            "qty": 1,
+        })
+
+    for row in HEAL:
+        upsert(items, "id", potion_def(row, "heal"))
+    for row in MANA:
+        upsert(items, "id", potion_def(row, "restore_mp"))
+
+    upsert(items, "id", {
+        "id": "potion_heal_small", "type": "potion", "name": "Малое зелье лечения",
+        "rarity": "common", "upgrade": 0, "cooldown_s": 1.0,
+        "stats": {"heal": 15}, "gold_value": 10, "qty": 1,
+    })
+    upsert(items, "id", {
+        "id": "potion_mana_small", "type": "potion", "name": "Малое зелье маны",
+        "rarity": "common", "upgrade": 0, "cooldown_s": 1.0,
+        "stats": {"restore_mp": 15}, "gold_value": 12, "qty": 1,
+    })
+    upsert(items, "id", {
+        "id": "potion_elixir", "type": "potion", "name": "Эликсир бодрости",
+        "rarity": "uncommon", "upgrade": 0, "cooldown_s": 3.0,
+        "stats": {"heal": 20, "restore_mp": 20}, "gold_value": 45, "qty": 1,
+    })
+    upsert(items, "id", {
+        "id": "artifact_alembic", "type": "artifact", "name": "Перегонный куб",
+        "description": "Надетый артефакт: ×1.5 к шансу качества алхимических рецептов. При первом надевании становится персональным.",
+        "personal": True, "rarity": "epic", "upgrade": 0, "stats": {},
+        "gold_value": 900, "slot": "artifact",
+    })
+
+    for rank in range(1, 6):
+        herb = "herb" if rank == 1 else f"herb_q{rank}"
+        upsert(recipes, "id", recipe(
+            f"rec_alc_essence_{rank}", f"{ESSENCES[rank][0]} (дистилляция)",
+            rank, [1, 50, 100, 150, 200][rank - 1],
+            [{"type": "herb", "id": herb, "qty": 2}],
+            f"essence_q{rank}", 40 + 20 * rank, 5,
+        ))
+
+    heal_base = [r for r in recipes if r["id"] == "rec_potion_heal"][0]
+    heal_base["crit_output"] = "potion_heal_q1"
+    heal_base["learned_by_default"] = True
+    heal_base["rank"] = 1
+    heal_base["required_level"] = 1
+
+    upsert(recipes, "id", recipe(
+        "rec_potion_mana", "Зелье маны", 1, 1,
+        [{"type": "herb", "qty": 2}, {"type": "material", "id": "essence_q1", "qty": 1}],
+        "potion_mana", 65, 3, crit_output="potion_mana_q1",
+    ))
+    upsert(recipes, "id", recipe(
+        "rec_potion_heal_small", "Малое зелье лечения", 1, 1,
+        [{"type": "herb", "qty": 1}], "potion_heal_small", 25, 2,
+    ))
+    upsert(recipes, "id", recipe(
+        "rec_potion_mana_small", "Малое зелье маны", 1, 1,
+        [{"type": "herb", "qty": 1}, {"type": "material", "id": "essence_q1", "qty": 1}],
+        "potion_mana_small", 30, 2,
+    ))
+    upsert(recipes, "id", recipe(
+        "rec_potion_elixir", "Эликсир бодрости", 2, 20,
+        [
+            {"type": "herb", "id": "herb_q2", "qty": 1},
+            {"type": "material", "id": "essence_q1", "qty": 1},
+        ],
+        "potion_elixir", 60, 3,
+    ))
+
+    for base, tree in (("potion_heal", HEAL), ("potion_mana", MANA)):
+        for q in range(1, 5):
+            prev = base if q == 1 else f"{base}_q{q - 1}"
+            upsert(recipes, "id", recipe(
+                f"rec_{base}_q{q}", f"Перекрафт: {tree[q][1].lower()}",
+                1, [38, 75, 113, 150][q - 1],
+                [
+                    {"type": "potion", "id": prev, "qty": 1},
+                    {"type": "material", "id": f"essence_q{q + 1}", "qty": 2},
+                ],
+                f"{base}_q{q}", [15, 20, 30, 45][q - 1], 6,
+                quality_target=q, destroy_on_fail=True, learned_by_default=False,
+            ))
+
+    nodes = {
+        "l_bandit_camp": ("r_bandit_herb", "Заросли травы", "herb_q2", 2),
+        "l_graveyard": ("r_grave_herb", "Кладбищенская трава", "herb_q3", 3),
+        "l_troll_swamp": ("r_swamp_herb", "Болотная трава", "herb_q4", 4),
+        "l_ogre_cave": ("r_ogre_herb", "Пещерная трава", "herb_q5", 5),
+    }
+    for lid, (nid, name, resource, rank) in nodes.items():
+        loc = [l for l in locations if l["id"] == lid][0]
+        upsert(loc["entities"], "id", {
+            "id": nid, "kind": "resource", "name": name,
+            "resource": resource, "max": 1,
+            "respawn": {"min_s": 45, "max_s": 90},
+            "despawn_when_empty": True,
+            "profession": "herbalist", "min_rank": rank, "tool": "sickle",
+        })
+
+    alchemist = [s for s in shops if s["id"] == "npc_alchemist"][0]
+    for pid in ("potion_heal_small", "potion_mana_small", "potion_mana", "herb_q2"):
+        if pid not in alchemist["currencies"][0]["items"]:
+            alchemist["currencies"][0]["items"].append(pid)
+        alchemist["stock"].setdefault(pid, [2, 5] if pid.startswith("potion") else [1, 3])
+
+    elder_shop = [s for s in shops if s["id"] == "npc_city_elder"][0]
+    for pid, stock in (("artifact_alembic", [1, 1]), ("potion_mana", [2, 5])):
+        if pid not in elder_shop["currencies"][0]["items"]:
+            elder_shop["currencies"][0]["items"].append(pid)
+        elder_shop["stock"].setdefault(pid, stock)
+
+    elder = [c for c in creatures if c["id"] == "npc_elder"][0]
+    trainer = elder.setdefault("trainer", {}).setdefault("recipes", [])
+    for base in ("potion_heal", "potion_mana"):
+        for q, gold in zip(range(1, 5), (300, 450, 700, 1200)):
+            rid = f"rec_{base}_q{q}"
+            if not any(row["id"] == rid for row in trainer):
+                trainer.append({"id": rid, "gold": gold})
+
+    save("items.json", {"items": items})
+    save("recipes.json", {"recipes": recipes})
+    save("locations.json", {"locations": locations})
+    save("shops.json", {"npcs": shops})
+    save("creatures.json", {"creatures": creatures})
+
+
+if __name__ == "__main__":
+    main()

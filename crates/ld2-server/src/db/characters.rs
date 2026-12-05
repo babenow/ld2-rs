@@ -193,6 +193,23 @@ pub async fn heal_hp(
     .await
 }
 
+/// M87: относительное восстановление маны зельем — `LEAST(mp_max, mp_cur + $2)`
+/// с RETURNING (клампится к максимуму). `None` — персонажа нет.
+pub async fn restore_mp(
+    pool: &PgPool,
+    char_id: &str,
+    amount: i64,
+) -> Result<Option<(i32, i32)>, sqlx::Error> {
+    sqlx::query_as::<_, (i32, i32)>(
+        "UPDATE characters SET mp_cur = LEAST(mp_max, mp_cur + $2) \
+         WHERE id = $1 AND deleted_at IS NULL RETURNING mp_cur, mp_max",
+    )
+    .bind(char_id)
+    .bind(i32::try_from(amount.max(0)).unwrap_or(i32::MAX))
+    .fetch_optional(pool)
+    .await
+}
+
 /// Текущая мана (реген по тику, §2.4; M12.5b).
 pub async fn set_mp(pool: &PgPool, char_id: &str, mp_cur: i32) -> Result<(), sqlx::Error> {
     sqlx::query("UPDATE characters SET mp_cur = $2 WHERE id = $1")

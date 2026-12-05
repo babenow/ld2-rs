@@ -855,6 +855,152 @@ mod tests {
         assert!(artifact.personal, "артефакт персональный");
     }
 
+    /// M87: алхимия — травы q2–q5 в логовах, эссенции, две ветки качества
+    /// (лечение/мана), артефакт-куб и продажа перекрафтов у тренера.
+    #[test]
+    fn alchemy_quality_tree_is_consistent() {
+        let content = repo_content();
+        for rank in 2..=5usize {
+            let herb = format!("herb_q{rank}");
+            let item = content
+                .items
+                .iter()
+                .find(|item| item.id == herb)
+                .unwrap_or_else(|| panic!("нет травы {herb}"));
+            assert_eq!(item.item_type, "herb", "{herb}: тип");
+            let node = content
+                .locations
+                .iter()
+                .flat_map(|location| location.entities.iter())
+                .find(|node| node.extra.get("resource").and_then(|v| v.as_str()) == Some(&herb))
+                .unwrap_or_else(|| panic!("нет узла травы {herb}"));
+            assert_eq!(
+                node.extra.get("min_rank").and_then(|v| v.as_u64()),
+                Some(rank as u64),
+                "{herb}: ранг узла"
+            );
+            let essence = format!("essence_q{rank}");
+            assert!(
+                content
+                    .recipes
+                    .iter()
+                    .any(|recipe| recipe.id == format!("rec_alc_essence_{rank}")
+                        && recipe.output.item_type == essence),
+                "нет дистилляции {essence}"
+            );
+        }
+        for (base, stat) in [("potion_heal", "heal"), ("potion_mana", "restore_mp")] {
+            let mut names = std::collections::HashSet::new();
+            for quality in 0..=4u8 {
+                let id = if quality == 0 {
+                    base.to_string()
+                } else {
+                    format!("{base}_q{quality}")
+                };
+                let item = content
+                    .items
+                    .iter()
+                    .find(|item| item.id == id)
+                    .unwrap_or_else(|| panic!("нет {id}"));
+                assert_eq!(item.item_type, "potion", "{id}: тип");
+                assert_eq!(item.quality, quality, "{id}: качество");
+                assert!(item.stats.get(stat).is_some(), "{id}: нет stats.{stat}");
+                assert!(names.insert(item.name.clone()), "{id}: имя не уникально");
+            }
+            let base_recipe = content
+                .recipes
+                .iter()
+                .find(|recipe| recipe.id == format!("rec_{base}"))
+                .unwrap_or_else(|| panic!("нет базового рецепта rec_{base}"));
+            assert_eq!(base_recipe.profession, "alchemist");
+            assert_eq!(
+                base_recipe.crit_output.as_deref(),
+                Some(format!("{base}_q1").as_str()),
+                "{base}: crit_output"
+            );
+            assert!(base_recipe.learned_by_default, "{base}: учится сразу");
+            for quality in 1..=4u8 {
+                let recipe_id = format!("rec_{base}_q{quality}");
+                let recipe = content
+                    .recipes
+                    .iter()
+                    .find(|recipe| recipe.id == recipe_id)
+                    .unwrap_or_else(|| panic!("нет {recipe_id}"));
+                assert_eq!(recipe.quality_target, Some(quality), "{recipe_id}");
+                assert!(recipe.destroy_on_fail, "{recipe_id}: провал уничтожает");
+                assert!(!recipe.learned_by_default, "{recipe_id}: учится у тренера");
+                let previous = if quality == 1 {
+                    base.to_string()
+                } else {
+                    format!("{base}_q{}", quality - 1)
+                };
+                assert!(
+                    recipe
+                        .inputs
+                        .iter()
+                        .any(|input| input.def_id.as_deref() == Some(previous.as_str())),
+                    "{recipe_id}: нет входа {previous}"
+                );
+                assert!(
+                    recipe.inputs.iter().any(|input| input.def_id.as_deref()
+                        == Some(format!("essence_q{}", quality + 1).as_str())),
+                    "{recipe_id}: нет эссенции q{}",
+                    quality + 1
+                );
+            }
+        }
+        let artifact = content
+            .items
+            .iter()
+            .find(|item| item.id == "artifact_alembic")
+            .expect("нет перегонного куба");
+        assert_eq!(artifact.item_type, "artifact");
+        assert_eq!(artifact.slot.as_deref(), Some("artifact"));
+        assert!(artifact.personal, "артефакт персональный");
+
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let shops: serde_json::Value = serde_json::from_str(
+            &std::fs::read_to_string(dir.join("shops.json")).expect("shops.json"),
+        )
+        .expect("shops.json JSON");
+        let city = shops["npcs"]
+            .as_array()
+            .expect("npcs")
+            .iter()
+            .find(|npc| npc["id"] == "npc_city_elder")
+            .expect("нет npc_city_elder");
+        assert!(
+            city["currencies"][0]["items"]
+                .as_array()
+                .expect("items")
+                .iter()
+                .any(|item| item == "artifact_alembic"),
+            "куб не продаётся у городского старосты"
+        );
+        let creatures: serde_json::Value = serde_json::from_str(
+            &std::fs::read_to_string(dir.join("creatures.json")).expect("creatures.json"),
+        )
+        .expect("creatures.json JSON");
+        let elder = creatures["creatures"]
+            .as_array()
+            .expect("creatures")
+            .iter()
+            .find(|npc| npc["id"] == "npc_elder")
+            .expect("нет npc_elder");
+        let trainer = elder["trainer"]["recipes"]
+            .as_array()
+            .expect("trainer.recipes");
+        for base in ["potion_heal", "potion_mana"] {
+            for quality in 1..=4u8 {
+                let id = format!("rec_{base}_q{quality}");
+                assert!(
+                    trainer.iter().any(|row| row["id"] == id.as_str()),
+                    "тренер не продаёт {id}"
+                );
+            }
+        }
+    }
+
     /// M44: у ювелирных изделий есть q0–q4, уникальные имена, бонус
     /// атрибута растёт со ступенью, базовый крит и перекрафты; q4 берёт
     /// камень v3 и боссовый материал. Артефакт-лупа — в контенте.
