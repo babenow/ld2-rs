@@ -414,12 +414,12 @@ pub(crate) fn type_label(lang: Lang, item_type: &str) -> String {
     .to_string()
 }
 
-/// M16/F29e: характеристика предмета (`stats`; `dmg` и `damage` —
-/// один ключ). Значения школ переводятся отдельно.
+/// M16/F29e: характеристика предмета (`dmg`/`damage` — один ключ).
 pub(crate) fn stat_label(lang: Lang, stat: &str) -> String {
     match stat {
         "dmg" | "damage" => t(lang, Key::StatDamage),
         "heal" => t(lang, Key::StatHeal),
+        "restore_mp" => t(lang, Key::StatMana),
         "armor" => t(lang, Key::StatArmor),
         "magic" => t(lang, Key::StatMagic),
         "spell" => t(lang, Key::StatSpell),

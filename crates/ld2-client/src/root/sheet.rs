@@ -480,6 +480,7 @@ mod tests {
         assert_eq!(stat_label(ru, "dmg"), "Урон");
         assert_eq!(stat_label(ru, "damage"), "Урон", "dmg и damage — один ключ");
         assert_eq!(stat_label(ru, "piety"), "piety", "fallback");
+        assert_eq!(stat_label(ru, "restore_mp"), "Мана", "M93: зелья маны");
         assert_eq!(school_label(ru, "fire"), "Огонь");
         assert_eq!(school_label(ru, "storm"), "Шторм");
         assert_eq!(school_label(ru, "necro"), "necro", "fallback");

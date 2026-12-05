@@ -8391,6 +8391,201 @@
       },
       "gold_value": 16000,
       "qty": 1
+    },
+    {
+      "id": "extract_mint",
+      "type": "material",
+      "name": "Мятный экстракт",
+      "rarity": "common",
+      "description": "Вытяжка из травы 1-й ступени для отваров и эликсиров.",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 30,
+      "qty": 1
+    },
+    {
+      "id": "extract_yarrow",
+      "type": "material",
+      "name": "Экстракт тысячелистника",
+      "rarity": "uncommon",
+      "description": "Вытяжка из травы 2-й ступени для отваров и эликсиров.",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 60,
+      "qty": 1
+    },
+    {
+      "id": "extract_wormwood",
+      "type": "material",
+      "name": "Экстракт пустырника",
+      "rarity": "rare",
+      "description": "Вытяжка из травы 3-й ступени для отваров и эликсиров.",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 100,
+      "qty": 1
+    },
+    {
+      "id": "extract_centaury",
+      "type": "material",
+      "name": "Экстракт золототысячника",
+      "rarity": "epic",
+      "description": "Вытяжка из травы 4-й ступени для отваров и эликсиров.",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 150,
+      "qty": 1
+    },
+    {
+      "id": "extract_moon",
+      "type": "material",
+      "name": "Экстракт лунного цвета",
+      "rarity": "legendary",
+      "description": "Вытяжка из травы 5-й ступени для отваров и эликсиров.",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 220,
+      "qty": 1
+    },
+    {
+      "id": "potion_heal_tonic",
+      "type": "potion",
+      "name": "Лечебный отвар",
+      "rarity": "common",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "heal": 45
+      },
+      "gold_value": 45,
+      "qty": 1,
+      "description": "Лечебный отвар: зелье, вываренное алхимиком. Восстанавливает 45 HP."
+    },
+    {
+      "id": "potion_mana_tonic",
+      "type": "potion",
+      "name": "Отвар маны",
+      "rarity": "common",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "restore_mp": 40
+      },
+      "gold_value": 55,
+      "qty": 1,
+      "description": "Отвар маны: зелье, вываренное алхимиком. Восстанавливает 40 MP."
+    },
+    {
+      "id": "potion_heal_strong",
+      "type": "potion",
+      "name": "Крепкий лечебный отвар",
+      "rarity": "uncommon",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "heal": 70
+      },
+      "gold_value": 80,
+      "qty": 1,
+      "description": "Крепкий лечебный отвар: зелье, вываренное алхимиком. Восстанавливает 70 HP."
+    },
+    {
+      "id": "potion_mana_strong",
+      "type": "potion",
+      "name": "Крепкий отвар маны",
+      "rarity": "uncommon",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "restore_mp": 60
+      },
+      "gold_value": 95,
+      "qty": 1,
+      "description": "Крепкий отвар маны: зелье, вываренное алхимиком. Восстанавливает 60 MP."
+    },
+    {
+      "id": "potion_heal_greater",
+      "type": "potion",
+      "name": "Большой лечебный отвар",
+      "rarity": "rare",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "heal": 100
+      },
+      "gold_value": 130,
+      "qty": 1,
+      "description": "Большой лечебный отвар: зелье, вываренное алхимиком. Восстанавливает 100 HP."
+    },
+    {
+      "id": "potion_mana_greater",
+      "type": "potion",
+      "name": "Большой отвар маны",
+      "rarity": "rare",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "restore_mp": 85
+      },
+      "gold_value": 150,
+      "qty": 1,
+      "description": "Большой отвар маны: зелье, вываренное алхимиком. Восстанавливает 85 MP."
+    },
+    {
+      "id": "potion_heal_superior",
+      "type": "potion",
+      "name": "Превосходный лечебный отвар",
+      "rarity": "epic",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "heal": 135
+      },
+      "gold_value": 190,
+      "qty": 1,
+      "description": "Превосходный лечебный отвар: зелье, вываренное алхимиком. Восстанавливает 135 HP."
+    },
+    {
+      "id": "potion_mana_superior",
+      "type": "potion",
+      "name": "Превосходный отвар маны",
+      "rarity": "epic",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "restore_mp": 115
+      },
+      "gold_value": 210,
+      "qty": 1,
+      "description": "Превосходный отвар маны: зелье, вываренное алхимиком. Восстанавливает 115 MP."
+    },
+    {
+      "id": "potion_heal_ultimate",
+      "type": "potion",
+      "name": "Великий лечебный отвар",
+      "rarity": "legendary",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "heal": 180
+      },
+      "gold_value": 260,
+      "qty": 1,
+      "description": "Великий лечебный отвар: зелье, вываренное алхимиком. Восстанавливает 180 HP."
+    },
+    {
+      "id": "potion_mana_ultimate",
+      "type": "potion",
+      "name": "Великий отвар маны",
+      "rarity": "legendary",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "restore_mp": 150
+      },
+      "gold_value": 280,
+      "qty": 1,
+      "description": "Великий отвар маны: зелье, вываренное алхимиком. Восстанавливает 150 MP."
     }
   ]
 }

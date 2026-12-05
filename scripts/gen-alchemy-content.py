@@ -20,6 +20,14 @@ def save(name, data):
     )
 
 
+def upsert_item(items, row):
+    """M93: не терять описания предметов, заполненные gen-m91-desc.py."""
+    old = next((i for i in items if i["id"] == row["id"]), None)
+    if old and "description" not in row and "description" in old:
+        row["description"] = old["description"]
+    upsert(items, "id", row)
+
+
 def upsert(items, key, row):
     for i, old in enumerate(items):
         if old["id"] == row[key]:
@@ -78,6 +86,40 @@ REAGENTS = {
         "Соль из трещин между мирами; без неё великий эликсир не застынет.",
     ),
 }
+
+# M93: по экстракту на каждую траву — промежуточные ступени прокачки.
+EXTRACTS = {
+    1: ("extract_mint", "Мятный экстракт", "common", 30),
+    2: ("extract_yarrow", "Экстракт тысячелистника", "uncommon", 60),
+    3: ("extract_wormwood", "Экстракт пустырника", "rare", 100),
+    4: ("extract_centaury", "Экстракт золототысячника", "epic", 150),
+    5: ("extract_moon", "Экстракт лунного цвета", "legendary", 220),
+}
+EXTRACT_LEVELS = [1, 10, 20, 30, 40]
+
+# M93: отвары на экстрактах каждые пять уровней — опыт идёт без провалов.
+TONICS = [
+    ("potion_heal_tonic", "Лечебный отвар", "heal", 45, "common", 45, 5,
+     "extract_mint", 55, 4),
+    ("potion_mana_tonic", "Отвар маны", "restore_mp", 40, "common", 55, 10,
+     "extract_mint", 65, 4),
+    ("potion_heal_strong", "Крепкий лечебный отвар", "heal", 70, "uncommon", 80, 15,
+     "extract_yarrow", 75, 5),
+    ("potion_mana_strong", "Крепкий отвар маны", "restore_mp", 60, "uncommon", 95, 20,
+     "extract_yarrow", 85, 5),
+    ("potion_heal_greater", "Большой лечебный отвар", "heal", 100, "rare", 130, 25,
+     "extract_wormwood", 95, 6),
+    ("potion_mana_greater", "Большой отвар маны", "restore_mp", 85, "rare", 150, 30,
+     "extract_wormwood", 105, 6),
+    ("potion_heal_superior", "Превосходный лечебный отвар", "heal", 135, "epic", 190, 35,
+     "extract_centaury", 115, 7),
+    ("potion_mana_superior", "Превосходный отвар маны", "restore_mp", 115, "epic", 210, 40,
+     "extract_centaury", 125, 7),
+    ("potion_heal_ultimate", "Великий лечебный отвар", "heal", 180, "legendary", 260, 45,
+     "extract_moon", 140, 8),
+    ("potion_mana_ultimate", "Великий отвар маны", "restore_mp", 150, "legendary", 280, 45,
+     "extract_moon", 140, 8),
+]
 
 # M92: эликсиры мастерства — ступень, плюс ко всем основным атрибутам, 30 минут.
 ELIXIRS = [
@@ -174,33 +216,33 @@ def main():
     for hid, (name, gold) in HERBS.items():
         if hid == "herb":
             continue
-        upsert(items, "id", {
+        upsert_item(items, {
             "id": hid, "type": "herb", "name": name, "rarity": "common",
             "upgrade": 0, "stats": {}, "gold_value": gold, "qty": 1,
         })
 
     for rank, (name, gold) in ESSENCES.items():
-        upsert(items, "id", {
+        upsert_item(items, {
             "id": f"essence_q{rank}", "type": "material", "name": name,
             "rarity": "common", "upgrade": 0, "stats": {}, "gold_value": gold,
             "qty": 1,
         })
 
     for tier, (name, rarity, gold, _stock) in FLASKS.items():
-        upsert(items, "id", {
+        upsert_item(items, {
             "id": f"flask_q{tier}", "type": "flask", "name": name,
             "rarity": rarity, "upgrade": 0, "stats": {}, "gold_value": gold,
             "qty": 1,
         })
 
     for row in HEAL:
-        upsert(items, "id", potion_def(row, "heal"))
+        upsert_item(items, potion_def(row, "heal"))
     for row in MANA:
-        upsert(items, "id", potion_def(row, "restore_mp"))
+        upsert_item(items, potion_def(row, "restore_mp"))
 
     # M92: покупные реагенты (материалы у торговца алхимика).
     for rid, (name, rarity, gold, _stock, description) in REAGENTS.items():
-        upsert(items, "id", {
+        upsert_item(items, {
             "id": rid, "type": "material", "name": name,
             "description": description, "rarity": rarity, "upgrade": 0,
             "stats": {}, "gold_value": gold, "qty": 1,
@@ -208,27 +250,41 @@ def main():
 
     # M92: эликсиры мастерства — +к основным статам на 30 минут.
     for eid, name, tier, value, _level, _price, rarity, gold in ELIXIRS:
-        upsert(items, "id", elixir_def(
+        upsert_item(items, elixir_def(
             eid, name, value, rarity, gold,
             f"+{value} ко всем основным характеристикам на 30 минут.",
         ))
 
-    upsert(items, "id", {
+    # M93: экстракты трав (материалы) и отвары на них.
+    for tier, (eid, name, rarity, gold) in EXTRACTS.items():
+        upsert_item(items, {
+            "id": eid, "type": "material", "name": name, "rarity": rarity,
+            "description": f"Вытяжка из травы {tier}-й ступени для отваров и эликсиров.",
+            "upgrade": 0, "stats": {}, "gold_value": gold, "qty": 1,
+        })
+    for pid, name, stat, value, rarity, gold, _level, _extract, _xp, _time in TONICS:
+        upsert_item(items, {
+            "id": pid, "type": "potion", "name": name, "rarity": rarity,
+            "upgrade": 0, "cooldown_s": 1.0, "stats": {stat: value},
+            "gold_value": gold, "qty": 1,
+        })
+
+    upsert_item(items, {
         "id": "potion_heal_small", "type": "potion", "name": "Малое зелье лечения",
         "rarity": "common", "upgrade": 0, "cooldown_s": 1.0,
         "stats": {"heal": 15}, "gold_value": 10, "qty": 1,
     })
-    upsert(items, "id", {
+    upsert_item(items, {
         "id": "potion_mana_small", "type": "potion", "name": "Малое зелье маны",
         "rarity": "common", "upgrade": 0, "cooldown_s": 1.0,
         "stats": {"restore_mp": 15}, "gold_value": 12, "qty": 1,
     })
-    upsert(items, "id", {
+    upsert_item(items, {
         "id": "potion_elixir", "type": "potion", "name": "Эликсир бодрости",
         "rarity": "uncommon", "upgrade": 0, "cooldown_s": 3.0,
         "stats": {"heal": 20, "restore_mp": 20}, "gold_value": 45, "qty": 1,
     })
-    upsert(items, "id", {
+    upsert_item(items, {
         "id": "artifact_alembic", "type": "artifact", "name": "Перегонный куб",
         "description": "Надетый артефакт: ×1.5 к шансу качества алхимических рецептов. При первом надевании становится персональным.",
         "personal": True, "rarity": "epic", "upgrade": 0, "stats": {},
@@ -277,27 +333,32 @@ def main():
         1: ([{"type": "herb", "id": "herb_q2", "qty": 4},
              {"type": "material", "id": "essence_q1", "qty": 2},
              {"type": "flask", "id": "flask_q2", "qty": 2},
-             {"type": "material", "id": "reagent_amber", "qty": 2}], 20, 150),
+             {"type": "material", "id": "reagent_amber", "qty": 2},
+             {"type": "material", "id": "extract_mint", "qty": 1}], 20, 150),
         2: ([{"type": "herb", "id": "herb_q3", "qty": 5},
              {"type": "material", "id": "essence_q2", "qty": 3},
              {"type": "flask", "id": "flask_q3", "qty": 2},
-             {"type": "material", "id": "reagent_amber", "qty": 4}], 25, 250),
+             {"type": "material", "id": "reagent_amber", "qty": 4},
+             {"type": "material", "id": "extract_yarrow", "qty": 1}], 25, 250),
         3: ([{"type": "herb", "id": "herb_q4", "qty": 6},
              {"type": "material", "id": "essence_q3", "qty": 3},
              {"type": "flask", "id": "flask_q4", "qty": 2},
              {"type": "material", "id": "reagent_amber", "qty": 3},
-             {"type": "material", "id": "reagent_crystal", "qty": 1}], 30, 400),
+             {"type": "material", "id": "reagent_crystal", "qty": 1},
+             {"type": "material", "id": "extract_wormwood", "qty": 1}], 30, 400),
         4: ([{"type": "herb", "id": "herb_q5", "qty": 8},
              {"type": "material", "id": "essence_q4", "qty": 4},
              {"type": "flask", "id": "flask_q5", "qty": 2},
              {"type": "material", "id": "reagent_amber", "qty": 4},
-             {"type": "material", "id": "reagent_crystal", "qty": 2}], 35, 600),
+             {"type": "material", "id": "reagent_crystal", "qty": 2},
+             {"type": "material", "id": "extract_centaury", "qty": 1}], 35, 600),
         5: ([{"type": "herb", "id": "herb_q5", "qty": 12},
              {"type": "material", "id": "essence_q5", "qty": 5},
              {"type": "flask", "id": "flask_q5", "qty": 3},
              {"type": "material", "id": "reagent_amber", "qty": 4},
              {"type": "material", "id": "reagent_crystal", "qty": 4},
-             {"type": "material", "id": "reagent_void_salt", "qty": 2}], 40, 900),
+             {"type": "material", "id": "reagent_void_salt", "qty": 2},
+             {"type": "material", "id": "extract_moon", "qty": 1}], 40, 900),
     }
     for eid, name, tier, value, level, _price, rarity, _gold in ELIXIRS:
         inputs, time_s, xp = elixir_inputs[tier]
@@ -305,6 +366,30 @@ def main():
             f"rec_{eid}", name, tier, level,
             [dict(i) for i in inputs], eid, xp, time_s,
             learned_by_default=False,
+        ))
+
+    # M93: вытяжки трав и отвары каждые пять уровней (опыт без «серой» зоны).
+    for tier, (eid, name, _rarity, _gold) in EXTRACTS.items():
+        herb = "herb" if tier == 1 else f"herb_q{tier}"
+        upsert(recipes, "id", recipe(
+            f"rec_extract_{tier}", f"{name} (вытяжка)", 1, EXTRACT_LEVELS[tier - 1],
+            [{"type": "herb", "id": herb, "qty": 3}], eid,
+            [50, 65, 80, 100, 120][tier - 1], 5 + tier,
+            learned_by_default=True,
+        ))
+    for pid, name, _stat, _value, _rarity, _gold, level, extract, xp, time_s in TONICS:
+        tier = next(t for t, (eid, *_rest) in EXTRACTS.items() if eid == extract)
+        herb = "herb" if tier == 1 else f"herb_q{tier}"
+        inputs = [
+            {"type": "material", "id": extract, "qty": 1},
+            {"type": "herb", "id": herb, "qty": 2},
+            {"type": "flask", "id": f"flask_q{tier}", "qty": 1},
+        ]
+        if pid.startswith("potion_mana"):
+            inputs[1] = {"type": "material", "id": "essence_q1", "qty": 2 if tier > 1 else 1}
+        upsert(recipes, "id", recipe(
+            f"rec_{pid}", name, 1, level, inputs, pid, xp, time_s,
+            learned_by_default=True,
         ))
 
     for base, tree in (("potion_heal", HEAL), ("potion_mana", MANA)):

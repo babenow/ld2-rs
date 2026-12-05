@@ -1386,11 +1386,31 @@ mod tests {
             if !recipe.id.starts_with("rec_potion") {
                 continue;
             }
-            let tier = recipe
-                .id
-                .rsplit_once("_q")
-                .and_then(|(_, n)| n.parse::<u8>().ok())
-                .map_or(1, |q| q + 1);
+            // M93: у отваров ступень задаёт экстракт, иначе — суффикс качества.
+            let extract_tier = [
+                "extract_mint",
+                "extract_yarrow",
+                "extract_wormwood",
+                "extract_centaury",
+                "extract_moon",
+            ]
+            .iter()
+            .position(|eid| {
+                recipe
+                    .inputs
+                    .iter()
+                    .any(|input| input.def_id.as_deref() == Some(eid))
+            });
+            let tier = extract_tier.map_or_else(
+                || {
+                    recipe
+                        .id
+                        .rsplit_once("_q")
+                        .and_then(|(_, n)| n.parse::<u8>().ok())
+                        .map_or(1, |q| q + 1)
+                },
+                |i| i as u8 + 1,
+            );
             assert!(
                 recipe
                     .inputs
@@ -1475,6 +1495,91 @@ mod tests {
                 trainer.iter().any(|row| row["id"] == id.as_str()),
                 "тренер не продаёт {id}"
             );
+        }
+        // M93: экстракты каждой травы и отвары каждые пять уровней —
+        // у ранга 1 нет «серой» зоны, где крафт не даёт опыта.
+        let extracts = [
+            ("extract_mint", 1u8),
+            ("extract_yarrow", 2),
+            ("extract_wormwood", 3),
+            ("extract_centaury", 4),
+            ("extract_moon", 5),
+        ];
+        let herbs = ["herb", "herb_q2", "herb_q3", "herb_q4", "herb_q5"];
+        for (eid, tier) in extracts {
+            let item = content
+                .items
+                .iter()
+                .find(|item| item.id == eid)
+                .unwrap_or_else(|| panic!("нет экстракта {eid}"));
+            assert_eq!(item.item_type, "material", "{eid}: тип");
+            let recipe = content
+                .recipes
+                .iter()
+                .find(|recipe| recipe.id == format!("rec_extract_{tier}"))
+                .unwrap_or_else(|| panic!("нет рецепта rec_extract_{tier}"));
+            assert_eq!(recipe.output.item_type, eid, "rec_extract_{tier}: выход");
+            assert!(
+                recipe.learned_by_default,
+                "rec_extract_{tier}: учится сразу"
+            );
+            let herb = herbs[usize::from(tier) - 1];
+            assert!(
+                recipe
+                    .inputs
+                    .iter()
+                    .any(|input| input.def_id.as_deref() == Some(herb)),
+                "rec_extract_{tier}: нет травы {herb}"
+            );
+        }
+        let tonic_levels: Vec<u32> = content
+            .recipes
+            .iter()
+            .filter(|r| {
+                r.profession == "alchemist" && r.id.starts_with("rec_potion_heal_tonic")
+                    || r.profession == "alchemist"
+                        && [
+                            "rec_potion_mana_tonic",
+                            "rec_potion_heal_strong",
+                            "rec_potion_mana_strong",
+                            "rec_potion_heal_greater",
+                            "rec_potion_mana_greater",
+                            "rec_potion_heal_superior",
+                            "rec_potion_mana_superior",
+                            "rec_potion_heal_ultimate",
+                            "rec_potion_mana_ultimate",
+                        ]
+                        .contains(&r.id.as_str())
+            })
+            .map(|r| r.required_level)
+            .collect();
+        assert_eq!(tonic_levels.len(), 10, "десять отваров");
+        let mut levels: Vec<u32> = content
+            .recipes
+            .iter()
+            .filter(|r| r.profession == "alchemist" && r.rank == 1 && r.learned_by_default)
+            .map(|r| r.required_level)
+            .collect();
+        levels.sort_unstable();
+        levels.dedup();
+        assert!(
+            levels.windows(2).all(|pair| pair[1] - pair[0] <= 5),
+            "дыра в прокачке алхимии: {levels:?}"
+        );
+        for (eid, tier) in extracts {
+            let recipe = content
+                .recipes
+                .iter()
+                .find(|recipe| recipe.id == format!("rec_elixir_mastery_{tier}"));
+            if let Some(recipe) = recipe {
+                assert!(
+                    recipe
+                        .inputs
+                        .iter()
+                        .any(|input| input.def_id.as_deref() == Some(eid)),
+                    "rec_elixir_mastery_{tier}: нет экстракта {eid}"
+                );
+            }
         }
     }
 

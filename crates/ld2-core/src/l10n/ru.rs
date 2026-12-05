@@ -16,7 +16,6 @@ pub(super) fn t(key: Key) -> &'static str {
         Exit => "Выход",
         Language => "Язык",
         Host => "Сервер",
-        // M2: вход
         LoginTitle => "Вход в аккаунт",
         FieldLogin => "Логин",
         FieldPassword => "Пароль",
@@ -495,6 +494,7 @@ pub(super) fn t(key: Key) -> &'static str {
         // M16/F29e: характеристики, редкости, слоты, типы
         StatDamage => "Урон",
         StatHeal => "Лечение",
+        StatMana => "Мана",
         StatArmor => "Броня",
         StatMagic => "Магия",
         StatSpell => "Заклинание",

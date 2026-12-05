@@ -16,7 +16,6 @@ pub(super) fn t(key: Key) -> &'static str {
         Exit => "Exit",
         Language => "Language",
         Host => "Server",
-        // M2: login
         LoginTitle => "Account login",
         FieldLogin => "Login",
         FieldPassword => "Password",
@@ -494,6 +493,7 @@ pub(super) fn t(key: Key) -> &'static str {
         // M16/F29e: item stats, rarities, equip slots, types
         StatDamage => "Damage",
         StatHeal => "Heal",
+        StatMana => "Mana",
         StatArmor => "Armor",
         StatMagic => "Magic",
         StatSpell => "Spell",

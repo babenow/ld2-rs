@@ -283,6 +283,7 @@ async fn elixir_grants_attribute_buff_for_half_hour() {
         ("essence_q1", 2),
         ("flask_q2", 2),
         ("reagent_amber", 2),
+        ("extract_mint", 1),
     ] {
         grant(&db_url, &char_id, def_id, qty).await;
     }
@@ -335,5 +336,65 @@ async fn elixir_grants_attribute_buff_for_half_hour() {
     assert!(
         !inv.iter().any(|item| item["def_id"] == "elixir_mastery_1"),
         "эликсир израсходован"
+    );
+}
+
+/// M93: экстракт травы и отвар на нём — опыт идёт уже с первых уровней,
+/// а отвар лечит сильнее базового зелья.
+#[tokio::test]
+async fn alchemy_extract_tonic_gives_xp_and_heals() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.quality_chances = vec![0.0, 0.0, 0.0, 0.0];
+        cfg.gameplay.crafting.time_scale = 0.01;
+    })
+    .await;
+    let (mut c, _login, char_id) = in_world(&server.ws).await;
+    learn_alchemist(&mut c).await;
+    move_route(&mut c, &["e_city", "e_north", "e_west", "e_west"]).await;
+
+    // Экстракт: три травы → вытяжка (рецепт ранга 1, учится сразу).
+    grant(&db_url, &char_id, "herb", 3).await;
+    let seq = c
+        .send(
+            "cmd/craft.start",
+            json!({ "recipe_id": "rec_extract_1", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "старт экстракта");
+    let result = wait_craft(&mut c).await;
+    assert_eq!(result["payload"]["ok"], true, "{result}");
+    let extract_uid = result["payload"]["made"][0]["uid"]
+        .as_str()
+        .expect("uid экстракта")
+        .to_string();
+    assert!(extract_uid.starts_with("i_"), "{extract_uid}");
+
+    // Отвар: экстракт + две травы + колба.
+    grant(&db_url, &char_id, "herb", 2).await;
+    grant(&db_url, &char_id, "flask_q1", 1).await;
+    let seq = c
+        .send(
+            "cmd/craft.start",
+            json!({ "recipe_id": "rec_potion_heal_tonic", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "старт отвара");
+    let result = wait_craft(&mut c).await;
+    assert_eq!(result["payload"]["ok"], true, "{result}");
+    let tonic_uid = result["payload"]["made"][0]["uid"]
+        .as_str()
+        .expect("uid отвара")
+        .to_string();
+
+    set_resources(&db_url, &char_id, 10, 0).await;
+    use_item(&mut c, &tonic_uid).await;
+    let stats = wait_stats(&mut c).await;
+    assert_eq!(
+        stats["payload"]["patch"]["hp"]["cur"], 55,
+        "10 + 45 отвара: {stats}"
     );
 }

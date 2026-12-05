@@ -9633,6 +9633,11 @@
           "type": "material",
           "id": "reagent_amber",
           "qty": 2
+        },
+        {
+          "type": "material",
+          "id": "extract_mint",
+          "qty": 1
         }
       ],
       "time_s": 20,
@@ -9674,6 +9679,11 @@
           "type": "material",
           "id": "reagent_amber",
           "qty": 4
+        },
+        {
+          "type": "material",
+          "id": "extract_yarrow",
+          "qty": 1
         }
       ],
       "time_s": 25,
@@ -9719,6 +9729,11 @@
         {
           "type": "material",
           "id": "reagent_crystal",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "extract_wormwood",
           "qty": 1
         }
       ],
@@ -9766,6 +9781,11 @@
           "type": "material",
           "id": "reagent_crystal",
           "qty": 2
+        },
+        {
+          "type": "material",
+          "id": "extract_centaury",
+          "qty": 1
         }
       ],
       "time_s": 35,
@@ -9817,6 +9837,11 @@
           "type": "material",
           "id": "reagent_void_salt",
           "qty": 2
+        },
+        {
+          "type": "material",
+          "id": "extract_moon",
+          "qty": 1
         }
       ],
       "time_s": 40,
@@ -9829,6 +9854,496 @@
       },
       "station_label": "Алхимический стол (лаборатория)",
       "learned_by_default": false
+    },
+    {
+      "id": "rec_extract_1",
+      "name": "Мятный экстракт (вытяжка)",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "herb",
+          "id": "herb",
+          "qty": 3
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 50
+      },
+      "output": {
+        "type": "extract_mint",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_extract_2",
+      "name": "Экстракт тысячелистника (вытяжка)",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 10,
+      "inputs": [
+        {
+          "type": "herb",
+          "id": "herb_q2",
+          "qty": 3
+        }
+      ],
+      "time_s": 7,
+      "xp": {
+        "profession": 65
+      },
+      "output": {
+        "type": "extract_yarrow",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_extract_3",
+      "name": "Экстракт пустырника (вытяжка)",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 20,
+      "inputs": [
+        {
+          "type": "herb",
+          "id": "herb_q3",
+          "qty": 3
+        }
+      ],
+      "time_s": 8,
+      "xp": {
+        "profession": 80
+      },
+      "output": {
+        "type": "extract_wormwood",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_extract_4",
+      "name": "Экстракт золототысячника (вытяжка)",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 30,
+      "inputs": [
+        {
+          "type": "herb",
+          "id": "herb_q4",
+          "qty": 3
+        }
+      ],
+      "time_s": 9,
+      "xp": {
+        "profession": 100
+      },
+      "output": {
+        "type": "extract_centaury",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_extract_5",
+      "name": "Экстракт лунного цвета (вытяжка)",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 40,
+      "inputs": [
+        {
+          "type": "herb",
+          "id": "herb_q5",
+          "qty": 3
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 120
+      },
+      "output": {
+        "type": "extract_moon",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_potion_heal_tonic",
+      "name": "Лечебный отвар",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 5,
+      "inputs": [
+        {
+          "type": "material",
+          "id": "extract_mint",
+          "qty": 1
+        },
+        {
+          "type": "herb",
+          "id": "herb",
+          "qty": 2
+        },
+        {
+          "type": "flask",
+          "id": "flask_q1",
+          "qty": 1
+        }
+      ],
+      "time_s": 4,
+      "xp": {
+        "profession": 55
+      },
+      "output": {
+        "type": "potion_heal_tonic",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_potion_mana_tonic",
+      "name": "Отвар маны",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 10,
+      "inputs": [
+        {
+          "type": "material",
+          "id": "extract_mint",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q1",
+          "qty": 1
+        },
+        {
+          "type": "flask",
+          "id": "flask_q1",
+          "qty": 1
+        }
+      ],
+      "time_s": 4,
+      "xp": {
+        "profession": 65
+      },
+      "output": {
+        "type": "potion_mana_tonic",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_potion_heal_strong",
+      "name": "Крепкий лечебный отвар",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 15,
+      "inputs": [
+        {
+          "type": "material",
+          "id": "extract_yarrow",
+          "qty": 1
+        },
+        {
+          "type": "herb",
+          "id": "herb_q2",
+          "qty": 2
+        },
+        {
+          "type": "flask",
+          "id": "flask_q2",
+          "qty": 1
+        }
+      ],
+      "time_s": 5,
+      "xp": {
+        "profession": 75
+      },
+      "output": {
+        "type": "potion_heal_strong",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_potion_mana_strong",
+      "name": "Крепкий отвар маны",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 20,
+      "inputs": [
+        {
+          "type": "material",
+          "id": "extract_yarrow",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q1",
+          "qty": 2
+        },
+        {
+          "type": "flask",
+          "id": "flask_q2",
+          "qty": 1
+        }
+      ],
+      "time_s": 5,
+      "xp": {
+        "profession": 85
+      },
+      "output": {
+        "type": "potion_mana_strong",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_potion_heal_greater",
+      "name": "Большой лечебный отвар",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 25,
+      "inputs": [
+        {
+          "type": "material",
+          "id": "extract_wormwood",
+          "qty": 1
+        },
+        {
+          "type": "herb",
+          "id": "herb_q3",
+          "qty": 2
+        },
+        {
+          "type": "flask",
+          "id": "flask_q3",
+          "qty": 1
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 95
+      },
+      "output": {
+        "type": "potion_heal_greater",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_potion_mana_greater",
+      "name": "Большой отвар маны",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 30,
+      "inputs": [
+        {
+          "type": "material",
+          "id": "extract_wormwood",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q1",
+          "qty": 2
+        },
+        {
+          "type": "flask",
+          "id": "flask_q3",
+          "qty": 1
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 105
+      },
+      "output": {
+        "type": "potion_mana_greater",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_potion_heal_superior",
+      "name": "Превосходный лечебный отвар",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 35,
+      "inputs": [
+        {
+          "type": "material",
+          "id": "extract_centaury",
+          "qty": 1
+        },
+        {
+          "type": "herb",
+          "id": "herb_q4",
+          "qty": 2
+        },
+        {
+          "type": "flask",
+          "id": "flask_q4",
+          "qty": 1
+        }
+      ],
+      "time_s": 7,
+      "xp": {
+        "profession": 115
+      },
+      "output": {
+        "type": "potion_heal_superior",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_potion_mana_superior",
+      "name": "Превосходный отвар маны",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 40,
+      "inputs": [
+        {
+          "type": "material",
+          "id": "extract_centaury",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q1",
+          "qty": 2
+        },
+        {
+          "type": "flask",
+          "id": "flask_q4",
+          "qty": 1
+        }
+      ],
+      "time_s": 7,
+      "xp": {
+        "profession": 125
+      },
+      "output": {
+        "type": "potion_mana_superior",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_potion_heal_ultimate",
+      "name": "Великий лечебный отвар",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 45,
+      "inputs": [
+        {
+          "type": "material",
+          "id": "extract_moon",
+          "qty": 1
+        },
+        {
+          "type": "herb",
+          "id": "herb_q5",
+          "qty": 2
+        },
+        {
+          "type": "flask",
+          "id": "flask_q5",
+          "qty": 1
+        }
+      ],
+      "time_s": 8,
+      "xp": {
+        "profession": 140
+      },
+      "output": {
+        "type": "potion_heal_ultimate",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_potion_mana_ultimate",
+      "name": "Великий отвар маны",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 45,
+      "inputs": [
+        {
+          "type": "material",
+          "id": "extract_moon",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q1",
+          "qty": 2
+        },
+        {
+          "type": "flask",
+          "id": "flask_q5",
+          "qty": 1
+        }
+      ],
+      "time_s": 8,
+      "xp": {
+        "profession": 140
+      },
+      "output": {
+        "type": "potion_mana_ultimate",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": true
     }
   ]
 }
