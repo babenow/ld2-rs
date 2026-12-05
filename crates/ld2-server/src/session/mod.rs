@@ -1,6 +1,5 @@
-//! Сессия WS-соединения: seq-окно с кэшем ack (§2.4.2), диспетчер `cmd/*`
-//! → `ack` + `evt/*` (§2.2: события — строго после своего ack) и
-//! авторизация соединения (ADR-006, D29/D30).
+//! Сессия WS: seq-окно с кэшем ack (§2.4.2), диспетчер `cmd/*` → `ack` +
+//! `evt/*` (§2.2: события — строго после своего ack), авторизация (ADR-006).
 
 use ld2_protocol::names;
 
@@ -22,6 +21,7 @@ mod auth;
 mod chars;
 mod chat;
 mod combat;
+mod consumable;
 pub(crate) mod craft;
 mod crime;
 mod dev;
@@ -46,7 +46,7 @@ mod upgrade;
 use rules::UpgradePreviewState;
 pub(crate) use rules::{item_snapshot, stub_location};
 
-/// Исходящее сообщение соединения (как в моке: ack → события → опц. закрытие).
+/// Исходящее сообщение (как в моке: ack → события → закрытие).
 #[derive(Debug)]
 pub enum Out {
     Text(String),

@@ -161,6 +161,8 @@ fn validate_item_buff(
         return;
     };
     match buff.get("param").and_then(|value| value.as_str()) {
+        // M92: «main» — эликсиры мастерства, все основные характеристики.
+        Some("main") => {}
         Some(param) if ITEM_PARAMS.contains(&param) => {}
         Some(param) => warnings.push(format!(
             "предмет {item_id}: stats.{slot} — неизвестный параметр {param}"

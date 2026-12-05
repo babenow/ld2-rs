@@ -1256,10 +1256,9 @@ mod tests {
                 .find(|recipe| recipe.id == format!("rec_{base}"))
                 .unwrap_or_else(|| panic!("нет базового рецепта rec_{base}"));
             assert_eq!(base_recipe.profession, "alchemist");
-            assert_eq!(
-                base_recipe.crit_output.as_deref(),
-                Some(format!("{base}_q1").as_str()),
-                "{base}: crit_output"
+            assert!(
+                base_recipe.crit_output.is_none(),
+                "{base}: M92 — крит в алхимии убран"
             );
             assert!(base_recipe.learned_by_default, "{base}: учится сразу");
             for quality in 1..=4u8 {
@@ -1291,6 +1290,75 @@ mod tests {
                 );
             }
         }
+        // M92: эликсиры мастерства — +5/8/12/17/25 ко всем основным
+        // характеристикам на 30 минут и покупные реагенты в рецептах.
+        for recipe in content
+            .recipes
+            .iter()
+            .filter(|recipe| recipe.profession == "alchemist")
+        {
+            assert!(
+                recipe.crit_output.is_none(),
+                "{}: крит в алхимии",
+                recipe.id
+            );
+        }
+        let reagents = ["reagent_amber", "reagent_crystal", "reagent_void_salt"];
+        for rid in reagents {
+            let def = content
+                .items
+                .iter()
+                .find(|item| item.id == rid)
+                .unwrap_or_else(|| panic!("нет реагента {rid}"));
+            assert_eq!(def.item_type, "material", "{rid}: тип");
+            assert!(def.gold_value >= 120, "{rid}: цена");
+        }
+        let mut elixir_values = Vec::new();
+        for (tier, value) in (1u8..=5).zip([5i64, 8, 12, 17, 25]) {
+            let id = format!("elixir_mastery_{tier}");
+            let item = content
+                .items
+                .iter()
+                .find(|item| item.id == id)
+                .unwrap_or_else(|| panic!("нет {id}"));
+            assert_eq!(item.item_type, "potion", "{id}: тип");
+            let buff = item
+                .stats
+                .get("buff")
+                .unwrap_or_else(|| panic!("{id}: нет stats.buff"));
+            assert_eq!(
+                buff.get("param").and_then(|v| v.as_str()),
+                Some("main"),
+                "{id}: param"
+            );
+            assert_eq!(buff.get("value").and_then(|v| v.as_i64()), Some(value));
+            assert_eq!(
+                buff.get("duration_s").and_then(|v| v.as_i64()),
+                Some(1800),
+                "{id}: 30 минут"
+            );
+            assert!(buff.get("value").is_some(), "{id}: характеристика эликсира");
+            elixir_values.push(value);
+            let recipe_id = format!("rec_{id}");
+            let recipe = content
+                .recipes
+                .iter()
+                .find(|recipe| recipe.id == recipe_id)
+                .unwrap_or_else(|| panic!("нет {recipe_id}"));
+            assert_eq!(recipe.rank, i32::from(tier), "{recipe_id}: ранг");
+            assert!(!recipe.learned_by_default, "{recipe_id}: у тренера");
+            assert!(
+                recipe.inputs.iter().any(|input| input
+                    .def_id
+                    .as_deref()
+                    .is_some_and(|id| reagents.contains(&id))),
+                "{recipe_id}: нет покупного реагента"
+            );
+        }
+        assert!(
+            elixir_values.windows(2).all(|pair| pair[0] < pair[1]),
+            "эликсиры растут по ступеням"
+        );
         let artifact = content
             .items
             .iter()
@@ -1400,6 +1468,13 @@ mod tests {
                     "тренер не продаёт {id}"
                 );
             }
+        }
+        for tier in 1..=5u8 {
+            let id = format!("rec_elixir_mastery_{tier}");
+            assert!(
+                trainer.iter().any(|row| row["id"] == id.as_str()),
+                "тренер не продаёт {id}"
+            );
         }
     }
 

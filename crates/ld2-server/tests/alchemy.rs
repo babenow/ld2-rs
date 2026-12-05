@@ -64,6 +64,14 @@ async fn wait_craft(c: &mut ld2_test_kit::WsClient) -> serde_json::Value {
     .expect("evt/craft/result")
 }
 
+async fn snapshot(c: &mut ld2_test_kit::WsClient) -> serde_json::Value {
+    let seq = c
+        .send("cmd/state.resync", json!({ "last_state_version": 1 }))
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok");
+    c.wait_event("evt/state/snapshot").await["payload"].clone()
+}
+
 async fn inventory(c: &mut ld2_test_kit::WsClient) -> Vec<serde_json::Value> {
     let seq = c
         .send("cmd/state.resync", json!({ "last_state_version": 1 }))
@@ -248,4 +256,84 @@ async fn alchemy_merges_three_potions_into_quality_one() {
         .expect("зелье в инвентаре");
     assert_eq!(potion["def_id"], "potion_heal_q1", "{potion}");
     assert_eq!(potion["quality"], 1, "{potion}");
+}
+
+/// M92: эликсир мастерства — бафф на 30 минут и +5 ко всем основным
+/// характеристикам; расходник списывается, снапшот пересчитывает derived.
+#[tokio::test]
+async fn elixir_grants_attribute_buff_for_half_hour() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.quality_chances = vec![0.0, 0.0, 0.0, 0.0];
+        cfg.gameplay.crafting.time_scale = 0.01;
+    })
+    .await;
+    let (mut c, _login, char_id) = in_world(&server.ws).await;
+    learn_alchemist(&mut c).await;
+    move_route(&mut c, &["e_city", "e_north", "e_west", "e_west"]).await;
+    let before = snapshot(&mut c).await;
+    let attrs_before = before["char"]["attrs"].clone();
+
+    learn_recipe(&db_url, &char_id, "rec_elixir_mastery_1").await;
+    for (def_id, qty) in [
+        ("herb_q2", 4),
+        ("essence_q1", 2),
+        ("flask_q2", 2),
+        ("reagent_amber", 2),
+    ] {
+        grant(&db_url, &char_id, def_id, qty).await;
+    }
+    let seq = c
+        .send(
+            "cmd/craft.start",
+            json!({ "recipe_id": "rec_elixir_mastery_1", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "старт эликсира");
+    let result = wait_craft(&mut c).await;
+    assert_eq!(result["payload"]["ok"], true, "{result}");
+    let uid = result["payload"]["made"][0]["uid"]
+        .as_str()
+        .expect("uid эликсира")
+        .to_string();
+
+    let seq = c.send("cmd/item.use", json!({ "item_uid": uid })).await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "выпить эликсир");
+    let snap = tokio::time::timeout(std::time::Duration::from_secs(5), async {
+        loop {
+            let v = c.recv_json().await;
+            if v["type"] == "evt/state/snapshot" {
+                return v;
+            }
+        }
+    })
+    .await
+    .expect("снапшот после эликсира");
+    let attrs = &snap["payload"]["char"]["attrs"];
+    for attr in ["str", "dex", "vit", "int", "spir"] {
+        let before = attrs_before[attr].as_i64().expect("attr до");
+        let after = attrs[attr].as_i64().expect("attr после");
+        assert_eq!(after - before, 5, "{attr}: +5 от эликсира I ({snap})");
+    }
+    let buff = snap["payload"]["char"]["buffs"]
+        .as_array()
+        .expect("buffs")
+        .iter()
+        .find(|buff| buff["kind"] == "elixir_mastery_1")
+        .expect("бафф эликсира");
+    assert_eq!(buff["stacks"], 1, "{buff}");
+    let now = snap["payload"]["server_ts"].as_i64().expect("server_ts");
+    let expires = buff["expires_at"].as_i64().expect("expires_at");
+    assert!(
+        (expires - now - 1800).abs() <= 5,
+        "срок 30 минут: {buff} (now {now})"
+    );
+    let inv = inventory(&mut c).await;
+    assert!(
+        !inv.iter().any(|item| item["def_id"] == "elixir_mastery_1"),
+        "эликсир израсходован"
+    );
 }

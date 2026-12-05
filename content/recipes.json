@@ -27,7 +27,6 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "crit_output": "potion_heal_q1",
       "learned_by_default": true,
       "required_level": 1
     },
@@ -7332,8 +7331,7 @@
         "type": "potion_mana",
         "qty": 1
       },
-      "station_label": "Алхимический стол (лаборатория)",
-      "crit_output": "potion_mana_q1"
+      "station_label": "Алхимический стол (лаборатория)"
     },
     {
       "id": "rec_potion_heal_small",
@@ -9605,6 +9603,231 @@
       "station_label": "Стол начертателя (деревня)",
       "quality_target": 4,
       "destroy_on_fail": true,
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_elixir_mastery_1",
+      "name": "Эликсир мастерства I",
+      "profession": "alchemist",
+      "rank": 1,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "herb",
+          "id": "herb_q2",
+          "qty": 4
+        },
+        {
+          "type": "material",
+          "id": "essence_q1",
+          "qty": 2
+        },
+        {
+          "type": "flask",
+          "id": "flask_q2",
+          "qty": 2
+        },
+        {
+          "type": "material",
+          "id": "reagent_amber",
+          "qty": 2
+        }
+      ],
+      "time_s": 20,
+      "xp": {
+        "profession": 150
+      },
+      "output": {
+        "type": "elixir_mastery_1",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_elixir_mastery_2",
+      "name": "Эликсир мастерства II",
+      "profession": "alchemist",
+      "rank": 2,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 50,
+      "inputs": [
+        {
+          "type": "herb",
+          "id": "herb_q3",
+          "qty": 5
+        },
+        {
+          "type": "material",
+          "id": "essence_q2",
+          "qty": 3
+        },
+        {
+          "type": "flask",
+          "id": "flask_q3",
+          "qty": 2
+        },
+        {
+          "type": "material",
+          "id": "reagent_amber",
+          "qty": 4
+        }
+      ],
+      "time_s": 25,
+      "xp": {
+        "profession": 250
+      },
+      "output": {
+        "type": "elixir_mastery_2",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_elixir_mastery_3",
+      "name": "Эликсир мастерства III",
+      "profession": "alchemist",
+      "rank": 3,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 100,
+      "inputs": [
+        {
+          "type": "herb",
+          "id": "herb_q4",
+          "qty": 6
+        },
+        {
+          "type": "material",
+          "id": "essence_q3",
+          "qty": 3
+        },
+        {
+          "type": "flask",
+          "id": "flask_q4",
+          "qty": 2
+        },
+        {
+          "type": "material",
+          "id": "reagent_amber",
+          "qty": 3
+        },
+        {
+          "type": "material",
+          "id": "reagent_crystal",
+          "qty": 1
+        }
+      ],
+      "time_s": 30,
+      "xp": {
+        "profession": 400
+      },
+      "output": {
+        "type": "elixir_mastery_3",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_elixir_mastery_4",
+      "name": "Эликсир мастерства IV",
+      "profession": "alchemist",
+      "rank": 4,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "herb",
+          "id": "herb_q5",
+          "qty": 8
+        },
+        {
+          "type": "material",
+          "id": "essence_q4",
+          "qty": 4
+        },
+        {
+          "type": "flask",
+          "id": "flask_q5",
+          "qty": 2
+        },
+        {
+          "type": "material",
+          "id": "reagent_amber",
+          "qty": 4
+        },
+        {
+          "type": "material",
+          "id": "reagent_crystal",
+          "qty": 2
+        }
+      ],
+      "time_s": 35,
+      "xp": {
+        "profession": 600
+      },
+      "output": {
+        "type": "elixir_mastery_4",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_elixir_mastery_5",
+      "name": "Эликсир мастерства V",
+      "profession": "alchemist",
+      "rank": 5,
+      "station": "alchemy_table",
+      "requires": {},
+      "required_level": 200,
+      "inputs": [
+        {
+          "type": "herb",
+          "id": "herb_q5",
+          "qty": 12
+        },
+        {
+          "type": "material",
+          "id": "essence_q5",
+          "qty": 5
+        },
+        {
+          "type": "flask",
+          "id": "flask_q5",
+          "qty": 3
+        },
+        {
+          "type": "material",
+          "id": "reagent_amber",
+          "qty": 4
+        },
+        {
+          "type": "material",
+          "id": "reagent_crystal",
+          "qty": 4
+        },
+        {
+          "type": "material",
+          "id": "reagent_void_salt",
+          "qty": 2
+        }
+      ],
+      "time_s": 40,
+      "xp": {
+        "profession": 900
+      },
+      "output": {
+        "type": "elixir_mastery_5",
+        "qty": 1
+      },
+      "station_label": "Алхимический стол (лаборатория)",
       "learned_by_default": false
     }
   ]

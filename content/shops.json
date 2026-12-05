@@ -84,7 +84,9 @@
             "artifact_alembic",
             "artifact_spindle",
             "artifact_quill",
-            "potion_mana"
+            "potion_mana",
+            "reagent_void_salt",
+            "reagent_crystal"
           ]
         }
       ],
@@ -192,6 +194,14 @@
         "artifact_quill": [
           1,
           1
+        ],
+        "reagent_void_salt": [
+          1,
+          2
+        ],
+        "reagent_crystal": [
+          1,
+          2
         ]
       }
     },
@@ -350,7 +360,9 @@
             "flask_q2",
             "flask_q3",
             "flask_q4",
-            "flask_q5"
+            "flask_q5",
+            "reagent_amber",
+            "reagent_crystal"
           ]
         }
       ],
@@ -406,6 +418,14 @@
         "flask_q5": [
           1,
           2
+        ],
+        "reagent_amber": [
+          5,
+          10
+        ],
+        "reagent_crystal": [
+          2,
+          4
         ]
       }
     },

@@ -569,24 +569,8 @@ impl Session {
         // (формулы character-params.md §2.1/§1.1) и производные тем
         // же `derive`. Кэш колонок hp_max/mp_max синхронизируется
         // write-through'ем (только при расхождении).
-        let recalc = crate::stats::recalculate(crate::stats::RecalcInput {
-            attrs: &attrs,
-            skills: &skills,
-            equipped: &equipped,
-            level,
-            profile: row.profile.as_str(),
-            cfg: &self.state.config,
-        });
-        if recalc.hp_max != i64::from(row.hp_max) || recalc.mp_max != i64::from(row.mp_max) {
-            if let Err(e) =
-                db::characters::set_max(pool, &row.id, recalc.hp_max, recalc.mp_max).await
-            {
-                warn!("set_max {}: {e}", row.id);
-            }
-        }
-        let mut derived = recalc.derived;
-        // M18/F58d (ADR-012 §6): активные баффы рун — из БД; применяются
-        // к параметрам той же механикой, что бонусы предметов.
+        // M92: активные баффы (эликсиры/руны) — из БД до пересчёта:
+        // атрибутные прибавки входят в attrs, прочие — в derived ниже.
         let now = crate::time::now_epoch();
         let buff_rows = match db::buffs::active(pool, &row.id, now).await {
             Ok(rows) => rows,
@@ -607,12 +591,23 @@ impl Session {
                 },
             )
             .collect();
-        // M49: баффы — в кэш мира (карточка цели у других игроков).
-        self.state
-            .world
-            .lock()
-            .expect("мир")
-            .set_char_buffs(&row.id, buffs.clone());
+        crate::stats::apply_attr_buffs(&mut attrs, &buff_rows);
+        let recalc = crate::stats::recalculate(crate::stats::RecalcInput {
+            attrs: &attrs,
+            skills: &skills,
+            equipped: &equipped,
+            level,
+            profile: row.profile.as_str(),
+            cfg: &self.state.config,
+        });
+        if recalc.hp_max != i64::from(row.hp_max) || recalc.mp_max != i64::from(row.mp_max) {
+            if let Err(e) =
+                db::characters::set_max(pool, &row.id, recalc.hp_max, recalc.mp_max).await
+            {
+                warn!("set_max {}: {e}", row.id);
+            }
+        }
+        let mut derived = recalc.derived;
         // M62: срок премиума — в кэш мира (×2 к шансу дропа с мобов).
         let premium_until = db::accounts::premium_until_for_char(pool, &row.id)
             .await

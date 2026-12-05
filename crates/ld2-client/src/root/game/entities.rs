@@ -7,9 +7,9 @@ use super::*;
 
 const MS_PER_SECOND: i64 = 1000;
 const MS_PER_SECOND_F: f64 = 1000.0;
+pub(crate) const BUFF_BLINK_LEFT_S: i64 = 3;
+pub(crate) const BUFF_BLINK_PERIOD_MS: i64 = 500;
 const DEFAULT_RUNE_RECHARGE_MS: i64 = 30_000;
-const BUFF_BLINK_LEFT_S: i64 = 3;
-const BUFF_BLINK_PERIOD_MS: i64 = 500;
 
 /// R-dnd: снапшот предмета на земле (`extra["item"]`) — строка как в
 /// рюкзаке (цвет редкости, +N, ×qty, иконки слотов).
@@ -541,76 +541,6 @@ impl Root {
                     }));
                 rows.push(row);
             }
-        }
-        rows
-    }
-
-    /// M24: строки активных бафов рун — глиф, название (стак) и
-    /// остаток; когда до конца ≤3 с — строка моргает раз в секунду
-    /// (указание заказчика; полупрозрачность — без прыжков строки).
-    pub(crate) fn rune_buff_rows(&self, snap: &StateSnapshot, pal: &Palette) -> Vec<Stateful<Div>> {
-        let lang = self.lang;
-        let now_ms = self.now_ms();
-        let now = now_ms / MS_PER_SECOND; // epoch-секунды (expires_at)
-        let active = filter_active_buffs(&snap.char.buffs, now);
-        if active.is_empty() {
-            return Vec::new();
-        }
-        let equipped: std::collections::HashSet<&str> = snap
-            .char
-            .equip
-            .values()
-            .flatten()
-            .map(String::as_str)
-            .collect();
-        let mut glyphs: std::collections::HashMap<&str, Option<String>> =
-            std::collections::HashMap::new();
-        for item in &snap.char.inventory {
-            if !equipped.contains(item.uid.as_str()) {
-                continue;
-            }
-            for socket in item.sockets.iter().flatten() {
-                if let Some(rune) = &socket.rune {
-                    if let Some(def_id) = rune.def_id.as_deref() {
-                        glyphs.insert(def_id, rune.glyph.clone());
-                    }
-                }
-            }
-        }
-        let mut rows = Vec::new();
-        for buff in active {
-            // Индикаторы — только рунные баффы (kind = def_id руны).
-            if !buff.kind.starts_with("rune_") {
-                continue;
-            }
-            let left = (buff.expires_at - now).max(0);
-            // Моргание раз в секунду на последних3 секундах.
-            let dim = left <= BUFF_BLINK_LEFT_S && (now_ms / BUFF_BLINK_PERIOD_MS) % 2 == 1;
-            let glyph = glyphs.get(buff.kind.as_str()).cloned().flatten();
-            let title = if buff.stacks > 1 {
-                format!("{} ×{}", buff.title, buff.stacks)
-            } else {
-                buff.title.clone()
-            };
-            rows.push(
-                div()
-                    .id(format!("ld2-rune-buff-{}", buff.kind))
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .gap_2()
-                    .opacity(if dim { 0.0 } else { 1.0 })
-                    .child(div().text_size(px(crate::ui_tokens::FONT_LG)).child(
-                        crate::rune_glyph::glyph_div_for(glyph.as_deref(), &buff.kind),
-                    ))
-                    .child(div().text_size(px(crate::ui_tokens::FONT_SM)).child(title))
-                    .child(
-                        div()
-                            .text_size(px(crate::ui_tokens::FONT_XS))
-                            .text_color(rgb(pal.muted))
-                            .child(format_duration(lang, left)),
-                    ),
-            );
         }
         rows
     }

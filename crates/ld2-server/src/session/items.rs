@@ -3,9 +3,7 @@
 //! Методы `impl Session`; поля `Session` приватны для модуля сессии.
 use ld2_protocol::cmd::{ItemDrop, ItemEquip, ItemMove, ItemUnequip, ItemUse};
 use ld2_protocol::envelope::Envelope;
-use ld2_protocol::evt::{
-    CharStats, CraftRecipeLearned, ItemAdded, ItemRemovalReason, ItemRemoved, ItemState,
-};
+use ld2_protocol::evt::{CraftRecipeLearned, ItemAdded, ItemRemovalReason, ItemRemoved, ItemState};
 use ld2_protocol::names;
 use ld2_protocol::types::{Entity, Requires};
 use ld2_protocol::ErrorCode;
@@ -16,10 +14,9 @@ use super::rules::{attr_genitive, entity_loot_defs, item_snapshot};
 use super::{out_event, Out, Session};
 pub(crate) mod fits;
 use crate::consts::{
-    ACTION_SKIN, GENDER_MALE, ITEM_TYPE_BANDAGE, ITEM_TYPE_POTION, ITEM_TYPE_SHIELD,
-    ITEM_TYPE_STAFF, ITEM_TYPE_WAND, ITEM_TYPE_WEAPON, PROFILE_ARCHER, PROFILE_MAGE,
-    PROFILE_WARRIOR, SKILL_BOW, SLOT_ARTIFACT, SLOT_ARTIFACT1, SLOT_ARTIFACT2, SLOT_MAIN_HAND,
-    SLOT_OFF_HAND, SLOT_RING, SLOT_RING1, SLOT_RING2,
+    ACTION_SKIN, GENDER_MALE, ITEM_TYPE_SHIELD, ITEM_TYPE_STAFF, ITEM_TYPE_WAND, ITEM_TYPE_WEAPON,
+    PROFILE_ARCHER, PROFILE_MAGE, PROFILE_WARRIOR, SKILL_BOW, SLOT_ARTIFACT, SLOT_ARTIFACT1,
+    SLOT_ARTIFACT2, SLOT_MAIN_HAND, SLOT_OFF_HAND, SLOT_RING, SLOT_RING1, SLOT_RING2,
 };
 use crate::db;
 
@@ -189,78 +186,8 @@ impl Session {
         if let Some(err) = self.item_cd_gate(seq, &char_id, &def).await {
             return vec![err];
         }
-        // Зелья: heal и/или restore_mp из stats (открытый объект §6).
-        let heal = def.stats.get("heal").and_then(|v| v.as_i64());
-        let mana = def.stats.get("restore_mp").and_then(|v| v.as_i64());
-        if (def.item_type == ITEM_TYPE_POTION || def.item_type == ITEM_TYPE_BANDAGE)
-            && (heal.is_some() || mana.is_some())
-        {
-            // R14: сначала тратим, затем LEAST(max, cur + n) атомарно.
-            let mut outs = vec![Self::ack_payload(seq, &serde_json::json!({}))];
-            if item.qty > 1 {
-                let new_qty = i64::from(item.qty) - 1;
-                if let Err(e) = db::items::set_qty(pool, &item.uid, new_qty).await {
-                    warn!("item.use (qty): {e}");
-                    return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
-                }
-                let mut patch = serde_json::Map::new();
-                patch.insert("qty".into(), serde_json::json!(new_qty));
-                outs.push(out_event(
-                    names::EVT_ITEM_STATE,
-                    None,
-                    serde_json::to_value(ItemState {
-                        uid: item.uid.clone(),
-                        patch,
-                    })
-                    .unwrap_or_default(),
-                ));
-            } else {
-                if let Err(e) = db::items::delete(pool, &item.uid).await {
-                    warn!("item.use (удаление): {e}");
-                    return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
-                }
-                outs.push(out_event(
-                    names::EVT_ITEM_REMOVED,
-                    None,
-                    serde_json::to_value(ItemRemoved {
-                        uid: item.uid.clone(),
-                        reason: ItemRemovalReason::Consumed,
-                    })
-                    .unwrap_or_default(),
-                ));
-            }
-            let mut patch = serde_json::Map::new();
-            if let Some(heal) = heal {
-                let Some((cur, max)) = db::characters::heal_hp(pool, &char_id, heal)
-                    .await
-                    .ok()
-                    .flatten()
-                else {
-                    warn!("item.use (hp): персонаж не найден");
-                    return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
-                };
-                patch.insert("hp".into(), serde_json::json!({ "cur": cur, "max": max }));
-            }
-            if let Some(mp) = mana {
-                let Some((cur, max)) = db::characters::restore_mp(pool, &char_id, mp)
-                    .await
-                    .ok()
-                    .flatten()
-                else {
-                    warn!("item.use (mp): персонаж не найден");
-                    return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
-                };
-                patch.insert("mp".into(), serde_json::json!({ "cur": cur, "max": max }));
-            }
-            if !patch.is_empty() {
-                outs.push(out_event(
-                    names::EVT_CHAR_STATS,
-                    None,
-                    serde_json::to_value(CharStats { patch }).unwrap_or_default(),
-                ));
-            }
-            // M17/F30g: кулдаун использования → таймер кнопки.
-            outs.push(self.item_cd_started(&char_id, &def));
+        // M87/M92: зелья, эликсиры и бинты — расход и эффекты.
+        if let Some(outs) = self.use_consumable(seq, &char_id, &item, &def).await {
             return outs;
         }
         vec![Self::err(

@@ -419,6 +419,23 @@ fn apply_param_bonuses(params: &mut DerivedParams, equipped: &[ItemSnapshot]) {
 /// M18/F58d (ADR-012 §6): активные баффы рун применяются к параметрам
 /// той же механикой, что бонусы предметов: `value × стаков` (плоское)
 /// или `pct × стаков` (процент к итогу).
+/// M92: атрибутные баффы (эликсиры мастерства) — в `attrs` до
+/// пересчёта: `param = main` даёт прибавку ко всем пяти основным,
+/// иначе — к одноимённому атрибуту.
+pub fn apply_attr_buffs(attrs: &mut BTreeMap<String, i64>, buffs: &[crate::db::buffs::BuffRow]) {
+    const MAIN: [&str; 5] = ["str", "dex", "vit", "int", "spir"];
+    for (_, _, stacks, _, param, value, _) in buffs {
+        let add = value * i64::from((*stacks).max(1));
+        if param == "main" {
+            for attr in MAIN {
+                *attrs.entry(attr.to_string()).or_insert(0) += add;
+            }
+        } else if MAIN.contains(&param.as_str()) {
+            *attrs.entry(param.clone()).or_insert(0) += add;
+        }
+    }
+}
+
 pub fn apply_buffs(params: &mut DerivedParams, buffs: &[(String, i64, bool, i32)]) {
     if buffs.is_empty() {
         return;

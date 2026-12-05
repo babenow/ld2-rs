@@ -54,6 +54,40 @@ FLASKS = {
     5: ("Колба архимага", "legendary", 500, [1, 2]),
 }
 
+# M92: покупные реагенты — эликсиры стоят не только времени, но и денег.
+REAGENTS = {
+    "reagent_amber": (
+        "Янтарная смола",
+        "common",
+        120,
+        [5, 10],
+        "Смола древних сосен: связывает настой и держит его в теле.",
+    ),
+    "reagent_crystal": (
+        "Кристальная эссенция",
+        "rare",
+        900,
+        [2, 4],
+        "Светящаяся жидкость из горного кристалла — усиливает настой.",
+    ),
+    "reagent_void_salt": (
+        "Соль пустоты",
+        "epic",
+        2500,
+        [1, 2],
+        "Соль из трещин между мирами; без неё великий эликсир не застынет.",
+    ),
+}
+
+# M92: эликсиры мастерства — ступень, плюс ко всем основным атрибутам, 30 минут.
+ELIXIRS = [
+    ("elixir_mastery_1", "Эликсир мастерства I", 1, 5, 1, 500, "common", 400),
+    ("elixir_mastery_2", "Эликсир мастерства II", 2, 8, 50, 1500, "uncommon", 1200),
+    ("elixir_mastery_3", "Эликсир мастерства III", 3, 12, 100, 4000, "rare", 3200),
+    ("elixir_mastery_4", "Эликсир мастерства IV", 4, 17, 150, 9000, "epic", 7000),
+    ("elixir_mastery_5", "Эликсир мастерства V", 5, 25, 200, 20000, "legendary", 16000),
+]
+
 HEAL = [
     ("potion_heal", "Зелье лечения", 30, "common", 25, None),
     ("potion_heal_q1", "Улучшенное зелье лечения", 45, "uncommon", 45, 1),
@@ -69,6 +103,23 @@ MANA = [
     ("potion_mana_q3", "Превосходное зелье маны", 75, "epic", 160, 3),
     ("potion_mana_q4", "Легендарное зелье маны", 100, "legendary", 250, 4),
 ]
+
+
+def elixir_def(eid, name, value, rarity, gold, description):
+    return {
+        "id": eid,
+        "type": "potion",
+        "name": name,
+        "description": description,
+        "rarity": rarity,
+        "upgrade": 0,
+        "cooldown_s": 1.0,
+        "stats": {
+            "buff": {"param": "main", "value": value, "duration_s": 1800, "max_stacks": 1}
+        },
+        "gold_value": gold,
+        "qty": 1,
+    }
 
 
 def potion_def(row, stat):
@@ -147,6 +198,21 @@ def main():
     for row in MANA:
         upsert(items, "id", potion_def(row, "restore_mp"))
 
+    # M92: покупные реагенты (материалы у торговца алхимика).
+    for rid, (name, rarity, gold, _stock, description) in REAGENTS.items():
+        upsert(items, "id", {
+            "id": rid, "type": "material", "name": name,
+            "description": description, "rarity": rarity, "upgrade": 0,
+            "stats": {}, "gold_value": gold, "qty": 1,
+        })
+
+    # M92: эликсиры мастерства — +к основным статам на 30 минут.
+    for eid, name, tier, value, _level, _price, rarity, gold in ELIXIRS:
+        upsert(items, "id", elixir_def(
+            eid, name, value, rarity, gold,
+            f"+{value} ко всем основным характеристикам на 30 минут.",
+        ))
+
     upsert(items, "id", {
         "id": "potion_heal_small", "type": "potion", "name": "Малое зелье лечения",
         "rarity": "common", "upgrade": 0, "cooldown_s": 1.0,
@@ -179,7 +245,6 @@ def main():
         ))
 
     heal_base = [r for r in recipes if r["id"] == "rec_potion_heal"][0]
-    heal_base["crit_output"] = "potion_heal_q1"
     heal_base["learned_by_default"] = True
     heal_base["rank"] = 1
     heal_base["required_level"] = 1
@@ -187,7 +252,7 @@ def main():
     upsert(recipes, "id", recipe(
         "rec_potion_mana", "Зелье маны", 1, 1,
         [{"type": "herb", "qty": 2}, {"type": "material", "id": "essence_q1", "qty": 1}],
-        "potion_mana", 65, 3, crit_output="potion_mana_q1",
+        "potion_mana", 65, 3,
     ))
     upsert(recipes, "id", recipe(
         "rec_potion_heal_small", "Малое зелье лечения", 1, 1,
@@ -206,6 +271,41 @@ def main():
         ],
         "potion_elixir", 60, 3,
     ))
+
+    # M92: эликсиры мастерства — эссенция, колба, травы и покупные реагенты.
+    elixir_inputs = {
+        1: ([{"type": "herb", "id": "herb_q2", "qty": 4},
+             {"type": "material", "id": "essence_q1", "qty": 2},
+             {"type": "flask", "id": "flask_q2", "qty": 2},
+             {"type": "material", "id": "reagent_amber", "qty": 2}], 20, 150),
+        2: ([{"type": "herb", "id": "herb_q3", "qty": 5},
+             {"type": "material", "id": "essence_q2", "qty": 3},
+             {"type": "flask", "id": "flask_q3", "qty": 2},
+             {"type": "material", "id": "reagent_amber", "qty": 4}], 25, 250),
+        3: ([{"type": "herb", "id": "herb_q4", "qty": 6},
+             {"type": "material", "id": "essence_q3", "qty": 3},
+             {"type": "flask", "id": "flask_q4", "qty": 2},
+             {"type": "material", "id": "reagent_amber", "qty": 3},
+             {"type": "material", "id": "reagent_crystal", "qty": 1}], 30, 400),
+        4: ([{"type": "herb", "id": "herb_q5", "qty": 8},
+             {"type": "material", "id": "essence_q4", "qty": 4},
+             {"type": "flask", "id": "flask_q5", "qty": 2},
+             {"type": "material", "id": "reagent_amber", "qty": 4},
+             {"type": "material", "id": "reagent_crystal", "qty": 2}], 35, 600),
+        5: ([{"type": "herb", "id": "herb_q5", "qty": 12},
+             {"type": "material", "id": "essence_q5", "qty": 5},
+             {"type": "flask", "id": "flask_q5", "qty": 3},
+             {"type": "material", "id": "reagent_amber", "qty": 4},
+             {"type": "material", "id": "reagent_crystal", "qty": 4},
+             {"type": "material", "id": "reagent_void_salt", "qty": 2}], 40, 900),
+    }
+    for eid, name, tier, value, level, _price, rarity, _gold in ELIXIRS:
+        inputs, time_s, xp = elixir_inputs[tier]
+        upsert(recipes, "id", recipe(
+            f"rec_{eid}", name, tier, level,
+            [dict(i) for i in inputs], eid, xp, time_s,
+            learned_by_default=False,
+        ))
 
     for base, tree in (("potion_heal", HEAL), ("potion_mana", MANA)):
         for q in range(1, 5):
@@ -250,6 +350,11 @@ def main():
             "profession": "herbalist", "min_rank": rank, "tool": "sickle",
         })
 
+    # M92: крит в алхимии убран — у рецептов больше нет `crit_output`.
+    for row in recipes:
+        if row.get("profession") == "alchemist":
+            row.pop("crit_output", None)
+
     alchemist = [s for s in shops if s["id"] == "npc_alchemist"][0]
     for tier, (_name, _rarity, _gold, stock) in FLASKS.items():
         fid = f"flask_q{tier}"
@@ -260,9 +365,19 @@ def main():
         if pid not in alchemist["currencies"][0]["items"]:
             alchemist["currencies"][0]["items"].append(pid)
         alchemist["stock"].setdefault(pid, [2, 5] if pid.startswith("potion") else [1, 3])
+    # M92: покупные реагенты для эликсиров (дешёвые — у алхимика, дорогие — у старосты).
+    for rid in ("reagent_amber", "reagent_crystal"):
+        if rid not in alchemist["currencies"][0]["items"]:
+            alchemist["currencies"][0]["items"].append(rid)
+        alchemist["stock"].setdefault(rid, REAGENTS[rid][3])
 
     elder_shop = [s for s in shops if s["id"] == "npc_city_elder"][0]
-    for pid, stock in (("artifact_alembic", [1, 1]), ("potion_mana", [2, 5])):
+    for pid, stock in (
+        ("artifact_alembic", [1, 1]),
+        ("potion_mana", [2, 5]),
+        ("reagent_void_salt", REAGENTS["reagent_void_salt"][3]),
+        ("reagent_crystal", [1, 2]),
+    ):
         if pid not in elder_shop["currencies"][0]["items"]:
             elder_shop["currencies"][0]["items"].append(pid)
         elder_shop["stock"].setdefault(pid, stock)
@@ -274,6 +389,11 @@ def main():
             rid = f"rec_{base}_q{q}"
             if not any(row["id"] == rid for row in trainer):
                 trainer.append({"id": rid, "gold": gold})
+    # M92: рецепты эликсиров мастерства — дорогие, по ступеням.
+    for eid, _name, _tier, _value, _level, price, _rarity, _gold in ELIXIRS:
+        rid = f"rec_{eid}"
+        if not any(row["id"] == rid for row in trainer):
+            trainer.append({"id": rid, "gold": price})
 
     # M90: стол — в лабораторию, лаборатория — в академию магии.
     village = next(l for l in locations if l["id"] == "l_village")

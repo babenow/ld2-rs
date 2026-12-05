@@ -8263,6 +8263,134 @@
       "gold_value": 500,
       "qty": 1,
       "description": "Колба архимага — с алмазной искрой в стекле."
+    },
+    {
+      "id": "reagent_amber",
+      "type": "material",
+      "name": "Янтарная смола",
+      "description": "Смола древних сосен: связывает настой и держит его в теле.",
+      "rarity": "common",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 120,
+      "qty": 1
+    },
+    {
+      "id": "reagent_crystal",
+      "type": "material",
+      "name": "Кристальная эссенция",
+      "description": "Светящаяся жидкость из горного кристалла — усиливает настой.",
+      "rarity": "rare",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 900,
+      "qty": 1
+    },
+    {
+      "id": "reagent_void_salt",
+      "type": "material",
+      "name": "Соль пустоты",
+      "description": "Соль из трещин между мирами; без неё великий эликсир не застынет.",
+      "rarity": "epic",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 2500,
+      "qty": 1
+    },
+    {
+      "id": "elixir_mastery_1",
+      "type": "potion",
+      "name": "Эликсир мастерства I",
+      "description": "+5 ко всем основным характеристикам на 30 минут.",
+      "rarity": "common",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "buff": {
+          "param": "main",
+          "value": 5,
+          "duration_s": 1800,
+          "max_stacks": 1
+        }
+      },
+      "gold_value": 400,
+      "qty": 1
+    },
+    {
+      "id": "elixir_mastery_2",
+      "type": "potion",
+      "name": "Эликсир мастерства II",
+      "description": "+8 ко всем основным характеристикам на 30 минут.",
+      "rarity": "uncommon",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "buff": {
+          "param": "main",
+          "value": 8,
+          "duration_s": 1800,
+          "max_stacks": 1
+        }
+      },
+      "gold_value": 1200,
+      "qty": 1
+    },
+    {
+      "id": "elixir_mastery_3",
+      "type": "potion",
+      "name": "Эликсир мастерства III",
+      "description": "+12 ко всем основным характеристикам на 30 минут.",
+      "rarity": "rare",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "buff": {
+          "param": "main",
+          "value": 12,
+          "duration_s": 1800,
+          "max_stacks": 1
+        }
+      },
+      "gold_value": 3200,
+      "qty": 1
+    },
+    {
+      "id": "elixir_mastery_4",
+      "type": "potion",
+      "name": "Эликсир мастерства IV",
+      "description": "+17 ко всем основным характеристикам на 30 минут.",
+      "rarity": "epic",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "buff": {
+          "param": "main",
+          "value": 17,
+          "duration_s": 1800,
+          "max_stacks": 1
+        }
+      },
+      "gold_value": 7000,
+      "qty": 1
+    },
+    {
+      "id": "elixir_mastery_5",
+      "type": "potion",
+      "name": "Эликсир мастерства V",
+      "description": "+25 ко всем основным характеристикам на 30 минут.",
+      "rarity": "legendary",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "buff": {
+          "param": "main",
+          "value": 25,
+          "duration_s": 1800,
+          "max_stacks": 1
+        }
+      },
+      "gold_value": 16000,
+      "qty": 1
     }
   ]
 }

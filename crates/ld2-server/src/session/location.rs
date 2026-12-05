@@ -266,37 +266,11 @@ impl Session {
             Ok(id) => id,
             Err(out) => return vec![out],
         };
-        let account_id = self.account_id.expect("require_auth выше");
-        let Some(row) = (match db::characters::find(&self.state.pool, account_id, &char_id).await {
-            Ok(row) => row,
-            Err(e) => {
-                warn!("state.resync: {e}");
-                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
-            }
-        }) else {
-            return vec![Self::err(seq, ErrorCode::NameTaken, "персонаж не найден")];
+        let _ = char_id;
+        let Some(snapshot) = self.fresh_snapshot().await else {
+            return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
         };
-        let state_version = row.state_version as u64;
-        let (location_id, location) = self.resolve_location(&row.location_id, &row.id).await;
-        self.location_id = Some(location_id);
-        let char_state = match self.character_state(&row).await {
-            Ok(state) => state,
-            Err(e) => {
-                warn!("state.resync (лист персонажа): {e}");
-                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
-            }
-        };
-        let party = self.state.social.lock().expect("соц").party_of(&row.id);
-        let guild = self.guild_state_of(&row.id).await;
-        let snapshot = StateSnapshot {
-            state_version,
-            char: char_state,
-            location,
-            party,
-            guild,
-            server_ts: crate::time::now_epoch(),
-            extra: crate::db::quests::active_orders_map(&self.state.pool).await,
-        };
+        let state_version = snapshot.state_version;
         vec![
             out_ack(Ack::ok(seq, Some(state_version))),
             out_event(
@@ -305,6 +279,41 @@ impl Session {
                 serde_json::to_value(&snapshot).unwrap_or_default(),
             ),
         ]
+    }
+
+    /// M92: свежий полный снапшот мира — для `state.resync` и эффектов,
+    /// меняющих параметры (эликсиры). Ошибки — `None` (с логом).
+    pub(super) async fn fresh_snapshot(&mut self) -> Option<StateSnapshot> {
+        let account_id = self.account_id?;
+        let char_id = self.selected_char_id.clone()?;
+        let row = match db::characters::find(&self.state.pool, account_id, &char_id).await {
+            Ok(Some(row)) => row,
+            Ok(None) => return None,
+            Err(e) => {
+                warn!("снапшот (персонаж): {e}");
+                return None;
+            }
+        };
+        let (location_id, location) = self.resolve_location(&row.location_id, &row.id).await;
+        self.location_id = Some(location_id);
+        let char_state = match self.character_state(&row).await {
+            Ok(state) => state,
+            Err(e) => {
+                warn!("снапшот (лист персонажа): {e}");
+                return None;
+            }
+        };
+        let party = self.state.social.lock().expect("соц").party_of(&row.id);
+        let guild = self.guild_state_of(&row.id).await;
+        Some(StateSnapshot {
+            state_version: row.state_version as u64,
+            char: char_state,
+            location,
+            party,
+            guild,
+            server_ts: crate::time::now_epoch(),
+            extra: crate::db::quests::active_orders_map(&self.state.pool).await,
+        })
     }
 
     /// Текущая позиция из БД (источник истины): тик-смерть/респаун меняют

@@ -666,8 +666,9 @@ mod tests {
             if let Some(buff) = item.stats.get("buff") {
                 let b = buff.as_object().expect("stats.buff — объект");
                 let param = b.get("param").and_then(|v| v.as_str()).unwrap_or("");
+                // M92: «main» — прибавка ко всем основным характеристикам.
                 assert!(
-                    PARAMS.contains(&param),
+                    PARAMS.contains(&param) || param == "main",
                     "неизвестный param {param:?} в stats.buff у {}",
                     item.id
                 );

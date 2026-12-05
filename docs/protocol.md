@@ -348,7 +348,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `combat.stop` | `{}` | `{}` | + | выйти из боя |
 | `combat.flee` | `{}` | `{}` | − | попытка сбежать |
 | `skill.use` | `{skill_id, target_id?}` | `{}` | − | активный навык |
-| `item.use` | `{item_uid, target_id?}` | `{}` | − | зелье/свиток-прочее (M17/F30g: кулдаун `cooldown_s`, дефолт 1 с → `E_COOLDOWN`; M87: `stats.heal`/`stats.restore_mp` — атомарные +HP/+MP, патч `evt/char/stats`) |
+| `item.use` | `{item_uid, target_id?}` | `{}` | − | зелье/свиток-прочее (M17/F30g: кулдаун `cooldown_s`, дефолт 1 с → `E_COOLDOWN`; M87: `stats.heal`/`stats.restore_mp` — атомарные +HP/+MP, патч `evt/char/stats`; M92: `stats.buff` — бафф на 30 минут, `evt/char/buffs` и свежий `evt/state/snapshot`) |
 | `item.use` (камень) | `{item_uid}` | `{stone_uid, quality}` | − | **M18/F54:** `type=upgrade_stone` — выбирает активный камень усиления (не расходуется); ack несёт uid и качество в процентных пунктах. Следующие `upgrade.preview`/`start` работают с ним, 1 шт. списывается на старте |
 | `item.equip` | `{item_uid, slot}` | `{char, item}` | + | надеть (M17/F30b: слот↔предмет, руки, класс) |
 | `item.unequip` | `{slot}` | `{char, item}` | + | снять |

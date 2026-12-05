@@ -29,10 +29,10 @@
 | Файл | Содержимое | Куда попадает |
 |---|---|---|
 | `locations.json` | 1201 локация | `locations` |
-| `items.json` | 477 определений | `item_defs` |
+| `items.json` | 485 определений | `item_defs` |
 | `skills.json` | 35 навыков | `skills` |
 | `professions.json` | 14 профессий | `professions` |
-| `recipes.json` | 298 рецептов | `recipes` |
+| `recipes.json` | 303 рецепта | `recipes` |
 | `quests.json` | 1 квест | `quests` |
 | `dialogs.json` | 5 NPC | только память |
 | `shops.json` | 5 NPC | только память |
@@ -78,7 +78,7 @@ description, boss_ai, … }]}`). В `locations.json` у сущности ост�
 сохраняются, редактор их не теряет. Валидация проверяет обязательные поля
 и типы, но не запрещает расширения.
 
-### 1.1 `items.json` → предметы (477, сид в `item_defs`)
+### 1.1 `items.json` → предметы (485, сид в `item_defs`)
 
 | Поле | Тип | Смысл |
 |---|---|---|
@@ -88,7 +88,7 @@ description, boss_ai, … }]}`). В `locations.json` у сущности ост�
 | `type` | str | тип предмета (см. ниже) |
 | `rarity` | str | `common` / `uncommon` / `rare` / `epic` / `legendary` |
 | `upgrade` | int | **базовый** уровень предмета (0 у обычных, 10 у `sword_1000_true`) |
-| `stats` | obj | открытая карта характеристик |
+| `stats` | obj | открытая карта характеристик; M92: `buff {param, value, duration_s, max_stacks}` (`param: main` — все основные) |
 | `requires` | obj? | `{attr, level?, profession?}` — гейт использования |
 | `gold_value` | int | база цены; от неё считаются наценки магазина |
 | `qty` | int? | размер стака/партии выдачи |
@@ -101,13 +101,13 @@ description, boss_ai, … }]}`). В `locations.json` у сущности ост�
 | `bonuses` | list | `[{kind, id, value, pct?}]`, `kind ∈ attr \| param \| skill \| damage_vs` (M48: `id` — категория монстра или `all`) |
 | `extra` | obj | неизвестные поля |
 
-Типы (477): `gem` 117, `armor` 116 (M46/M46b/M48/M86/M88), `weapon` 23 (M46),
+Типы (485): `gem` 117, `armor` 116 (M46/M46b/M48/M86/M88), `weapon` 23 (M46),
 
 M91: у каждого предмета заполнен `description` (карточка/тултип); у всех НПС
 описания есть в `creatures.json` и в сущностях локаций (`Entity.extra.description`).
-`rune` 18, `scroll` 18 (M89: три ветки свитков), `potion` 13 (M87),
+`rune` 18, `scroll` 18 (M89: три ветки свитков), `potion` 18 (M87/M92: эликсиры),
 `shield` 11, `artifact` 10 (M86/M87/M88/M89), `bag` 9 (M48), `staff` 7,
-`hide` 6, `hide_scraps` 5, `herb` 5 (M87), `parchment` 5 (M89: тиры),
+`hide` 6, `hide_scraps` 5, `herb` 5 (M87), `parchment` 5 (M89: тиры), `material` 8 (M92: покупные реагенты алхимии),
 `leather` 5 (M86), `ink` 5 (M89: тиры), `material` 5 (M87: эссенции),
 `wand` 5 (M44b), `upgrade_stone` 3, `boss_material` 3,
 `pickaxe` 2, `skinning_knife` 2, `quest` 2; `raw_*` 32
@@ -219,7 +219,7 @@ level)`. Две шкалы: **уровень** 0…250 и **ранг** 1…5; р
 (округление `rank_up_gold_base × 1.5^rank`, база 200) или наградой квеста
 (`reward.rank_up`), без золота.
 
-### 1.4 `recipes.json` → рецепты (298, сид в `recipes`)
+### 1.4 `recipes.json` → рецепты (303, сид в `recipes`)
 
 | Поле | Тип | Смысл |
 |---|---|---|

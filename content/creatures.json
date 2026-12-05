@@ -765,6 +765,26 @@
           {
             "id": "rec_scroll_storm_q4",
             "gold": 1200
+          },
+          {
+            "id": "rec_elixir_mastery_1",
+            "gold": 500
+          },
+          {
+            "id": "rec_elixir_mastery_2",
+            "gold": 1500
+          },
+          {
+            "id": "rec_elixir_mastery_3",
+            "gold": 4000
+          },
+          {
+            "id": "rec_elixir_mastery_4",
+            "gold": 9000
+          },
+          {
+            "id": "rec_elixir_mastery_5",
+            "gold": 20000
           }
         ]
       },
