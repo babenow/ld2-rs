@@ -89,6 +89,8 @@ pub const SKILL_DAGGER: &str = "dagger";
 pub const SKILL_AXE: &str = "axe";
 pub const SKILL_POLEARM: &str = "polearm";
 pub const SKILL_TWOHAND: &str = "twohand";
+/// M98: «Парное оружие» — второе одноручное оружие в левой руке.
+pub const SKILL_DUAL_WIELD: &str = "dual_wield";
 pub const SKILL_BOW: &str = "bow";
 pub const SKILL_HAGGLE: &str = "haggle";
 

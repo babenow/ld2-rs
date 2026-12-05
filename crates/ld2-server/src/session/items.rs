@@ -15,8 +15,9 @@ use super::{out_event, Out, Session};
 pub(crate) mod fits;
 use crate::consts::{
     ACTION_SKIN, GENDER_MALE, ITEM_TYPE_SHIELD, ITEM_TYPE_STAFF, ITEM_TYPE_WAND, ITEM_TYPE_WEAPON,
-    PROFILE_ARCHER, PROFILE_MAGE, PROFILE_WARRIOR, SKILL_BOW, SLOT_ARTIFACT, SLOT_ARTIFACT1,
-    SLOT_ARTIFACT2, SLOT_MAIN_HAND, SLOT_OFF_HAND, SLOT_RING, SLOT_RING1, SLOT_RING2,
+    PROFILE_ARCHER, PROFILE_MAGE, PROFILE_WARRIOR, SKILL_BOW, SKILL_DUAL_WIELD, SLOT_ARTIFACT,
+    SLOT_ARTIFACT1, SLOT_ARTIFACT2, SLOT_MAIN_HAND, SLOT_OFF_HAND, SLOT_RING, SLOT_RING1,
+    SLOT_RING2,
 };
 use crate::db;
 
@@ -640,6 +641,10 @@ impl Session {
                 }
             }
         }
+        // M98: одноручное оружие в левую руку — с навыком «Парное
+        // оружие» (двуручное и не-оружие — по прежним правилам).
+        let offhand_weapon =
+            cmd.slot == SLOT_OFF_HAND && def.item_type == ITEM_TYPE_WEAPON && def.hands < TWO_HANDS;
         // M17/F30b: слот↔предмет (парные ring/artifact — по
         // псевдослоту); без слота предмет не экипируется.
         match def.slot.as_deref() {
@@ -652,6 +657,7 @@ impl Session {
             }
             Some(req) => {
                 let ok = req == cmd.slot
+                    || offhand_weapon
                     || (req == SLOT_RING && (cmd.slot == SLOT_RING1 || cmd.slot == SLOT_RING2))
                     || (req == SLOT_ARTIFACT
                         && (cmd.slot == SLOT_ARTIFACT1 || cmd.slot == SLOT_ARTIFACT2));
@@ -688,6 +694,23 @@ impl Session {
             };
             if let Some(msg) = gate {
                 return vec![Self::err(seq, ErrorCode::ItemGone, msg)];
+            }
+        }
+        // M98: второе оружие в левой руке — только с навыком.
+        if offhand_weapon {
+            match db::skills::has_rank(&pool, &char_id, SKILL_DUAL_WIELD, 1).await {
+                Ok(true) => {}
+                Ok(false) => {
+                    return vec![Self::err(
+                        seq,
+                        ErrorCode::RequirementAttr,
+                        "нужен навык «Парное оружие»",
+                    )];
+                }
+                Err(e) => {
+                    warn!("item.equip (парное оружие): {e}");
+                    return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+                }
             }
         }
         // M17/F30b: левая рука закрыта, пока в правой двуручник.

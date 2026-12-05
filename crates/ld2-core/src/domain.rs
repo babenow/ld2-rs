@@ -137,6 +137,8 @@ pub const BAG_KIND_GENERAL: &str = "general";
 
 /// Активный навык воина (панель действий).
 pub const SKILL_POWER_STRIKE: &str = "power_strike";
+/// M98: «Парное оружие» — одноручное оружие во второй руке.
+pub const SKILL_DUAL_WIELD: &str = "dual_wield";
 
 /// Действия разделки трупа.
 pub const ACTION_SKIN: &str = "skin";

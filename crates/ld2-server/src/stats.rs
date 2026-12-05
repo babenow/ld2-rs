@@ -118,17 +118,21 @@ fn socketed_rune_damage(equipped: &[ItemSnapshot]) -> i64 {
 
 /// `stats.dmg = "min..max"` снаряжённого оружия; иначе боевая база
 /// конфига (в снапшоте оружие может отсутствовать — стартовый кулак).
-fn weapon_damage(equipped: &[ItemSnapshot], base: i64) -> (i64, i64) {
-    for item in equipped {
-        if let Some(raw) = item.stats.get("dmg").and_then(|v| v.as_str()) {
-            if let Some((a, b)) = raw.split_once("..") {
-                if let (Ok(min), Ok(max)) = (a.trim().parse::<i64>(), b.trim().parse::<i64>()) {
-                    return (min, max);
-                }
-            }
-        }
+/// M98: при «Парном оружии» урон второго оружия добавляется вдвое меньше.
+fn weapon_damage(equipped: &[ItemSnapshot], base: i64, dual: bool) -> (i64, i64) {
+    let mut weapons = equipped.iter().filter_map(|item| {
+        let (a, b) = item
+            .stats
+            .get("dmg")
+            .and_then(|v| v.as_str())?
+            .split_once("..")?;
+        Some((a.trim().parse::<i64>().ok()?, b.trim().parse::<i64>().ok()?))
+    });
+    let (w_min, w_max) = weapons.next().unwrap_or((base, base));
+    match (dual, weapons.next()) {
+        (true, Some((off_min, off_max))) => (w_min + off_min / 2, w_max + off_max / 2),
+        _ => (w_min, w_max),
     }
-    (base, base)
 }
 
 /// Заказчик 2026-11-27: парирование — параметр только двуручного
@@ -155,7 +159,10 @@ pub fn derive(
     equipped: &[ItemSnapshot],
     base_damage: i64,
 ) -> DerivedParams {
-    let (w_min, w_max) = weapon_damage(equipped, base_damage);
+    // M98: с «Парным оружием» вторая одноручная вещь добавляет половину
+    // своего урона (без отдельного взмаха — см. docs/skills.md).
+    let dual = rank(skills, crate::consts::SKILL_DUAL_WIELD) > 0;
+    let (w_min, w_max) = weapon_damage(equipped, base_damage, dual);
     // M17/F30a: +урон рун, инкрустированных в оружие.
     let rune_bonus = socketed_rune_damage(equipped);
     let (w_min, w_max) = (w_min + rune_bonus, w_max + rune_bonus);
@@ -785,6 +792,25 @@ mod tests {
         assert_eq!(skilled.accuracy, 90, "5 рангов × 2 % точности");
     }
 
+    /// M98: «Парное оружие» — второе оружие добавляет половину урона.
+    #[test]
+    fn dual_wield_adds_half_offhand_damage() {
+        let mut main = item(
+            serde_json::json!({"dmg": "6..9"}),
+            serde_json::json!({"skill": "sword"}),
+        );
+        main.hands = Some(1);
+        let mut off = item(
+            serde_json::json!({"dmg": "10..20"}),
+            serde_json::json!({"skill": "dagger"}),
+        );
+        off.hands = Some(1);
+        let plain = derive(&attrs10(), &[], &[main.clone(), off.clone()], 6);
+        let dual = derive(&attrs10(), &[skill("dual_wield", 1)], &[main, off], 6);
+        assert_eq!((plain.damage_min, plain.damage_max), (11, 14), "без навыка");
+        assert_eq!((dual.damage_min, dual.damage_max), (16, 24), "6+10/2+5");
+    }
+
     /// M17/F30a: руна в сокете оружия даёт +урон в «Параметрах»;
     /// посох с руной — заклинание, физический бонус не получает.
     #[test]
@@ -831,7 +857,7 @@ mod tests {
             serde_json::json!({"dmg": "не число"}),
             serde_json::json!({}),
         );
-        assert_eq!(weapon_damage(&[broken], 6), (6, 6));
+        assert_eq!(weapon_damage(&[broken], 6, false), (6, 6));
         // Огромная ловкость не даёт > 99 % точности.
         let mut attrs = attrs10();
         attrs.insert("dex".into(), 500);

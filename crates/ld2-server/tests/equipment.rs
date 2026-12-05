@@ -191,3 +191,60 @@ async fn paired_slots_and_slot_match() {
     let ack = equip(&mut c, &potion, "main_hand").await;
     assert!(err_msg(&ack).contains("не экипируется"), "{ack}");
 }
+
+/// M98: второе одноручное оружие в левой руке — только с навыком
+/// «Парное оружие»; с навыком добавляет половину урона; двуручник
+/// по-прежнему снимает левую руку.
+#[tokio::test]
+async fn warrior_needs_dual_wield_for_second_weapon() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let ws = common::start_ws_server(&db_url).await;
+    let (mut c, _login, char_id) = in_world_profile(&ws, "warrior").await;
+
+    let first = give(&mut c, "sword_knight").await;
+    let ack = equip(&mut c, &first, "main_hand").await;
+    assert_eq!(ack["result"], "ok", "первый меч: {ack}");
+    let base_damage = ack["payload"]["char"]["derived"]["damage_max"]
+        .as_i64()
+        .expect("урон");
+
+    let second = give(&mut c, "sword_knight").await;
+    let ack = equip(&mut c, &second, "off_hand").await;
+    assert_eq!(
+        ack["error"]["code"], "E_REQUIREMENT_ATTR",
+        "без навыка вторая рука закрыта: {ack}"
+    );
+    assert!(
+        err_msg(&ack).contains("Парное оружие"),
+        "подсказка о навыке: {ack}"
+    );
+
+    // Навык изучен (в бою его ранг не набрать — учим напрямую в БД).
+    let cfg = common::test_config(&db_url, |_| {});
+    let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    common::set_skill(&pool, &char_id, "dual_wield", 0, 1).await;
+    pool.close().await;
+
+    let ack = equip(&mut c, &second, "off_hand").await;
+    assert_eq!(ack["result"], "ok", "с навыком: {ack}");
+    assert_eq!(ack["payload"]["char"]["equip"]["off_hand"], second);
+    let dual_damage = ack["payload"]["char"]["derived"]["damage_max"]
+        .as_i64()
+        .expect("урон");
+    assert!(
+        dual_damage > base_damage,
+        "вторая рука добавляет урон: {base_damage} → {dual_damage}"
+    );
+
+    // Двуручник в правой руке освобождает левую.
+    let twohand = give(&mut c, "twohand_sword").await;
+    let ack = equip(&mut c, &twohand, "main_hand").await;
+    assert_eq!(ack["result"], "ok", "двуручник: {ack}");
+    assert!(
+        ack["payload"]["char"]["equip"]["off_hand"].is_null(),
+        "левая рука снята: {ack}"
+    );
+}

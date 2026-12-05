@@ -125,6 +125,23 @@ pub async fn learned_one(
     .await
 }
 
+/// M98: ранг навыка не ниже `min_rank` (навык «Парное оружие» в левой руке).
+pub async fn has_rank(
+    pool: &PgPool,
+    char_id: &str,
+    skill_id: &str,
+    min_rank: i32,
+) -> Result<bool, sqlx::Error> {
+    let rank: Option<i32> = sqlx::query_scalar(
+        "SELECT rank FROM character_skills WHERE character_id = $1 AND skill_id = $2",
+    )
+    .bind(char_id)
+    .bind(skill_id)
+    .fetch_optional(pool)
+    .await?;
+    Ok(rank.is_some_and(|rank| rank >= min_rank))
+}
+
 /// Вклад XP убийства (без пула, D27): апсерт прогресса навыка.
 pub async fn grant_tx(
     pool: &PgPool,

@@ -24,6 +24,11 @@
               "qty": 1
             }
           ]
+        },
+        {
+          "skill": "dual_wield",
+          "points": 10,
+          "gold": 100
         }
       ],
       "lines": [

@@ -42,6 +42,7 @@ use super::quests::goals_summary;
 
 mod character;
 mod creature_desc;
+mod dual_wield;
 mod equip;
 mod guild;
 mod item_desc;

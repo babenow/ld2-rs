@@ -60,7 +60,9 @@ async fn skill_train_gates_and_cap() {
         .await;
     assert_eq!(c.ack(seq).await["error"]["code"], "E_NO_TRAINER");
 
-    // Шкала пустая → E_SKILL_NOT_READY (гейт 100 %, ADR-009).
+    // Шкала пустая у уже изученного навыка → E_SKILL_NOT_READY (гейт
+    // 100 %, ADR-009). M98: ранг 0 (новый навык) шкалы не требует.
+    common::set_skill(&pool, &char_id, "sword", 0, 1).await;
     give_gold(&mut c, 1000).await;
     let seq = c
         .send(
@@ -75,7 +77,7 @@ async fn skill_train_gates_and_cap() {
     );
 
     // Успех: шкала 100 % (SQL), плата из диалога — 10 очков + 100 золота.
-    common::set_skill(&pool, &char_id, "sword", xp_to_next(0), 0).await;
+    common::set_skill(&pool, &char_id, "sword", xp_to_next(1), 1).await;
     let seq = c
         .send(
             "cmd/skill.train",
@@ -84,12 +86,12 @@ async fn skill_train_gates_and_cap() {
         .await;
     let ack = c.ack(seq).await;
     assert_eq!(ack["result"], "ok", "обучение: {ack}");
-    assert_eq!(ack["payload"]["rank"], 1, "ранг +1");
+    assert_eq!(ack["payload"]["rank"], 2, "ранг +1");
     assert_eq!(ack["payload"]["xp"], 0, "шкала обнулена");
     assert_eq!(ack["payload"]["xp_points_left"], 99990, "100000 − 10 очков");
     let xp = c.wait_event("evt/char/xp").await;
     assert_eq!(xp["payload"]["skill_id"], "sword");
-    assert_eq!(xp["payload"]["rank"], 1);
+    assert_eq!(xp["payload"]["rank"], 2);
     assert_eq!(xp["payload"]["amount"], -10, "списаны очки пула");
     let gold =
         ld2_server::db::items::count_by_type(&pool, &char_id, ld2_server::db::items::MONEY_TYPE)
@@ -108,14 +110,18 @@ async fn skill_train_gates_and_cap() {
         .as_array()
         .expect("навыки");
     // M17/F30f: + power_strike (имя способности для лога боя) — 35
-    // (M48 добавил animal_lore).
-    assert_eq!(skills.len(), 35, "все навыки skills.md §3 (уникальные id)");
+    // (M48 добавил animal_lore, M98 — dual_wield).
+    assert_eq!(
+        skills.len(),
+        36,
+        "все навыки skills.md §3 (уникальные id; M98) "
+    );
     let sword = skills
         .iter()
         .find(|s| s["id"] == "sword")
         .expect("sword в снапшоте");
     assert_eq!(sword["xp"], 0, "шкала после повышения пуста");
-    assert_eq!(sword["rank"], 1);
+    assert_eq!(sword["rank"], 2);
     assert_eq!(sword["name"], "Владение мечом");
 
     // M31: потолок по уровню — уровень 1 → не более 2 рангов. Ранг 2 +

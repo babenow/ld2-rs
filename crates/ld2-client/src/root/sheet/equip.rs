@@ -334,29 +334,14 @@ impl Root {
             }
         }
 
-        // M18 (указание заказчика): пункт «Инкрустация» — в разделе
-        // экипировки (после «Надеть»), если есть слоты рун или
-        // самоцветов — **свободные или занятые** (любой слот слотом;
-        // пустой список — не показываем).
-        let has_sockets = item
-            .sockets
-            .as_ref()
-            .is_some_and(|sockets| !sockets.is_empty());
-        if has_sockets {
-            let uid = item.uid.clone();
-            menu = menu.item(menu_item(
-                cx,
-                t(lang, Key::BtnSocketing),
-                move |this, _cx| {
-                    // Окно сокетов — popup-диалог (аналогично
-                    // описанию/заточке); соседние попапы закрываем.
-                    this.store.item_detail = None;
-                    this.store.close_upgrade();
-                    this.upgrade_progress = None;
-                    this.store.open_socketing(uid.clone());
-                    this.open_popup(PopupKind::Socketing);
-                },
-            ));
+        // M98: второе одноручное оружие — сразу в левую руку.
+        if let Some(entry) = dual_wield::equip_offhand_menu(cx, lang, item, ch) {
+            menu = menu.item(entry);
+        }
+
+        // M18: пункт «Инкрустация» в разделе экипировки.
+        if let Some(entry) = dual_wield::socketing_menu(cx, lang, item) {
+            menu = menu.item(entry);
         }
 
         // Улучшение (ФР-10): до максимума из конфига сервера.
@@ -488,7 +473,10 @@ impl Root {
         row = row
             .on_drop::<ItemDrag>(move |drag: &ItemDrag, _, cx| {
                 zone_this.update(cx, |root, cx| {
-                    let fits = drag.slot_req.as_deref() == Some(zone_slot_drop.as_str());
+                    // M98: второе оружие — зона левой руки при «Парном оружии».
+                    let offhand_ok = dual_wield::drop_allows(root, &drag.uid, &zone_slot_drop);
+                    let fits =
+                        drag.slot_req.as_deref() == Some(zone_slot_drop.as_str()) || offhand_ok;
                     match &drag.from {
                         // Из рюкзака: подходящий слот → надеть;
                         // неподходящий — блок без предупреждения
@@ -578,26 +566,9 @@ impl Root {
                 this.send_cmd(&cmd, Act::Unequip);
             },
         ));
-        // M18 (указание заказчика): пункт «Инкрустация» — и в
-        // разделе экипировки окна персонажа, если у вещи есть
-        // слоты (пустые или занятые); тот же popup, что рюкзак.
-        if item
-            .sockets
-            .as_ref()
-            .is_some_and(|sockets| !sockets.is_empty())
-        {
-            let uid = item.uid.clone();
-            menu = menu.item(menu_item(
-                cx,
-                t(lang, Key::BtnSocketing),
-                move |this, _cx| {
-                    this.store.item_detail = None;
-                    this.store.close_upgrade();
-                    this.upgrade_progress = None;
-                    this.store.open_socketing(uid.clone());
-                    this.open_popup(PopupKind::Socketing);
-                },
-            ));
+        // M18: пункт «Инкрустация» и у одетого предмета.
+        if let Some(entry) = dual_wield::socketing_menu(cx, lang, item) {
+            menu = menu.item(entry);
         }
         menu
     }

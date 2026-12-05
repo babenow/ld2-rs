@@ -596,7 +596,8 @@ impl Session {
         }
         let need = crate::systems::xp_to_next(rank.max(0) as u32, cfg);
         // M18/F44: повышение ранга — только при полной шкале (100 %).
-        if need > 0 && xp < need {
+        // M98: ранг 0 — изучение нового навыка, шкала не нужна.
+        if rank > 0 && need > 0 && xp < need {
             let percent = (xp * 100 / need.max(1)).clamp(0, 100);
             return vec![Self::err(
                 seq,
@@ -604,7 +605,6 @@ impl Session {
                 format!("шкала навыка заполнена на {percent} % — нужно 100 %"),
             )];
         }
-        // Гейт атрибутов (§2.2 skills.md) — как у прежнего вложения.
         if let Some(gate) = cfg.gates.iter().find(|g| g.rank as i32 == next) {
             let max_attr = self
                 .char

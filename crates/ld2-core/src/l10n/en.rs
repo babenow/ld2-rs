@@ -121,6 +121,7 @@ pub(super) fn t(key: Key) -> &'static str {
         EmptySlot => "empty",
         MenuUse => "Use",
         MenuEquip => "Equip",
+        MenuEquipOffhand => "Equip in off hand",
         MenuUnequip => "Unequip",
         MenuDrop => "Drop",
         MenuDesc => "Details",
@@ -129,7 +130,6 @@ pub(super) fn t(key: Key) -> &'static str {
         DeathConfirm => "Respawn",
         ItemDescTitle => "Item details",
         ReqLabel => "Requires",
-        // M5: hotbar/upgrade/socketing
         HotbarLabel => "Hotbar",
         NoCharge => "no charges",
         NotEnoughMp => "not enough mana",

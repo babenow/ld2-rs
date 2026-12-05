@@ -149,7 +149,12 @@ async fn npc_dialog_walks_branches_and_gates_by_quests() {
     assert_eq!(train_action, Some("train"), "реплика обучения: {ack}");
     // M18/F44: обучение идёт из контента диалога (ADR-009).
     let training = ack["payload"]["training"].as_array().expect("training");
-    assert_eq!(training.len(), 3, "три навыка у Старосты: {training:?}");
+    // M98: четвёртый навык — «Парное оружие» (левая рука).
+    assert_eq!(training.len(), 4, "четыре навыка у Старосты: {training:?}");
+    assert!(
+        training.iter().any(|entry| entry["skill"] == "dual_wield"),
+        "Парное оружие в обучении: {training:?}"
+    );
     let sword = training
         .iter()
         .find(|entry| entry["skill"] == "sword")

@@ -223,3 +223,39 @@ async fn trainer_fee_is_flat_from_dialog() {
     pool.close().await;
     assert_eq!(left, 990, "списано 10 очков опыта");
 }
+
+/// M98: новый навык (ранг 0) покупается у тренера без полной шкалы —
+/// иначе «Парное оружие» нечем прокачать до первого ранга.
+#[tokio::test]
+async fn new_skill_is_learned_at_rank_zero_without_bar() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let ws = common::start_ws_server(&db_url).await;
+    let (mut c, _login, char_id) = in_world(&ws).await;
+    set_pool(&db_url, &char_id, 10).await;
+    give_gold(&mut c, 100).await;
+
+    let seq = c
+        .send(
+            "cmd/skill.train",
+            json!({ "entity_id": "npc_elder", "skill_id": "dual_wield" }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "изучение нового навыка: {ack}");
+    assert_eq!(ack["payload"]["rank"], 1, "ранг после обучения: {ack}");
+
+    let cfg = common::test_config(&db_url, |_| {});
+    let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    let rank: Option<i32> = sqlx::query_scalar(
+        "SELECT rank FROM character_skills WHERE character_id = $1 AND skill_id = 'dual_wield'",
+    )
+    .bind(&char_id)
+    .fetch_optional(&pool)
+    .await
+    .expect("ранг навыка");
+    pool.close().await;
+    assert_eq!(rank, Some(1), "навык записан в БД");
+}

@@ -101,7 +101,7 @@ pub(super) fn t(key: Key) -> &'static str {
         AltNavHint => "Alt+↑↓←→ — переходы",
         LootLabel => "Лут",
         NoExits => "Выходов нет",
-        CorpsePlayerHint => "труп игрока: лут вешает статус «Мародёр»", // M4: лист/инвентарь/смерть
+        CorpsePlayerHint => "труп игрока: лут вешает статус «Мародёр»",
         SheetSkills => "Навыки",
         SheetAttrs => "Атрибуты",
         AttrStr => "Сила",
@@ -121,6 +121,7 @@ pub(super) fn t(key: Key) -> &'static str {
         EmptySlot => "пусто",
         MenuUse => "Использовать",
         MenuEquip => "Надеть",
+        MenuEquipOffhand => "Надеть в левую руку",
         MenuUnequip => "Снять",
         MenuDrop => "Выбросить",
         MenuDesc => "Описание",
@@ -129,7 +130,6 @@ pub(super) fn t(key: Key) -> &'static str {
         DeathConfirm => "Возродиться",
         ItemDescTitle => "Описание предмета",
         ReqLabel => "Требует",
-        // M5: hotbar/улучшение/инкрустация
         HotbarLabel => "Панель действий",
         NoCharge => "нет зарядов",
         NotEnoughMp => "не хватает маны",

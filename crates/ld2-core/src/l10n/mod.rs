@@ -139,7 +139,6 @@ pub enum Key {
     LootLabel,
     NoExits,
     CorpsePlayerHint,
-    // M4: лист/инвентарь/смерть (ФР-04, ФР-06, ФР-07)
     SheetSkills,
     SheetAttrs,
     AttrStr,
@@ -160,6 +159,7 @@ pub enum Key {
     EmptySlot,
     MenuUse,
     MenuEquip,
+    MenuEquipOffhand,
     MenuUnequip,
     MenuDrop,
     MenuDesc,
@@ -1049,6 +1049,7 @@ mod tests {
         Key::EmptySlot,
         Key::MenuUse,
         Key::MenuEquip,
+        Key::MenuEquipOffhand,
         Key::MenuUnequip,
         Key::MenuDrop,
         Key::MenuDesc,
