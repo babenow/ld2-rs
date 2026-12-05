@@ -1256,9 +1256,10 @@ mod tests {
                 .find(|recipe| recipe.id == format!("rec_{base}"))
                 .unwrap_or_else(|| panic!("нет базового рецепта rec_{base}"));
             assert_eq!(base_recipe.profession, "alchemist");
-            assert!(
-                base_recipe.crit_output.is_none(),
-                "{base}: M92 — крит в алхимии убран"
+            assert_eq!(
+                base_recipe.crit_output.as_deref(),
+                Some(base),
+                "{base}: M94 — крит даёт вторую порцию"
             );
             assert!(base_recipe.learned_by_default, "{base}: учится сразу");
             for quality in 1..=4u8 {
@@ -1297,9 +1298,16 @@ mod tests {
             .iter()
             .filter(|recipe| recipe.profession == "alchemist")
         {
-            assert!(
-                recipe.crit_output.is_none(),
-                "{}: крит в алхимии",
+            // M94: крит есть только у напитков с колбой и без качества;
+            // перекрафты и материалы не критуют.
+            let flask = recipe.inputs.iter().any(|input| input.item_type == "flask");
+            let expected =
+                (recipe.quality_target.is_none() && flask && recipe.output.item_type != "material")
+                    .then_some(recipe.output.item_type.as_str());
+            assert_eq!(
+                recipe.crit_output.as_deref(),
+                expected,
+                "{}: крит",
                 recipe.id
             );
         }

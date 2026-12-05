@@ -528,18 +528,21 @@ async fn craft_job_finishes_and_survives_restart() {
     assert_eq!(made[0]["qty"], 2, "output 1 × qty 2");
     let item_uid = made[0]["uid"].as_str().expect("uid").to_string();
 
-    // M21: 130 XP → уровень ≥3 (остаток переносится); ранг без
-    // тренера остаётся1.
-    let prof = c2.wait_event("evt/craft/profession").await;
+    // M21: 130 XP за партию из двух зелий; ранг без тренера остаётся 1.
+    // M94: опыт начисляется по порциям, каждая — не больше одного
+    // уровня, поэтому партия даёт ровно два уровня.
+    let mut prof = c2.wait_event("evt/craft/profession").await;
+    for _ in 1..2 {
+        prof = c2.wait_event("evt/craft/profession").await;
+    }
     assert_eq!(prof["payload"]["profession"]["id"], "alchemist");
     let rank = prof["payload"]["profession"]["rank"].as_i64().unwrap_or(0);
     let level = prof["payload"]["profession"]["level"].as_i64().unwrap_or(0);
     let xp = prof["payload"]["profession"]["xp"].as_i64().unwrap_or(0);
     assert_eq!(rank, 1, "ранг без тренера не растёт: {prof}");
-    // M43e: крупное начисление закрывает столько уровней, сколько
-    // помещается; шкала остаётся меньше порога.
-    assert_eq!(level, 3, "130 XP → уровни 1–3 (xp={xp}): {prof}");
-    assert!(xp < 100, "остаток меньше следующего порога: {xp}");
+    // Порция 65 XP: с 0-го уровня 40 → 1-й, с 1-го 41 → 2-й.
+    assert_eq!(level, 2, "две порции → уровень 2 (xp={xp}): {prof}");
+    assert_eq!(xp, 0, "излишек не переносится через уровень: {xp}");
 
     let seq = c2
         .send("cmd/state.resync", json!({ "last_state_version": 1 }))

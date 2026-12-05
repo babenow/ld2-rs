@@ -287,6 +287,12 @@ async fn finish_one(state: &SharedState, char_id: &str, queue: CraftQueue) {
             Err(e) => warn!("крафт-очередь (выдача): {e}"),
         }
     }
+    // M94: крит алхимии — вторая порция, если в рюкзаке есть ещё колба.
+    if success && queue.gold && is_alchemy_crit_recipe(&recipe) && !made.is_empty() {
+        if let Some(uid) = crit_second_portion(state, char_id, &recipe, &output_type).await {
+            made.push(serde_json::json!({ "uid": uid, "qty": 1 }));
+        }
+    }
     let result = ld2_protocol::evt::CraftResult {
         recipe_id: recipe.id.clone(),
         ok: success,
@@ -466,6 +472,162 @@ fn craft_verb_inf(recipe: &db::craft::RecipeRow) -> &'static str {
         Some("anvil") => "выковать",
         _ => "создать",
     }
+}
+
+/// M94: крит алхимического напитка с колбой (без ветки качества).
+pub(super) fn is_alchemy_crit_recipe(recipe: &db::craft::RecipeRow) -> bool {
+    recipe.profession == "alchemist" && recipe.quality_target.is_none()
+}
+
+/// M94: критический успех наливает вторую порцию, если в рюкзаке есть
+/// ещё колба; без лишней колбы крит даёт одну порцию. → uid напитка.
+pub(super) async fn crit_second_portion(
+    state: &SharedState,
+    char_id: &str,
+    recipe: &db::craft::RecipeRow,
+    output_type: &str,
+) -> Option<String> {
+    let flask = recipe
+        .inputs
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|input| input["type"].as_str() == Some("flask"))
+        .and_then(|input| input["id"].as_str())?;
+    match crate::inventory::take_events(
+        state,
+        char_id,
+        flask,
+        1,
+        ld2_protocol::evt::ItemRemovalReason::Consumed,
+    )
+    .await
+    {
+        Ok(Some(events)) => {
+            for text in events {
+                send(state, char_id, text);
+            }
+            match crate::inventory::give(state, char_id, output_type, 1).await {
+                Ok(Some((row, _def))) => Some(row.uid),
+                Ok(None) => {
+                    warn!("крафт-очередь: нет предмета {output_type}");
+                    None
+                }
+                Err(e) => {
+                    warn!("крафт-очередь (крит, выдача): {e}");
+                    None
+                }
+            }
+        }
+        Ok(None) => None,
+        Err(e) => {
+            warn!("крафт-очередь (крит, колба): {e}");
+            None
+        }
+    }
+}
+
+/// M12.6/M94: завершить готовый крафт-джоб — выдача (двойная при
+/// крите алхимии), результат, опыт профессии, квесты и журнал.
+/// → адресные события для отправки владельцу.
+pub(super) async fn finish_job(
+    state: &SharedState,
+    char_id: &str,
+    recipe: &db::craft::RecipeRow,
+    total_qty: i64,
+    xp: i64,
+    skill_ok: bool,
+    crafted: bool,
+) -> Vec<(String, String)> {
+    let success = skill_ok && (!recipe.destroy_on_fail || crafted);
+    let output_type = if crafted && recipe.crit_output.is_some() {
+        recipe
+            .crit_output
+            .clone()
+            .unwrap_or_else(|| recipe.output_type.clone())
+    } else {
+        recipe.output_type.clone()
+    };
+    let mut made = Vec::new();
+    let mut made_name = None;
+    if success {
+        match crate::inventory::give(state, char_id, &output_type, total_qty).await {
+            Ok(Some((row, def))) => {
+                made_name = Some(def.name);
+                made.push(serde_json::json!({ "uid": row.uid, "qty": total_qty }));
+            }
+            Ok(None) => warn!("крафт: нет предмета {output_type}"),
+            Err(e) => warn!("крафт (выдача {char_id}): {e}"),
+        }
+        // M94: крит алхимии — вторая порция, если в рюкзаке есть ещё колба.
+        if crafted
+            && recipe.crit_output.is_some()
+            && is_alchemy_crit_recipe(recipe)
+            && !made.is_empty()
+        {
+            if let Some(uid) = crit_second_portion(state, char_id, recipe, &output_type).await {
+                made.push(serde_json::json!({ "uid": uid, "qty": 1 }));
+            }
+        }
+    }
+    let result = ld2_protocol::evt::CraftResult {
+        recipe_id: recipe.id.clone(),
+        ok: success,
+        made: made
+            .iter()
+            .filter_map(|m| {
+                Some(ld2_protocol::evt::MadeItem {
+                    uid: m["uid"].as_str()?.to_string(),
+                    qty: m["qty"].as_i64()?,
+                })
+            })
+            .collect(),
+        consumed: if success {
+            Vec::new()
+        } else {
+            recipe.inputs.as_array().cloned().unwrap_or_default()
+        },
+        extra: Default::default(),
+    };
+    let mut events = vec![(
+        char_id.to_string(),
+        event(ld2_protocol::names::EVT_CRAFT_RESULT, &result),
+    )];
+    // M43e: провал даёт часть опыта (`fail_xp_ratio`), успех — полный.
+    // M94: успех начисляется по порциям (каждая — не больше одного
+    // уровня), иначе партия из двух зелий теряла бы опыт после потолка.
+    if success {
+        let units = total_qty.max(1);
+        let per = (xp / units).max(1);
+        for _ in 0..units {
+            if let Some(text) = profession_xp_step(state, char_id, &recipe.id, per).await {
+                events.push((char_id.to_string(), text));
+            }
+        }
+    } else {
+        let xp_gain = (xp as f64 * state.config.gameplay.professions.fail_xp_ratio).round() as i64;
+        if xp_gain > 0 {
+            if let Some(text) = profession_xp_step(state, char_id, &recipe.id, xp_gain).await {
+                events.push((char_id.to_string(), text));
+            }
+        }
+    }
+    if success {
+        events.extend(quest_craft_progress(state, char_id, &recipe.id, total_qty).await);
+    }
+    if success {
+        if let Some(name) = made_name {
+            announce_craft(state, char_id, recipe, &name).await;
+        }
+    } else {
+        let name = crate::inventory::item_name(state, &output_type)
+            .await
+            .ok()
+            .flatten()
+            .unwrap_or_else(|| output_type.clone());
+        announce_craft_failure(state, char_id, recipe, &name).await;
+    }
+    events
 }
 
 pub(crate) async fn announce_craft(

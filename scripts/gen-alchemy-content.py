@@ -435,9 +435,17 @@ def main():
             "profession": "herbalist", "min_rank": rank, "tool": "sickle",
         })
 
-    # M92: крит в алхимии убран — у рецептов больше нет `crit_output`.
+    # M94: крит вернулся — у зелий/эликсиров с колбой (без качества)
+    # критический успех даёт тот же напиток (вторую порцию наливают в колбу).
     for row in recipes:
-        if row.get("profession") == "alchemist":
+        if row.get("profession") != "alchemist":
+            continue
+        if row.get("quality_target") or row["output"]["type"] == "material":
+            row.pop("crit_output", None)
+            continue
+        if any(i.get("type") == "flask" for i in row["inputs"]):
+            row["crit_output"] = row["output"]["type"]
+        else:
             row.pop("crit_output", None)
 
     alchemist = [s for s in shops if s["id"] == "npc_alchemist"][0]

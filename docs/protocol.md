@@ -466,7 +466,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `evt/journal/message` | `{ text }` | M43e: готовая строка журнала от сервера (`journal::to_char`/`broadcast`; адресат/чёрный список решает сервер) |
 | `evt/dialog/open` | `{ id, kind: "page"\|"execute", title, pages: [{id, text, actions: [{id, label}]}], inputs: [{id, label, kind, default}] }` | M20: игровой диалог — многостраничный (кнопки действий + «Назад» на клиенте) или execute (поля ввода → `cmd/dialog.submit`) — **заготовка** |
 | `evt/upgrade/result` | `{ uid, ok, new_upgrade?, item_destroyed?, cost {} }` | итог улучшения |
-| `evt/craft/result` | `{ recipe_id, ok, made: [{uid, qty}], consumed [] }` | итог крафта |
+| `evt/craft/result` | `{ recipe_id, ok, made: [{uid, qty}], consumed [] }` | итог крафта; M94: крит алхимии с лишней колбой даёт два элемента `made` (второй — вторая порция) |
 | `evt/craft/started` | `{ recipe_id, started_ms, finishes_ms, index, total, quality }` | M43: старт очередного предмета (прогресс-бар) |
 | `evt/craft/crit` | `{ recipe_id, quality, started_ms, finishes_ms }` | M43: крит в процессе — золотая полоса, новая ступень |
 | `evt/craft/queue_cleared` | `{ reason: "cancelled"\|"left_station"\|"damage"\|"logout"\|"restart"\|"ingredients", item_name? }` | M43: очередь очищена, текущие входы возвращены; M60: `item_name` — название прерванного изделия (журнал: «Изготовление … прервано») |

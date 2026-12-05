@@ -28,7 +28,8 @@
       },
       "station_label": "Алхимический стол (лаборатория)",
       "learned_by_default": true,
-      "required_level": 1
+      "required_level": 1,
+      "crit_output": "potion_heal"
     },
     {
       "id": "rec_staff_oak",
@@ -7331,7 +7332,8 @@
         "type": "potion_mana",
         "qty": 1
       },
-      "station_label": "Алхимический стол (лаборатория)"
+      "station_label": "Алхимический стол (лаборатория)",
+      "crit_output": "potion_mana"
     },
     {
       "id": "rec_potion_heal_small",
@@ -7360,7 +7362,8 @@
         "type": "potion_heal_small",
         "qty": 1
       },
-      "station_label": "Алхимический стол (лаборатория)"
+      "station_label": "Алхимический стол (лаборатория)",
+      "crit_output": "potion_heal_small"
     },
     {
       "id": "rec_potion_mana_small",
@@ -7394,7 +7397,8 @@
         "type": "potion_mana_small",
         "qty": 1
       },
-      "station_label": "Алхимический стол (лаборатория)"
+      "station_label": "Алхимический стол (лаборатория)",
+      "crit_output": "potion_mana_small"
     },
     {
       "id": "rec_potion_elixir",
@@ -7429,7 +7433,8 @@
         "type": "potion_elixir",
         "qty": 1
       },
-      "station_label": "Алхимический стол (лаборатория)"
+      "station_label": "Алхимический стол (лаборатория)",
+      "crit_output": "potion_elixir"
     },
     {
       "id": "rec_potion_heal_q1",
@@ -9649,7 +9654,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": false
+      "learned_by_default": false,
+      "crit_output": "elixir_mastery_1"
     },
     {
       "id": "rec_elixir_mastery_2",
@@ -9695,7 +9701,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": false
+      "learned_by_default": false,
+      "crit_output": "elixir_mastery_2"
     },
     {
       "id": "rec_elixir_mastery_3",
@@ -9746,7 +9753,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": false
+      "learned_by_default": false,
+      "crit_output": "elixir_mastery_3"
     },
     {
       "id": "rec_elixir_mastery_4",
@@ -9797,7 +9805,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": false
+      "learned_by_default": false,
+      "crit_output": "elixir_mastery_4"
     },
     {
       "id": "rec_elixir_mastery_5",
@@ -9853,7 +9862,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": false
+      "learned_by_default": false,
+      "crit_output": "elixir_mastery_5"
     },
     {
       "id": "rec_extract_1",
@@ -10019,7 +10029,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true
+      "learned_by_default": true,
+      "crit_output": "potion_heal_tonic"
     },
     {
       "id": "rec_potion_mana_tonic",
@@ -10055,7 +10066,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true
+      "learned_by_default": true,
+      "crit_output": "potion_mana_tonic"
     },
     {
       "id": "rec_potion_heal_strong",
@@ -10091,7 +10103,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true
+      "learned_by_default": true,
+      "crit_output": "potion_heal_strong"
     },
     {
       "id": "rec_potion_mana_strong",
@@ -10127,7 +10140,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true
+      "learned_by_default": true,
+      "crit_output": "potion_mana_strong"
     },
     {
       "id": "rec_potion_heal_greater",
@@ -10163,7 +10177,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true
+      "learned_by_default": true,
+      "crit_output": "potion_heal_greater"
     },
     {
       "id": "rec_potion_mana_greater",
@@ -10199,7 +10214,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true
+      "learned_by_default": true,
+      "crit_output": "potion_mana_greater"
     },
     {
       "id": "rec_potion_heal_superior",
@@ -10235,7 +10251,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true
+      "learned_by_default": true,
+      "crit_output": "potion_heal_superior"
     },
     {
       "id": "rec_potion_mana_superior",
@@ -10271,7 +10288,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true
+      "learned_by_default": true,
+      "crit_output": "potion_mana_superior"
     },
     {
       "id": "rec_potion_heal_ultimate",
@@ -10307,7 +10325,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true
+      "learned_by_default": true,
+      "crit_output": "potion_heal_ultimate"
     },
     {
       "id": "rec_potion_mana_ultimate",
@@ -10343,7 +10362,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true
+      "learned_by_default": true,
+      "crit_output": "potion_mana_ultimate"
     }
   ]
 }

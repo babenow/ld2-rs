@@ -717,7 +717,6 @@ pub(super) async fn craft_finish_step(state: &SharedState) {
         {
             continue; // забран параллельным шагом
         }
-        let mut events: Vec<(String, String)> = Vec::new();
         let Ok(Some(recipe)) = crate::db::craft::recipe(&state.pool, &recipe_id).await else {
             warn!("крафт: рецепт {recipe_id} пропал");
             continue;
@@ -762,80 +761,10 @@ pub(super) async fn craft_finish_step(state: &SharedState) {
             };
             (skill_ok, crafted)
         };
-        let success = skill_ok && (!recipe.destroy_on_fail || crafted);
-        let output_type = if crafted && recipe.crit_output.is_some() {
-            recipe
-                .crit_output
-                .clone()
-                .unwrap_or_else(|| recipe.output_type.clone())
-        } else {
-            recipe.output_type.clone()
-        };
-        let mut made_name = None;
-        let made = if success {
-            match crate::inventory::give(state, &char_id, &output_type, total_qty).await {
-                Ok(Some((row, def))) => {
-                    made_name = Some(def.name);
-                    vec![serde_json::json!({ "uid": row.uid, "qty": total_qty })]
-                }
-                Ok(None) => {
-                    warn!("крафт: нет предмета типа {output_type} (рецепт {recipe_id})");
-                    Vec::new()
-                }
-                Err(e) => {
-                    warn!("крафт (выдача {char_id}): {e}");
-                    Vec::new()
-                }
-            }
-        } else {
-            Vec::new()
-        };
-        let result = ld2_protocol::evt::CraftResult {
-            recipe_id: recipe_id.clone(),
-            ok: success,
-            made: made
-                .iter()
-                .filter_map(|m| {
-                    Some(ld2_protocol::evt::MadeItem {
-                        uid: m["uid"].as_str()?.to_string(),
-                        qty: m["qty"].as_i64()?,
-                    })
-                })
-                .collect(),
-            consumed: if success {
-                Vec::new()
-            } else {
-                recipe.inputs.as_array().cloned().unwrap_or_default()
-            },
-            extra: Default::default(),
-        };
-        events.push((
-            char_id.clone(),
-            crate::session::event_text(
-                names::EVT_CRAFT_RESULT,
-                None,
-                serde_json::to_value(&result).unwrap_or_default(),
-            ),
-        ));
-        // XP профессии (skills.md §5.1: 40 + 25×ранг — уже в xp рецепта).
-        // Провал перекрафта опыта не даёт.
-        // M43e: провал даёт часть опыта (`fail_xp_ratio`), успех — полный.
-        let xp_gain = if success {
-            xp
-        } else {
-            (xp as f64 * state.config.gameplay.professions.fail_xp_ratio).round() as i64
-        };
-        if xp_gain > 0 {
-            if let Some(text) = profession_xp_step(state, &char_id, &recipe_id, xp_gain).await {
-                events.push((char_id.clone(), text));
-            }
-        }
-        if success {
-            events.extend(quest_craft_progress(state, &char_id, &recipe_id, total_qty).await);
-        }
-        if let Some(name) = made_name {
-            super::craft_queue::announce_craft(state, &char_id, &recipe, &name).await;
-        }
+        let events = super::craft_queue::finish_job(
+            state, &char_id, &recipe, total_qty, xp, skill_ok, crafted,
+        )
+        .await;
         {
             let world = state.world.lock().expect("мир");
             for (addr, text) in events {
@@ -843,14 +772,6 @@ pub(super) async fn craft_finish_step(state: &SharedState) {
                     world.send_to_char(&addr, text);
                 }
             }
-        }
-        if !success {
-            let name = crate::inventory::item_name(state, &output_type)
-                .await
-                .ok()
-                .flatten()
-                .unwrap_or_else(|| output_type.clone());
-            super::craft_queue::announce_craft_failure(state, &char_id, &recipe, &name).await;
         }
     }
 }
@@ -889,6 +810,8 @@ pub(super) async fn profession_xp_step(
     }
     // M33/M34: премиум и другие множители опыта профессии.
     let gain = crate::progress::profession_xp(state, char_id, gain).await;
+    // M94: один крафт — не больше одного уровня (премиум не проскакивает).
+    let gain = crate::systems::cap_gain_to_one_level(cfg, xp, level.max(0) as u32, gain);
     if gain <= 0 {
         return None;
     }

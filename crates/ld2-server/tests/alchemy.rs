@@ -398,3 +398,74 @@ async fn alchemy_extract_tonic_gives_xp_and_heals() {
         "10 + 45 отвара: {stats}"
     );
 }
+
+/// M94: крит в алхимии наливает вторую порцию, если в рюкзаке есть
+/// ещё одна колба; без лишней колбы крит даёт одну порцию.
+#[tokio::test]
+async fn alchemy_crit_pours_second_potion_with_extra_flask() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let server = common::start_server_guarded(&db_url, |cfg| {
+        cfg.gameplay.crafting.quality_chances = vec![1.0, 1.0, 1.0, 1.0];
+        cfg.gameplay.crafting.quality_chance_max = 1.0;
+        cfg.gameplay.crafting.success_chance_base = 1.0;
+        cfg.gameplay.crafting.time_scale = 0.01;
+    })
+    .await;
+    let (mut c, _login, char_id) = in_world(&server.ws).await;
+    learn_alchemist(&mut c).await;
+    move_route(&mut c, &["e_city", "e_north", "e_west", "e_west"]).await;
+
+    // Две колбы: одна уходит в крафт, вторая — на вторую порцию крита.
+    grant(&db_url, &char_id, "herb", 4).await;
+    grant(&db_url, &char_id, "flask_q1", 2).await;
+    let seq = c
+        .send(
+            "cmd/craft.start",
+            json!({ "recipe_id": "rec_potion_heal", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "старт крита");
+    let result = wait_craft(&mut c).await;
+    assert_eq!(result["payload"]["ok"], true, "{result}");
+    assert_eq!(
+        result["payload"]["made"].as_array().map(Vec::len),
+        Some(2),
+        "крит наливает две порции: {result}"
+    );
+    let inv = inventory(&mut c).await;
+    assert_eq!(potion_total(&inv), 2, "{inv:?}");
+    assert!(
+        !inv.iter().any(|item| item["def_id"] == "flask_q1"),
+        "вторая колба ушла на крит: {inv:?}"
+    );
+
+    // Без лишней колбы крит даёт только одну порцию.
+    grant(&db_url, &char_id, "herb", 2).await;
+    grant(&db_url, &char_id, "flask_q1", 1).await;
+    let seq = c
+        .send(
+            "cmd/craft.start",
+            json!({ "recipe_id": "rec_potion_heal", "qty": 1 }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "старт без колбы");
+    let result = wait_craft(&mut c).await;
+    assert_eq!(
+        result["payload"]["made"].as_array().map(Vec::len),
+        Some(1),
+        "некуда наливать: {result}"
+    );
+    let inv = inventory(&mut c).await;
+    assert_eq!(potion_total(&inv), 3, "{inv:?}");
+}
+
+/// Сумма зелий лечения в рюкзаке (зелья складываются в стак).
+fn potion_total(inv: &[serde_json::Value]) -> i64 {
+    inv.iter()
+        .filter(|item| item["def_id"] == "potion_heal")
+        .map(|item| item["qty"].as_i64().unwrap_or(0))
+        .sum()
+}

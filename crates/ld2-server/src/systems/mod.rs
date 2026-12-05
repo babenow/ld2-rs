@@ -220,6 +220,19 @@ mod tests {
         assert!(craft_xp_gain(20, 20, 10) > 20);
     }
 
+    /// M94: один крафт не поднимает уровень больше одного раза —
+    /// остаток опыта не переносится, даже если премиум удвоил награду.
+    #[test]
+    fn craft_gain_caps_at_one_level() {
+        let cfg = prof_cfg();
+        let need = profession_level_xp(&cfg, 0);
+        assert_eq!(cap_gain_to_one_level(&cfg, 0, 0, need * 3), need);
+        assert_eq!(cap_gain_to_one_level(&cfg, need - 1, 0, 999_999), 1);
+        assert_eq!(cap_gain_to_one_level(&cfg, 0, 0, 5), 5);
+        assert_eq!(cap_gain_to_one_level(&cfg, 0, cfg.max_level, 5), 0);
+        assert_eq!(cap_gain_to_one_level(&cfg, 0, 0, -5), 0);
+    }
+
     /// M39: время добычи руды — 2..6 с по разнице уровней; выше
     /// жила — дольше, разница 25+ зажата в 6 с.
     #[test]
