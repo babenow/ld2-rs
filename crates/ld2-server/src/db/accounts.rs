@@ -202,10 +202,11 @@ pub async fn touch_login(pool: &PgPool, account_id: i64) -> Result<(), sqlx::Err
 /// Последний выбранный персонаж (восстановление сессии при login/resume:
 /// клиент шлёт `state.resync` и ждёт снапшот, §3/§4.5).
 pub async fn last_char(pool: &PgPool, account_id: i64) -> Result<Option<String>, sqlx::Error> {
-    sqlx::query_scalar::<_, String>("SELECT last_char_id FROM accounts WHERE id = $1")
+    sqlx::query_scalar::<_, Option<String>>("SELECT last_char_id FROM accounts WHERE id = $1")
         .bind(account_id)
         .fetch_optional(pool)
         .await
+        .map(Option::flatten)
 }
 
 /// Запомнить выбранный персонажа (best-effort, на `char.select`).

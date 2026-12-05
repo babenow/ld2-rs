@@ -61,7 +61,7 @@ impl WsClient {
         self.seq
     }
 
-    /// Сырой текстовый фрейм (проверка лимита 64 KiB, §1 — мимо `send`).
+    /// Сырой текстовый фрейм (проверка лимита, §1 — мимо `send`).
     pub async fn send_raw(&mut self, text: &str) {
         self.sink
             .send(Message::Text(text.into()))
@@ -240,13 +240,13 @@ pub mod checks {
         let _ = c.wait_event("evt/pong").await;
     }
 
-    /// §1: фрейм >64 KiB → `evt/error` `E_TOO_LARGE` и закрытие соединения
+    /// §1: фрейм больше `MAX_MESSAGE_BYTES` → `evt/error` `E_TOO_LARGE` и закрытие
     /// (последняя проверка на соединении — оно закрывается).
     pub async fn frame_size_limit(c: &mut WsClient) {
         let big = format!(
             r#"{{"v":{},"type":"cmd/ping","seq":1,"ts":"2026-01-01T00:00:00Z","payload":{{"pad":"{}"}}"}}"#,
             ld2_protocol::PROTOCOL_VERSION,
-            "x".repeat(70_000)
+            "x".repeat(ld2_protocol::MAX_MESSAGE_BYTES + 4096)
         );
         c.send_raw(&big).await;
         let notice = c.recv_json().await;

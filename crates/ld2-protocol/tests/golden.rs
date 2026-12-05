@@ -393,7 +393,7 @@ fn command_envelope_round_trip_per_domain() {
             "{domain}: {}",
             env.msg_type
         );
-        let json = env.to_json_limited().expect("лимит 64 KiB");
+        let json = env.to_json_limited().expect("лимит 128 KiB");
         let parsed: Envelope = serde_json::from_str(&json).expect("конверт парсится");
         assert_eq!(env, &parsed, "{domain}");
         assert!(parsed.payload.is_some(), "{domain}: payload обязателен");

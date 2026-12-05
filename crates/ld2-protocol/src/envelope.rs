@@ -14,8 +14,9 @@ use crate::errors::{ErrorCode, ProtocolError};
 /// Текущая wire-версия контракта (`docs/protocol.md` §11).
 pub const PROTOCOL_VERSION: u32 = 2;
 
-/// Максимальный размер сообщения (64 KiB, protocol.md §1).
-pub const MAX_MESSAGE_BYTES: usize = 64 * 1024;
+/// Максимальный размер сообщения (128 KiB, protocol.md §1; M97: снапшот
+/// с каталогом талантов перерос 64 KiB — лимит поднят с запасом).
+pub const MAX_MESSAGE_BYTES: usize = 128 * 1024;
 
 /// Wire-тип подтверждения (§2.2).
 pub const ACK_TYPE: &str = "ack";
@@ -55,7 +56,7 @@ impl Envelope {
         }
     }
 
-    /// Сериализация с проверкой лимита 64 KiB (protocol.md §1).
+    /// Сериализация с проверкой лимита 128 KiB (protocol.md §1).
     pub fn to_json_limited(&self) -> Result<String, ProtocolError> {
         let json = serde_json::to_string(self)?;
         if json.len() > MAX_MESSAGE_BYTES {
@@ -230,7 +231,7 @@ mod tests {
     fn size_limit_enforced() {
         let big = Envelope::new(
             "cmd/test",
-            Some(serde_json::json!({ "blob": "x".repeat(70_000) })),
+            Some(serde_json::json!({ "blob": "x".repeat(140_000) })),
         );
         assert!(matches!(
             big.to_json_limited(),

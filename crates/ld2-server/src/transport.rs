@@ -1,4 +1,4 @@
-//! WS-транспорт §1: апгрейд с subprotocol `ld2.v1`, лимит фрейма 64 KiB,
+//! WS-транспорт §1: апгрейд с subprotocol `ld2.v1`, лимит фрейма 128 KiB,
 //! бинарные кадры = ошибка протокола; цикл соединения → [`Session`].
 
 use ld2_protocol::names;
@@ -54,13 +54,17 @@ async fn run_connection(socket: WebSocket, peer: SocketAddr, state: SharedState)
                 match msg {
                     Message::Text(text) => {
                         if text.len() > MAX_MESSAGE_BYTES {
-                            // §1: >64 KiB → видимая ошибка и закрытие (паритет с моком).
-                            warn!("ws {peer}: фрейм {} KiB > 64 KiB", text.len() / 1024);
+                            // §1: больше лимита → видимая ошибка и закрытие (паритет с моком).
+                            warn!(
+                                "ws {peer}: фрейм {} KiB > {} KiB",
+                                text.len() / 1024,
+                                MAX_MESSAGE_BYTES / 1024
+                            );
                             let notice = Envelope::new(
                                 names::EVT_ERROR,
                                 Some(json!({
                                     "code": "E_TOO_LARGE",
-                                    "message": "фрейм больше 64 KiB",
+                                    "message": format!("фрейм больше {} KiB", MAX_MESSAGE_BYTES / 1024),
                                     "fatal": true
                                 })),
                             );

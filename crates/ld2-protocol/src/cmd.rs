@@ -544,7 +544,7 @@ pub struct StateResync {
 /// M26: карта-граф мира (§7 аддитивно): чанк статического графа
 /// локаций. `offset` — индекс первой локации чанка; ack
 /// `{locations, offset, total}` — повторять до `offset >= total`
-/// (MAX_MESSAGE_BYTES = 64 КБ — полный граф в одно сообщение
+/// (MAX_MESSAGE_BYTES = 128 КБ — полный граф в одно сообщение
 /// не влезает). Повтор безопасен (чтение).
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct MapWorld {

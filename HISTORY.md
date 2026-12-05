@@ -31,6 +31,19 @@
 - Доки: `docs/talents.md`, ADR-015, `docs/plans/M97-talents.md`, `data-model.md`,
   `user-manual.md` §3, `tz.md` §4.8.2, `protocol.md` §7.
 
+### M97-fix: вход в игру — лимит кадра и NULL `last_char_id`
+
+- Снапшот персонажа с каталогом талантов вырос до 65 919 Б, превысив
+  лимит кадра 64 KiB: `evt/state/snapshot` не отправлялся, вход падал на
+  `state.resync` («Связь потеряна»). `MAX_MESSAGE_BYTES` поднят до
+  **128 KiB** (`envelope.rs`), сообщения сервера/тест-кита/доки синхронны
+  (§1 `tz.md`/`protocol.md`, `deployment.md`).
+- `db::accounts::last_char` читает `last_char_id` как `Option<String>`:
+  NULL у новых аккаунтов больше не даёт WARN «unexpected null» и не мешает
+  восстановлению сессии.
+- Регрессии: e2e `talents.rs` проверяет, что снапшот с талантами влезает в
+  лимит; `db.rs` — что `last_char` для свежего аккаунта возвращает `None`.
+
 ### M96: опыт персонажа, очки опыта и очки талантов
 
 - Понятие «пул опыта» убрано: колонка `characters.xp_pool` и поле снапшота

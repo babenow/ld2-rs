@@ -10,7 +10,7 @@ use thiserror::Error;
 pub enum ProtocolError {
     #[error("сериализация/десериализация: {0}")]
     Serde(#[from] serde_json::Error),
-    #[error("сообщение превышает лимит 64 KiB: {0} байт")]
+    #[error("сообщение превышает лимит 128 KiB: {0} байт")]
     TooLarge(usize),
     #[error("нет поля payload или его тип не совпадает с ожидаемым")]
     MissingPayload,

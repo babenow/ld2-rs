@@ -43,6 +43,22 @@ async fn warrior_learns_talents_and_tier_gates() {
         "урон посчитан"
     );
 
+    // M97: снапшот с каталогом талантов обязан влезать в лимит фрейма
+    // (регрессия 65919 > 65536 B: вход в игру падал на state.resync).
+    let seq = c
+        .send("cmd/state.resync", json!({ "last_state_version": 1 }))
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok");
+    let snap = c.wait_event("evt/state/snapshot").await;
+    let size = serde_json::to_vec(&snap)
+        .expect("снапшот сериализуется")
+        .len();
+    assert!(
+        size < ld2_protocol::MAX_MESSAGE_BYTES,
+        "снапшот {size} B не влезает в лимит {} B",
+        ld2_protocol::MAX_MESSAGE_BYTES
+    );
+
     // Второй ранг — очков не остаётся.
     let second = learn_talent(&mut c, "war_arms_power").await;
     assert_eq!(second["payload"]["char"]["talent_points"], 0);

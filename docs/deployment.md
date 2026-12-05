@@ -81,7 +81,7 @@ server {
         proxy_set_header Connection "upgrade";
         proxy_set_header Host $host;
         proxy_read_timeout 120s;   # ≥ тишины между пингами клиента
-        # §1: лимит фрейма клиента — 64 KiB; держим и на proxy.
+        # §1: лимит фрейма клиента — 128 KiB; держим и на proxy.
         client_max_body_size 64k;
     }
 

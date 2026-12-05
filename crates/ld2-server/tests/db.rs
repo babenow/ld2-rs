@@ -97,3 +97,34 @@ async fn migrations_up_idempotent_and_revert_cycle() {
     first.close().await;
     second.close().await;
 }
+
+/// M97-fix: `accounts.last_char_id` может быть NULL — `last_char` не должен
+/// падать на декодировании (WARN «unexpected null» ломал `state.resync`).
+#[tokio::test]
+async fn last_char_is_none_for_fresh_account() {
+    let Some(url) = test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let cfg = DatabaseSection {
+        url,
+        max_connections: 2,
+    };
+    let pool = db::pool(&cfg).await.expect("pool");
+    let login = format!("fresh_{}", std::process::id());
+    let email = format!("{login}@example.org");
+    let id = db::accounts::create_account(&pool, &login, "hash", &email)
+        .await
+        .expect("create_account")
+        .expect("id нового аккаунта");
+    let last = db::accounts::last_char(&pool, id)
+        .await
+        .expect("NULL last_char_id не ошибка");
+    assert_eq!(last, None);
+    sqlx::query("DELETE FROM accounts WHERE id = $1")
+        .bind(id)
+        .execute(&pool)
+        .await
+        .expect("cleanup");
+    pool.close().await;
+}
