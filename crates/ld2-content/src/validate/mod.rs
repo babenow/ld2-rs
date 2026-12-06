@@ -1500,11 +1500,13 @@ mod tests {
             .iter()
             .find(|npc| npc["id"] == "npc_elder")
             .expect("нет npc_elder");
-        // M100: рецепты учатся свитками — у тренера их нет.
-        assert!(
-            elder["trainer"].get("recipes").is_none(),
-            "M100: trainer.recipes"
-        );
+        // M101: мастер профессии учит рецептам напрямую за золото.
+        let offers = elder["trainer"]["recipes"].as_array().expect("recipes");
+        let heal = offers
+            .iter()
+            .find(|r| r["id"] == "rec_potion_heal")
+            .expect("М101: зелье лечения в обучении");
+        assert_eq!(heal["gold"], 150, "цена обучения");
         let items_doc: serde_json::Value = serde_json::from_str(
             &std::fs::read_to_string(dir.join("items.json")).expect("items.json"),
         )

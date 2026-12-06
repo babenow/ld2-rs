@@ -167,7 +167,7 @@ fn has_item(inv: &[serde_json::Value], def_id: &str) -> bool {
 }
 
 #[tokio::test]
-async fn recipe_scrolls_teach_and_trainer_no_longer_sells() {
+async fn recipe_scrolls_teach_and_trainer_teaches_for_gold() {
     let Some(db_url) = common::test_url() else {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
@@ -189,26 +189,44 @@ async fn recipe_scrolls_teach_and_trainer_no_longer_sells() {
         "молот скрыт до свитка"
     );
 
-    // Тренер больше не продаёт рецепты напрямую.
+    // M101: мастер профессии учит рецепту за золото — без свитка.
     let payload = talk(&mut c, "npc_rax").await;
     let offers = payload["recipes"].as_array().expect("trainer recipes");
-    assert!(offers.is_empty(), "у тренера нет рецептов: {offers:?}");
+    let offer = offers
+        .iter()
+        .find(|r| r["id"] == "rec_forge_sword_copper")
+        .unwrap_or_else(|| panic!("меч в обучении: {offers:?}"));
+    assert_eq!(offer["gold"], 150, "цена обучения мечу");
+    assert_eq!(offer["learned"], false);
     let seq = c
         .send(
             "cmd/craft.learn_recipe",
-            json!({ "recipe_id": "rec_forge_hammer" }),
+            json!({ "recipe_id": "rec_forge_sword_copper" }),
         )
         .await;
     let ack = c.ack(seq).await;
-    assert_eq!(ack["result"], "error", "treiner больше не учит: {ack}");
-    assert_eq!(ack["error"]["code"], "E_PROFESSION");
+    assert_eq!(ack["result"], "ok", "мастер учит: {ack}");
+    c.wait_event("evt/craft/recipe_learned").await;
+    let seq = c
+        .send("cmd/craft.recipes", json!({ "profession": "blacksmith" }))
+        .await;
+    let ack = c.ack(seq).await;
     assert!(
-        ack["error"]["message"]
-            .as_str()
-            .unwrap_or_default()
-            .contains("свитк"),
-        "сообщение про свитки: {ack}"
+        ack["payload"]["recipes"]
+            .as_array()
+            .expect("recipes")
+            .iter()
+            .any(|r| r["id"] == "rec_forge_sword_copper"),
+        "рецепт выучен у мастера"
     );
+    // Повторно — без оплаты и ошибки.
+    let seq = c
+        .send(
+            "cmd/craft.learn_recipe",
+            json!({ "recipe_id": "rec_forge_sword_copper" }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "идемпотентно");
 
     // Свиток учит рецепт и расходуется.
     grant(&db_url, &char_id, "scroll_recipe_forge_hammer", 1).await;

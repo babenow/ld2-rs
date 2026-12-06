@@ -7,8 +7,8 @@
 - `learned_by_default` у рецептов убирается (учиться только свитком);
 - свитки добавляются в магазин тренера профессии (`content/shops.json`):
   blacksmith → npc_rax, остальные профессии → npc_elder;
-- старые точечные предложения `trainer.recipes` из `content/creatures.json`
-  удаляются — их заменяют свитки.
+- мастера профессий (`trainer.recipes` в `content/creatures.json`) учат
+  всем рецептам своей профессии за золото — без свитков; цена та же.
 """
 
 from __future__ import annotations
@@ -111,11 +111,19 @@ def main() -> None:
 
     shops_doc["npcs"] = sorted(shops.values(), key=lambda s: s["id"])
 
-    # --- убрать точечные предложения рецептов у тренеров ---
+    # --- мастера профессий учат рецептам своей профессии за золото ---
     for creature in creatures_doc["creatures"]:
         trainer = creature.get("trainer") or (creature.get("extra") or {}).get("trainer")
-        if trainer and "recipes" in trainer:
-            trainer.pop("recipes")
+        if not trainer:
+            continue
+        taught = set(trainer.get("professions") or [])
+        offers = [
+            {"id": r["id"], "gold": PRICE[int(r.get("rank", 1))]}
+            for r in recipes_doc["recipes"]
+            if r["profession"] in taught
+            and TRAINER.get(r["profession"], DEFAULT_TRAINER) == creature["id"]
+        ]
+        trainer["recipes"] = sorted(offers, key=lambda o: o["id"])
 
     (CONTENT / "recipes.json").write_text(
         json.dumps(recipes_doc, ensure_ascii=False, indent=2) + "\n", "utf-8"
