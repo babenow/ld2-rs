@@ -39,6 +39,8 @@ def main() -> None:
     items_doc = json.loads((CONTENT / "items.json").read_text("utf-8"))
     shops_doc = json.loads((CONTENT / "shops.json").read_text("utf-8"))
     creatures_doc = json.loads((CONTENT / "creatures.json").read_text("utf-8"))
+    professions_doc = json.loads((CONTENT / "professions.json").read_text("utf-8"))
+    profession_name = {p["id"]: p["name"] for p in professions_doc["professions"]}
 
     items = {it["id"]: it for it in items_doc["items"]}
     by_recipe: dict[str, str] = {}
@@ -48,6 +50,7 @@ def main() -> None:
             by_recipe[rid] = item["id"]
 
     for recipe in recipes_doc["recipes"]:
+        pname = profession_name.get(recipe["profession"], recipe["profession"])
         # M100: явный false — иначе модель контента (default true) считает
         # рецепт базовым.
         recipe["learned_by_default"] = False
@@ -59,14 +62,14 @@ def main() -> None:
             # M101: отдельная категория «Рецепты» и имя «Рецепт: …».
             item["type"] = "recipe"
             item["name"] = f"Рецепт: {recipe['name']}"
-            item["description"] = f"Учит рецепту «{recipe['name']}» ({recipe['profession']})."
+            item["description"] = f"Учит рецепту «{recipe['name']}» ({pname})."
             item.setdefault("stats", {})["recipe_id"] = rid
             continue
         item = {
             "id": item_id,
             "type": "recipe",
             "name": f"Рецепт: {recipe['name']}",
-            "description": f"Учит рецепту «{recipe['name']}» ({recipe['profession']}).",
+            "description": f"Учит рецепту «{recipe['name']}» ({pname}).",
             "rarity": RARITY.get(rank, "common"),
             "upgrade": 0,
             "cooldown_s": 1.0,
