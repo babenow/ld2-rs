@@ -144,16 +144,8 @@ impl Session {
         }
         // Индекс проверен выше — запись безопасна.
         let slot = &mut sockets[cmd.socket_index as usize];
-        let charges = rune_def
-            .stats
-            .get("charges")
-            .and_then(|v| v.as_i64())
-            .unwrap_or(1);
-        let max = rune_def
-            .stats
-            .get("max")
-            .and_then(|v| v.as_i64())
-            .unwrap_or(charges);
+        // M102: заряды заменены общим пулом рунной энергии.
+        let cost = crate::systems::rune_energy_cost(&rune_def.stats);
         let spell = rune_def
             .stats
             .get("spell")
@@ -174,8 +166,9 @@ impl Session {
         let mut rune_obj = serde_json::json!({
             "name": rune_def.name,
             "spell": spell,
-            "charges": charges,
-            "max": max,
+            "charges": 0,
+            "max": 0,
+            "cost": cost,
             "damage": damage,
         });
         if let Some(g) = glyph {

@@ -364,6 +364,10 @@ impl AppStore {
                             snap.char.mp = mp;
                         }
                     }
+                    // M102: реген/трата рунной энергии — патч в снапшот.
+                    if let Some(energy) = stats.patch.get("rune_energy").and_then(|v| v.as_i64()) {
+                        snap.char.rune_energy = energy as i32;
+                    }
                     if let Some(attrs) = stats.patch.get("attrs").and_then(|v| v.as_object()) {
                         for (key, value) in attrs {
                             if let Some(n) = value.as_i64() {

@@ -261,6 +261,9 @@ pub struct MagicSection {
     /// заряда руны — по аналогии с `resource.energy_regen_s`
     /// (тик-луп, раз в секунду, только онлайн-персонажи).
     pub rune_recharge_s: f64,
+    /// M102: максимум рунной энергии (прок и каст рун).
+    #[serde(default = "default_rune_energy_max")]
+    pub rune_energy_max: i32,
     pub scroll_requires_target: bool,
     pub mana: ManaSection,
 }
@@ -549,4 +552,9 @@ fn default_skinning_master_mult() -> f64 {
 
 fn default_skinning_hunter_bonus() -> f64 {
     0.02
+}
+
+/// M102: максимум рунной энергии по умолчанию.
+fn default_rune_energy_max() -> i32 {
+    8
 }

@@ -676,19 +676,44 @@ mod tests {
             // лимит стаков положительные (ADR-012 §6).
             if let Some(buff) = item.stats.get("buff") {
                 let b = buff.as_object().expect("stats.buff — объект");
-                let param = b.get("param").and_then(|v| v.as_str()).unwrap_or("");
-                // M92: «main» — прибавка ко всем основным характеристикам.
-                assert!(
-                    PARAMS.contains(&param) || param == "main",
-                    "неизвестный param {param:?} в stats.buff у {}",
-                    item.id
-                );
-                assert_ne!(
-                    b.get("value").and_then(|v| v.as_i64()).unwrap_or(0),
-                    0,
-                    "value ≠ 0 в stats.buff у {}",
-                    item.id
-                );
+                // M102: бафф руны — массив effects[]; старое поле param — тоже.
+                if let Some(rows) = b.get("effects").and_then(|v| v.as_array()) {
+                    assert!(
+                        !rows.is_empty(),
+                        "пустой effects в stats.buff у {}",
+                        item.id
+                    );
+                    for row in rows {
+                        let param = row.get("param").and_then(|v| v.as_str()).unwrap_or("");
+                        assert!(
+                            PARAMS.contains(&param)
+                                || matches!(param, "str" | "dex" | "vit" | "int" | "spir")
+                                || matches!(param, "hp" | "mp" | "resource"),
+                            "неизвестный param {param:?} в stats.buff.effects у {}",
+                            item.id
+                        );
+                        assert_ne!(
+                            row.get("value").and_then(|v| v.as_i64()).unwrap_or(0),
+                            0,
+                            "value ≠ 0 в stats.buff.effects у {}",
+                            item.id
+                        );
+                    }
+                } else {
+                    let param = b.get("param").and_then(|v| v.as_str()).unwrap_or("");
+                    // M92: «main» — прибавка ко всем основным характеристикам.
+                    assert!(
+                        PARAMS.contains(&param) || param == "main",
+                        "неизвестный param {param:?} в stats.buff у {}",
+                        item.id
+                    );
+                    assert_ne!(
+                        b.get("value").and_then(|v| v.as_i64()).unwrap_or(0),
+                        0,
+                        "value ≠ 0 в stats.buff у {}",
+                        item.id
+                    );
+                }
                 assert!(
                     b.get("duration_s").and_then(|v| v.as_f64()).unwrap_or(0.0) > 0.0,
                     "duration_s > 0 в stats.buff у {}",
@@ -706,7 +731,7 @@ mod tests {
                 let e = effect.as_object().expect("stats.effect — объект");
                 let kind = e.get("kind").and_then(|v| v.as_str()).unwrap_or("");
                 assert!(
-                    matches!(kind, "stun" | "root" | "bleed" | "burn"),
+                    matches!(kind, "stun" | "root" | "bleed" | "burn" | "poison"),
                     "неизвестный effect.kind {kind:?} у {}",
                     item.id
                 );

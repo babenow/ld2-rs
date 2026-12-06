@@ -6,10 +6,9 @@ use super::gather::{self, HARVEST_LEVEL_GAP};
 use super::*;
 
 const MS_PER_SECOND: i64 = 1000;
-const MS_PER_SECOND_F: f64 = 1000.0;
-pub(crate) const BUFF_BLINK_LEFT_S: i64 = 3;
-pub(crate) const BUFF_BLINK_PERIOD_MS: i64 = 500;
-const DEFAULT_RUNE_RECHARGE_MS: i64 = 30_000;
+/// M102: за 5 секунд до конца эффекта надпись моргает раз в секунду.
+pub(crate) const BUFF_BLINK_LEFT_S: i64 = 5;
+pub(crate) const BUFF_BLINK_PERIOD_MS: i64 = 1000;
 
 /// R-dnd: снапшот предмета на земле (`extra["item"]`) — строка как в
 /// рюкзаке (цвет редкости, +N, ×qty, иконки слотов).
@@ -419,132 +418,6 @@ impl Root {
     /// побег → руны → свитки/зелья. Каждая кнопка учитывает собственный
     /// кулдаун и глобальный (приоритет — max) и показывает причину
     /// недоступности в тултипе.
-    /// M24: строки индикаторов вставленных рун — под индикатором
-    /// ресурса персонажа (указание заказчика): глиф руны, правее —
-    /// прогрессбар заполнения заряда, правее бара — `N/M`. Только
-    /// РУНЫ из НАДЕТОЙ экипировки (боевой ресурс); самоцветы не
-    /// показываются — у них нет заклинания (`spell` пустой) и бар
-    /// зарядов бессмыслен. Бар — время до следующего такта тикера
-    /// (`time`), при `item`-режиме — доля зарядов; максимум — бар
-    /// заполнен. Тултип (указание заказчика): имя · редкость,
-    /// серверные подписи (§8) и заряды.
-    pub(crate) fn rune_indicator_rows(
-        &self,
-        snap: &StateSnapshot,
-        pal: &Palette,
-    ) -> Vec<Stateful<Div>> {
-        let lang = self.lang;
-        let equipped: std::collections::HashSet<&str> = snap
-            .char
-            .equip
-            .values()
-            .flatten()
-            .map(String::as_str)
-            .collect();
-        let now = self.now_ms();
-        let phase = self.store.rune_recharge_phase_ms.unwrap_or(now);
-        let (mode, interval_ms) = self
-            .store
-            .session
-            .as_ref()
-            .map(|s| {
-                (
-                    s.magic.rune_recharge.clone(),
-                    (s.magic.rune_recharge_s * MS_PER_SECOND_F).round() as i64,
-                )
-            })
-            .unwrap_or_else(|| ("time".to_string(), DEFAULT_RUNE_RECHARGE_MS));
-        // Доля прошедшего такта (время до следующего заряда).
-        let tick_fill = ((now - phase) as f32 / (interval_ms.max(1) as f32)).clamp(0.0, 1.0);
-        let mut rows = Vec::new();
-        for item in &snap.char.inventory {
-            if !equipped.contains(item.uid.as_str()) {
-                continue;
-            }
-            let Some(sockets) = item.sockets.as_ref() else {
-                continue;
-            };
-            for socket in sockets {
-                let Some(rune) = socket.rune.as_ref() else {
-                    continue;
-                };
-                // M24: только руны — у самоцветов spell пустой
-                // (заклинания нет), бар зарядов для них бессмыслен.
-                if rune.spell.is_empty() {
-                    continue;
-                }
-                let fill = if rune.charges >= rune.max {
-                    1.0
-                } else if mode == "time" {
-                    tick_fill
-                } else {
-                    rune.charges as f32 / rune.max.max(1) as f32
-                };
-                // Тултип: имя · редкость, серверные подписи (§8)
-                // и заряды (указание заказчика).
-                let mut tip = vec![format!(
-                    "{} · {}",
-                    rune.name,
-                    rarity_label(
-                        lang,
-                        rune.rarity.as_deref().unwrap_or(domain::RARITY_COMMON)
-                    )
-                )];
-                tip.extend(rune.detail.iter().flatten().cloned());
-                tip.push(format!(
-                    "{}: {}/{}",
-                    t(lang, Key::StatCharges),
-                    rune.charges,
-                    rune.max
-                ));
-                let (head_c, body_c) = (pal.text, pal.muted);
-                let row = div()
-                    .id(format!("ld2-rune-ind-{}-{}", item.uid, socket.index))
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .gap_2()
-                    .child(div().text_size(px(crate::ui_tokens::FONT_LG)).child(
-                        crate::rune_glyph::glyph_div_for(rune.glyph.as_deref(), &rune.name),
-                    ))
-                    .child(
-                        div()
-                            .w(px(88.0))
-                            .h(px(8.0))
-                            .rounded_md()
-                            .bg(rgb(pal.border))
-                            .child(
-                                div()
-                                    .h_full()
-                                    .w(gpui::relative(fill.clamp(0.0, 1.0)))
-                                    .rounded_md()
-                                    .bg(rgb(pal.accent)),
-                            ),
-                    )
-                    .child(
-                        div()
-                            .text_size(px(crate::ui_tokens::FONT_SM))
-                            .text_color(rgb(pal.muted))
-                            .child(format!("{}/{}", rune.charges, rune.max)),
-                    )
-                    .tooltip(Tooltip::rich(move |_, _| {
-                        let mut col = div().flex().flex_col().gap_1();
-                        for (i, line) in tip.iter().enumerate() {
-                            col = col.child(
-                                div()
-                                    .text_size(if i == 0 { px(12.0) } else { px(11.0) })
-                                    .text_color(if i == 0 { rgb(head_c) } else { rgb(body_c) })
-                                    .child(line.clone()),
-                            );
-                        }
-                        col.into_any_element()
-                    }));
-                rows.push(row);
-            }
-        }
-        rows
-    }
-
     /// M24: единый прогресс-бар левой колонки — одна сущность на
     /// снятие шкур/освежевание, инкрустацию и заточку (подпись
     /// «Действие · имя», запуск — `Root::start_progress`); гаснет в

@@ -399,8 +399,38 @@ def mechanics(item):
         if st.get("spell"):
             parts.append(f"Заклинание «{st['spell']}», урон "
                          f"{st.get('damage', '?')}.")
-        if st.get("charges"):
-            parts.append(f"Зарядов {st['charges']}/{st.get('max', '?')}.")
+        if st.get("bonuses"):
+            rows = []
+            for b in st["bonuses"]:
+                pct = "%" if b.get("pct") else ""
+                name = STAT_NAMES.get(b["param"], b["param"])
+                rows.append(f"+{b['value']}{pct} {name}")
+            parts.append("Пассивно: " + ", ".join(rows) + ".")
+        if st.get("chance"):
+            parts.append(f"Прок {round(st['chance'] * 100, 1):g}% за удар, "
+                         f"тратит {st.get('cost', 1)} рунной энергии.")
+        buff = st.get("buff") or {}
+        if buff.get("title"):
+            rows = []
+            for b in buff.get("effects") or []:
+                pct = "%" if b.get("pct") else ""
+                name = STAT_NAMES.get(b["param"], b["param"])
+                rows.append(f"+{b['value']}{pct} {name}")
+            parts.append(f"На себя «{buff['title']}»: " + ", ".join(rows) +
+                         f" на {buff.get('duration_s', '?')} с.")
+        eff = st.get("effect") or {}
+        if eff.get("kind"):
+            titles = {"stun": "Оглушение", "root": "Опутывание",
+                      "bleed": "Кровотечение", "burn": "Горение",
+                      "poison": "Отравление"}
+            title = eff.get("title") or titles.get(eff["kind"], eff["kind"])
+            text = f"На противника «{title}»"
+            if eff.get("value"):
+                text += f": {eff['value']}"
+            if eff.get("period_s"):
+                text += f" каждые {eff['period_s']} с"
+            text += f" на {eff.get('duration_s', '?')} с."
+            parts.append(text)
     elif t == "scroll":
         if st.get("damage"):
             parts.append(f"Урон {st['damage']}.")

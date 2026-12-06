@@ -589,7 +589,7 @@ fn spell_options(snap: &StateSnapshot) -> Vec<(String, String)> {
             }
             out.push((
                 format!("{}:{}", item.uid, socket.index),
-                format!("{} ×{}", rune.name, rune.charges),
+                format!("{} (−{})", rune.name, rune.cost.unwrap_or(1)),
             ));
         }
     }

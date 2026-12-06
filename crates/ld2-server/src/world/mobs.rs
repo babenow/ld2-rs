@@ -8,8 +8,6 @@ const DEFAULT_SUMMON_COUNT: i64 = 2;
 const MIN_INTERVAL_MULT: f64 = 0.05;
 const DEFAULT_ACCURACY: i64 = 75;
 
-/// M20: что возрождается (дизайн M20: `RespawnEntry {entity_id,
-/// location_id, kind, at}`; `at = now + random(min..max)`).
 #[derive(Debug, Clone, PartialEq)]
 pub enum RespawnKind {
     /// Моб: вернуть из шаблона сида; `corpse_id` — старый труп
@@ -21,8 +19,6 @@ pub enum RespawnKind {
     Resource,
 }
 
-/// M20: запись очереди возрождений (тёплое время мира, не
-/// персистентно: рестарт → сид).
 #[derive(Debug, Clone, PartialEq)]
 pub struct RespawnEntry {
     pub entity_id: String,
@@ -32,8 +28,6 @@ pub struct RespawnEntry {
     pub at: i64,
 }
 
-/// M20: элемент таблицы лута — предмет и шанс выпадения (0..1);
-/// простая строка в контенте → `chance = 1.0` (прежнее поведение).
 #[derive(Debug, Clone, PartialEq)]
 pub struct DropEntry {
     pub def_id: String,
@@ -56,8 +50,6 @@ pub fn roll_chance(chance: f64) -> bool {
     (u16::from_be_bytes(buf) as f64) / (u16::MAX as f64) < chance
 }
 
-/// M25: фаза босса — по времени боя (`after_s` от вступления в бой);
-/// множители силы/скорости; `glyph` — знак фазы (шрифт рун).
 #[derive(Debug, Clone, serde::Deserialize)]
 pub struct BossPhase {
     pub after_s: i64,
@@ -102,15 +94,11 @@ pub struct BossSkill {
     pub glyph: Option<String>,
     pub cooldown_s: i64,
     pub damage: i64,
-    /// M25: время применения, с;0 — мгновенно. Во время каста босс
-    /// не атакует (подготовка).
     #[serde(default)]
     pub cast_s: i64,
     /// M25: бафф на себя при применении.
     #[serde(default)]
     pub self_buff: Option<BossSelfBuff>,
-    /// M25: эффект на игроков при применении (стан/немота/ослепление,
-    /// M37 — кровотечение).
     #[serde(default)]
     pub effect: Option<BossEffect>,
     /// M37: призыв мобов при применении («Громкий вой»).
@@ -118,7 +106,6 @@ pub struct BossSkill {
     pub summon: Option<BossSummon>,
 }
 
-/// M25: эффект приёма босса на игроков локации.
 #[derive(Debug, Clone, serde::Deserialize)]
 pub struct BossEffect {
     /// `stun` | `silence` | `blind` | `bleed` (M37).
@@ -278,6 +265,8 @@ pub struct LiveMob {
     pub burn_period: i64,
     /// Кто наложил горение — XP за добивание от DoT.
     pub burn_src: Option<String>,
+    /// M102: вид DoT в слоте горения — `burn` или `poison`.
+    pub burn_kind: String,
     /// M20: респавн-диапазон (content `respawn {min_s,max_s}` или
     /// дефолт `[world]`); `None` — не возрождается.
     pub respawn: Option<(i64, i64)>,
@@ -373,7 +362,6 @@ impl World {
             ("stun", mob.stun_until, 0),
             ("root", mob.root_until, 0),
             ("bleed", mob.bleed_until, mob.bleed_dps),
-            ("burn", mob.burn_until, mob.burn_dps),
         ] {
             if until > now_ms {
                 out.push(ld2_protocol::evt::EntityEffect {
@@ -382,6 +370,18 @@ impl World {
                     value,
                 });
             }
+        }
+        if mob.burn_until > now_ms {
+            let kind = if mob.burn_kind.is_empty() {
+                "burn"
+            } else {
+                mob.burn_kind.as_str()
+            };
+            out.push(ld2_protocol::evt::EntityEffect {
+                kind: kind.to_string(),
+                until: mob.burn_until,
+                value: mob.burn_dps,
+            });
         }
         out
     }

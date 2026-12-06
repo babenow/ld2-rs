@@ -1,6 +1,4 @@
 //! Фикстуры контракта — эталонные тестовые данные из канонических примеров:
-//! `docs/protocol.md` §5 (session.start, дословно), §6 (типы),
-//! `docs/tz.md` §4.8.2 (снапшот), `docs/skills.md` §9 (рецепты/профессии).
 use ld2_protocol::evt::StateSnapshot;
 use ld2_protocol::features::{
     ChatConfig, CrimeConfig, CrimeKind, InventoryConfig, MagicConfig, ManaConfig, QuestsConfig,
@@ -67,7 +65,6 @@ pub fn account(login: &str, password: &str) -> bool {
 pub fn account_exists(login: &str) -> bool {
     login == LOGIN || login == LOGIN2
 }
-
 /// Лимиты `cmd/auth.register` в тестах — дефолты шаблона `server.example.toml`
 /// (`[auth]`); у реального сервера — настройки конфига (ADR-006, D25).
 pub const MIN_LOGIN_LEN: usize = 3;
@@ -346,6 +343,7 @@ pub fn staff_item() -> ItemSnapshot {
                     name: "Руна огня".into(),
                     spell: "fire_dart".into(),
                     charges: 7,
+                    cost: None,
                     max: 10,
                     damage: None,
                     def_id: None,
@@ -528,6 +526,8 @@ pub fn character(id: &str, name: &str) -> CharacterState {
         mp: Mp { cur: 45, max: 60 },
         xp_points: 4,
         talent_points: 2,
+        rune_energy: 5,
+        rune_energy_max: 8,
         // M15/F24: уровень и шкала опыта (образец: 1 уровень, порог 100).
         level: Some(1),
         total_xp: Some(60),

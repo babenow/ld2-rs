@@ -248,6 +248,21 @@ impl AppStore {
                 else {
                     return vec![];
                 };
+                // M102: все дебаффы — в список под барами; стан ещё окном.
+                self.afflicts.retain(|a| a.until_ms > local_epoch_ms());
+                if let Some(a) = self
+                    .afflicts
+                    .iter_mut()
+                    .find(|a| a.kind == ev.kind && a.title == ev.title)
+                {
+                    a.until_ms = ev.until_ms;
+                } else {
+                    self.afflicts.push(AfflictView {
+                        kind: ev.kind.clone(),
+                        title: ev.title.clone(),
+                        until_ms: ev.until_ms,
+                    });
+                }
                 if ev.kind == "stun" {
                     self.stun = Some(StunView {
                         title: ev.title,

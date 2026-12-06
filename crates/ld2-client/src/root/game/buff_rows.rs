@@ -7,7 +7,7 @@ use super::*;
 
 impl Root {
     /// M24/M92: строки бафов (руны — глиф, эликсиры — колба),
-    /// остаток; когда до конца ≤3 с — строка моргает раз в секунду
+    /// остаток; когда до конца ≤5 с — строка моргает раз в секунду
     /// (указание заказчика; полупрозрачность — без прыжков строки).
     pub(crate) fn rune_buff_rows(&self, snap: &StateSnapshot, pal: &Palette) -> Vec<Stateful<Div>> {
         let lang = self.lang;
@@ -38,25 +38,43 @@ impl Root {
                 }
             }
         }
-        let mut rows = Vec::new();
+        // M102: один бафф руны может дать несколько строк `char_buffs`
+        // (kind `{def_id}:{param}`) — в HUD группируем по названию.
+        let mut groups: std::collections::BTreeMap<String, (i64, u32, String)> =
+            std::collections::BTreeMap::new();
         for buff in active {
-            // M92: индикаторы рун и эликсиров мастерства (30 минут).
             let elixir = buff.kind.starts_with("elixir_");
             if !buff.kind.starts_with("rune_") && !elixir {
                 continue;
             }
-            let left = (buff.expires_at - now).max(0);
-            // Моргание раз в секунду на последних3 секундах.
+            let def_id = buff
+                .kind
+                .split(':')
+                .next()
+                .unwrap_or(&buff.kind)
+                .to_string();
+            let entry = groups
+                .entry(buff.title.clone())
+                .or_insert((buff.expires_at, 0, def_id));
+            entry.0 = entry.0.min(buff.expires_at);
+            entry.1 = entry.1.max(buff.stacks);
+        }
+        let mut rows = Vec::new();
+        for (title, (expires_at, stacks, def_id)) in groups {
+            let elixir = def_id.starts_with("elixir_");
+            let left = (expires_at - now).max(0);
             let dim = left <= BUFF_BLINK_LEFT_S && (now_ms / BUFF_BLINK_PERIOD_MS) % 2 == 1;
-            let glyph = glyphs.get(buff.kind.as_str()).cloned().flatten();
-            let title = if buff.stacks > 1 {
-                format!("{} ×{}", buff.title, buff.stacks)
+            let glyph = glyphs.get(def_id.as_str()).cloned().flatten();
+            let title = if stacks > 1 {
+                format!("{title} ×{stacks}")
             } else {
-                buff.title.clone()
+                title
             };
+            let tip = glyph.clone().map(|g| format!("{title} · {g}"));
+            let _ = tip;
             rows.push(
                 div()
-                    .id(format!("ld2-buff-{}", buff.kind))
+                    .id(format!("ld2-buff-{def_id}"))
                     .flex()
                     .flex_row()
                     .items_center()
@@ -73,7 +91,7 @@ impl Root {
                                 )
                                 .into_any_element()
                             } else {
-                                crate::rune_glyph::glyph_div_for(glyph.as_deref(), &buff.kind)
+                                crate::rune_glyph::glyph_div_for(glyph.as_deref(), &def_id)
                                     .into_any_element()
                             }),
                     )

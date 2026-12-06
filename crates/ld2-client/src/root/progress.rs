@@ -152,33 +152,6 @@ impl Root {
         })
     }
 
-    /// M24: заряды рун в надетом снаряжении ниже максимума (режим
-    /// `time`) — тик 50 мс, пока прогрессбары заполняются.
-    pub(super) fn rune_bar_active(&self) -> bool {
-        let Some(snap) = self.store.snapshot.as_ref() else {
-            return false;
-        };
-        let Some(session) = self.store.session.as_ref() else {
-            return false;
-        };
-        if session.magic.rune_recharge != "time" {
-            return false;
-        }
-        let equipped: std::collections::HashSet<&str> = snap
-            .char
-            .equip
-            .values()
-            .flatten()
-            .map(String::as_str)
-            .collect();
-        snap.char
-            .inventory
-            .iter()
-            .filter(|i| equipped.contains(i.uid.as_str()))
-            .flat_map(|i| i.sockets.iter().flatten())
-            .any(|s| s.rune.as_ref().is_some_and(|r| r.charges < r.max))
-    }
-
     /// M24: активны ли бафы рун — тик для отсчёта остатка и
     /// моргания на последних3 секундах.
     pub(super) fn rune_buffs_active(&self) -> bool {

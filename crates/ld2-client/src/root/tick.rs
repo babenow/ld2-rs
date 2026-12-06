@@ -308,8 +308,8 @@ impl Root {
         a.harvest = self.store.harvest.is_some();
         // M24: прогрессбары зарядов рун живут по времени — тик,
         // пока хотя бы одна руна в надетом снаряжении не заполнена.
-        a.rune_bar = self.rune_bar_active();
-        // M24: индикаторы бафов рун — живой отсчёт и моргание.
+        a.rune_bar = false; // M102: зарядов рун больше нет
+                            // M24: индикаторы бафов рун — живой отсчёт и моргание.
         a.rune_buffs = self.rune_buffs_active();
         // M25: бары атак монстров — живая заливка до следующей атаки.
         a.attack_bar = self.attack_bars_active();

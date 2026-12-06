@@ -214,7 +214,6 @@ impl World {
                     .and_then(|v| v.as_str())
                     .unwrap_or("")
                     .to_string();
-                // M63: текстовое описание — окно «Описание».
                 let description = extra
                     .get("description")
                     .and_then(|v| v.as_str())
@@ -250,11 +249,11 @@ impl World {
                     burn_next_at: 0,
                     burn_period: 0,
                     burn_src: None,
+                    burn_kind: String::new(),
                     respawn,
                     hp_start,
                     harvest: extra.get("harvest").and_then(|v| v.as_object()).cloned(),
                     bonus_loot: Vec::new(),
-                    // M25: босс — конфиг фаз/навыков из контента
                     // (`boss_ai`: ключ `boss` занят display-полем Entity).
                     boss: extra
                         .get("boss_ai")

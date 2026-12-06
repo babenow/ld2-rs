@@ -133,6 +133,8 @@ pub struct World {
     /// M18/F58d (ADR-012 §5): руны экипированного оружия — авто-приёмы
     /// в `plan_combat` (как `char_hits`: вход/экипировка/инкрустация).
     char_runes: HashMap<String, Vec<SocketedRune>>,
+    /// M102: char_id → текущая рунная энергия (кэш; БД — истина).
+    char_rune_energy: HashMap<String, i32>,
     /// M32: боевые параметры персонажа (урон/точность/защита) — кэш
     /// для синхронного тика (вход/экипировка/обучение).
     char_combat: HashMap<String, CharCombat>,

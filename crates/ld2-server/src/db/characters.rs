@@ -20,6 +20,8 @@ pub struct CharacterRow {
     pub xp_points: i64,
     /// M96: очки талантов (начисляются уровнем, трата — позже).
     pub talent_points: i64,
+    /// M102: запас рунной энергии (прок и каст рун).
+    pub rune_energy: i32,
     /// M15/F24: весь опыт за убийства и квесты — уровень персонажа.
     pub total_xp: i64,
     pub state_version: i64,
@@ -31,7 +33,7 @@ pub struct CharacterRow {
 pub async fn list(pool: &PgPool, account_id: i64) -> Result<Vec<CharacterRow>, sqlx::Error> {
     sqlx::query_as::<_, CharacterRow>(
         "SELECT id, name, profile, gender, location_id, hp_cur, hp_max, \
-         mp_cur, mp_max, xp_points, talent_points, total_xp, state_version, attrs \
+         mp_cur, mp_max, xp_points, talent_points, rune_energy, total_xp, state_version, attrs \
          FROM characters \
          WHERE account_id = $1 AND deleted_at IS NULL ORDER BY created_at",
     )
@@ -74,7 +76,7 @@ pub async fn create(
          VALUES ($1, $2, $3, $4) \
          ON CONFLICT (name) WHERE deleted_at IS NULL DO NOTHING \
          RETURNING id, name, profile, gender, location_id, hp_cur, hp_max, \
-                  mp_cur, mp_max, xp_points, talent_points, total_xp, state_version, attrs",
+                  mp_cur, mp_max, xp_points, talent_points, rune_energy, total_xp, state_version, attrs",
     )
     .bind(account_id)
     .bind(name)
@@ -92,7 +94,7 @@ pub async fn find(
 ) -> Result<Option<CharacterRow>, sqlx::Error> {
     sqlx::query_as::<_, CharacterRow>(
         "SELECT id, name, profile, gender, location_id, hp_cur, hp_max, \
-         mp_cur, mp_max, xp_points, talent_points, total_xp, state_version, attrs \
+         mp_cur, mp_max, xp_points, talent_points, rune_energy, total_xp, state_version, attrs \
          FROM characters \
          WHERE id = $1 AND account_id = $2 AND deleted_at IS NULL",
     )
@@ -118,7 +120,7 @@ pub async fn bump_state_version(pool: &PgPool, char_id: &str) -> Result<i64, sql
 pub async fn get(pool: &PgPool, char_id: &str) -> Result<Option<CharacterRow>, sqlx::Error> {
     sqlx::query_as::<_, CharacterRow>(
         "SELECT id, name, profile, gender, location_id, hp_cur, hp_max, \
-         mp_cur, mp_max, xp_points, talent_points, total_xp, state_version, attrs \
+         mp_cur, mp_max, xp_points, talent_points, rune_energy, total_xp, state_version, attrs \
          FROM characters WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(char_id)
@@ -312,4 +314,48 @@ pub async fn add_level_points<'e, E: sqlx::Executor<'e, Database = sqlx::Postgre
     .bind(talent_levels.max(0))
     .fetch_one(exec)
     .await
+}
+
+/// M102: списать рунную энергию (атомарно); `None` — не хватает.
+pub async fn spend_rune_energy(
+    pool: &PgPool,
+    char_id: &str,
+    cost: i32,
+) -> Result<Option<i32>, sqlx::Error> {
+    sqlx::query_scalar(
+        "UPDATE characters SET rune_energy = rune_energy - $2 \
+         WHERE id = $1 AND rune_energy >= $2 RETURNING rune_energy",
+    )
+    .bind(char_id)
+    .bind(cost)
+    .fetch_optional(pool)
+    .await
+}
+
+/// M102: восстановить рунную энергию до `max`; возвращает новое значение.
+pub async fn add_rune_energy(
+    pool: &PgPool,
+    char_id: &str,
+    amount: i32,
+    max: i32,
+) -> Result<i32, sqlx::Error> {
+    sqlx::query_scalar(
+        "UPDATE characters SET rune_energy = LEAST($3, rune_energy + $2) \
+         WHERE id = $1 RETURNING rune_energy",
+    )
+    .bind(char_id)
+    .bind(amount)
+    .bind(max)
+    .fetch_one(pool)
+    .await
+}
+
+/// M102: установить рунную энергию (тесты/админ).
+pub async fn set_rune_energy(pool: &PgPool, char_id: &str, energy: i32) -> Result<(), sqlx::Error> {
+    sqlx::query("UPDATE characters SET rune_energy = $2 WHERE id = $1")
+        .bind(char_id)
+        .bind(energy)
+        .execute(pool)
+        .await?;
+    Ok(())
 }

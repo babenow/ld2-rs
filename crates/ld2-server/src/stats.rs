@@ -824,6 +824,7 @@ mod tests {
                     name: "Руна огня".into(),
                     spell: "fire_dart".into(),
                     charges: 7,
+                    cost: None,
                     max: 10,
                     damage: Some(damage),
                     def_id: None,

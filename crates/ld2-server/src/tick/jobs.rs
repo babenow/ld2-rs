@@ -33,6 +33,7 @@ pub(crate) use quests::{quest_craft_progress, quest_kill_progress};
 /// затираем параллельный каст/вставку) и патчем `evt/item/state`
 /// владельцу (сокеты в wire-виде — с `accepts`, §6).
 pub(super) async fn rune_recharge_step(state: &SharedState, steps: u32) {
+    let max = state.config.gameplay.magic.rune_energy_max;
     let online: Vec<String> = {
         let world = state.world.lock().expect("мир");
         world.online_chars()
@@ -40,84 +41,33 @@ pub(super) async fn rune_recharge_step(state: &SharedState, steps: u32) {
     if online.is_empty() {
         return;
     }
-    let rows = match crate::db::items::with_sockets(&state.pool, &online).await {
-        Ok(rows) => rows,
-        Err(e) => {
-            warn!("заряды рун (поиск сокетов): {e}");
-            return;
-        }
-    };
-    for (char_id, mut row) in rows {
-        let mut sockets: Vec<serde_json::Value> =
-            serde_json::from_value(row.sockets.clone()).unwrap_or_default();
-        let mut changed = false;
-        for slot in &mut sockets {
-            let Some(rune) = slot.get_mut("rune") else {
-                continue;
-            };
-            if rune.is_null() {
-                continue;
-            }
-            let charges = rune.get("charges").and_then(|v| v.as_i64()).unwrap_or(0);
-            let max = rune.get("max").and_then(|v| v.as_i64()).unwrap_or(0);
-            if max > charges {
-                rune["charges"] = json!((charges + i64::from(steps)).min(max));
-                changed = true;
-            }
-        }
-        if !changed {
-            continue;
-        }
-        let new_sockets = serde_json::Value::Array(sockets);
-        // CAS: параллельный каст/вставка выигрывают — тогда пропускаем
-        // (следующий интервал догонит по свежим данным).
-        match crate::db::items::set_sockets_if_unchanged(
-            &state.pool,
-            &row.uid,
-            &row.sockets,
-            new_sockets.clone(),
-        )
-        .await
-        {
-            Ok(true) => {}
-            Ok(false) => continue,
-            Err(e) => {
-                warn!("заряды рун (запись {}): {e}", row.uid);
-                continue;
-            }
-        }
-        row.sockets = new_sockets;
-        // Патч владельцу: сокеты в wire-виде (accepts добирается из def).
-        let Some(def) = (match crate::db::items::def(&state.pool, &row.def_id).await {
-            Ok(def) => def,
-            Err(e) => {
-                warn!("заряды рун (определение {}): {e}", row.def_id);
-                continue;
-            }
-        }) else {
-            continue;
+    let amount = i32::try_from(steps.max(1)).unwrap_or(i32::MAX);
+    for char_id in online {
+        let row = match crate::db::characters::get(&state.pool, &char_id).await {
+            Ok(Some(row)) => row,
+            _ => continue,
         };
-        let snapshot = crate::session::item_snapshot(&row, &def);
-        let Some(sockets_wire) = snapshot.sockets else {
+        // M102: рунная энергия — общий пул, реген по `rune_recharge_s`.
+        if row.rune_energy >= max {
             continue;
-        };
-        let mut patch = serde_json::Map::new();
-        patch.insert(
-            "sockets".into(),
-            serde_json::to_value(&sockets_wire).unwrap_or_default(),
-        );
-        let text = crate::session::event_text(
-            names::EVT_ITEM_STATE,
-            None,
-            serde_json::to_value(ld2_protocol::evt::ItemState {
-                uid: row.uid.clone(),
-                patch,
-            })
-            .unwrap_or_default(),
-        );
-        if !text.is_empty() {
-            let world = state.world.lock().expect("мир");
-            world.send_to_char(&char_id, text);
+        }
+        match crate::db::characters::add_rune_energy(&state.pool, &char_id, amount, max).await {
+            Ok(energy) => {
+                let mut patch = serde_json::Map::new();
+                patch.insert("rune_energy".into(), json!(energy));
+                let text = crate::session::event_text(
+                    names::EVT_CHAR_STATS,
+                    None,
+                    serde_json::to_value(ld2_protocol::evt::CharStats { patch })
+                        .unwrap_or_default(),
+                );
+                if !text.is_empty() {
+                    let mut world = state.world.lock().expect("мир");
+                    world.set_char_energy(&char_id, energy);
+                    world.send_to_char(&char_id, text);
+                }
+            }
+            Err(e) => warn!("рунная энергия ({char_id}): {e}"),
         }
     }
 }

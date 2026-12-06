@@ -17,8 +17,7 @@ use ld2_protocol::ErrorCode;
 use serde_json::Value;
 use tracing::warn;
 
-use super::rules::item_snapshot;
-use super::{event_payload_text, out_event, refresh_char_runes, Out, Session};
+use super::{event_payload_text, out_event, Out, Session};
 use crate::consts::{ITEM_TYPE_SCROLL, PROFILE_ARCHER, PROFILE_MAGE, PROFILE_WARRIOR};
 use crate::db;
 
@@ -40,7 +39,7 @@ impl Session {
         };
         let pool = self.state.pool.clone();
 
-        let Some(mut staff) = (match db::items::find(&pool, &cmd.staff_uid, &char_id).await {
+        let Some(staff) = (match db::items::find(&pool, &cmd.staff_uid, &char_id).await {
             Ok(item) => item,
             Err(e) => {
                 warn!("rune_cast (поиск посоха): {e}");
@@ -69,10 +68,6 @@ impl Session {
         let Some(rune_info) = slot.get("rune").filter(|r| !r.is_null()) else {
             return vec![Self::err(seq, ErrorCode::NoRuneSlot, "сокет пуст")];
         };
-        let charges = rune_info
-            .get("charges")
-            .and_then(|v| v.as_i64())
-            .unwrap_or(0);
         let rune_def_id = slot
             .get("def_id")
             .and_then(|v| v.as_str())
@@ -87,12 +82,8 @@ impl Session {
         }) else {
             return vec![Self::err(seq, ErrorCode::Internal, "нет определения руны")];
         };
-        // M18/F58c (ADR-012 §4): затрата — поле руны `cost` (деф. 1),
-        // зарядов должно хватать на неё целиком.
-        let cost_charges = crate::systems::rune_charge_cost(&rune_def.stats);
-        if charges < cost_charges {
-            return vec![Self::err(seq, ErrorCode::NoCharges, "руна разряжена")];
-        }
+        // M102: каст тратит рунную энергию (`stats.cost`), не заряды.
+        let cost_energy = crate::systems::rune_energy_cost(&rune_def.stats);
         // M25 (заказчик): каст с любого предмета с сокетами — панель
         // показывает руны мечей, активация должна работать (раньше
         // «только посох» — E_NO_RUNE_SLOT на кнопке меча).
@@ -144,6 +135,13 @@ impl Session {
         if i64::from(row.mp_cur) < cost {
             return vec![Self::err(seq, ErrorCode::NotEnoughMp, "не хватает маны")];
         }
+        if i64::from(row.rune_energy) < cost_energy {
+            return vec![Self::err(
+                seq,
+                ErrorCode::NoCharges,
+                "не хватает рунной энергии",
+            )];
+        }
         let spell = rune_info
             .get("spell")
             .and_then(|v| v.as_str())
@@ -178,39 +176,38 @@ impl Session {
             warn!("rune_cast (mp): {e}");
             return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
         }
-        let mut sockets: Vec<Value> =
-            serde_json::from_value(staff.sockets.clone()).unwrap_or_default();
-        if let Some(slot) = sockets.get_mut(cmd.socket_index as usize) {
-            if let Some(r) = slot.get_mut("rune") {
-                r["charges"] = serde_json::json!(charges - cost_charges);
+        // M102: списание рунной энергии (атомарно) + патч клиенту.
+        let new_energy = match db::characters::spend_rune_energy(
+            &pool,
+            &char_id,
+            i32::try_from(cost_energy).unwrap_or(i32::MAX),
+        )
+        .await
+        {
+            Ok(Some(energy)) => energy,
+            Ok(None) => {
+                return vec![Self::err(
+                    seq,
+                    ErrorCode::NoCharges,
+                    "не хватает рунной энергии",
+                )]
             }
+            Err(e) => {
+                warn!("rune_cast (энергия): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
+            }
+        };
+        {
+            let mut world = self.state.world.lock().expect("мир");
+            world.set_char_energy(&char_id, new_energy);
         }
-        let sockets_value = Value::Array(sockets);
-        if let Err(e) = db::items::set_sockets(&pool, &staff.uid, sockets_value.clone()).await {
-            warn!("rune_cast (заряды): {e}");
-            return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
-        }
-        // M18/F58d: кэш рун — charges изменились.
-        refresh_char_runes(&self.state, &char_id).await;
-        // M18/F58c: клиенту — патч сокетов (иначе заряды на кнопке
-        // отстают до ресинка; сокеты в wire-виде — с `accepts`, §6).
-        staff.sockets = sockets_value;
-        let mut item_patch = serde_json::Map::new();
-        item_patch.insert(
-            "sockets".into(),
-            serde_json::to_value(
-                item_snapshot(&staff, &staff_def)
-                    .sockets
-                    .unwrap_or_default(),
-            )
-            .unwrap_or(Value::Null),
-        );
+        let mut energy_patch = serde_json::Map::new();
+        energy_patch.insert("rune_energy".into(), serde_json::json!(new_energy));
         let charge_event = out_event(
-            names::EVT_ITEM_STATE,
+            names::EVT_CHAR_STATS,
             None,
-            serde_json::to_value(ItemState {
-                uid: staff.uid.clone(),
-                patch: item_patch,
+            serde_json::to_value(ld2_protocol::evt::CharStats {
+                patch: energy_patch,
             })
             .unwrap_or_default(),
         );
@@ -231,7 +228,7 @@ impl Session {
             spell: spell.clone(),
             what: CastSource::Rune,
             target: cmd.target_id.clone(),
-            charges_left: Some((charges - cost_charges) as i32),
+            charges_left: Some(new_energy),
             mp_left: Some(new_mp),
             ok: true,
             extra: Default::default(),

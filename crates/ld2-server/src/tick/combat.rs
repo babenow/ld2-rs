@@ -454,8 +454,8 @@ fn rune_procs(
     if mob_hp > 0 {
         let procs = world.char_runes(&char_id).to_vec();
         for rune in procs {
-            if rune.charges < rune.cost {
-                continue; // нет зарядов → не срабатывает (ADR-012 §5)
+            if i64::from(world.char_energy(&char_id)) < rune.cost {
+                continue; // M102: нет рунной энергии → не срабатывает
             }
             let mut buf = [0u8; RANDOM_BUF_LEN];
             // [0,1): u64::MAX + 1.0 как знаменатель (иначе 1.0 ∈ диапазону).
@@ -467,14 +467,13 @@ fn rune_procs(
             if !crate::systems::rune_proc_roll(rune.chance, roll) {
                 continue;
             }
-            // Сработало: заряды — сразу в кэш, БД/бафф — в tick_once.
-            let new_charges = rune.charges - rune.cost;
-            world.spend_char_rune(&char_id, rune.socket_index, new_charges);
+            // M102: энергия — сразу в кэш, БД/бафф — в tick_once.
+            if !world.take_char_energy(&char_id, rune.cost) {
+                continue;
+            }
             plan.rune_work.push(RuneWork {
                 char_id: char_id.clone(),
-                staff_uid: rune.staff_uid.clone(),
-                socket_index: rune.socket_index,
-                new_charges,
+                energy_cost: rune.cost,
                 buff: rune.buff.clone(),
             });
             // M18/F58d: эффект на цель (стен/кровотечение/корни) —
@@ -632,7 +631,11 @@ fn plan_burn_ticks(plan: &mut Plan, world: &mut World, now_ms: i64, skills_cfg: 
             amount: dps,
             crit: false,
             miss: false,
-            text: format!("{mob_name} горит: **{dps}**"),
+            text: if world.burn_kind(&mob_id) == "poison" {
+                format!("{mob_name} отравлен: **{dps}**")
+            } else {
+                format!("{mob_name} горит: **{dps}**")
+            },
             extra: Default::default(),
         };
         for addr in world.chars_in_location(&loc) {

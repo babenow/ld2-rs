@@ -277,7 +277,9 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
   "stats": { "dmg": "3..5", "magic": 2 },
   "requires": { "attr": { "int": 12 }, "profession": null, "level": null },
   "sockets": [ { "index": 0, "accepts": "rune",              // M18/F58 (ADR-012): тип слота: rune|gem; аддитивно
-                    "rune": { "name": "Руна огня", "spell": "fire_dart", "charges": 7, "max": 10, "damage": 12,
+                    "rune": { "name": "Руна Лок", "spell": "fire_dart", "charges": 0, "max": 0,
+                              "cost": 3,                      // M102: рунная энергия за каст/прок
+                              "damage": 12,
                               "glyph": "f",                   // M18/F58f: знак руны (контент stats.glyph); аддитивно
                               "detail": ["+12 к урону"],       // подпись слота (что даёт); сервер-строки §8
                               "rarity": "uncommon" } },      // M18/F58f: раритет вставленного — знак самоцвета
@@ -357,7 +359,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `item.drop` | `{item_uid, qty?}` | `{}` | − | выбросить (в PvP-зоне = лут). Предмет с печатью (`personal`) не падает на землю, а уничтожается (`evt/item/removed`, reason `destroyed`) |
 | `item.move` | `{item_uid, target_uid?}` или `{item_uid, to_container, to_index}` | `{}` / `{item_uid, container, slot_index}` | − | перемещение (M28): legacy `target_uid` — поменять местами в рюкзаке; `to_container` (`backpack`/`bags`/uid сумки) + `to_index` — положить в ячейку контейнера (ack несёт итоговое место); снятие/надевание сумки — перенос в `bags`/из `bags`; непустую сумку снять/выбросить нельзя (`E_INVENTORY_FULL`); сумка с `bag_types` принимает только эти типы (`E_BAG_TYPE`); спец-слоты панели (`bag_slots+0/1/2` — реагенты, колчан, ключница) принимают только сумку своего `bag_kind` (`E_BAG_SLOT`) |
 | `magic.scroll_cast` | `{item_uid, target_id?}` | `{}` | − | каст со свитка |
-| `magic.rune_cast` | `{staff_uid, socket_index, target_id?}` | `{}` | − | каст с руны предмета с сокетами (M25 — не только посох); **M24**: `stats.class` руны (warrior\|archer\|mage) — каст только своему классу, иначе `E_REQUIREMENT_ATTR` (нет поля — любому классу) |
+| `magic.rune_cast` | `{staff_uid, socket_index, target_id?}` | `{}` | − | каст с руны предмета с сокетами (M25 — не только посох); **M24**: `stats.class` руны (warrior\|archer\|mage) — каст только своему классу, иначе `E_REQUIREMENT_ATTR` (нет поля — любому классу); **M102**: каст тратит рунную энергию (`cost`), не заряды |
 | `socket.insert` | `{staff_uid, socket_index, rune_uid}` | `{staff, char?}` | − | инкрустация (`staff_uid` — uid цели; M17/F30a; M18/F32: руны → оружие `weapon`/`staff`, самоцветы → броня `armor`; цель надета — ack несёт `char`) — **M18/F58** сверяется `accepts` слота, а не тип предмета (гемы в оружие); **M24**: инкрустация в **один** предмет — стак (qty>1) не заполняется целиком: целевая штука становится отдельной строкой (`evt/item/added`), старый стак −1 (`evt/item/state`), ack несёт `staff` уже новой строки |
 | `socket.extract` | `{staff_uid, socket_index}` | `{staff, rune, char?}` | − | извлечение (цель надета — ack несёт `char`, M18/F32) |
 | `upgrade.preview` | `{item_uid}` | `{preview_id, delta{}, cost{}, chance?}` | + | превью «сейчас→после»; **M18/F54:** без активного камня → `E_INGREDIENTS`; `chance` уже включает бонус камня × рейты сервера |
@@ -431,7 +433,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | Событие | Payload | Назначение |
 |---|---|---|
 | `evt/char/xp` | `{ skill_id, amount, skill_xp, rank?, xp_to_next?, xp_points_left?, progress? }` | начисление XP навыка (`rank` — при повышении, `xp_points_left` — остаток очков опыта после обучения у тренера); `progress: {total_xp, level, xp_in_level, xp_to_next}` (M98) — опыт/уровень персонажа в том же событии, шкала обновляется без `state.resync` (убийства и квесты — одинаково) |
-| `evt/char/stats` | `{ patch }` | изменение атрибутов/HP/MP |
+| `evt/char/stats` | `{ patch }` | изменение атрибутов/HP/MP; M102: `rune_energy` — текущая рунная энергия |
 | `evt/char/death` | `{ victim_char: true, lost_items[], corpse, respawn { location_id, delay_s } }` | смерть ПЕРСОНАЖА, полная потеря лута |
 | `evt/location/changed` | `{ location: LocationSnapshot }` | новая локация (broadcast в ней же) |
 | `evt/entity/spawn` | `{ entity: Entity, location_id, text? }` | появление сущности; M47: у мобов `entity.extra.effects` — активные эффекты; M29: `text` — готовая строка журнала («пришла Сара»), без неё клиент пишет «{name} появляется»; M45: моб, прибежавший к стрелку из соседней локации, приходит с `text` «{name} прибегает к вам» |
@@ -452,7 +454,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `evt/combat/hit` | `{ source, source_name, target, target_name, kind, amount, crit, miss, text }` | удар; `kind` = melee\|skill\|rune\|scroll\|magic (M45: посох/жезл/лук); `text` — серверный, рендерится как есть; M17/F30f: `**…**` — жирные сегменты (слова заклинания и урон), кастеру — «вы», наблюдателям — имя |
 | `evt/combat/cooldown` | `{ skill_id?, until_epoch, duration_ms? }` | блокировка действия; `item:<def_id>` + `duration_ms` — кулдаун предмета (M17/F30g, прогресс-бар кнопки) |
 | `evt/combat/end` | `{ reason }` | конец боя |
-| `evt/magic/cast` | `{ by, by_name, spell, what: "scroll"\|"rune", target?, charges_left?, mp_left?, ok }` | каст (свой/чужой); `charges_left` — заряды руны, `mp_left` — остаток маны |
+| `evt/magic/cast` | `{ by, by_name, spell, what: "scroll"\|"rune", target?, charges_left?, mp_left?, ok }` | каст (свой/чужой); `charges_left` — остаток рунной энергии (M102), `mp_left` — остаток маны |
 
 ### Предметы
 | Событие | Payload | Назначение |
@@ -591,6 +593,8 @@ T_new = min( T_MAX ,  T + k · t · (1 − T / T_MAX) )
 4. Несовпадение `v` (например, клиент `v=1`, сервер `v=2`) → клиент показывает «Требуется обновление клиента» (блокирует вход, кроме dev-сборки); discovery `version` тоже обязан совпасть (§15).
 5. Незнакомый `type` — игнорировать с логом (никогда не ронять).
 6. Типы — только в `ld2-protocol`; правки контракта = PR `[tz-amend]` + golden-тесты **до** изменений клиента.
+
+M102: в `CharacterState` аддитивно добавлены `rune_energy` и `rune_energy_max` — общий пул рунной энергии (макс из `[gameplay.magic].rune_energy_max`, дефолт 8); прок и каст руны тратят энергию (`RuneInfo.cost`), поля сокета `charges`/`max` остаются для совместимости нулями. Баффы рун на себя — строки `char_buffs` с `kind = "<руна>:<параметр>"` (несколько `effects` дают несколько строк), процентные `hp`/`mp` входят в пересчёт пулов; эффект `poison` на мобе тикает как `burn` с `kind` из `effect` и уменьшает сопротивление силам природы (магический урон).
 
 M97: в `CharacterState` аддитивно добавлены `talents` (`[{id, rank}]` — изученные ранги)
 и `talent_trees` (`[{id, name, talents:[{id,name,max_rank,tier,requires,description,effects}]}]` —

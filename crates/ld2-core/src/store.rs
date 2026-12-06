@@ -43,7 +43,6 @@ const LOG_LIMIT: usize = 1000;
 pub const CHAT_CHANNELS: [&str; 7] = [
     "system", "location", "global", "party", "raid", "guild", "whisper",
 ];
-/// Ёмкость истории посещённых.
 const VISITED_LIMIT: usize = 50;
 
 impl Default for AppStore {
@@ -200,6 +199,7 @@ impl AppStore {
             map_root: String::new(),
             admin_god: false,
             stun: None,
+            afflicts: Vec::new(),
             admin_target_items: None,
             npc_dialog: None,
             orders: Vec::new(),
@@ -3680,6 +3680,7 @@ mod tests {
             name: "Руна льда".into(),
             spell: "ice_shard".into(),
             charges: 5,
+            cost: None,
             max: 5,
             glyph: None,
             detail: None,

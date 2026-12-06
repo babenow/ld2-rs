@@ -21,6 +21,8 @@ pub const EFFECT_BLIND: &str = "blind";
 pub const EFFECT_BLEED: &str = "bleed";
 pub const EFFECT_ROOT: &str = "root";
 pub const EFFECT_BURN: &str = "burn";
+/// M102: яд — DoT школы природы на мобе (как горение, свой период).
+pub const EFFECT_POISON: &str = "poison";
 
 /// Действия разделки трупа (`corpse.harvest`).
 pub const ACTION_SKIN: &str = "skin";

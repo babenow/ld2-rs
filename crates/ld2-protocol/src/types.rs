@@ -119,59 +119,6 @@ pub struct Requires {
     pub level: Option<i32>,
 }
 
-/// Заряды руны в сокете (D4: каст тратит ману И заряд).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct RuneInfo {
-    pub name: String,
-    pub spell: String,
-    pub charges: i32,
-    pub max: i32,
-    /// M17/F30a: +урон руны в оружии (аддитивно §6: `None` — у
-    /// сервера без поля).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub damage: Option<i64>,
-    /// M17/F30g: определение руны — ключ кулдауна каста на клиенте.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub def_id: Option<String>,
-    /// M18/F58f: настраиваемый знак руны — контент-поле `glyph`
-    /// (параметры руны, `stats.glyph`); латинская буква `a..=z`/`A..=Z`
-    /// — глиф шрифта Dwarven Runes. Аддитивно §11: поля нет у сервера
-    /// или руны → клиент фолбэчит стабильным хешем имени руны.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub glyph: Option<String>,
-    /// M24: класс руны (`stats.class`: warrior|archer|mage) — каст
-    /// и авто-приём только своему классу; аддитивно §11: поля нет у
-    /// сервера/старой записи → любому классу.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub class: Option<String>,
-    /// M18/F58f: раритет вставленного предмета — у самоцвета символ
-    /// в отображении зависит от него (предмет и слот). Сервер кладёт
-    /// при инкрустации (§8); аддитивно §11: поля нет → клиент
-    /// показывает слот прежним символом ◈.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub rarity: Option<String>,
-    /// M18/F58f: подпись занятого слота — что даёт вставка (урон/шанс/
-    /// бафф/эффект/трата; для самоцвета — атрибут). Сервер формирует
-    /// при инкрустации (§8 — сервер-истина); аддитивно §11: старый
-    /// сервер/старые записи без поля → клиент показывает без подписи.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub detail: Option<Vec<String>>,
-}
-
-/// Сокет посоха: `rune: null` — свободный (`◈◈○` в UI, ФР-09).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct Socket {
-    pub index: u32,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub rune: Option<RuneInfo>,
-    /// M18/F58 (ADR-012): тип слота — что он принимает (`rune` | `gem`).
-    /// Аддитивно §11: старый сервер поля не шлёт → клиент фолбэчит по
-    /// типу предмета (прежнее поведение: броня — самоцветы,
-    /// оружие/посох — руны).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub accepts: Option<String>,
-}
-
 /// M18/F47/ADR-010: бонус предмета — атрибут, параметр или навык
 /// (`kind`: `attr` | `param` | `skill`); `pct` — проценты, только у
 /// `param` (суммируются к итогу).
@@ -461,6 +408,8 @@ pub struct CrimeLogEntry {
 /// Экипировка: слот → `item_uid` (или `null`, если пусто) — §4.8.2.
 pub type EquipMap = BTreeMap<String, Option<String>>;
 
+mod rune;
+pub use rune::*;
 mod talents;
 pub use talents::*;
 
@@ -527,6 +476,12 @@ pub struct CharacterState {
     pub xp_points: i64,
     #[serde(default)]
     pub talent_points: i64,
+    /// M102: запас рунной энергии (прок и каст рун).
+    #[serde(default)]
+    pub rune_energy: i32,
+    /// M102: максимум рунной энергии.
+    #[serde(default = "default_rune_energy_max")]
+    pub rune_energy_max: i32,
     /// M97: изученные таланты (id + ранги).
     #[serde(default)]
     pub talents: Vec<TalentState>,
@@ -574,6 +529,10 @@ pub struct CharacterState {
     pub extra: JsonMap,
 }
 
+/// M102: максимум рунной энергии по умолчанию.
+fn default_rune_energy_max() -> i32 {
+    8
+}
 /// Фолбэк пола для снапшотов старых серверов (M18/F34, §11).
 fn default_gender() -> String {
     "male".to_string()

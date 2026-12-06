@@ -28,14 +28,12 @@ pub(crate) struct KillXp {
     pub(crate) target: Option<String>,
 }
 
-/// M18/F58d: отложенная работа авто-приёма руны — применяется в
-/// `tick_once` (у плана нет доступа к БД): расход зарядов + бафф.
+/// M102: отложенная работа авто-приёма руны — применяется в
+/// `tick_once` (у плана нет доступа к БД): расход рунной энергии + бафф.
 pub(super) struct RuneWork {
     pub(super) char_id: String,
-    /// uid оружия-носителя (запись charges).
-    pub(super) staff_uid: String,
-    pub(super) socket_index: u32,
-    pub(super) new_charges: i64,
+    /// Сколько рунной энергии списать (уже вычтено из кэша мира).
+    pub(super) energy_cost: i64,
     /// Наложить бафф персонажа (`stats.buff` руны).
     pub(super) buff: Option<crate::world::RuneBuff>,
 }

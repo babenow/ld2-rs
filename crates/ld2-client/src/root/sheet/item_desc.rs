@@ -487,10 +487,9 @@ fn item_extra_block(
                         name.to_string()
                     } else {
                         format!(
-                            "{}: {}/{}",
+                            "{}: −{} энергии",
                             name,
-                            rune.get("charges").and_then(|v| v.as_i64()).unwrap_or(0),
-                            rune.get("max").and_then(|v| v.as_i64()).unwrap_or(0)
+                            rune.get("cost").and_then(|v| v.as_i64()).unwrap_or(1)
                         )
                     }
                 } else {

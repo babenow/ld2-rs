@@ -219,10 +219,7 @@ async fn drop_epic_item_works() {
     }
     let spawn = spawn_evt.expect("evt/entity/spawn пришёл");
     let dropped = dropped_evt.expect("evt/item/dropped пришёл");
-    assert_eq!(
-        dropped["payload"]["item_name"],
-        "Руна пламени: Искра-Порыв-Пепел"
-    );
+    assert_eq!(dropped["payload"]["item_name"], "Руна Хель");
     assert_eq!(spawn["payload"]["location_id"], "l_village");
 
     let seq = a

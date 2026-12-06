@@ -3,7 +3,6 @@
 use super::*;
 
 impl Config {
-    /// Чтение файла → десериализация → валидация (fail-fast).
     pub fn load(path: impl AsRef<Path>) -> Result<Self, ConfigError> {
         let path = path.as_ref();
         let text = std::fs::read_to_string(path).map_err(|err| ConfigError::Io {
@@ -24,7 +23,6 @@ impl Config {
         Ok(cfg)
     }
 
-    /// Все проблемы конфига сразу (пустой вектор — конфиг валиден).
     pub fn problems(&self) -> Vec<String> {
         let mut out = Vec::new();
         self.check_server(&mut out);
@@ -78,7 +76,6 @@ impl Config {
     }
 
     fn check_auth(&self, out: &mut Vec<String>) {
-        // [auth]
         if self.auth.access_ttl_s < 60 {
             out.push("auth.access_ttl_s: должен быть ≥ 60".into());
         }
@@ -343,6 +340,9 @@ impl Config {
             || self.gameplay.magic.rune_recharge_s <= 0.0
         {
             out.push("gameplay.magic.rune_recharge_s: должен быть > 0".into());
+        }
+        if !(1..=64).contains(&self.gameplay.magic.rune_energy_max) {
+            out.push("gameplay.magic.rune_energy_max: должен быть в 1..=64".into());
         }
         if self.gameplay.magic.mana.rune_cost == 0 {
             out.push("gameplay.magic.mana.rune_cost: должен быть ≥ 1".into());

@@ -68,6 +68,7 @@ pub(super) fn t(key: Key) -> &'static str {
         HpLabel => "Здоровье",
         MpLabel => "Мана",
         XpPointsLabel => "Очки опыта", // M3: мир
+        RuneEnergyLabel => "Рунная энергия", // M102
         ExitsLabel => "Выходы",
         PlayersLabel => "Игроки",
         MonstersLabel => "Монстры",
@@ -579,7 +580,6 @@ pub(super) fn t(key: Key) -> &'static str {
         SpellFireDart => "Струя пламени",
         SpellFrostBolt => "Ледяная стрела",
         SpellStormBolt => "Удар шторма",
-        // M18/F58d: руны воина/лучника (ADR-012 §5).
         SpellPrecision => "Меткий удар",
         SpellFury => "Ярость",
         SpellFortitude => "Стойкость",

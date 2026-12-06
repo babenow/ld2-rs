@@ -198,20 +198,16 @@ pub async fn run(state: SharedState) {
             shop_restock_step(&state).await;
             // Снятие шкур: готовые разделки (сервер-джобы5 с).
             harvest_step(&state).await;
-            // M18/F58c: заряды рун (режим `time`; `item` — без тикера).
+            // M102: рунная энергия восстанавливается всегда (общий пул).
             recharge_acc += 1.0;
             let interval_s = state.config.gameplay.magic.rune_recharge_s;
-            if state.config.gameplay.magic.rune_recharge == "time" {
-                let mut steps: u32 = 0;
-                while recharge_acc >= interval_s {
-                    recharge_acc -= interval_s;
-                    steps += 1;
-                }
-                if steps > 0 {
-                    rune_recharge_step(&state, steps).await;
-                }
-            } else {
-                recharge_acc = 0.0;
+            let mut steps: u32 = 0;
+            while recharge_acc >= interval_s {
+                recharge_acc -= interval_s;
+                steps += 1;
+            }
+            if steps > 0 {
+                rune_recharge_step(&state, steps).await;
             }
         }
     }
@@ -280,87 +276,61 @@ pub(super) async fn apply_rune_work(state: &SharedState, work: &[RuneWork]) {
     // Персонажи, чей список баффов изменился → одна полная замена на каждого.
     let mut buffs_dirty: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
     for w in work {
-        // ── расход зарядов в БД ────────────────────────────────────────
-        let row = match crate::db::items::find(&state.pool, &w.staff_uid, &w.char_id).await {
-            Ok(Some(row)) => row,
-            Ok(None) => continue,
-            Err(e) => {
-                warn!("авто-приём (поиск {}): {e}", w.staff_uid);
+        // ── M102: расход рунной энергии в БД ──────────────────────────
+        let cost = i32::try_from(w.energy_cost).unwrap_or(i32::MAX);
+        match crate::db::characters::spend_rune_energy(&state.pool, &w.char_id, cost).await {
+            Ok(Some(energy)) => {
+                let mut patch = serde_json::Map::new();
+                patch.insert("rune_energy".into(), json!(energy));
+                let text = crate::session::event_text(
+                    names::EVT_CHAR_STATS,
+                    None,
+                    serde_json::to_value(ld2_protocol::evt::CharStats { patch })
+                        .unwrap_or_default(),
+                );
+                if !text.is_empty() {
+                    let mut world = state.world.lock().expect("мир");
+                    world.set_char_energy(&w.char_id, energy);
+                    world.send_to_char(&w.char_id, text);
+                }
+            }
+            Ok(None) => {
+                // Гонка с регенерацией/кастом: кэш мог разойтись.
+                crate::session::refresh_char_runes(state, &w.char_id).await;
                 continue;
             }
-        };
-        let mut sockets: Vec<serde_json::Value> =
-            serde_json::from_value(row.sockets.clone()).unwrap_or_default();
-        let Some(slot) = sockets.get_mut(w.socket_index as usize) else {
-            continue;
-        };
-        if let Some(r) = slot.get_mut("rune") {
-            r["charges"] = json!(w.new_charges);
-        }
-        let new_sockets = serde_json::Value::Array(sockets);
-        match crate::db::items::set_sockets_if_unchanged(
-            &state.pool,
-            &w.staff_uid,
-            &row.sockets,
-            new_sockets.clone(),
-        )
-        .await
-        {
-            Ok(true) => {
-                // Патч сокетов владельцу (wire-виде — accepts из def).
-                let mut updated = row.clone();
-                updated.sockets = new_sockets;
-                if let Ok(Some(def)) = crate::db::items::def(&state.pool, &updated.def_id).await {
-                    let snapshot = crate::session::item_snapshot(&updated, &def);
-                    if let Some(sockets_wire) = snapshot.sockets {
-                        let mut patch = serde_json::Map::new();
-                        patch.insert(
-                            "sockets".into(),
-                            serde_json::to_value(&sockets_wire).unwrap_or_default(),
-                        );
-                        let text = crate::session::event_text(
-                            names::EVT_ITEM_STATE,
-                            None,
-                            serde_json::to_value(ld2_protocol::evt::ItemState {
-                                uid: w.staff_uid.clone(),
-                                patch,
-                            })
-                            .unwrap_or_default(),
-                        );
-                        if !text.is_empty() {
-                            let world = state.world.lock().expect("мир");
-                            world.send_to_char(&w.char_id, text);
-                        }
-                    }
-                }
+            Err(e) => {
+                warn!("авто-приём (энергия {}): {e}", w.char_id);
+                continue;
             }
-            Ok(false) => {
-                // Гонка с кастом/тикером: кэш мог разойтись — пересборка.
-                crate::session::refresh_char_runes(state, &w.char_id).await;
-            }
-            Err(e) => warn!("авто-приём (запись {}): {e}", w.staff_uid),
         }
 
-        // ── наложение баффа ────────────────────────────────────────────
+        // ── наложение баффа (по строке на эффект) ─────────────────────
         if let Some(buff) = &w.buff {
-            let res = crate::db::buffs::apply(
-                &state.pool,
-                &w.char_id,
-                &buff.kind,
-                &buff.title,
-                &buff.param,
-                buff.value,
-                buff.pct,
-                buff.duration_s,
-                buff.max_stacks,
-                now,
-            )
-            .await;
-            match res {
-                Ok(()) => {
-                    buffs_dirty.insert(w.char_id.clone());
+            for effect in &buff.effects {
+                if effect.value == 0 {
+                    continue;
                 }
-                Err(e) => warn!("авто-приём (бафф {}): {e}", buff.kind),
+                let kind = format!("{}:{}", buff.kind, effect.param);
+                match crate::db::buffs::apply(
+                    &state.pool,
+                    &w.char_id,
+                    &kind,
+                    &buff.title,
+                    &effect.param,
+                    effect.value,
+                    effect.pct,
+                    buff.duration_s,
+                    buff.max_stacks,
+                    now,
+                )
+                .await
+                {
+                    Ok(()) => {
+                        buffs_dirty.insert(w.char_id.clone());
+                    }
+                    Err(e) => warn!("авто-приём (бафф {kind}): {e}"),
+                }
             }
         }
     }

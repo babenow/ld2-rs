@@ -170,7 +170,8 @@ success_chance_min = 0.15
 
 [gameplay.magic]
 rune_recharge = "time"         # M18/F58c (ADR-012 §4): тикер зарядов; "item" — только извлечением
-rune_recharge_s = 30.0         # сек на восстановление одного заряда руны
+rune_recharge_s = 30.0
+rune_energy_max = 8            # M102: максимум рунной энергии (прок/каст рун)         # сек на восстановление одного заряда руны
 scroll_requires_target = true
 
 [gameplay.magic.mana]      # ADR-002: мана

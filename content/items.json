@@ -6759,490 +6759,655 @@
     {
       "id": "rune_binding",
       "type": "rune",
-      "name": "Руна опутывания",
+      "name": "Руна Игг",
       "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "spell": "entangle",
         "damage": 6,
-        "chance": 0.3,
-        "charges": 5,
-        "max": 8,
+        "chance": 0.08,
+        "cost": 3,
         "glyph": "v",
+        "bonuses": [
+          {
+            "param": "accuracy",
+            "value": 2
+          }
+        ],
+        "class": "archer",
         "effect": {
           "kind": "root",
-          "duration_s": 5
-        },
-        "class": "archer"
+          "duration_s": 4,
+          "title": "Опутывание"
+        }
       },
-      "gold_value": 80,
-      "description": "Руна опутывания: руна, которую вставляют в гнездо предмета. Заклинание «entangle», урон 6. Зарядов 5/8."
+      "gold_value": 150,
+      "description": "Руна Игг: руна, которую вставляют в гнездо предмета. Заклинание «entangle», урон 6. Пассивно: +2 accuracy. Прок 8% за удар, тратит 3 рунной энергии. На противника «Опутывание» на 4 с."
     },
     {
       "id": "rune_bloodletter",
       "type": "rune",
-      "name": "Руна кровотечения",
+      "name": "Руна Каш",
       "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "spell": "hemorrhage",
         "damage": 7,
-        "chance": 0.3,
-        "charges": 5,
-        "max": 8,
+        "chance": 0.08,
+        "cost": 3,
         "glyph": "b",
+        "bonuses": [
+          {
+            "param": "damage",
+            "value": 2
+          }
+        ],
+        "class": "warrior",
         "effect": {
           "kind": "bleed",
           "value": 3,
-          "duration_s": 6
-        },
-        "class": "warrior"
+          "duration_s": 6,
+          "title": "Кровотечение"
+        }
       },
-      "gold_value": 80,
-      "description": "Руна кровотечения: руна, которую вставляют в гнездо предмета. Заклинание «hemorrhage», урон 7. Зарядов 5/8."
+      "gold_value": 150,
+      "description": "Руна Каш: руна, которую вставляют в гнездо предмета. Заклинание «hemorrhage», урон 7. Пассивно: +2 damage. Прок 8% за удар, тратит 3 рунной энергии. На противника «Кровотечение»: 3 на 6 с."
     },
     {
       "id": "rune_fire",
       "type": "rune",
-      "name": "Руна огня",
+      "name": "Руна Лок",
       "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "spell": "fire_dart",
         "damage": 12,
-        "school": "fire",
-        "charges": 7,
-        "max": 10,
+        "chance": 0.1,
+        "cost": 3,
         "glyph": "f",
-        "class": "mage"
+        "bonuses": [
+          {
+            "param": "magic_crit_chance",
+            "value": 2
+          }
+        ],
+        "school": "fire",
+        "class": "mage",
+        "effect": {
+          "kind": "burn",
+          "value": 12,
+          "period_s": 1,
+          "duration_s": 8,
+          "title": "Горение"
+        }
       },
-      "gold_value": 40,
-      "description": "Руна огня: руна, которую вставляют в гнездо предмета. Заклинание «fire_dart», урон 12. Зарядов 7/10."
+      "gold_value": 55,
+      "description": "Руна Лок: руна, которую вставляют в гнездо предмета. Заклинание «fire_dart», урон 12. Пассивно: +2 magic_crit_chance. Прок 10% за удар, тратит 3 рунной энергии. На противника «Горение»: 12 каждые 1 с на 8 с."
     },
     {
       "id": "rune_flame_ash",
       "type": "rune",
-      "name": "Руна пламени: Искра-Порыв-Пепел",
+      "name": "Руна Хель",
       "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "spell": "flame_word",
         "damage": 12,
-        "chance": 0.3,
-        "charges": 4,
-        "max": 10,
+        "chance": 0.05,
+        "cost": 5,
         "glyph": "SGA",
+        "bonuses": [
+          {
+            "param": "magic_crit_damage",
+            "value": 8
+          }
+        ],
         "school": "fire",
+        "class": "mage",
         "buff": {
-          "param": "magic_crit_chance",
-          "value": 8,
+          "title": "Пепел Хель",
           "duration_s": 12,
-          "max_stacks": 2
-        },
-        "buff2": {
-          "param": "damage",
-          "value": 10,
-          "pct": true,
-          "duration_s": 12,
-          "max_stacks": 2
+          "max_stacks": 1,
+          "effects": [
+            {
+              "param": "magic_crit_damage",
+              "value": 10
+            }
+          ]
         },
         "effect": {
           "kind": "burn",
-          "value": 3,
+          "value": 10,
           "period_s": 2,
-          "duration_s": 6
-        },
-        "class": "mage"
+          "duration_s": 10,
+          "title": "Пепел"
+        }
       },
-      "gold_value": 260,
-      "description": "Руна пламени: Искра-Порыв-Пепел: руна, которую вставляют в гнездо предмета. Заклинание «flame_word», урон 12. Зарядов 4/10."
+      "gold_value": 400,
+      "description": "Руна Хель: руна, которую вставляют в гнездо предмета. Заклинание «flame_word», урон 12. Пассивно: +8 magic_crit_damage. Прок 5% за удар, тратит 5 рунной энергии. На себя «Пепел Хель»: +10 magic_crit_damage на 12 с. На противника «Пепел»: 10 каждые 2 с на 10 с."
     },
     {
       "id": "rune_flame_gust",
       "type": "rune",
-      "name": "Руна пламени: Искра-Порыв",
+      "name": "Руна Соль",
       "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "spell": "flame_word",
         "damage": 11,
-        "chance": 0.3,
-        "charges": 5,
-        "max": 10,
+        "chance": 0.06,
+        "cost": 4,
         "glyph": "SG",
+        "bonuses": [
+          {
+            "param": "magic_crit_chance",
+            "value": 3
+          }
+        ],
         "school": "fire",
+        "class": "mage",
         "buff": {
-          "param": "magic_crit_chance",
-          "value": 8,
+          "title": "Порыв Соль",
           "duration_s": 12,
-          "max_stacks": 2
-        },
-        "buff2": {
-          "param": "damage",
-          "value": 10,
-          "pct": true,
-          "duration_s": 12,
-          "max_stacks": 2
-        },
-        "class": "mage"
+          "max_stacks": 1,
+          "effects": [
+            {
+              "param": "magic_crit_chance",
+              "value": 8
+            },
+            {
+              "param": "magic_crit_damage",
+              "value": 10
+            }
+          ]
+        }
       },
-      "gold_value": 130,
-      "description": "Руна пламени: Искра-Порыв: руна, которую вставляют в гнездо предмета. Заклинание «flame_word», урон 11. Зарядов 5/10."
+      "gold_value": 150,
+      "description": "Руна Соль: руна, которую вставляют в гнездо предмета. Заклинание «flame_word», урон 11. Пассивно: +3 magic_crit_chance. Прок 6% за удар, тратит 4 рунной энергии. На себя «Порыв Соль»: +8 magic_crit_chance, +10 magic_crit_damage на 12 с."
     },
     {
       "id": "rune_flame_spark",
       "type": "rune",
-      "name": "Руна пламени: Искра",
+      "name": "Руна Мани",
       "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "spell": "flame_word",
         "damage": 10,
-        "chance": 0.3,
-        "charges": 6,
-        "max": 10,
+        "chance": 0.08,
+        "cost": 3,
         "glyph": "S",
+        "bonuses": [
+          {
+            "param": "magic_crit_chance",
+            "value": 2
+          }
+        ],
         "school": "fire",
+        "class": "mage",
         "buff": {
-          "param": "magic_crit_chance",
-          "value": 8,
+          "title": "Искра Мани",
           "duration_s": 12,
-          "max_stacks": 2
-        },
-        "class": "mage"
+          "max_stacks": 2,
+          "effects": [
+            {
+              "param": "magic_crit_chance",
+              "value": 8
+            }
+          ]
+        }
       },
-      "gold_value": 60,
-      "description": "Руна пламени: Искра: руна, которую вставляют в гнездо предмета. Заклинание «flame_word», урон 10. Зарядов 6/10."
+      "gold_value": 55,
+      "description": "Руна Мани: руна, которую вставляют в гнездо предмета. Заклинание «flame_word», урон 10. Пассивно: +2 magic_crit_chance. Прок 8% за удар, тратит 3 рунной энергии. На себя «Искра Мани»: +8 magic_crit_chance на 12 с."
     },
     {
       "id": "rune_frost",
       "type": "rune",
-      "name": "Руна мороза",
+      "name": "Руна Нид",
       "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "spell": "frost_bolt",
         "damage": 10,
-        "school": "frost",
-        "charges": 6,
-        "max": 8,
+        "chance": 0.08,
+        "cost": 3,
         "glyph": "n",
-        "class": "mage"
+        "bonuses": [
+          {
+            "param": "magic_resist",
+            "value": 2
+          }
+        ],
+        "school": "frost",
+        "class": "mage",
+        "effect": {
+          "kind": "stun",
+          "duration_s": 2,
+          "title": "Окоченение"
+        }
       },
-      "gold_value": 60,
-      "description": "Руна мороза: руна, которую вставляют в гнездо предмета. Заклинание «frost_bolt», урон 10. Зарядов 6/8."
+      "gold_value": 55,
+      "description": "Руна Нид: руна, которую вставляют в гнездо предмета. Заклинание «frost_bolt», урон 10. Пассивно: +2 magic_resist. Прок 8% за удар, тратит 3 рунной энергии. На противника «Окоченение» на 2 с."
     },
     {
       "id": "rune_fury",
       "type": "rune",
-      "name": "Руна ярости",
-      "rarity": "uncommon",
+      "name": "Руна Один",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "spell": "fury",
         "damage": 10,
-        "chance": 0.25,
-        "charges": 6,
-        "max": 8,
+        "chance": 0.08,
+        "cost": 3,
         "glyph": "r",
+        "bonuses": [
+          {
+            "param": "crit_chance",
+            "value": 2
+          }
+        ],
+        "class": "warrior",
         "buff": {
-          "param": "crit_chance",
-          "value": 8,
+          "title": "Ярость Одина",
           "duration_s": 12,
-          "max_stacks": 2
-        },
-        "class": "warrior"
+          "max_stacks": 2,
+          "effects": [
+            {
+              "param": "crit_chance",
+              "value": 8
+            }
+          ]
+        }
       },
-      "gold_value": 60,
-      "description": "Руна ярости: руна, которую вставляют в гнездо предмета. Заклинание «fury», урон 10. Зарядов 6/8."
+      "gold_value": 150,
+      "description": "Руна Один: руна, которую вставляют в гнездо предмета. Заклинание «fury», урон 10. Пассивно: +2 crit_chance. Прок 8% за удар, тратит 3 рунной энергии. На себя «Ярость Одина»: +8 crit_chance на 12 с."
     },
     {
       "id": "rune_hawk_eye",
       "type": "rune",
-      "name": "Руна сокола: Око",
+      "name": "Руна Хейм",
       "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "spell": "hawks_eye",
         "damage": 8,
-        "chance": 0.3,
-        "charges": 6,
-        "max": 8,
+        "chance": 0.08,
+        "cost": 3,
         "glyph": "E",
+        "bonuses": [
+          {
+            "param": "accuracy",
+            "value": 2
+          }
+        ],
+        "class": "archer",
         "buff": {
-          "param": "accuracy",
-          "value": 6,
-          "duration_s": 12,
-          "max_stacks": 3
-        },
-        "class": "archer"
+          "title": "Око Хеймдалля",
+          "duration_s": 15,
+          "max_stacks": 1,
+          "effects": [
+            {
+              "param": "accuracy",
+              "value": 8
+            }
+          ]
+        }
       },
       "gold_value": 55,
-      "description": "Руна сокола: Око: руна, которую вставляют в гнездо предмета. Заклинание «hawks_eye», урон 8. Зарядов 6/8."
+      "description": "Руна Хейм: руна, которую вставляют в гнездо предмета. Заклинание «hawks_eye», урон 8. Пассивно: +2 accuracy. Прок 8% за удар, тратит 3 рунной энергии. На себя «Око Хеймдалля»: +8 accuracy на 15 с."
     },
     {
       "id": "rune_hawk_sting",
       "type": "rune",
-      "name": "Руна сокола: Око-Ветер-Жало",
+      "name": "Руна Фен",
       "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "spell": "hawks_eye",
         "damage": 10,
-        "chance": 0.3,
-        "charges": 4,
-        "max": 8,
+        "chance": 0.05,
+        "cost": 5,
         "glyph": "EWS",
+        "bonuses": [
+          {
+            "param": "crit_damage",
+            "value": 5
+          }
+        ],
+        "class": "archer",
         "buff": {
-          "param": "accuracy",
-          "value": 6,
-          "duration_s": 12,
-          "max_stacks": 3
-        },
-        "buff2": {
-          "param": "damage",
-          "value": 10,
-          "pct": true,
-          "duration_s": 12,
-          "max_stacks": 2
+          "title": "Жало Фенрира",
+          "duration_s": 15,
+          "max_stacks": 1,
+          "effects": [
+            {
+              "param": "damage",
+              "value": 12,
+              "pct": true
+            }
+          ]
         },
         "effect": {
-          "kind": "root",
-          "duration_s": 4
-        },
-        "class": "archer"
+          "kind": "poison",
+          "value": 10,
+          "period_s": 3,
+          "duration_s": 30,
+          "title": "Отравление"
+        }
       },
-      "gold_value": 260,
-      "description": "Руна сокола: Око-Ветер-Жало: руна, которую вставляют в гнездо предмета. Заклинание «hawks_eye», урон 10. Зарядов 4/8."
+      "gold_value": 400,
+      "description": "Руна Фен: руна, которую вставляют в гнездо предмета. Заклинание «hawks_eye», урон 10. Пассивно: +5 crit_damage. Прок 5% за удар, тратит 5 рунной энергии. На себя «Жало Фенрира»: +12% damage на 15 с. На противника «Отравление»: 10 каждые 3 с на 30 с."
     },
     {
       "id": "rune_hawk_wind",
       "type": "rune",
-      "name": "Руна сокола: Око-Ветер",
+      "name": "Руна Сив",
       "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "spell": "hawks_eye",
         "damage": 9,
-        "chance": 0.3,
-        "charges": 5,
-        "max": 8,
+        "chance": 0.07,
+        "cost": 4,
         "glyph": "EW",
+        "bonuses": [
+          {
+            "param": "dodge",
+            "value": 2
+          }
+        ],
+        "class": "archer",
         "buff": {
-          "param": "accuracy",
-          "value": 6,
+          "title": "Ветер Сив",
           "duration_s": 12,
-          "max_stacks": 3
-        },
-        "buff2": {
-          "param": "damage",
-          "value": 10,
-          "pct": true,
-          "duration_s": 12,
-          "max_stacks": 2
-        },
-        "class": "archer"
+          "max_stacks": 1,
+          "effects": [
+            {
+              "param": "damage",
+              "value": 10,
+              "pct": true
+            }
+          ]
+        }
       },
-      "gold_value": 130,
-      "description": "Руна сокола: Око-Ветер: руна, которую вставляют в гнездо предмета. Заклинание «hawks_eye», урон 9. Зарядов 5/8."
+      "gold_value": 150,
+      "description": "Руна Сив: руна, которую вставляют в гнездо предмета. Заклинание «hawks_eye», урон 9. Пассивно: +2 dodge. Прок 7% за удар, тратит 4 рунной энергии. На себя «Ветер Сив»: +10% damage на 12 с."
     },
     {
       "id": "rune_marksman",
       "type": "rune",
-      "name": "Руна меткости",
+      "name": "Руна Улль",
       "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "spell": "precision",
         "damage": 8,
-        "chance": 0.3,
-        "charges": 6,
-        "max": 8,
+        "chance": 0.06,
+        "cost": 3,
         "glyph": "p",
+        "bonuses": [
+          {
+            "param": "accuracy",
+            "value": 3
+          },
+          {
+            "param": "crit_chance",
+            "value": 1
+          }
+        ],
+        "class": "archer",
         "buff": {
-          "param": "accuracy",
-          "value": 6,
+          "title": "Меткость Улля",
           "duration_s": 12,
-          "max_stacks": 3
-        },
-        "class": "archer"
+          "max_stacks": 1,
+          "effects": [
+            {
+              "param": "accuracy",
+              "value": 6
+            }
+          ]
+        }
       },
       "gold_value": 55,
-      "description": "Руна меткости: руна, которую вставляют в гнездо предмета. Заклинание «precision», урон 8. Зарядов 6/8."
+      "description": "Руна Улль: руна, которую вставляют в гнездо предмета. Заклинание «precision», урон 8. Пассивно: +3 accuracy, +1 crit_chance. Прок 6% за удар, тратит 3 рунной энергии. На себя «Меткость Улля»: +6 accuracy на 12 с."
     },
     {
       "id": "rune_storm",
       "type": "rune",
-      "name": "Руна шторма",
+      "name": "Руна Тор",
       "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "spell": "storm_bolt",
         "damage": 14,
-        "school": "storm",
-        "charges": 5,
-        "max": 8,
-        "cost": 2,
+        "chance": 0.06,
+        "cost": 5,
         "glyph": "m",
-        "class": "mage"
+        "bonuses": [
+          {
+            "param": "magic_crit_damage",
+            "value": 5
+          }
+        ],
+        "school": "storm",
+        "class": "mage",
+        "effect": {
+          "kind": "burn",
+          "value": 14,
+          "period_s": 1,
+          "duration_s": 6,
+          "title": "Разряд"
+        }
       },
-      "gold_value": 75,
-      "description": "Руна шторма: руна, которую вставляют в гнездо предмета. Заклинание «storm_bolt», урон 14. Зарядов 5/8."
+      "gold_value": 55,
+      "description": "Руна Тор: руна, которую вставляют в гнездо предмета. Заклинание «storm_bolt», урон 14. Пассивно: +5 magic_crit_damage. Прок 6% за удар, тратит 5 рунной энергии. На противника «Разряд»: 14 каждые 1 с на 6 с."
     },
     {
       "id": "rune_stunning",
       "type": "rune",
-      "name": "Руна оглушения",
+      "name": "Руна Тал",
       "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "spell": "concussion",
         "damage": 6,
-        "chance": 0.25,
-        "charges": 5,
-        "max": 8,
+        "chance": 0.06,
+        "cost": 4,
         "glyph": "s",
+        "bonuses": [
+          {
+            "param": "parry_chance",
+            "value": 1
+          }
+        ],
+        "class": "warrior",
         "effect": {
           "kind": "stun",
-          "duration_s": 3
-        },
-        "class": "warrior"
+          "duration_s": 3,
+          "title": "Оглушение"
+        }
       },
-      "gold_value": 85,
-      "description": "Руна оглушения: руна, которую вставляют в гнездо предмета. Заклинание «concussion», урон 6. Зарядов 5/8."
+      "gold_value": 150,
+      "description": "Руна Тал: руна, которую вставляют в гнездо предмета. Заклинание «concussion», урон 6. Пассивно: +1 parry_chance. Прок 6% за удар, тратит 4 рунной энергии. На противника «Оглушение» на 3 с."
     },
     {
       "id": "rune_warding",
       "type": "rune",
-      "name": "Руна стойкости",
+      "name": "Руна Баль",
       "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "spell": "fortitude",
         "damage": 6,
-        "chance": 0.3,
-        "charges": 6,
-        "max": 8,
+        "chance": 0.02,
+        "cost": 5,
         "glyph": "g",
+        "bonuses": [
+          {
+            "param": "armor",
+            "value": 10
+          }
+        ],
+        "class": "warrior",
         "buff": {
-          "param": "armor",
-          "value": 10,
-          "duration_s": 15,
-          "max_stacks": 3
-        },
-        "class": "warrior"
+          "title": "Щит Бальдра",
+          "duration_s": 30,
+          "max_stacks": 1,
+          "effects": [
+            {
+              "param": "hp",
+              "value": 10,
+              "pct": true
+            },
+            {
+              "param": "armor",
+              "value": 10,
+              "pct": true
+            }
+          ]
+        }
       },
       "gold_value": 55,
-      "description": "Руна стойкости: руна, которую вставляют в гнездо предмета. Заклинание «fortitude», урон 6. Зарядов 6/8."
+      "description": "Руна Баль: руна, которую вставляют в гнездо предмета. Заклинание «fortitude», урон 6. Пассивно: +10 armor. Прок 2% за удар, тратит 5 рунной энергии. На себя «Щит Бальдра»: +10% hp, +10% armor на 30 с."
     },
     {
       "id": "rune_wolf_blood",
       "type": "rune",
-      "name": "Руна волка: Ярость-Кровь",
+      "name": "Руна Ёрд",
       "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "spell": "wolves_rage",
         "damage": 9,
-        "chance": 0.3,
-        "charges": 5,
-        "max": 8,
+        "chance": 0.05,
+        "cost": 5,
         "glyph": "RB",
+        "bonuses": [
+          {
+            "param": "crit_damage",
+            "value": 5
+          }
+        ],
+        "class": "warrior",
         "buff": {
-          "param": "crit_chance",
-          "value": 8,
+          "title": "Кровь волка",
           "duration_s": 12,
-          "max_stacks": 2
+          "max_stacks": 1,
+          "effects": [
+            {
+              "param": "crit_chance",
+              "value": 8
+            }
+          ]
         },
-        "buff2": {
-          "param": "damage",
-          "value": 10,
-          "pct": true,
-          "duration_s": 12,
-          "max_stacks": 2
-        },
-        "class": "warrior"
+        "effect": {
+          "kind": "bleed",
+          "value": 4,
+          "duration_s": 8,
+          "title": "Кровотечение"
+        }
       },
-      "gold_value": 130,
-      "description": "Руна волка: Ярость-Кровь: руна, которую вставляют в гнездо предмета. Заклинание «wolves_rage», урон 9. Зарядов 5/8."
+      "gold_value": 150,
+      "description": "Руна Ёрд: руна, которую вставляют в гнездо предмета. Заклинание «wolves_rage», урон 9. Пассивно: +5 crit_damage. Прок 5% за удар, тратит 5 рунной энергии. На себя «Кровь волка»: +8 crit_chance на 12 с. На противника «Кровотечение»: 4 на 8 с."
     },
     {
       "id": "rune_wolf_rage",
       "type": "rune",
-      "name": "Руна волка: Ярость",
+      "name": "Руна Ван",
       "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "spell": "wolves_rage",
         "damage": 8,
-        "chance": 0.3,
-        "charges": 6,
-        "max": 8,
+        "chance": 0.07,
+        "cost": 4,
         "glyph": "R",
+        "bonuses": [
+          {
+            "param": "crit_chance",
+            "value": 1
+          }
+        ],
+        "class": "warrior",
         "buff": {
-          "param": "crit_chance",
-          "value": 8,
+          "title": "Ярость волка",
           "duration_s": 12,
-          "max_stacks": 2
-        },
-        "class": "warrior"
+          "max_stacks": 2,
+          "effects": [
+            {
+              "param": "crit_chance",
+              "value": 8
+            }
+          ]
+        }
       },
-      "gold_value": 60,
-      "description": "Руна волка: Ярость: руна, которую вставляют в гнездо предмета. Заклинание «wolves_rage», урон 8. Зарядов 6/8."
+      "gold_value": 55,
+      "description": "Руна Ван: руна, которую вставляют в гнездо предмета. Заклинание «wolves_rage», урон 8. Пассивно: +1 crit_chance. Прок 7% за удар, тратит 4 рунной энергии. На себя «Ярость волка»: +8 crit_chance на 12 с."
     },
     {
       "id": "rune_wolf_wail",
       "type": "rune",
-      "name": "Руна волка: Ярость-Кровь-Воя",
+      "name": "Руна Фрей",
       "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "spell": "wolves_rage",
         "damage": 10,
-        "chance": 0.3,
-        "charges": 4,
-        "max": 8,
+        "chance": 0.04,
+        "cost": 5,
         "glyph": "RBW",
+        "bonuses": [
+          {
+            "param": "damage",
+            "value": 3
+          }
+        ],
+        "class": "warrior",
         "buff": {
-          "param": "crit_chance",
-          "value": 8,
-          "duration_s": 12,
-          "max_stacks": 2
-        },
-        "buff2": {
-          "param": "damage",
-          "value": 10,
-          "pct": true,
-          "duration_s": 12,
-          "max_stacks": 2
+          "title": "Вой Фрейи",
+          "duration_s": 15,
+          "max_stacks": 1,
+          "effects": [
+            {
+              "param": "damage",
+              "value": 12,
+              "pct": true
+            },
+            {
+              "param": "armor",
+              "value": 10,
+              "pct": true
+            }
+          ]
         },
         "effect": {
           "kind": "bleed",
-          "value": 4,
-          "duration_s": 6
-        },
-        "class": "warrior"
+          "value": 5,
+          "duration_s": 8,
+          "title": "Кровотечение"
+        }
       },
-      "gold_value": 260,
-      "description": "Руна волка: Ярость-Кровь-Воя: руна, которую вставляют в гнездо предмета. Заклинание «wolves_rage», урон 10. Зарядов 4/8."
+      "gold_value": 400,
+      "description": "Руна Фрей: руна, которую вставляют в гнездо предмета. Заклинание «wolves_rage», урон 10. Пассивно: +3 damage. Прок 4% за удар, тратит 5 рунной энергии. На себя «Вой Фрейи»: +12% damage, +10% armor на 15 с. На противника «Кровотечение»: 5 на 8 с."
     },
     {
       "id": "scroll_fire",

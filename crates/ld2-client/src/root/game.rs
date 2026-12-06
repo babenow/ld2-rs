@@ -1,7 +1,6 @@
 //! Игровой экран gpui (M10.4) — порт `ui/world.rs` egui-клиента:
 //! левая колонка (цель/ресурсы/история), центр (локация, сущности с
 //! контекстным меню, hotbar, журнал), модалки смерти/осмотра/лута.
-//! Модалки заменяют контент (шапка остаётся), меню — инлайн под строкой.
 
 use ld2_core::domain;
 
@@ -51,6 +50,7 @@ pub(crate) mod shop;
 pub(crate) mod shop_buyback;
 pub(crate) mod shop_cart;
 pub(crate) mod shop_sell;
+mod vitals;
 
 mod hud;
 
@@ -108,7 +108,7 @@ impl Root {
         for staff in equipped_rune_items(snap) {
             if let Some(socket) = staff.sockets.iter().flatten().find(|socket| {
                 socket.rune.as_ref().is_some_and(|r| {
-                    r.charges > 0
+                    snap.char.rune_energy as i64 >= r.cost.unwrap_or(1)
                         // M24: самоцвет — не руна, каст не из него.
                         && !r.spell.is_empty()
                         && (rune_cost <= 0 || snap.char.mp.cur >= rune_cost)

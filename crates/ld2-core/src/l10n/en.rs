@@ -68,6 +68,7 @@ pub(super) fn t(key: Key) -> &'static str {
         HpLabel => "Health",
         MpLabel => "Mana",
         XpPointsLabel => "Experience points",
+        RuneEnergyLabel => "Rune energy",
         ExitsLabel => "Exits",
         PlayersLabel => "Players",
         MonstersLabel => "Monsters",
@@ -577,7 +578,6 @@ pub(super) fn t(key: Key) -> &'static str {
         SpellFireDart => "Flame Dart",
         SpellFrostBolt => "Frostbolt",
         SpellStormBolt => "Stormbolt",
-        // M18/F58d: warrior/archer runes (ADR-012 §5).
         SpellPrecision => "Precise Strike",
         SpellFury => "Fury",
         SpellFortitude => "Fortitude",

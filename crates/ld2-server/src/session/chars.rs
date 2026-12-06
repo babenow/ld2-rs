@@ -13,7 +13,7 @@ use ld2_protocol::cmd::{CharCreate, CharDelete, CharSelect};
 use ld2_protocol::envelope::{Ack, Envelope};
 use ld2_protocol::evt::StateSnapshot;
 use ld2_protocol::types::{
-    CharacterState, CharacterSummary, CrimeState, EquipMap, Hp, ItemBonus, Mp, SkillSnapshot,
+    CharacterState, CharacterSummary, CrimeState, EquipMap, Hp, Mp, SkillSnapshot,
 };
 use ld2_protocol::ErrorCode;
 use serde_json::Value;
@@ -22,53 +22,13 @@ use tracing::warn;
 use super::rules::{item_snapshot, summary_of};
 use super::{out_ack, out_event, refresh_char_runes, Out, Session, PROFILES};
 use crate::consts::{
-    EFFECT_BLIND, EFFECT_SILENCE, EFFECT_STUN, GENDER_FEMALE, GENDER_MALE, ITEM_TYPE_GEM,
-    MS_PER_SECOND_F, PROFILE_ARCHER, PROFILE_WARRIOR, SLOT_MAIN_HAND,
+    EFFECT_BLIND, EFFECT_SILENCE, EFFECT_STUN, GENDER_FEMALE, GENDER_MALE, MS_PER_SECOND_F,
+    PROFILE_ARCHER, PROFILE_WARRIOR, SLOT_MAIN_HAND,
 };
 use crate::db;
 
 const MIN_NAME_CHARS: usize = 2;
 const MIN_COOLDOWN_S: f64 = 0.001;
-
-/// M38: бонусы самоцветов из сокетов надетых предметов, сгруппированные
-/// по uid предмета (attr/skill/param). Старый формат `stats.attr`+`value`
-/// поддерживается наравне с `bonuses`/`stats.param`.
-async fn gem_bonuses_for_sockets(
-    pool: &sqlx::PgPool,
-    equipped_sockets: &[(String, Value)],
-) -> BTreeMap<String, Vec<ItemBonus>> {
-    let mut out: BTreeMap<String, Vec<ItemBonus>> = BTreeMap::new();
-    for (uid, sockets_json) in equipped_sockets {
-        let sockets: Vec<Value> = serde_json::from_value(sockets_json.clone()).unwrap_or_default();
-        for socket in sockets {
-            let Some(gem_id) = socket.get("def_id").and_then(|v| v.as_str()) else {
-                continue;
-            };
-            let Ok(Some(gem)) = db::items::def(pool, gem_id).await else {
-                continue;
-            };
-            if gem.item_type != ITEM_TYPE_GEM {
-                continue;
-            }
-            let mut bonuses = super::rules::content_bonuses(&gem);
-            if let (Some(attr), Some(value)) = (
-                gem.stats.get("attr").and_then(|v| v.as_str()),
-                gem.stats.get("value").and_then(|v| v.as_i64()),
-            ) {
-                bonuses.push(ItemBonus {
-                    kind: "attr".into(),
-                    id: attr.to_string(),
-                    value,
-                    pct: false,
-                });
-            }
-            if !bonuses.is_empty() {
-                out.entry(uid.clone()).or_default().extend(bonuses);
-            }
-        }
-    }
-    out
-}
 
 impl Session {
     pub(super) async fn char_list(&mut self, seq: u32) -> Vec<Out> {
@@ -491,15 +451,8 @@ impl Session {
             });
         }
 
-        let mut equip: EquipMap = self
-            .state
-            .config
-            .gameplay
-            .inventory
-            .equip_slots
-            .iter()
-            .map(|slot| (slot.clone(), None))
-            .collect();
+        let slots = &self.state.config.gameplay.inventory.equip_slots;
+        let mut equip: EquipMap = slots.iter().map(|slot| (slot.clone(), None)).collect();
         let mut inventory = Vec::new(); // M17/F30c: raw-сокеты надетой экипировки — из них считаются
                                         // бонусы самоцветов (правило контента, вручную). M18/F58f
                                         // (ADR-012): самоцветы разрешены и в оружии — бонус берётся
@@ -522,7 +475,7 @@ impl Session {
         // атрибуты и параметры. Бонусы копим по uid предмета и добавляем
         // в его `bonuses` до `derive`: attr/skill применяются общим
         // циклом ниже, param — `stats::derive`.
-        let mut gem_bonuses = gem_bonuses_for_sockets(pool, &equipped_sockets).await;
+        let mut gem_bonuses = super::rune_bonuses::socket_bonuses(pool, &equipped_sockets).await;
 
         // M15/F26: производные характеристики (вкладка «Параметры») —
         // из атрибутов, навыков и именно снаряжённых предметов.
@@ -601,10 +554,10 @@ impl Session {
             },
             &talent_mods,
         );
-        if recalc.hp_max != i64::from(row.hp_max) || recalc.mp_max != i64::from(row.mp_max) {
-            if let Err(e) =
-                db::characters::set_max(pool, &row.id, recalc.hp_max, recalc.mp_max).await
-            {
+        // M102: процентные баффы рун на пулы (`hp`/`mp`) — поверх пересчёта.
+        let (hp_max, mp_max, resource_max) = super::rune_bonuses::pool_maxes(&recalc, &buff_rows);
+        if hp_max != i64::from(row.hp_max) || mp_max != i64::from(row.mp_max) {
+            if let Err(e) = db::characters::set_max(pool, &row.id, hp_max, mp_max).await {
                 warn!("set_max {}: {e}", row.id);
             }
         }
@@ -715,13 +668,13 @@ impl Session {
                 }
             },
             hp: Hp {
-                cur: i64::from(row.hp_cur).clamp(0, recalc.hp_max),
-                max: recalc.hp_max,
+                cur: i64::from(row.hp_cur).clamp(0, hp_max),
+                max: hp_max,
             },
             // M17/F30e: ресурс по профилю — ярость/энергия/мана (M30 —
             // максимум из фасада, уже учёшь духовность).
             mp: {
-                let max = recalc.resource_max;
+                let max = resource_max;
                 Mp {
                     cur: i64::from(row.mp_cur).clamp(0, max),
                     max,
@@ -729,6 +682,9 @@ impl Session {
             },
             xp_points: row.xp_points,
             talent_points: row.talent_points,
+            // M102: общий запас рунной энергии (прок/каст рун).
+            rune_energy: row.rune_energy,
+            rune_energy_max: self.state.config.gameplay.magic.rune_energy_max,
             level: Some(level),
             total_xp: Some(row.total_xp),
             xp_in_level: Some(xp_in_level),

@@ -93,7 +93,7 @@ async fn warrior_sword_rune_auto_procs() {
         .await;
     assert_eq!(c.ack(seq).await["result"], "ok", "экипировка");
 
-    // Удар по волку → авто-приём (шанс1.0) → расход заряда патчем.
+    // Удар по волку → авто-приём (шанс1.0) → расход рунной энергии патчем.
     let seq = c
         .send("cmd/location.move", json!({ "exit_id": "e_north" }))
         .await;
@@ -105,17 +105,18 @@ async fn warrior_sword_rune_auto_procs() {
 
     let patch = c
         .wait(|v| {
-            v["type"] == "evt/item/state"
-                && v["payload"]["uid"] == sword
-                && v["payload"]["patch"]["sockets"].is_array()
+            v["type"] == "evt/char/stats"
+                && v["payload"]["patch"]["rune_energy"]
+                    .as_i64()
+                    .is_some_and(|e| e < 8)
         })
         .await;
-    let charges = patch["payload"]["patch"]["sockets"][0]["rune"]["charges"]
+    let energy = patch["payload"]["patch"]["rune_energy"]
         .as_i64()
-        .expect("charges в патче");
-    assert!(
-        charges < 6,
-        "заряд потрачен авто-приёмом (6 → {charges}): {patch}"
+        .expect("энергия в патче");
+    assert_eq!(
+        energy, 5,
+        "прок руны ярости потратил 3 энергии (8 → {energy})"
     );
 }
 

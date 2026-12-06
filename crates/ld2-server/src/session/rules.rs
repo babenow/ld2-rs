@@ -591,6 +591,7 @@ mod tests {
             mp_max: 0,
             xp_points: 0,
             talent_points: 0,
+            rune_energy: 8,
             total_xp: 0,
             state_version: 1,
             attrs: json!({ "str": 10 }),

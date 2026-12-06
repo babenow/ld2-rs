@@ -1,7 +1,9 @@
 //! Боевое состояние персонажа и руны (M17/M18/F58d).
 
 use super::*;
-use crate::consts::{EFFECT_BLEED, EFFECT_BURN, EFFECT_ROOT, EFFECT_STUN, MS_PER_SECOND};
+use crate::consts::{
+    EFFECT_BLEED, EFFECT_BURN, EFFECT_POISON, EFFECT_ROOT, EFFECT_STUN, MS_PER_SECOND,
+};
 
 const MIN_BURN_PERIOD_MS: i64 = 500;
 
@@ -28,10 +30,8 @@ pub struct SocketedRune {
     pub chance: f64,
     /// Урон при срабатывании (контент `stats.damage`).
     pub damage: i64,
-    /// Затрата зарядов (деф 1, `stats.cost`).
+    /// Затрата рунной энергии (`stats.cost`, 1..8).
     pub cost: i64,
-    /// Остаток зарядов (кэш синхронизируется с БД при изменениях).
-    pub charges: i64,
     /// Бафф персонажа при срабатывании (контент `stats.buff`).
     pub buff: Option<RuneBuff>,
     /// Эффект на цель-моба при срабатывании (контент `stats.effect`):
@@ -52,17 +52,23 @@ pub struct RuneEffect {
     pub period_s: i64,
 }
 
-/// M18/F58d: параметры баффа руны (контент `stats.buff`).
+/// M102: один эффект баффа руны (`stats.buff.effects[]`).
+#[derive(Debug, Clone)]
+pub struct RuneBuffEffect {
+    pub param: String,
+    pub value: i64,
+    pub pct: bool,
+}
+
+/// M18/F58d / M102: бафф на себя при проке руны.
 #[derive(Debug, Clone)]
 pub struct RuneBuff {
     /// Ключ баффа — def_id руны (стаки разных рун не смешиваются).
     pub kind: String,
     /// Отображаемое название (сервер — истина, §8).
     pub title: String,
-    /// Параметр (`accuracy`/`crit_chance`/`armor`/…).
-    pub param: String,
-    pub value: i64,
-    pub pct: bool,
+    /// Эффекты баффа (`hp`/`mp`/параметры).
+    pub effects: Vec<RuneBuffEffect>,
     pub duration_s: i64,
     pub max_stacks: i32,
 }
@@ -308,6 +314,13 @@ impl World {
     pub fn char_attack_ms(&self, char_id: &str) -> Option<i64> {
         self.char_attack.get(char_id).copied()
     }
+    /// M102: вид DoT-эффекта на мобе (`burn`/`poison`).
+    pub fn burn_kind(&self, mob_id: &str) -> &str {
+        self.mobs
+            .get(mob_id)
+            .map(|m| m.burn_kind.as_str())
+            .unwrap_or("burn")
+    }
     /// M18/F58d: руны экипированного оружия (пусто — не экипировано
     /// или руны без `chance` не участвуют в авто-приёме).
     pub fn char_runes(&self, char_id: &str) -> &[SocketedRune] {
@@ -324,13 +337,25 @@ impl World {
             self.char_runes.insert(char_id.to_string(), runes);
         }
     }
-    /// M18/F58d: расход зарядов в кэше (план авто-приёма; БД — в
-    /// `tick_once` по `Plan::rune_work`).
-    pub fn spend_char_rune(&mut self, char_id: &str, socket_index: u32, charges: i64) {
-        if let Some(runes) = self.char_runes.get_mut(char_id) {
-            if let Some(rune) = runes.iter_mut().find(|r| r.socket_index == socket_index) {
-                rune.charges = charges;
-            }
+    /// M102: кэш текущей рунной энергии персонажа.
+    pub fn set_char_energy(&mut self, char_id: &str, energy: i32) {
+        self.char_rune_energy.insert(char_id.to_string(), energy);
+    }
+    /// M102: текущая энергия персонажа в кэше (0 — не загружена).
+    pub fn char_energy(&self, char_id: &str) -> i32 {
+        self.char_rune_energy.get(char_id).copied().unwrap_or(0)
+    }
+    /// M102: списать энергию при проке; `false` — не хватает.
+    pub fn take_char_energy(&mut self, char_id: &str, cost: i64) -> bool {
+        let cost = i32::try_from(cost).unwrap_or(i32::MAX);
+        let Some(energy) = self.char_rune_energy.get_mut(char_id) else {
+            return false;
+        };
+        if *energy >= cost {
+            *energy -= cost;
+            true
+        } else {
+            false
         }
     }
     /// M18/F58d (ADR-012 §5): наложить эффект руны на моба —
@@ -364,14 +389,14 @@ impl World {
                 }
                 mob.bleed_until = until;
             }
-            EFFECT_BURN => {
-                // «Горение» — как кровотечение, но с периодом из контента
-                // (продление не сбрасывает таймер тика).
+            EFFECT_BURN | EFFECT_POISON => {
+                // M102: «горение» и «яд» — общий слот DoT с периодом.
                 if mob.burn_dps == 0 || mob.burn_until <= now_ms {
                     mob.burn_dps = value.max(1);
                     mob.burn_period = (period_s.max(1) * MS_PER_SECOND).max(MIN_BURN_PERIOD_MS);
                     mob.burn_next_at = now_ms + mob.burn_period;
                     mob.burn_src = Some(src_char_id.to_string());
+                    mob.burn_kind = kind.to_string();
                 }
                 mob.burn_until = until;
             }

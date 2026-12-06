@@ -39,16 +39,19 @@ mod tests {
     fn slot_detail_lines_describe_rune_and_gem() {
         // Руна с баффом и эффектом.
         let stats = serde_json::json!({
+            "bonuses": [{ "param": "crit_chance", "value": 5 }],
             "damage": 12, "chance": 0.3, "cost": 2,
-            "buff": { "param": "accuracy", "value": 6, "duration_s": 12, "max_stacks": 3 },
+            "buff": { "duration_s": 12, "max_stacks": 3,
+                      "effects": [{ "param": "accuracy", "value": 6 }] },
             "effect": { "kind": "bleed", "value": 3, "duration_s": 6 }
         });
         let lines = slot_detail_lines("rune", &stats);
-        assert_eq!(lines[0], "+12 к урону");
-        assert_eq!(lines[1], "шанс приёма 30%");
-        assert_eq!(lines[2], "Точность: +6 на 12 с, до 3 стаков");
-        assert_eq!(lines[3], "кровотечение: 3/сек, 6 с");
-        assert_eq!(lines[4], "трата 2 зарядов");
+        assert_eq!(lines[0], "+5 Крит. шанс");
+        assert_eq!(lines[1], "+12 к урону");
+        assert_eq!(lines[2], "шанс приёма 30%");
+        assert_eq!(lines[3], "на себя +6 Точность на 12 с, до 3 стаков");
+        assert_eq!(lines[4], "кровотечение: 3/сек, 6 с");
+        assert_eq!(lines[5], "трата 2 рунной энергии");
 
         // Стан и опутывание.
         let stun = serde_json::json!({ "effect": { "kind": "stun", "duration_s": 3 } });
@@ -83,20 +86,20 @@ mod tests {
 
     /// M18/F58c: затрата зарядов — поле `cost` руны, дефолт 1, кламп ≥ 1.
     #[test]
-    fn rune_charge_cost_reads_rune_param() {
+    fn rune_energy_cost_reads_rune_param() {
         let stats = |json: &str| serde_json::from_str::<serde_json::Value>(json).expect("json");
-        assert_eq!(rune_charge_cost(&serde_json::json!({})), 1, "без поля — 1");
+        assert_eq!(rune_energy_cost(&serde_json::json!({})), 1, "без поля — 1");
         assert_eq!(
-            rune_charge_cost(&stats(r#"{"cost": 3}"#)),
+            rune_energy_cost(&stats(r#"{"cost": 3}"#)),
             3,
             "явная затрата"
         );
         assert_eq!(
-            rune_charge_cost(&stats(r#"{"cost": 0}"#)),
+            rune_energy_cost(&stats(r#"{"cost": 0}"#)),
             1,
             "0 → кламп 1: руна не бессмысленна"
         );
-        assert_eq!(rune_charge_cost(&stats(r#"{"cost": -5}"#)), 1);
+        assert_eq!(rune_energy_cost(&stats(r#"{"cost": -5}"#)), 1);
     }
 
     fn cfg() -> SkillsSection {

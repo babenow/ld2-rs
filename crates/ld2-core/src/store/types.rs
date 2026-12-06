@@ -219,6 +219,15 @@ pub struct StunView {
     pub started_ms: i64,
 }
 
+/// M102: дебафф на персонаже (стан/яд/кровотечение) — строка под барами.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AfflictView {
+    pub kind: String,
+    pub title: String,
+    /// Срок действия (epoch, мс).
+    pub until_ms: i64,
+}
+
 /// Отложенное удаление персонажа (M11.7, D20/ADR-005): клиент шлёт
 /// `char.delete` по таймеру; смена экрана (вход в игру/логаут) — отмена.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -406,6 +415,8 @@ pub struct AppStore {
     pub admin_god: bool,
     /// M25: активный стан (окно с прогрессбаром; истекает в tick).
     pub stun: Option<StunView>,
+    /// M102: активные дебаффы персонажа (под барами HP/ресурса).
+    pub afflicts: Vec<AfflictView>,
     /// M24: содержимое выбранной цели правой колонки (кроме self —
     /// тот приходит снапшотом).
     pub admin_target_items: Option<Vec<serde_json::Value>>,

@@ -99,6 +99,8 @@ pub enum Key {
     HpLabel,
     MpLabel,
     XpPointsLabel,
+    /// M102: подпись бара рунной энергии.
+    RuneEnergyLabel,
     ExitsLabel,
     PlayersLabel,
     MonstersLabel,
@@ -854,8 +856,6 @@ pub fn t(lang: Lang, key: Key) -> &'static str {
     }
 }
 
-/// Строка с подстановкой плейсхолдеров `{name}`:
-/// `tf(lang, Key::SlotsUsed, &[("used", "2"), ("limit", "8")])`.
 /// Форматирование длительности (ФР-11/НФР): «{h}ч{m}м» / «{m}м{s}с» / «{s}с».
 pub fn format_duration(lang: crate::l10n::Lang, secs: i64) -> String {
     use crate::l10n::{tf, Key};
@@ -996,6 +996,7 @@ mod tests {
         Key::HpLabel,
         Key::MpLabel,
         Key::XpPointsLabel,
+        Key::RuneEnergyLabel,
         Key::ExitsLabel,
         Key::PlayersLabel,
         Key::MonstersLabel,

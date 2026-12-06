@@ -4,6 +4,7 @@ use super::*;
 
 const EFFECT_BLEED: &str = "bleed";
 const EFFECT_BURN: &str = "burn";
+const EFFECT_POISON: &str = "poison";
 const ITEM_WEAPON: &str = "weapon";
 const ITEM_STAFF: &str = "staff";
 const ITEM_WAND: &str = "wand";
@@ -62,10 +63,10 @@ pub const ITEM_CLASSES: [&str; 3] = ["warrior", "archer", "mage"];
 /// Школы магии для `stats.school` заклинаний и рун.
 pub const SPELL_SCHOOLS: [&str; 3] = ["fire", "frost", "storm"];
 /// Эффекты `stats.effect.kind` (контроль/DoT).
-pub const EFFECT_KINDS: [&str; 4] = ["stun", "root", "bleed", "burn"];
+pub const EFFECT_KINDS: [&str; 5] = ["stun", "root", "bleed", "burn", "poison"];
 /// Известные ключи `stats` — редактор показывает их формами; незнакомые
 /// ключи сохраняются как есть (открытая схема) и дают предупреждение.
-pub const ITEM_STAT_KEYS: [&str; 22] = [
+pub const ITEM_STAT_KEYS: [&str; 23] = [
     "dmg",
     "param",
     "armor",
@@ -88,6 +89,7 @@ pub const ITEM_STAT_KEYS: [&str; 22] = [
     "buff2",
     "effect",
     "recipe_id",
+    "bonuses",
 ];
 
 /// Значение `stats`-поля как число (с учётом `{value: N}`-обёртки).
@@ -160,23 +162,58 @@ fn validate_item_buff(
         ));
         return;
     };
-    match buff.get("param").and_then(|value| value.as_str()) {
-        // M92: «main» — эликсиры мастерства, все основные характеристики.
-        Some("main") => {}
-        Some(param) if ITEM_PARAMS.contains(&param) => {}
-        Some(param) => warnings.push(format!(
-            "предмет {item_id}: stats.{slot} — неизвестный параметр {param}"
-        )),
-        None => warnings.push(format!("предмет {item_id}: stats.{slot} без param")),
-    }
-    match buff.get("value").and_then(num) {
-        Some(value) if value != 0.0 => {}
-        Some(_) => warnings.push(format!(
-            "предмет {item_id}: stats.{slot}.value не может быть 0"
-        )),
-        None => warnings.push(format!(
-            "предмет {item_id}: stats.{slot} без значения value"
-        )),
+    // M102: бафф руны — несколько эффектов в `effects[]`.
+    if let Some(effects) = buff.get("effects") {
+        let rows = effects.as_array();
+        if rows.is_none_or(|rows| rows.is_empty()) {
+            warnings.push(format!(
+                "предмет {item_id}: stats.{slot}.effects должен быть непустым массивом"
+            ));
+        }
+        for row in rows.into_iter().flatten() {
+            let Some(param) = row.get("param").and_then(|value| value.as_str()) else {
+                warnings.push(format!(
+                    "предмет {item_id}: stats.{slot}.effects[] без param"
+                ));
+                continue;
+            };
+            if !ITEM_PARAMS.contains(&param)
+                && !ITEM_ATTRS.contains(&param)
+                && !matches!(param, "hp" | "mp" | "resource")
+            {
+                warnings.push(format!(
+                    "предмет {item_id}: stats.{slot}.effects — неизвестный параметр {param}"
+                ));
+            }
+            if row
+                .get("value")
+                .and_then(num)
+                .is_none_or(|value| value == 0.0)
+            {
+                warnings.push(format!(
+                    "предмет {item_id}: stats.{slot}.effects[].value не может быть 0"
+                ));
+            }
+        }
+    } else {
+        match buff.get("param").and_then(|value| value.as_str()) {
+            // M92: «main» — эликсиры мастерства, все основные характеристики.
+            Some("main") => {}
+            Some(param) if ITEM_PARAMS.contains(&param) => {}
+            Some(param) => warnings.push(format!(
+                "предмет {item_id}: stats.{slot} — неизвестный параметр {param}"
+            )),
+            None => warnings.push(format!("предмет {item_id}: stats.{slot} без param")),
+        }
+        match buff.get("value").and_then(num) {
+            Some(value) if value != 0.0 => {}
+            Some(_) => warnings.push(format!(
+                "предмет {item_id}: stats.{slot}.value не может быть 0"
+            )),
+            None => warnings.push(format!(
+                "предмет {item_id}: stats.{slot} без значения value"
+            )),
+        }
     }
     match buff.get("duration_s").and_then(num) {
         Some(duration) if duration > 0.0 => {}
@@ -213,7 +250,7 @@ fn validate_item_effect(
     let kind = effect.get("kind").and_then(|value| value.as_str());
     match kind {
         Some(kind) if EFFECT_KINDS.contains(&kind) => {
-            if matches!(kind, EFFECT_BLEED | EFFECT_BURN) {
+            if matches!(kind, EFFECT_BLEED | EFFECT_BURN | EFFECT_POISON) {
                 match effect.get("value").and_then(num) {
                     Some(value) if value >= 1.0 => {}
                     Some(_) => warnings.push(format!(
@@ -224,13 +261,15 @@ fn validate_item_effect(
                     }
                 }
             }
-            if kind == EFFECT_BURN {
-                if let Some(period) = effect.get("period_s").and_then(num) {
-                    if period < MIN_BURN_PERIOD_S {
-                        warnings.push(format!(
-                            "предмет {item_id}: stats.effect.burn.period_s должен быть >= 0.5"
-                        ));
-                    }
+            if matches!(kind, EFFECT_BURN | EFFECT_POISON) {
+                match effect.get("period_s").and_then(num) {
+                    Some(period) if period >= MIN_BURN_PERIOD_S => {}
+                    Some(_) => warnings.push(format!(
+                        "предмет {item_id}: stats.effect.{kind}.period_s должен быть >= 0.5"
+                    )),
+                    None => warnings.push(format!(
+                        "предмет {item_id}: stats.effect.{kind} без period_s"
+                    )),
                 }
             }
         }
@@ -335,8 +374,6 @@ pub fn validate_items(content: &GameContent) -> Vec<String> {
                     "предмет {item_id}: бонус skill — неизвестный навык {}",
                     bonus.id
                 )),
-                // M48: скрытый бонус урона по категориям монстров —
-                // `id = all` (все) или категория из `MONSTER_CATEGORIES`.
                 "damage_vs"
                     if bonus.id != ld2_protocol::types::MONSTER_CATEGORY_ALL
                         && !ld2_protocol::types::is_monster_category(&bonus.id) =>
@@ -386,6 +423,38 @@ pub fn validate_items(content: &GameContent) -> Vec<String> {
             }
         }
         if item.item_type == ITEM_RUNE {
+            if let Some(bonuses) = stats.get("bonuses") {
+                let rows = bonuses.as_array();
+                if rows.is_none_or(|rows| rows.is_empty()) {
+                    warnings.push(format!(
+                        "предмет {item_id}: руна — stats.bonuses должен быть непустым массивом"
+                    ));
+                }
+                for row in rows.into_iter().flatten() {
+                    let Some(param) = row.get("param").and_then(|value| value.as_str()) else {
+                        warnings.push(format!("предмет {item_id}: stats.bonuses[] без param"));
+                        continue;
+                    };
+                    if !ITEM_PARAMS.contains(&param) && !ITEM_ATTRS.contains(&param) {
+                        warnings.push(format!(
+                            "предмет {item_id}: stats.bonuses — неизвестный параметр {param}"
+                        ));
+                    }
+                    if row
+                        .get("value")
+                        .and_then(num)
+                        .is_none_or(|value| value == 0.0)
+                    {
+                        warnings.push(format!(
+                            "предмет {item_id}: stats.bonuses[].value не может быть 0"
+                        ));
+                    }
+                }
+            } else {
+                warnings.push(format!(
+                    "предмет {item_id}: у руны отсутствует stats.bonuses"
+                ));
+            }
             match stats.get("glyph").and_then(|value| value.as_str()) {
                 Some(glyph)
                     if !glyph.is_empty() && glyph.chars().all(|ch| ch.is_ascii_alphabetic()) => {}

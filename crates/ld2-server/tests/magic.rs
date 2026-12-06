@@ -214,7 +214,7 @@ async fn sword_takes_runes_and_casts() {
         .await;
     let ack = c.ack(seq).await;
     assert_eq!(ack["result"], "ok", "извлечение из меча: {ack}");
-    assert_eq!(ack["payload"]["rune"]["name"], "Руна ярости", "{ack}");
+    assert_eq!(ack["payload"]["rune"]["name"], "Руна Один", "{ack}");
 }
 
 #[tokio::test]
@@ -239,8 +239,7 @@ async fn socket_insert_cast_extract_flow() {
     let ack = c.ack(seq).await;
     assert_eq!(ack["result"], "ok", "инкрустация: {ack}");
     let rune = &ack["payload"]["staff"]["sockets"][0]["rune"];
-    assert_eq!(rune["name"], "Руна огня", "руна в сокете: {ack}");
-    assert_eq!(rune["charges"], 7, "заряды из определения");
+    assert_eq!(rune["name"], "Руна Лок", "руна в сокете: {ack}");
     assert_eq!(rune["spell"], "fire_dart");
     // M18/F58f: знак руны — контент-поле glyph, копируется в сокет.
     assert_eq!(rune["glyph"], "f", "glyph из параметров руны: {ack}");
@@ -274,7 +273,7 @@ async fn socket_insert_cast_extract_flow() {
     let ack = c.ack(seq).await;
     assert_eq!(ack["error"]["code"], "E_NO_RUNE_SLOT", "нет слота: {ack}");
 
-    // Каст руны (D4): −10 маны, −1 заряд, событие `evt/magic/cast`.
+    // Каст руны (M102): −10 маны, −3 рунной энергии, событие `evt/magic/cast`.
     let seq = c
         .send(
             "cmd/magic.rune_cast",
@@ -286,7 +285,7 @@ async fn socket_insert_cast_extract_flow() {
     let cast = c.wait_event("evt/magic/cast").await;
     assert_eq!(cast["payload"]["spell"], "fire_dart");
     assert_eq!(cast["payload"]["what"], "rune");
-    assert_eq!(cast["payload"]["charges_left"], 6, "заряд −1");
+    assert_eq!(cast["payload"]["charges_left"], 5, "энергия 8 − 3");
     assert_eq!(cast["payload"]["mp_left"], 50, "мана 60 − 10");
 
     // Извлечение: руна в инвентарь (заряды сбрасываются к максимуму —
@@ -303,8 +302,7 @@ async fn socket_insert_cast_extract_flow() {
         ack["payload"]["staff"]["sockets"][0]["rune"].is_null(),
         "слот пуст: {ack}"
     );
-    assert_eq!(ack["payload"]["rune"]["name"], "Руна огня", "руна назад");
-    assert_eq!(ack["payload"]["rune"]["stats"]["charges"], 7, "как новая");
+    assert_eq!(ack["payload"]["rune"]["name"], "Руна Лок", "руна назад");
 
     // Пустой слот кастовать нельзя.
     let seq = c
@@ -318,12 +316,12 @@ async fn socket_insert_cast_extract_flow() {
 }
 
 #[tokio::test]
-async fn rune_cast_stops_without_charges() {
+async fn rune_cast_stops_without_energy() {
     let Some(db_url) = common::test_url() else {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
     };
-    // rune_cost = 1: хватает маны на все 7 зарядов руны.
+    // rune_cost = 1: маны хватает на оба каста (энергия 8, руна огня — 3).
     let ws = format!(
         "ws://{}/ws",
         common::start_server_with(&db_url, |cfg| {
@@ -343,8 +341,7 @@ async fn rune_cast_stops_without_charges() {
         .await;
     assert_eq!(c.ack(seq).await["result"], "ok");
 
-    for i in 0..7 {
-        // M17/F30g: кулдаун руны (cooldown_s,1 с) между кастами.
+    for (i, left) in [5, 2].into_iter().enumerate() {
         if i > 0 {
             tokio::time::sleep(std::time::Duration::from_millis(1100)).await;
         }
@@ -357,10 +354,12 @@ async fn rune_cast_stops_without_charges() {
         let ack = c.ack(seq).await;
         assert_eq!(ack["result"], "ok", "каст #{i}: {ack}");
         let cast = c.wait_event("evt/magic/cast").await;
-        assert_eq!(cast["payload"]["charges_left"], 6 - i, "заряды вниз");
+        assert_eq!(cast["payload"]["charges_left"], left, "энергия вниз");
     }
 
-    // Заряды кончились → E_NO_CHARGES (мана ещё есть).
+    // Энергии на третий каст не хватает (2 < 3) → E_NO_CHARGES;
+    // ждём кулдаун предмета, иначе раньше сработает E_COOLDOWN.
+    tokio::time::sleep(std::time::Duration::from_millis(1100)).await;
     let seq = c
         .send(
             "cmd/magic.rune_cast",
@@ -368,7 +367,7 @@ async fn rune_cast_stops_without_charges() {
         )
         .await;
     let ack = c.ack(seq).await;
-    assert_eq!(ack["error"]["code"], "E_NO_CHARGES", "нет зарядов: {ack}");
+    assert_eq!(ack["error"]["code"], "E_NO_CHARGES", "нет энергии: {ack}");
 }
 
 #[tokio::test]
@@ -548,7 +547,7 @@ async fn mana_regen_out_of_combat() {
     // Пин бара перед кастами: реген-тик (~21/с) во время setup иначе
     // сдвигает mp_left первого каста с 30.
     let pool = sqlx::PgPool::connect(&db_url).await.expect("пул");
-    sqlx::query("UPDATE characters SET mp_cur = 60 WHERE id = $1")
+    sqlx::query("UPDATE characters SET mp_cur = 60, rune_energy = 64 WHERE id = $1")
         .bind(&char_id)
         .execute(&pool)
         .await
@@ -949,11 +948,9 @@ async fn gem_goes_into_weapon_socket_by_accepts() {
     );
 }
 
-/// M18/F58c (ADR-012 §4): тикер восстанавливает заряды рун — аналог
-/// `resource.energy_regen_s`, сек из конфига; клиент получает патч
-/// `evt/item/state` с новыми зарядами (не нужно ждать ресинк).
+/// M102: тикер восстанавливает рунную энергию — патч `evt/char/stats`.
 #[tokio::test]
-async fn rune_charges_regenerate_by_ticker() {
+async fn rune_energy_regenerates_by_ticker() {
     let Some(db_url) = common::test_url() else {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
@@ -961,57 +958,37 @@ async fn rune_charges_regenerate_by_ticker() {
     let ws = format!(
         "ws://{}/ws",
         common::start_server_with(&db_url, |cfg| {
-            cfg.gameplay.magic.rune_recharge = "time".into();
-            cfg.gameplay.magic.rune_recharge_s = 1.0; // шаг каждую секунду
+            cfg.gameplay.magic.rune_recharge_s = 1.0;
         })
         .await
     );
-    let (mut c, _login, _char) = in_world_profile(&ws, "mage").await;
+    let (mut c, _login, char_id) = in_world(&ws).await;
+    let pool = sqlx::PgPool::connect(&db_url).await.expect("пул");
+    sqlx::query("UPDATE characters SET rune_energy = 0 WHERE id = $1")
+        .bind(&char_id)
+        .execute(&pool)
+        .await
+        .expect("энергия");
+    pool.close().await;
 
-    let staff_uid = give(&mut c, "staff_apprentice").await;
-    let rune_uid = give(&mut c, "rune_fire").await;
-    let seq = c
-        .send(
-            "cmd/socket.insert",
-            json!({ "staff_uid": staff_uid, "socket_index": 0, "rune_uid": rune_uid }),
-        )
-        .await;
-    assert_eq!(c.ack(seq).await["result"], "ok");
-
-    // Вставлена руна 7/10 (charges из def) → тикер добирает до max;
-    // патч приходит от тикера, а не от вставки (вставка шлёт патч по uid руны).
     let patch = c
         .wait(|v| {
-            v["type"] == "evt/item/state"
-                && v["payload"]["uid"] == staff_uid.as_str()
-                && v["payload"]["patch"]["sockets"].is_array()
+            v["type"] == "evt/char/stats"
+                && v["payload"]["patch"]["rune_energy"]
+                    .as_i64()
+                    .is_some_and(|e| e > 0)
         })
         .await;
-    let charges = patch["payload"]["patch"]["sockets"][0]["rune"]["charges"]
+    let energy = patch["payload"]["patch"]["rune_energy"]
         .as_i64()
-        .expect("charges в патче");
-    assert!(
-        charges > 7 && charges <= 10,
-        "тикер поднял заряды (7 < charges ≤ 10): {charges}, патч: {patch}"
-    );
-    // Сокеты в патче — wire-виде (§6: есть accepts, нет служебного def_id).
-    assert_eq!(
-        patch["payload"]["patch"]["sockets"][0]["accepts"].as_str(),
-        Some("rune"),
-        "accepts добрался в патч: {patch}"
-    );
-    assert!(
-        patch["payload"]["patch"]["sockets"][0]
-            .get("def_id")
-            .is_none(),
-        "служебное поле не уходит клиенту: {patch}"
-    );
+        .expect("энергия в патче");
+    assert!((1..=8).contains(&energy), "энергия восстановлена: {energy}");
 }
 
 /// M18/F58c: режим `rune_recharge = "item"` — тикера нет, заряды
 /// остаются прежними (ключ больше не декоративен: режим решает).
 #[tokio::test]
-async fn rune_recharge_item_mode_disables_ticker() {
+async fn rune_energy_regenerates_in_item_mode() {
     let Some(db_url) = common::test_url() else {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
@@ -1020,47 +997,41 @@ async fn rune_recharge_item_mode_disables_ticker() {
         "ws://{}/ws",
         common::start_server_with(&db_url, |cfg| {
             cfg.gameplay.magic.rune_recharge = "item".into();
-            cfg.gameplay.magic.rune_recharge_s = 1.0; // если б тикер шёл — успел бы
+            cfg.gameplay.magic.rune_recharge_s = 1.0;
         })
         .await
     );
-    let (mut c, _login, _char) = in_world_profile(&ws, "mage").await;
+    let (mut c, _login, char_id) = in_world(&ws).await;
+    let pool = sqlx::PgPool::connect(&db_url).await.expect("пул");
+    sqlx::query("UPDATE characters SET rune_energy = 0 WHERE id = $1")
+        .bind(&char_id)
+        .execute(&pool)
+        .await
+        .expect("энергия");
+    pool.close().await;
 
-    let staff_uid = give(&mut c, "staff_apprentice").await;
-    let rune_uid = give(&mut c, "rune_fire").await;
-    let seq = c
-        .send(
-            "cmd/socket.insert",
-            json!({ "staff_uid": staff_uid, "socket_index": 0, "rune_uid": rune_uid }),
-        )
+    // M102: режим `rune_recharge` относится к старым зарядам; энергия
+    // восстанавливается независимо от него.
+    let patch = c
+        .wait(|v| {
+            v["type"] == "evt/char/stats"
+                && v["payload"]["patch"]["rune_energy"]
+                    .as_i64()
+                    .is_some_and(|e| e > 0)
+        })
         .await;
-    assert_eq!(c.ack(seq).await["result"], "ok");
-
-    // Две секунды тик-лупа: патча зарядов быть не должно, заряды прежние.
-    tokio::time::sleep(std::time::Duration::from_millis(2500)).await;
-    let seq = c
-        .send("cmd/state.resync", json!({ "last_state_version": 1 }))
-        .await;
-    assert_eq!(c.ack(seq).await["result"], "ok");
-    let snap = c.wait_event("evt/state/snapshot").await;
-    let staff = snap["payload"]["char"]["inventory"]
-        .as_array()
-        .expect("инвентарь")
-        .iter()
-        .find(|i| i["uid"] == staff_uid)
-        .expect("посох");
-    assert_eq!(
-        staff["sockets"][0]["rune"]["charges"].as_i64(),
-        Some(7),
-        "режим item: заряды не тикают: {staff}"
+    assert!(
+        patch["payload"]["patch"]["rune_energy"]
+            .as_i64()
+            .unwrap_or(0)
+            > 0
     );
 }
 
-/// M18/F58c: прочитать до появления ОБОИХ событий — порядок в потоке
-/// не гарантирован (патч сокетов уходит раньше cast-события).
-async fn wait_cast_and_socket_patch(
+/// Прочитать каст и патч рунной энергии (порядок в потоке не гарантирован).
+async fn wait_cast_and_energy_patch(
     c: &mut ld2_test_kit::WsClient,
-    staff_uid: &str,
+    _staff_uid: &str,
 ) -> (serde_json::Value, serde_json::Value) {
     let mut cast = None;
     let mut patch = None;
@@ -1068,24 +1039,19 @@ async fn wait_cast_and_socket_patch(
         let v = c.recv_json().await;
         match v["type"].as_str() {
             Some("evt/magic/cast") if cast.is_none() => cast = Some(v),
-            Some("evt/item/state")
-                if patch.is_none()
-                    && v["payload"]["uid"] == staff_uid
-                    && v["payload"]["patch"]["sockets"].is_array() =>
+            Some("evt/char/stats")
+                if patch.is_none() && v["payload"]["patch"]["rune_energy"].is_i64() =>
             {
                 patch = Some(v)
             }
             _ => {}
         }
     }
-    (cast.expect("cast"), patch.expect("патч сокетов"))
+    (cast.expect("cast"), patch.expect("патч энергии"))
 }
 
-/// M18/F58c (ADR-012 §4): затрата — поле руны `cost`, а не всегда 1:
-/// «Руна шторма» (cost 2) снимает 2 заряда за каст и требует полной
-/// оплаты (1 заряд < cost → E_NO_CHARGES, даже не смотрит ману).
 #[tokio::test]
-async fn rune_cast_spends_configured_charge_cost() {
+async fn rune_cast_spends_configured_energy_cost() {
     let Some(db_url) = common::test_url() else {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
@@ -1093,14 +1059,14 @@ async fn rune_cast_spends_configured_charge_cost() {
     let ws = format!(
         "ws://{}/ws",
         common::start_server_with(&db_url, |cfg| {
-            cfg.gameplay.magic.mana.rune_cost = 1; // мана не мешает — проверяем заряды
+            cfg.gameplay.magic.mana.rune_cost = 1; // мана не мешает — проверяем энергию
         })
         .await
     );
     let (mut c, _login, _char) = in_world_profile(&ws, "mage").await;
 
     let staff_uid = give(&mut c, "staff_apprentice").await;
-    let rune_uid = give(&mut c, "rune_storm").await; // charges 5, cost 2
+    let rune_uid = give(&mut c, "rune_storm").await; // energy cost 5
     let seq = c
         .send(
             "cmd/socket.insert",
@@ -1109,7 +1075,7 @@ async fn rune_cast_spends_configured_charge_cost() {
         .await;
     assert_eq!(c.ack(seq).await["result"], "ok");
 
-    // Каст #1: 5 → 3 (cost 2), патч сокетов идёт тем же потоком.
+    // Каст #1: 8 → 3 (cost 5), патч энергии идёт тем же потоком.
     let seq = c
         .send(
             "cmd/magic.rune_cast",
@@ -1117,27 +1083,15 @@ async fn rune_cast_spends_configured_charge_cost() {
         )
         .await;
     assert_eq!(c.ack(seq).await["result"], "ok");
-    let (cast, patch) = wait_cast_and_socket_patch(&mut c, &staff_uid).await;
-    assert_eq!(cast["payload"]["charges_left"], 3, "cost 2: 5 → 3");
+    let (cast, patch) = wait_cast_and_energy_patch(&mut c, &staff_uid).await;
+    assert_eq!(cast["payload"]["charges_left"], 3, "cost 5: 8 → 3");
     assert_eq!(
-        patch["payload"]["patch"]["sockets"][0]["rune"]["charges"].as_i64(),
+        patch["payload"]["patch"]["rune_energy"].as_i64(),
         Some(3),
-        "патч сокетов несёт новые заряды: {patch}"
+        "патч несёт новую энергию: {patch}"
     );
 
-    // Каст #2: 3 → 1.
-    tokio::time::sleep(std::time::Duration::from_millis(1100)).await;
-    let seq = c
-        .send(
-            "cmd/magic.rune_cast",
-            json!({ "staff_uid": staff_uid, "socket_index": 0 }),
-        )
-        .await;
-    assert_eq!(c.ack(seq).await["result"], "ok");
-    let (cast, _) = wait_cast_and_socket_patch(&mut c, &staff_uid).await;
-    assert_eq!(cast["payload"]["charges_left"], 1, "cost 2: 3 → 1");
-
-    // Каст #3: 1 заряд < cost 2 → отказ.
+    // Каст #2: 3 < cost 5 → отказ.
     tokio::time::sleep(std::time::Duration::from_millis(1100)).await;
     let seq = c
         .send(
@@ -1148,7 +1102,7 @@ async fn rune_cast_spends_configured_charge_cost() {
     let ack = c.ack(seq).await;
     assert_eq!(
         ack["error"]["code"], "E_NO_CHARGES",
-        "недостаточно зарядов на cost: {ack}"
+        "недостаточно энергии на cost: {ack}"
     );
 }
 
@@ -1494,7 +1448,7 @@ async fn socket_insert_stack_inscribes_single_item() {
     assert_ne!(new_uid, staff_uid, "цель — новая строка, а не стак");
     assert_eq!(ack["payload"]["staff"]["qty"], 1, "одна штука");
     assert_eq!(
-        ack["payload"]["staff"]["sockets"][0]["rune"]["name"], "Руна огня",
+        ack["payload"]["staff"]["sockets"][0]["rune"]["name"], "Руна Лок",
         "сокет заполнен"
     );
 
@@ -1531,7 +1485,7 @@ async fn socket_insert_stack_inscribes_single_item() {
     assert_eq!(new["qty"], 1, "одна штука");
     assert_eq!(
         new["sockets"].as_array().expect("сокеты")[0]["rune"]["name"],
-        "Руна огня",
+        "Руна Лок",
         "руна в новой строке"
     );
 }
@@ -1575,5 +1529,57 @@ async fn rune_cast_requires_matching_class() {
             .unwrap_or_default()
             .contains("класс"),
         "причина в сообщении: {ack}"
+    );
+}
+
+/// M102: пассивный бонус руны в надетом оружии входит в производные параметры.
+#[tokio::test]
+async fn rune_passive_bonus_reaches_derived_stats() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    let ws = common::start_ws_server(&db_url).await;
+    let (mut c, _login, _char) = in_world(&ws).await;
+
+    let sword = give(&mut c, "sword_knight").await;
+    let seq = c
+        .send(
+            "cmd/item.equip",
+            json!({ "item_uid": sword, "slot": "main_hand" }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "надевание меча");
+
+    let seq = c
+        .send("cmd/state.resync", json!({ "last_state_version": 1 }))
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok");
+    let snap = c.wait_event("evt/state/snapshot").await;
+    let before = snap["payload"]["char"]["derived"]["armor"]
+        .as_i64()
+        .unwrap_or(0);
+
+    let rune = give(&mut c, "rune_warding").await;
+    let seq = c
+        .send(
+            "cmd/socket.insert",
+            json!({ "staff_uid": sword, "socket_index": 0, "rune_uid": rune }),
+        )
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok", "руна в сокет");
+
+    let seq = c
+        .send("cmd/state.resync", json!({ "last_state_version": 1 }))
+        .await;
+    assert_eq!(c.ack(seq).await["result"], "ok");
+    let snap = c.wait_event("evt/state/snapshot").await;
+    let after = snap["payload"]["char"]["derived"]["armor"]
+        .as_i64()
+        .unwrap_or(0);
+    assert_eq!(
+        after,
+        before + 10,
+        "пассивный бонус руны +10 armor: {before} → {after}"
     );
 }

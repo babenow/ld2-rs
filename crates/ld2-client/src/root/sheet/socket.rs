@@ -142,7 +142,7 @@ impl Root {
                     let text = if rune.spell.is_empty() {
                         rune.name.clone()
                     } else {
-                        format!("{} ({}/{})", rune.name, rune.charges, rune.max)
+                        format!("{} (−{} энергии)", rune.name, rune.cost.unwrap_or(1))
                     };
                     row = row.child(div().child(text));
                     let suid = staff.uid.clone();

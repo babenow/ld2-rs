@@ -61,9 +61,14 @@ fn temp_content() -> PathBuf {
         .find(|i| i["id"] == "rune_fire")
         .expect("rune_fire");
     rune["stats"]["chance"] = json!(1.0); // гарантированное срабатывание
-    rune["stats"]["buff"] =
-        json!({ "param": "accuracy", "value": 5, "duration_s": 60, "max_stacks": 3 });
-    rune["stats"]["effect"] = json!({ "kind": "bleed", "value": 5, "duration_s": 10 });
+    rune["stats"]["buff"] = json!({
+        "title": "Руна огня",
+        "duration_s": 60,
+        "max_stacks": 3,
+        "effects": [{ "param": "accuracy", "value": 5 }]
+    });
+    rune["stats"]["effect"] =
+        json!({ "kind": "poison", "value": 10, "period_s": 3, "duration_s": 30 });
     std::fs::write(
         &items_path,
         serde_json::to_string_pretty(&items).expect("ser"),
@@ -131,7 +136,7 @@ async fn rune_auto_proc_fires_damage_spends_and_buffs() {
     );
     let (mut c, _login, _char) = in_world_profile(&ws, "mage").await;
 
-    let staff_uid = equip_rune_staff(&mut c).await;
+    let _staff_uid = equip_rune_staff(&mut c).await;
 
     let seq = c
         .send("cmd/location.move", json!({ "exit_id": "e_north" }))
@@ -142,18 +147,17 @@ async fn rune_auto_proc_fires_damage_spends_and_buffs() {
         .await;
     assert_eq!(c.ack(seq).await["result"], "ok", "атака");
 
-    // Один проход: рунный hit + патч сокетов + бафф-замена (порядок в
-    // пределах тика не гарантирован → собираем всё вместе); хвост —
-    // второй удар (заряды 5) либо конец боя.
+    // Один проход: рунный hit + патч энергии + бафф-замена (порядок в
+    // пределах тика не гарантирован); хвост — второй удар либо конец боя.
     let mut rune_hit: Option<serde_json::Value> = None;
     let mut buffs: Option<serde_json::Value> = None;
-    let mut patch: Option<serde_json::Value> = None;
-    let mut patch2: Option<serde_json::Value> = None;
+    let mut energy: Option<serde_json::Value> = None;
+    let mut energy2: Option<serde_json::Value> = None;
     let mut after: Option<serde_json::Value> = None;
     while rune_hit.is_none()
         || buffs.is_none()
-        || patch.is_none()
-        || (patch2.is_none() && after.is_none())
+        || energy.is_none()
+        || (energy2.is_none() && after.is_none())
     {
         let v = c.recv_json().await;
         match v["type"].as_str() {
@@ -168,25 +172,17 @@ async fn rune_auto_proc_fires_damage_spends_and_buffs() {
             {
                 buffs = Some(v)
             }
-            Some("evt/item/state")
-                if patch.is_none()
-                    && v["payload"]["uid"] == staff_uid.as_str()
-                    && v["payload"]["patch"]["sockets"].is_array() =>
+            Some("evt/char/stats")
+                if energy.is_none() && v["payload"]["patch"]["rune_energy"].is_i64() =>
             {
-                patch = Some(v)
+                energy = Some(v)
             }
-            // Второй удар (заряды 5) — либо волк (40 hp) пережил бы
-            // первый… но от 6+12×2 он падает к 3-му удару; хватает
-            // обоих исходов.
-            Some("evt/item/state")
-                if patch.is_some()
-                    && patch2.is_none()
-                    && v["payload"]["uid"] == staff_uid.as_str()
-                    && v["payload"]["patch"]["sockets"]
-                        .as_array()
-                        .is_some_and(|ss| ss[0]["rune"]["charges"].as_i64() == Some(5)) =>
+            Some("evt/char/stats")
+                if energy.is_some()
+                    && energy2.is_none()
+                    && v["payload"]["patch"]["rune_energy"].as_i64() == Some(2) =>
             {
-                patch2 = Some(v.clone())
+                energy2 = Some(v.clone())
             }
             Some("evt/combat/end") | Some("evt/corpse/created") if after.is_none() => {
                 after = Some(v.clone())
@@ -207,28 +203,23 @@ async fn rune_auto_proc_fires_damage_spends_and_buffs() {
     let buffs = buffs.expect("evt/char/buffs");
     let list = buffs["payload"]["buffs"].as_array().expect("buffs");
     assert_eq!(list.len(), 1, "бафф наложен: {buffs}");
-    assert_eq!(list[0]["kind"], "rune_fire", "ключ — def_id руны");
-    assert_eq!(list[0]["title"], "Руна огня");
+    assert_eq!(
+        list[0]["kind"], "rune_fire:accuracy",
+        "ключ — руна:параметр"
+    );
+    assert_eq!(list[0]["title"], "Руна Лок");
     assert_eq!(list[0]["stacks"], 1);
     assert!(
         list[0]["expires_at"].as_i64().unwrap_or(0) > ld2_server::time::now_epoch(),
         "срок в будущем: {buffs}"
     );
 
-    // Патч сокетов: заряды израсходованы (7 → 6).
-    let patch = patch.expect("патч сокетов");
-    assert_eq!(
-        patch["payload"]["patch"]["sockets"][0]["rune"]["charges"].as_i64(),
-        Some(6),
-        "заряды потрачены авто-приёмом: {patch}"
-    );
+    // Энергия: 8 → 5 после прока (cost 3).
+    let energy = energy.expect("патч энергии");
+    assert_eq!(energy["payload"]["patch"]["rune_energy"].as_i64(), Some(5));
 
-    if let Some(p2) = patch2 {
-        assert_eq!(
-            p2["payload"]["patch"]["sockets"][0]["rune"]["charges"].as_i64(),
-            Some(5),
-            "второй удар потратил заряд из синхронизированного кэша"
-        );
+    if let Some(e2) = energy2 {
+        assert_eq!(e2["payload"]["patch"]["rune_energy"].as_i64(), Some(2));
     } else {
         let end = after.expect("2-й удар либо конец боя");
         assert!(
@@ -245,10 +236,9 @@ async fn rune_auto_proc_fires_damage_spends_and_buffs() {
     let _ = std::fs::remove_dir_all(&tmp);
 }
 
-/// M18/F58d (ADR-012 §5): эффект руны на моба — кровотечение (DoT)
-/// тикает раз в секунду событием в локацию и может добить.
+/// M102: эффект руны на моба — яд (природа, DoT раз в 3 с).
 #[tokio::test]
-async fn rune_bleed_effect_ticks_on_mob() {
+async fn rune_poison_effect_ticks_on_mob() {
     let Some(db_url) = common::test_url() else {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
@@ -274,7 +264,7 @@ async fn rune_bleed_effect_ticks_on_mob() {
         .await;
     assert_eq!(c.ack(seq).await["result"], "ok", "атака");
 
-    // Первый DoT-тик — через секунду после срабатывания; волк жив
+    // Первый тик яда — через 3 секунды после срабатывания; волк жив
     // (40 hp), удары по 18 не добивают мгновенно.
     let dot = c
         .wait(|v| {
@@ -282,13 +272,13 @@ async fn rune_bleed_effect_ticks_on_mob() {
                 && v["payload"]["target"] == "m_3"
                 && v["payload"]["text"]
                     .as_str()
-                    .is_some_and(|t| t.contains("кровоточит"))
+                    .is_some_and(|t| t.contains("отравлен"))
         })
         .await;
     assert_eq!(
         dot["payload"]["amount"].as_i64(),
-        Some(5),
-        "dps кровотечения из контента: {dot}"
+        Some(10),
+        "урон яда из контента: {dot}"
     );
 
     let _ = c.send("cmd/combat.stop", json!({})).await;
