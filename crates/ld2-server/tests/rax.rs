@@ -236,6 +236,25 @@ async fn recipe_scrolls_teach_and_trainer_teaches_for_gold() {
     let ack = c.ack(seq).await;
     assert_eq!(ack["result"], "ok", "мастер учит: {ack}");
     c.wait_event("evt/craft/recipe_learned").await;
+
+    // M101: изученные рецепты — внизу списка обучения.
+    let payload = talk(&mut c, "npc_rax").await;
+    let offers = payload["recipes"].as_array().expect("trainer recipes");
+    assert!(
+        offers.iter().any(|r| r["learned"] == true),
+        "меч изучен: {offers:?}"
+    );
+    let mut seen_learned = false;
+    for offer in offers {
+        if offer["learned"] == true {
+            seen_learned = true;
+        } else {
+            assert!(
+                !seen_learned,
+                "изученный рецепт не выше невыученного: {offers:?}"
+            );
+        }
+    }
     let seq = c
         .send("cmd/craft.recipes", json!({ "profession": "blacksmith" }))
         .await;

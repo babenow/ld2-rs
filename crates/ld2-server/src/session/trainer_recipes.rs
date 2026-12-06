@@ -7,8 +7,9 @@ use sqlx::PgPool;
 use crate::db;
 use crate::state::ContentState;
 
-/// Список обучения для диалога: рецепты профессий НПС не выше ранга
-/// персонажа, с ценой каталога × наценку мастера и пометкой «изучен».
+/// Список обучения для диалога: рецепты профессий НПС, доступные по
+/// рангу и уровню, с ценой каталога × наценку мастера и пометкой «изучен»;
+/// изученные идут в конце списка.
 pub(super) async fn offers(
     pool: &PgPool,
     char_id: &str,
@@ -27,7 +28,7 @@ pub(super) async fn offers(
     let all = db::craft::recipes(pool, None).await?;
     let learned = db::craft::learned_recipes(pool, char_id).await?;
     let ranks = db::professions::learned(pool, char_id).await?;
-    Ok(groups
+    let mut list = groups
         .iter()
         .flat_map(|g| g.recipes.iter())
         .filter_map(|offer| {
@@ -57,5 +58,8 @@ pub(super) async fn offers(
                 "learned": recipe.learned_by_default || learned.contains(&recipe.id),
             }))
         })
-        .collect())
+        .collect::<Vec<_>>();
+    // M101: изученные — в конце списка, чтобы сверху было чему учиться.
+    list.sort_by_key(|v| v["learned"].as_bool().unwrap_or(false));
+    Ok(list)
 }
