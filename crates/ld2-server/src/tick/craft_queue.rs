@@ -312,6 +312,10 @@ async fn finish_one(state: &SharedState, char_id: &str, queue: CraftQueue) {
         },
         extra: Default::default(),
     };
+    // M99-fix: очистка активных входов — ДО события результата. Иначе
+    // resync сразу после него (или вход в мир) видит активные входы и
+    // возвращает материалы уже завершённого крафта (refund_on_login).
+    let _ = db::craft::clear_active(&state.pool, char_id).await;
     send(
         state,
         char_id,
@@ -345,7 +349,6 @@ async fn finish_one(state: &SharedState, char_id: &str, queue: CraftQueue) {
             send(state, &addr, text);
         }
     }
-    let _ = db::craft::clear_active(&state.pool, char_id).await;
     let next = queue.done + 1;
     if next < queue.total {
         match begin_queue(state, char_id, &recipe, queue.total, next).await {
