@@ -35,6 +35,7 @@ mod party;
 pub(crate) mod presence;
 mod quest_xp;
 pub(crate) mod quests;
+mod recipe_learn;
 pub(crate) mod rules;
 mod socketing;
 mod talents;

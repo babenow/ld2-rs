@@ -32,12 +32,19 @@ pub(super) async fn offers(
         .flat_map(|g| g.recipes.iter())
         .filter_map(|offer| {
             let recipe = all.iter().find(|r| r.id == offer.id)?;
-            let rank = ranks
+            let (rank, level) = ranks
                 .iter()
                 .find(|(p, _, _, _)| p == &recipe.profession)
-                .map(|(_, _, rank, _)| *rank)
-                .unwrap_or(0);
+                .map(|(_, _, rank, level)| (*rank, *level))
+                .unwrap_or((0, 0));
             if recipe.rank > rank {
+                return None;
+            }
+            // M101: как и крафт — рецепт не выше чем на 24 уровня
+            // профессии (иначе мастер ему не учит).
+            if recipe.required_level.saturating_sub(level.max(1))
+                >= super::craft::CRAFT_LEVEL_GAP_MAX
+            {
                 return None;
             }
             #[allow(clippy::cast_possible_truncation)]

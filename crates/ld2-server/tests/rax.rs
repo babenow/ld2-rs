@@ -178,6 +178,35 @@ async fn recipe_scrolls_teach_and_trainer_teaches_for_gold() {
     move_to_forge(&mut c).await;
     learn_blacksmith(&mut c).await;
 
+    // M101: рецепт по рангу, но выше уровня профессии, мастер не учит и
+    // не показывает в обучении (как крафт: зазор до 24 уровней).
+    let payload = talk(&mut c, "npc_rax").await;
+    let offers = payload["recipes"].as_array().expect("trainer recipes");
+    assert!(
+        !offers
+            .iter()
+            .any(|r| r["id"] == "rec_forge_sword_iron_short"),
+        "рецепт уровня 50 скрыт при уровне 1: {offers:?}"
+    );
+    let seq = c
+        .send(
+            "cmd/craft.learn_recipe",
+            json!({ "recipe_id": "rec_forge_sword_iron_short" }),
+        )
+        .await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "error", "выше уровня не учат: {ack}");
+    assert_eq!(ack["error"]["code"], "E_LEVEL_REQUIRED", "{ack}");
+    set_prof(&db_url, &char_id, "blacksmith", 50, 1).await;
+    let payload = talk(&mut c, "npc_rax").await;
+    let offers = payload["recipes"].as_array().expect("trainer recipes");
+    assert!(
+        offers
+            .iter()
+            .any(|r| r["id"] == "rec_forge_sword_iron_short"),
+        "рецепт уровня 50 показан при уровне 50: {offers:?}"
+    );
+
     // M100: без свитка рецепт скрыт.
     let seq = c
         .send("cmd/craft.recipes", json!({ "profession": "blacksmith" }))
