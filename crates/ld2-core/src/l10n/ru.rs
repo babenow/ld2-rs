@@ -604,11 +604,11 @@ pub(super) fn t(key: Key) -> &'static str {
         QuestsStatusCurrent => "Текущие: {cur} / {max}",
         QuestsStatusDone => "Выполнено: {done}",
         QuestsPick => "Выберите квест слева",
-        // M91: поручения в работе и строки журнала квестов.
         QuestsTabOrders => "Поручения",
         QuestsStatusOrders => "В работе: {n}",
         QuestsOrdersEmpty => "Активных поручений нет",
         QuestsOrdersUntil => "Осталось: {t}",
+        QuestsOrdersCarry => "Нужно отнести: {name}",
         QuestLogAccepted => "Квест «{title}» взят",
         QuestLogReady => "Квест «{title}»: готов к сдаче",
         QuestLogDone => "Квест «{title}» сдан",
@@ -648,9 +648,9 @@ pub(super) fn t(key: Key) -> &'static str {
         TrainerRecipesTitle => "Рецепты тренера",
         LearnedLabel => "Изучено",
         RecipeLearnedLog => "Изучен рецепт: {name}",
+        RecipeKnownLog => "Рецепт уже изучен: {name}",
         ScrollCasting => "Изучение рецепта",
         OrderProgressLabel => "Заказ: {title} · осталось {time}",
-        // M23: окно подятия предмета
         PickupTitle => "Поднять предмет",
         PickupEmpty => "Нечего забирать",
         TakeAllBtn => "Взять всё",

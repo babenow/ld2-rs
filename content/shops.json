@@ -1,43 +1,124 @@
 {
   "npcs": [
     {
-      "id": "npc_elder",
-      "markup": 1.15,
-      "restock_s": 3600,
+      "id": "npc_alchemist",
+      "markup": 1.05,
+      "restock_s": 1800,
       "buys": {
-        "potion": 0.9,
+        "potion": 0.95,
         "material": 0.9,
-        "armor": 0.85,
-        "weapon": 0.85
+        "magic": 0.85
       },
       "currencies": [
         {
           "currency": "gold_coin",
           "rate": 1.0,
           "items": [
+            "sickle",
             "potion_heal",
-            "rune_fire",
-            "armor_bronze",
-            "sword_knight"
-          ]
-        },
-        {
-          "currency": "gem_str",
-          "rate": 0.05,
-          "items": [
-            "potion_heal",
-            "rune_fire",
-            "armor_bronze",
-            "sword_knight"
+            "herb",
+            "scroll_frost",
+            "potion_heal_small",
+            "potion_mana_small",
+            "potion_mana",
+            "herb_q2",
+            "flask_q1",
+            "flask_q2",
+            "flask_q3",
+            "flask_q4",
+            "flask_q5",
+            "reagent_amber",
+            "reagent_crystal"
           ]
         }
       ],
       "stock": {
+        "sickle": [
+          1,
+          2
+        ],
         "potion_heal": [
+          3,
+          6
+        ],
+        "herb": [
+          3,
+          8
+        ],
+        "scroll_frost": [
+          1,
+          2
+        ],
+        "potion_heal_small": [
           2,
           5
         ],
-        "rune_fire": [
+        "potion_mana_small": [
+          2,
+          5
+        ],
+        "potion_mana": [
+          2,
+          5
+        ],
+        "herb_q2": [
+          1,
+          3
+        ],
+        "flask_q1": [
+          4,
+          8
+        ],
+        "flask_q2": [
+          3,
+          6
+        ],
+        "flask_q3": [
+          2,
+          4
+        ],
+        "flask_q4": [
+          1,
+          3
+        ],
+        "flask_q5": [
+          1,
+          2
+        ],
+        "reagent_amber": [
+          5,
+          10
+        ],
+        "reagent_crystal": [
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "id": "npc_armorer",
+      "markup": 1.12,
+      "restock_s": 5400,
+      "buys": {
+        "armor": 0.92,
+        "material": 0.88
+      },
+      "currencies": [
+        {
+          "currency": "gold_coin",
+          "rate": 1.0,
+          "items": [
+            "armor_leather",
+            "armor_bronze",
+            "helmet_leather",
+            "boots_traveler",
+            "chainmail",
+            "greaves_iron"
+          ]
+        }
+      ],
+      "stock": {
+        "armor_leather": [
           1,
           2
         ],
@@ -45,9 +126,21 @@
           1,
           1
         ],
-        "sword_knight": [
+        "helmet_leather": [
+          1,
+          2
+        ],
+        "boots_traveler": [
+          1,
+          2
+        ],
+        "chainmail": [
           1,
           1
+        ],
+        "greaves_iron": [
+          1,
+          2
         ]
       }
     },
@@ -206,6 +299,1726 @@
       }
     },
     {
+      "id": "npc_elder",
+      "markup": 1.15,
+      "restock_s": 3600,
+      "buys": {
+        "potion": 0.9,
+        "material": 0.9,
+        "armor": 0.85,
+        "weapon": 0.85
+      },
+      "currencies": [
+        {
+          "currency": "gold_coin",
+          "rate": 1.0,
+          "items": [
+            "potion_heal",
+            "rune_fire",
+            "armor_bronze",
+            "sword_knight",
+            "scroll_recipe_potion_heal",
+            "scroll_recipe_staff_oak",
+            "scroll_recipe_scroll_frost",
+            "scroll_recipe_cut_agate_1",
+            "scroll_recipe_cut_agate_2",
+            "scroll_recipe_cut_agate_3",
+            "scroll_recipe_cut_malachite_1",
+            "scroll_recipe_cut_malachite_2",
+            "scroll_recipe_cut_malachite_3",
+            "scroll_recipe_cut_obsidian_1",
+            "scroll_recipe_cut_obsidian_2",
+            "scroll_recipe_cut_obsidian_3",
+            "scroll_recipe_cut_amethyst_1",
+            "scroll_recipe_cut_amethyst_2",
+            "scroll_recipe_cut_amethyst_3",
+            "scroll_recipe_cut_topaz_1",
+            "scroll_recipe_cut_topaz_2",
+            "scroll_recipe_cut_topaz_3",
+            "scroll_recipe_cut_ruby_1",
+            "scroll_recipe_cut_ruby_2",
+            "scroll_recipe_cut_ruby_3",
+            "scroll_recipe_cut_sapphire_1",
+            "scroll_recipe_cut_sapphire_2",
+            "scroll_recipe_cut_sapphire_3",
+            "scroll_recipe_cut_emerald_1",
+            "scroll_recipe_cut_emerald_2",
+            "scroll_recipe_cut_emerald_3",
+            "scroll_recipe_cut_onyx_1",
+            "scroll_recipe_cut_onyx_2",
+            "scroll_recipe_cut_onyx_3",
+            "scroll_recipe_cut_opal_1",
+            "scroll_recipe_cut_opal_2",
+            "scroll_recipe_cut_opal_3",
+            "scroll_recipe_cut_garnet_1",
+            "scroll_recipe_cut_garnet_2",
+            "scroll_recipe_cut_garnet_3",
+            "scroll_recipe_cut_aquamarine_1",
+            "scroll_recipe_cut_aquamarine_2",
+            "scroll_recipe_cut_aquamarine_3",
+            "scroll_recipe_cut_stone_str_1",
+            "scroll_recipe_cut_stone_str_2",
+            "scroll_recipe_cut_stone_str_3",
+            "scroll_recipe_cut_stone_dex_1",
+            "scroll_recipe_cut_stone_dex_2",
+            "scroll_recipe_cut_stone_dex_3",
+            "scroll_recipe_cut_stone_vit_1",
+            "scroll_recipe_cut_stone_vit_2",
+            "scroll_recipe_cut_stone_vit_3",
+            "scroll_recipe_cut_stone_int_1",
+            "scroll_recipe_cut_stone_int_2",
+            "scroll_recipe_cut_stone_int_3",
+            "scroll_recipe_cut_stone_accuracy_1",
+            "scroll_recipe_cut_stone_accuracy_2",
+            "scroll_recipe_cut_stone_accuracy_3",
+            "scroll_recipe_cut_stone_damage_1",
+            "scroll_recipe_cut_stone_damage_2",
+            "scroll_recipe_cut_stone_damage_3",
+            "scroll_recipe_cut_stone_crit_chance_1",
+            "scroll_recipe_cut_stone_crit_chance_2",
+            "scroll_recipe_cut_stone_crit_chance_3",
+            "scroll_recipe_cut_stone_crit_damage_1",
+            "scroll_recipe_cut_stone_crit_damage_2",
+            "scroll_recipe_cut_stone_crit_damage_3",
+            "scroll_recipe_cut_stone_armor_1",
+            "scroll_recipe_cut_stone_armor_2",
+            "scroll_recipe_cut_stone_armor_3",
+            "scroll_recipe_cut_stone_dodge_1",
+            "scroll_recipe_cut_stone_dodge_2",
+            "scroll_recipe_cut_stone_dodge_3",
+            "scroll_recipe_cut_stone_parry_1",
+            "scroll_recipe_cut_stone_parry_2",
+            "scroll_recipe_cut_stone_parry_3",
+            "scroll_recipe_cut_stone_parry_chance_1",
+            "scroll_recipe_cut_stone_parry_chance_2",
+            "scroll_recipe_cut_stone_parry_chance_3",
+            "scroll_recipe_cut_stone_block_1",
+            "scroll_recipe_cut_stone_block_2",
+            "scroll_recipe_cut_stone_block_3",
+            "scroll_recipe_cut_stone_block_chance_1",
+            "scroll_recipe_cut_stone_block_chance_2",
+            "scroll_recipe_cut_stone_block_chance_3",
+            "scroll_recipe_cut_stone_magic_defense_1",
+            "scroll_recipe_cut_stone_magic_defense_2",
+            "scroll_recipe_cut_stone_magic_defense_3",
+            "scroll_recipe_cut_stone_magic_dodge_1",
+            "scroll_recipe_cut_stone_magic_dodge_2",
+            "scroll_recipe_cut_stone_magic_dodge_3",
+            "scroll_recipe_cut_stone_magic_resist_1",
+            "scroll_recipe_cut_stone_magic_resist_2",
+            "scroll_recipe_cut_stone_magic_resist_3",
+            "scroll_recipe_cut_stone_magic_dispel_1",
+            "scroll_recipe_cut_stone_magic_dispel_2",
+            "scroll_recipe_cut_stone_magic_dispel_3",
+            "scroll_recipe_cut_stone_magic_crit_damage_1",
+            "scroll_recipe_cut_stone_magic_crit_damage_2",
+            "scroll_recipe_cut_stone_magic_crit_damage_3",
+            "scroll_recipe_cut_stone_magic_crit_chance_1",
+            "scroll_recipe_cut_stone_magic_crit_chance_2",
+            "scroll_recipe_cut_stone_magic_crit_chance_3",
+            "scroll_recipe_leather_tan",
+            "scroll_recipe_leather_pad",
+            "scroll_recipe_jewel_ring_copper",
+            "scroll_recipe_jewel_ring_copper_q1",
+            "scroll_recipe_jewel_ring_copper_q2",
+            "scroll_recipe_jewel_ring_copper_q3",
+            "scroll_recipe_jewel_ring_copper_q4",
+            "scroll_recipe_jewel_amulet_bronze_forged",
+            "scroll_recipe_jewel_amulet_bronze_forged_q1",
+            "scroll_recipe_jewel_amulet_bronze_forged_q2",
+            "scroll_recipe_jewel_amulet_bronze_forged_q3",
+            "scroll_recipe_jewel_amulet_bronze_forged_q4",
+            "scroll_recipe_jewel_ring_silver_forged",
+            "scroll_recipe_jewel_ring_silver_forged_q1",
+            "scroll_recipe_jewel_ring_silver_forged_q2",
+            "scroll_recipe_jewel_ring_silver_forged_q3",
+            "scroll_recipe_jewel_ring_silver_forged_q4",
+            "scroll_recipe_jewel_staff_copper",
+            "scroll_recipe_jewel_staff_copper_q1",
+            "scroll_recipe_jewel_staff_copper_q2",
+            "scroll_recipe_jewel_staff_copper_q3",
+            "scroll_recipe_jewel_staff_copper_q4",
+            "scroll_recipe_jewel_wand_copper",
+            "scroll_recipe_jewel_wand_copper_q1",
+            "scroll_recipe_jewel_wand_copper_q2",
+            "scroll_recipe_jewel_wand_copper_q3",
+            "scroll_recipe_jewel_wand_copper_q4",
+            "scroll_recipe_jewel_ring_tin",
+            "scroll_recipe_jewel_amulet_tin",
+            "scroll_recipe_jewel_ring_iron",
+            "scroll_recipe_jewel_amulet_bronze",
+            "scroll_recipe_jewel_ring_silver_simple",
+            "scroll_recipe_jewel_amulet_gold_simple",
+            "scroll_recipe_jewel_ring_platinum",
+            "scroll_recipe_jewel_amulet_platinum",
+            "scroll_recipe_jewel_ring_platinum_str",
+            "scroll_recipe_jewel_ring_adamantite",
+            "scroll_recipe_jewel_amulet_adamantite",
+            "scroll_recipe_jewel_ring_adamantite_int",
+            "scroll_recipe_tailor_linen_bag",
+            "scroll_recipe_tailor_wool_bag",
+            "scroll_recipe_tailor_silk_bag",
+            "scroll_recipe_tailor_rune_bag",
+            "scroll_recipe_medic_bandage_linen",
+            "scroll_recipe_medic_bandage_silk",
+            "scroll_recipe_medic_bandage_magic",
+            "scroll_recipe_medic_bandage_rune",
+            "scroll_recipe_lw_tan_2",
+            "scroll_recipe_lw_tan_3",
+            "scroll_recipe_lw_tan_4",
+            "scroll_recipe_lw_tan_5",
+            "scroll_recipe_lw_leather_vest",
+            "scroll_recipe_lw_leather_vest_q1",
+            "scroll_recipe_lw_leather_vest_q2",
+            "scroll_recipe_lw_leather_vest_q3",
+            "scroll_recipe_lw_leather_vest_q4",
+            "scroll_recipe_lw_leggings_leather",
+            "scroll_recipe_lw_leggings_leather_q1",
+            "scroll_recipe_lw_leggings_leather_q2",
+            "scroll_recipe_lw_leggings_leather_q3",
+            "scroll_recipe_lw_leggings_leather_q4",
+            "scroll_recipe_lw_boots_leather",
+            "scroll_recipe_lw_boots_leather_q1",
+            "scroll_recipe_lw_boots_leather_q2",
+            "scroll_recipe_lw_boots_leather_q3",
+            "scroll_recipe_lw_boots_leather_q4",
+            "scroll_recipe_lw_helm_leather",
+            "scroll_recipe_lw_gloves_leather",
+            "scroll_recipe_lw_shoulders_leather",
+            "scroll_recipe_lw_bracers_leather",
+            "scroll_recipe_lw_cloak_leather",
+            "scroll_recipe_lw_helm_leather_q2",
+            "scroll_recipe_lw_gloves_leather_q3",
+            "scroll_recipe_lw_shoulders_leather_q3",
+            "scroll_recipe_lw_bracers_leather_q4",
+            "scroll_recipe_lw_cloak_leather_q5",
+            "scroll_recipe_alc_essence_1",
+            "scroll_recipe_alc_essence_2",
+            "scroll_recipe_alc_essence_3",
+            "scroll_recipe_alc_essence_4",
+            "scroll_recipe_alc_essence_5",
+            "scroll_recipe_potion_mana",
+            "scroll_recipe_potion_heal_small",
+            "scroll_recipe_potion_mana_small",
+            "scroll_recipe_potion_elixir",
+            "scroll_recipe_potion_heal_q1",
+            "scroll_recipe_potion_heal_q2",
+            "scroll_recipe_potion_heal_q3",
+            "scroll_recipe_potion_heal_q4",
+            "scroll_recipe_potion_mana_q1",
+            "scroll_recipe_potion_mana_q2",
+            "scroll_recipe_potion_mana_q3",
+            "scroll_recipe_potion_mana_q4",
+            "scroll_recipe_tailor_weave_linen",
+            "scroll_recipe_tailor_weave_silk",
+            "scroll_recipe_tailor_weave_magic",
+            "scroll_recipe_tailor_weave_rune",
+            "scroll_recipe_tailor_weave_celestial",
+            "scroll_recipe_tailor_robe_linen",
+            "scroll_recipe_tailor_robe_linen_q1",
+            "scroll_recipe_tailor_robe_linen_q2",
+            "scroll_recipe_tailor_robe_linen_q3",
+            "scroll_recipe_tailor_robe_linen_q4",
+            "scroll_recipe_tailor_hat_wool",
+            "scroll_recipe_tailor_hat_wool_q1",
+            "scroll_recipe_tailor_hat_wool_q2",
+            "scroll_recipe_tailor_hat_wool_q3",
+            "scroll_recipe_tailor_hat_wool_q4",
+            "scroll_recipe_tailor_cloak_linen",
+            "scroll_recipe_tailor_cloak_linen_q1",
+            "scroll_recipe_tailor_cloak_linen_q2",
+            "scroll_recipe_tailor_cloak_linen_q3",
+            "scroll_recipe_tailor_cloak_linen_q4",
+            "scroll_recipe_tailor_gloves_cloth",
+            "scroll_recipe_tailor_cloak_traveler",
+            "scroll_recipe_tailor_shoulders_cloth",
+            "scroll_recipe_tailor_bracers_cloth",
+            "scroll_recipe_tailor_hat_silk",
+            "scroll_recipe_tailor_gloves_silk",
+            "scroll_recipe_tailor_boots_cloth",
+            "scroll_recipe_tailor_cloak_silk",
+            "scroll_recipe_scribe_parchment",
+            "scroll_recipe_scribe_parchment_q2",
+            "scroll_recipe_scribe_parchment_q3",
+            "scroll_recipe_scribe_parchment_q4",
+            "scroll_recipe_scribe_parchment_q5",
+            "scroll_recipe_scribe_ink",
+            "scroll_recipe_scribe_ink_q2",
+            "scroll_recipe_scribe_ink_q3",
+            "scroll_recipe_scribe_ink_q4",
+            "scroll_recipe_scribe_ink_q5",
+            "scroll_recipe_scroll_frost_q1",
+            "scroll_recipe_scroll_frost_q2",
+            "scroll_recipe_scroll_frost_q3",
+            "scroll_recipe_scroll_frost_q4",
+            "scroll_recipe_scroll_fire",
+            "scroll_recipe_scroll_fire_q1",
+            "scroll_recipe_scroll_fire_q2",
+            "scroll_recipe_scroll_fire_q3",
+            "scroll_recipe_scroll_fire_q4",
+            "scroll_recipe_scroll_storm",
+            "scroll_recipe_scroll_storm_q1",
+            "scroll_recipe_scroll_storm_q2",
+            "scroll_recipe_scroll_storm_q3",
+            "scroll_recipe_scroll_storm_q4",
+            "scroll_recipe_elixir_mastery_1",
+            "scroll_recipe_elixir_mastery_2",
+            "scroll_recipe_elixir_mastery_3",
+            "scroll_recipe_elixir_mastery_4",
+            "scroll_recipe_elixir_mastery_5",
+            "scroll_recipe_extract_1",
+            "scroll_recipe_extract_2",
+            "scroll_recipe_extract_3",
+            "scroll_recipe_extract_4",
+            "scroll_recipe_extract_5",
+            "scroll_recipe_potion_heal_tonic",
+            "scroll_recipe_potion_mana_tonic",
+            "scroll_recipe_potion_heal_strong",
+            "scroll_recipe_potion_mana_strong",
+            "scroll_recipe_potion_heal_greater",
+            "scroll_recipe_potion_mana_greater",
+            "scroll_recipe_potion_heal_superior",
+            "scroll_recipe_potion_mana_superior",
+            "scroll_recipe_potion_heal_ultimate",
+            "scroll_recipe_potion_mana_ultimate"
+          ]
+        },
+        {
+          "currency": "gem_str",
+          "rate": 0.05,
+          "items": [
+            "potion_heal",
+            "rune_fire",
+            "armor_bronze",
+            "sword_knight"
+          ]
+        }
+      ],
+      "stock": {
+        "potion_heal": [
+          2,
+          5
+        ],
+        "rune_fire": [
+          1,
+          2
+        ],
+        "armor_bronze": [
+          1,
+          1
+        ],
+        "sword_knight": [
+          1,
+          1
+        ],
+        "scroll_recipe_potion_heal": [
+          1,
+          2
+        ],
+        "scroll_recipe_staff_oak": [
+          1,
+          2
+        ],
+        "scroll_recipe_scroll_frost": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_agate_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_agate_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_agate_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_malachite_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_malachite_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_malachite_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_obsidian_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_obsidian_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_obsidian_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_amethyst_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_amethyst_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_amethyst_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_topaz_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_topaz_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_topaz_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_ruby_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_ruby_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_ruby_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_sapphire_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_sapphire_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_sapphire_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_emerald_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_emerald_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_emerald_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_onyx_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_onyx_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_onyx_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_opal_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_opal_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_opal_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_garnet_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_garnet_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_garnet_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_aquamarine_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_aquamarine_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_aquamarine_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_str_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_str_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_str_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_dex_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_dex_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_dex_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_vit_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_vit_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_vit_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_int_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_int_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_int_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_accuracy_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_accuracy_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_accuracy_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_damage_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_damage_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_damage_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_crit_chance_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_crit_chance_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_crit_chance_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_crit_damage_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_crit_damage_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_crit_damage_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_armor_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_armor_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_armor_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_dodge_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_dodge_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_dodge_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_parry_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_parry_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_parry_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_parry_chance_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_parry_chance_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_parry_chance_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_block_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_block_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_block_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_block_chance_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_block_chance_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_block_chance_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_magic_defense_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_magic_defense_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_magic_defense_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_magic_dodge_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_magic_dodge_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_magic_dodge_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_magic_resist_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_magic_resist_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_magic_resist_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_magic_dispel_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_magic_dispel_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_magic_dispel_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_magic_crit_damage_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_magic_crit_damage_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_magic_crit_damage_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_magic_crit_chance_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_magic_crit_chance_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_cut_stone_magic_crit_chance_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_leather_tan": [
+          1,
+          2
+        ],
+        "scroll_recipe_leather_pad": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_ring_copper": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_ring_copper_q1": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_ring_copper_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_ring_copper_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_ring_copper_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_amulet_bronze_forged": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_amulet_bronze_forged_q1": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_amulet_bronze_forged_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_amulet_bronze_forged_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_amulet_bronze_forged_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_ring_silver_forged": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_ring_silver_forged_q1": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_ring_silver_forged_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_ring_silver_forged_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_ring_silver_forged_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_staff_copper": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_staff_copper_q1": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_staff_copper_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_staff_copper_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_staff_copper_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_wand_copper": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_wand_copper_q1": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_wand_copper_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_wand_copper_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_wand_copper_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_ring_tin": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_amulet_tin": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_ring_iron": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_amulet_bronze": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_ring_silver_simple": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_amulet_gold_simple": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_ring_platinum": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_amulet_platinum": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_ring_platinum_str": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_ring_adamantite": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_amulet_adamantite": [
+          1,
+          2
+        ],
+        "scroll_recipe_jewel_ring_adamantite_int": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_linen_bag": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_wool_bag": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_silk_bag": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_rune_bag": [
+          1,
+          2
+        ],
+        "scroll_recipe_medic_bandage_linen": [
+          1,
+          2
+        ],
+        "scroll_recipe_medic_bandage_silk": [
+          1,
+          2
+        ],
+        "scroll_recipe_medic_bandage_magic": [
+          1,
+          2
+        ],
+        "scroll_recipe_medic_bandage_rune": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_tan_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_tan_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_tan_4": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_tan_5": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_leather_vest": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_leather_vest_q1": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_leather_vest_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_leather_vest_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_leather_vest_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_leggings_leather": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_leggings_leather_q1": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_leggings_leather_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_leggings_leather_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_leggings_leather_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_boots_leather": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_boots_leather_q1": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_boots_leather_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_boots_leather_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_boots_leather_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_helm_leather": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_gloves_leather": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_shoulders_leather": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_bracers_leather": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_cloak_leather": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_helm_leather_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_gloves_leather_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_shoulders_leather_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_bracers_leather_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_lw_cloak_leather_q5": [
+          1,
+          2
+        ],
+        "scroll_recipe_alc_essence_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_alc_essence_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_alc_essence_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_alc_essence_4": [
+          1,
+          2
+        ],
+        "scroll_recipe_alc_essence_5": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_mana": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_heal_small": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_mana_small": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_elixir": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_heal_q1": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_heal_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_heal_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_heal_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_mana_q1": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_mana_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_mana_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_mana_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_weave_linen": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_weave_silk": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_weave_magic": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_weave_rune": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_weave_celestial": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_robe_linen": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_robe_linen_q1": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_robe_linen_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_robe_linen_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_robe_linen_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_hat_wool": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_hat_wool_q1": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_hat_wool_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_hat_wool_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_hat_wool_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_cloak_linen": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_cloak_linen_q1": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_cloak_linen_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_cloak_linen_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_cloak_linen_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_gloves_cloth": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_cloak_traveler": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_shoulders_cloth": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_bracers_cloth": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_hat_silk": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_gloves_silk": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_boots_cloth": [
+          1,
+          2
+        ],
+        "scroll_recipe_tailor_cloak_silk": [
+          1,
+          2
+        ],
+        "scroll_recipe_scribe_parchment": [
+          1,
+          2
+        ],
+        "scroll_recipe_scribe_parchment_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_scribe_parchment_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_scribe_parchment_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_scribe_parchment_q5": [
+          1,
+          2
+        ],
+        "scroll_recipe_scribe_ink": [
+          1,
+          2
+        ],
+        "scroll_recipe_scribe_ink_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_scribe_ink_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_scribe_ink_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_scribe_ink_q5": [
+          1,
+          2
+        ],
+        "scroll_recipe_scroll_frost_q1": [
+          1,
+          2
+        ],
+        "scroll_recipe_scroll_frost_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_scroll_frost_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_scroll_frost_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_scroll_fire": [
+          1,
+          2
+        ],
+        "scroll_recipe_scroll_fire_q1": [
+          1,
+          2
+        ],
+        "scroll_recipe_scroll_fire_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_scroll_fire_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_scroll_fire_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_scroll_storm": [
+          1,
+          2
+        ],
+        "scroll_recipe_scroll_storm_q1": [
+          1,
+          2
+        ],
+        "scroll_recipe_scroll_storm_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_scroll_storm_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_scroll_storm_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_elixir_mastery_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_elixir_mastery_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_elixir_mastery_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_elixir_mastery_4": [
+          1,
+          2
+        ],
+        "scroll_recipe_elixir_mastery_5": [
+          1,
+          2
+        ],
+        "scroll_recipe_extract_1": [
+          1,
+          2
+        ],
+        "scroll_recipe_extract_2": [
+          1,
+          2
+        ],
+        "scroll_recipe_extract_3": [
+          1,
+          2
+        ],
+        "scroll_recipe_extract_4": [
+          1,
+          2
+        ],
+        "scroll_recipe_extract_5": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_heal_tonic": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_mana_tonic": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_heal_strong": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_mana_strong": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_heal_greater": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_mana_greater": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_heal_superior": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_mana_superior": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_heal_ultimate": [
+          1,
+          2
+        ],
+        "scroll_recipe_potion_mana_ultimate": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "npc_rax",
+      "markup": 1.0,
+      "restock_s": 7200,
+      "buys": {
+        "magic": 0.9,
+        "gem": 0.88
+      },
+      "currencies": [
+        {
+          "currency": "gold_coin",
+          "rate": 1.0,
+          "items": [
+            "scroll_forge_sword_q4",
+            "scroll_forge_armor_q4",
+            "scroll_forge_shield_q4",
+            "scroll_recipe_smelt_copper",
+            "scroll_recipe_smelt_tin",
+            "scroll_recipe_smelt_bronze",
+            "scroll_recipe_smelt_iron",
+            "scroll_recipe_smelt_silver",
+            "scroll_recipe_smelt_gold",
+            "scroll_recipe_smelt_platinum",
+            "scroll_recipe_smelt_adamantite",
+            "scroll_recipe_smelt_mithril",
+            "scroll_recipe_smelt_steel",
+            "scroll_recipe_forge_tongs",
+            "scroll_recipe_forge_hammer",
+            "scroll_recipe_forge_sword_copper",
+            "scroll_recipe_forge_sword_copper_q1",
+            "scroll_recipe_forge_sword_copper_q2",
+            "scroll_recipe_forge_sword_copper_q3",
+            "scroll_recipe_forge_armor_bronze_forged",
+            "scroll_recipe_forge_armor_bronze_forged_q1",
+            "scroll_recipe_forge_armor_bronze_forged_q2",
+            "scroll_recipe_forge_armor_bronze_forged_q3",
+            "scroll_recipe_forge_shield_iron_forged",
+            "scroll_recipe_forge_shield_iron_forged_q1",
+            "scroll_recipe_forge_shield_iron_forged_q2",
+            "scroll_recipe_forge_shield_iron_forged_q3",
+            "scroll_recipe_forge_dagger_copper",
+            "scroll_recipe_forge_helm_copper",
+            "scroll_recipe_forge_gloves_copper",
+            "scroll_recipe_forge_boots_tin",
+            "scroll_recipe_forge_bracers_tin",
+            "scroll_recipe_forge_buckler_tin",
+            "scroll_recipe_forge_mace_tin",
+            "scroll_recipe_forge_pauldrons_tin",
+            "scroll_recipe_forge_cloak_tin",
+            "scroll_recipe_forge_sword_iron_short",
+            "scroll_recipe_forge_legs_iron",
+            "scroll_recipe_forge_body_iron",
+            "scroll_recipe_forge_axe_bronze",
+            "scroll_recipe_forge_helm_bronze",
+            "scroll_recipe_forge_gauntlets_bronze",
+            "scroll_recipe_forge_sword_silver",
+            "scroll_recipe_forge_body_silver",
+            "scroll_recipe_forge_bracers_silver",
+            "scroll_recipe_forge_helm_gold",
+            "scroll_recipe_forge_legs_gold",
+            "scroll_recipe_forge_buckler_gold",
+            "scroll_recipe_forge_sword_platinum",
+            "scroll_recipe_forge_body_platinum",
+            "scroll_recipe_forge_buckler_platinum",
+            "scroll_recipe_forge_helm_adamantite",
+            "scroll_recipe_forge_legs_adamantite",
+            "scroll_recipe_forge_axe_adamantite"
+          ]
+        }
+      ],
+      "stock": {
+        "scroll_forge_sword_q4": [
+          1,
+          2
+        ],
+        "scroll_forge_armor_q4": [
+          1,
+          2
+        ],
+        "scroll_forge_shield_q4": [
+          1,
+          2
+        ],
+        "scroll_recipe_smelt_copper": [
+          1,
+          2
+        ],
+        "scroll_recipe_smelt_tin": [
+          1,
+          2
+        ],
+        "scroll_recipe_smelt_bronze": [
+          1,
+          2
+        ],
+        "scroll_recipe_smelt_iron": [
+          1,
+          2
+        ],
+        "scroll_recipe_smelt_silver": [
+          1,
+          2
+        ],
+        "scroll_recipe_smelt_gold": [
+          1,
+          2
+        ],
+        "scroll_recipe_smelt_platinum": [
+          1,
+          2
+        ],
+        "scroll_recipe_smelt_adamantite": [
+          1,
+          2
+        ],
+        "scroll_recipe_smelt_mithril": [
+          1,
+          2
+        ],
+        "scroll_recipe_smelt_steel": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_tongs": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_hammer": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_sword_copper": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_sword_copper_q1": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_sword_copper_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_sword_copper_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_armor_bronze_forged": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_armor_bronze_forged_q1": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_armor_bronze_forged_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_armor_bronze_forged_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_shield_iron_forged": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_shield_iron_forged_q1": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_shield_iron_forged_q2": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_shield_iron_forged_q3": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_dagger_copper": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_helm_copper": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_gloves_copper": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_boots_tin": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_bracers_tin": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_buckler_tin": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_mace_tin": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_pauldrons_tin": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_cloak_tin": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_sword_iron_short": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_legs_iron": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_body_iron": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_axe_bronze": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_helm_bronze": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_gauntlets_bronze": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_sword_silver": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_body_silver": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_bracers_silver": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_helm_gold": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_legs_gold": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_buckler_gold": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_sword_platinum": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_body_platinum": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_buckler_platinum": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_helm_adamantite": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_legs_adamantite": [
+          1,
+          2
+        ],
+        "scroll_recipe_forge_axe_adamantite": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "npc_sloven",
+      "markup": 1.05,
+      "restock_s": 3600,
+      "buys": {
+        "material": 0.9,
+        "potion": 0.88,
+        "tool": 0.85
+      },
+      "currencies": [
+        {
+          "currency": "gold_coin",
+          "rate": 1.0,
+          "items": [
+            "potion_heal",
+            "old_key",
+            "linen_bag",
+            "tool_chisel",
+            "scroll_frost",
+            "herb",
+            "tool_needle",
+            "bandage_linen"
+          ]
+        }
+      ],
+      "stock": {
+        "potion_heal": [
+          2,
+          5
+        ],
+        "old_key": [
+          2,
+          4
+        ],
+        "linen_bag": [
+          1,
+          2
+        ],
+        "tool_chisel": [
+          1,
+          2
+        ],
+        "scroll_frost": [
+          1,
+          2
+        ],
+        "herb": [
+          3,
+          8
+        ],
+        "tool_needle": [
+          1,
+          2
+        ],
+        "bandage_linen": [
+          2,
+          4
+        ]
+      }
+    },
+    {
       "id": "npc_weaponsmith",
       "markup": 1.15,
       "restock_s": 5400,
@@ -282,244 +2095,6 @@
         "tongs": [
           1,
           2
-        ]
-      }
-    },
-    {
-      "id": "npc_armorer",
-      "markup": 1.12,
-      "restock_s": 5400,
-      "buys": {
-        "armor": 0.92,
-        "material": 0.88
-      },
-      "currencies": [
-        {
-          "currency": "gold_coin",
-          "rate": 1.0,
-          "items": [
-            "armor_leather",
-            "armor_bronze",
-            "helmet_leather",
-            "boots_traveler",
-            "chainmail",
-            "greaves_iron"
-          ]
-        }
-      ],
-      "stock": {
-        "armor_leather": [
-          1,
-          2
-        ],
-        "armor_bronze": [
-          1,
-          1
-        ],
-        "helmet_leather": [
-          1,
-          2
-        ],
-        "boots_traveler": [
-          1,
-          2
-        ],
-        "chainmail": [
-          1,
-          1
-        ],
-        "greaves_iron": [
-          1,
-          2
-        ]
-      }
-    },
-    {
-      "id": "npc_alchemist",
-      "markup": 1.05,
-      "restock_s": 1800,
-      "buys": {
-        "potion": 0.95,
-        "material": 0.9,
-        "magic": 0.85
-      },
-      "currencies": [
-        {
-          "currency": "gold_coin",
-          "rate": 1.0,
-          "items": [
-            "sickle",
-            "potion_heal",
-            "herb",
-            "scroll_frost",
-            "potion_heal_small",
-            "potion_mana_small",
-            "potion_mana",
-            "herb_q2",
-            "flask_q1",
-            "flask_q2",
-            "flask_q3",
-            "flask_q4",
-            "flask_q5",
-            "reagent_amber",
-            "reagent_crystal"
-          ]
-        }
-      ],
-      "stock": {
-        "sickle": [
-          1,
-          2
-        ],
-        "potion_heal": [
-          3,
-          6
-        ],
-        "herb": [
-          3,
-          8
-        ],
-        "scroll_frost": [
-          1,
-          2
-        ],
-        "potion_heal_small": [
-          2,
-          5
-        ],
-        "potion_mana_small": [
-          2,
-          5
-        ],
-        "potion_mana": [
-          2,
-          5
-        ],
-        "herb_q2": [
-          1,
-          3
-        ],
-        "flask_q1": [
-          4,
-          8
-        ],
-        "flask_q2": [
-          3,
-          6
-        ],
-        "flask_q3": [
-          2,
-          4
-        ],
-        "flask_q4": [
-          1,
-          3
-        ],
-        "flask_q5": [
-          1,
-          2
-        ],
-        "reagent_amber": [
-          5,
-          10
-        ],
-        "reagent_crystal": [
-          2,
-          4
-        ]
-      }
-    },
-    {
-      "id": "npc_rax",
-      "markup": 1.0,
-      "restock_s": 7200,
-      "buys": {
-        "magic": 0.9,
-        "gem": 0.88
-      },
-      "currencies": [
-        {
-          "currency": "gold_coin",
-          "rate": 1.0,
-          "items": [
-            "scroll_forge_sword_q4",
-            "scroll_forge_armor_q4",
-            "scroll_forge_shield_q4"
-          ]
-        }
-      ],
-      "stock": {
-        "scroll_forge_sword_q4": [
-          1,
-          1
-        ],
-        "scroll_forge_armor_q4": [
-          1,
-          1
-        ],
-        "scroll_forge_shield_q4": [
-          1,
-          1
-        ]
-      }
-    },
-    {
-      "id": "npc_sloven",
-      "markup": 1.05,
-      "restock_s": 3600,
-      "buys": {
-        "material": 0.9,
-        "potion": 0.88,
-        "tool": 0.85
-      },
-      "currencies": [
-        {
-          "currency": "gold_coin",
-          "rate": 1.0,
-          "items": [
-            "potion_heal",
-            "old_key",
-            "linen_bag",
-            "tool_chisel",
-            "scroll_frost",
-            "herb",
-            "tool_needle",
-            "bandage_linen"
-          ]
-        }
-      ],
-      "stock": {
-        "potion_heal": [
-          2,
-          5
-        ],
-        "old_key": [
-          2,
-          4
-        ],
-        "linen_bag": [
-          1,
-          2
-        ],
-        "tool_chisel": [
-          1,
-          2
-        ],
-        "scroll_frost": [
-          1,
-          2
-        ],
-        "herb": [
-          3,
-          8
-        ],
-        "tool_needle": [
-          1,
-          2
-        ],
-        "bandage_linen": [
-          2,
-          4
         ]
       }
     }

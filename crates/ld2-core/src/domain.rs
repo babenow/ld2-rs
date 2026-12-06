@@ -44,6 +44,8 @@ pub const ITEM_FLASK: &str = "flask";
 pub const ITEM_CHISEL: &str = "chisel";
 pub const ITEM_QUILL: &str = "quill";
 pub const ITEM_UPGRADE_STONE: &str = "upgrade_stone";
+/// M100: квестовый предмет («отнеси кому-то») — вкладка «Поручения».
+pub const ITEM_QUEST: &str = "quest";
 pub const ITEM_HIDE: &str = "hide";
 pub const ITEM_HIDE_SCRAPS: &str = "hide_scraps";
 pub const ITEM_MEAT: &str = "meat";

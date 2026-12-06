@@ -110,6 +110,7 @@ async fn blacksmith_crits_and_recrafts_to_q2() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_blacksmith(&mut c).await;
     learn_recipe(&db_url, &char_id, "rec_forge_sword_copper_q2").await;
     move_to_forge(&mut c).await;
@@ -214,6 +215,7 @@ async fn blacksmith_recraft_failure_destroys_item() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_blacksmith(&mut c).await;
     set_blacksmith_progress(&db_url, &char_id, 75, 2).await;
     learn_recipe(&db_url, &char_id, "rec_forge_sword_copper_q2").await;
@@ -269,6 +271,7 @@ async fn smelting_and_forging_use_separate_stations() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_blacksmith(&mut c).await;
     // M43e: на 80-м уровне медный рецепт уже «серый» — опыта 0.
     set_blacksmith_progress(&db_url, &char_id, 80, 1).await;
@@ -347,6 +350,7 @@ async fn tongs_are_forged_from_ore_before_first_ingot() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_blacksmith(&mut c).await;
     move_to_forge(&mut c).await;
 
@@ -400,6 +404,7 @@ async fn simple_recipes_are_available_from_start() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_blacksmith(&mut c).await;
     move_to_forge(&mut c).await;
 

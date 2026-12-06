@@ -167,18 +167,18 @@ fn has_item(inv: &[serde_json::Value], def_id: &str) -> bool {
 }
 
 #[tokio::test]
-async fn rax_teaches_recipe_and_scroll_learns_q4() {
+async fn recipe_scrolls_teach_and_trainer_no_longer_sells() {
     let Some(db_url) = common::test_url() else {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
     };
     let _guard = ERRANDS.lock().await;
     let ws = common::start_ws_server(&db_url).await;
-    let (mut c, _login, _char_id) = in_world(&ws).await;
+    let (mut c, _login, char_id) = in_world(&ws).await;
     move_to_forge(&mut c).await;
     learn_blacksmith(&mut c).await;
 
-    // Базовый список не содержит редкие клещи до обучения.
+    // M100: без свитка рецепт скрыт.
     let seq = c
         .send("cmd/craft.recipes", json!({ "profession": "blacksmith" }))
         .await;
@@ -186,24 +186,13 @@ async fn rax_teaches_recipe_and_scroll_learns_q4() {
     let recipes = ack["payload"]["recipes"].as_array().expect("recipes");
     assert!(
         !recipes.iter().any(|r| r["id"] == "rec_forge_hammer"),
-        "молот скрыт до обучения"
+        "молот скрыт до свитка"
     );
 
-    // Ракс показывает рецепт в панели тренера.
+    // Тренер больше не продаёт рецепты напрямую.
     let payload = talk(&mut c, "npc_rax").await;
     let offers = payload["recipes"].as_array().expect("trainer recipes");
-    let hammer = offers
-        .iter()
-        .find(|r| r["id"] == "rec_forge_hammer")
-        .expect("рецепт молота");
-    assert_eq!(hammer["learned"], false, "ещё не изучен");
-    assert_eq!(hammer["gold"], 100, "цена Ракса");
-    assert!(
-        !offers.iter().any(|r| r["id"] == "rec_smelt_bronze"),
-        "рецепты выше ранга тренер не продаёт"
-    );
-
-    // Покупка рецепта.
+    assert!(offers.is_empty(), "у тренера нет рецептов: {offers:?}");
     let seq = c
         .send(
             "cmd/craft.learn_recipe",
@@ -211,8 +200,33 @@ async fn rax_teaches_recipe_and_scroll_learns_q4() {
         )
         .await;
     let ack = c.ack(seq).await;
-    assert_eq!(ack["result"], "ok", "learn recipe: {ack}");
+    assert_eq!(ack["result"], "error", "treiner больше не учит: {ack}");
+    assert_eq!(ack["error"]["code"], "E_PROFESSION");
+    assert!(
+        ack["error"]["message"]
+            .as_str()
+            .unwrap_or_default()
+            .contains("свитк"),
+        "сообщение про свитки: {ack}"
+    );
+
+    // Свиток учит рецепт и расходуется.
+    grant(&db_url, &char_id, "scroll_recipe_forge_hammer", 1).await;
+    let inv = inventory(&mut c).await;
+    let scroll = inv
+        .iter()
+        .find(|i| i["def_id"] == "scroll_recipe_forge_hammer")
+        .expect("свиток выдан");
+    let uid = scroll["uid"].as_str().expect("uid").to_string();
+    let seq = c.send("cmd/item.use", json!({ "item_uid": uid })).await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "use scroll: {ack}");
     c.wait_event("evt/craft/recipe_learned").await;
+    let inv = inventory(&mut c).await;
+    assert!(
+        !has_item(&inv, "scroll_recipe_forge_hammer"),
+        "свиток списан"
+    );
     let seq = c
         .send("cmd/craft.recipes", json!({ "profession": "blacksmith" }))
         .await;
@@ -223,12 +237,29 @@ async fn rax_teaches_recipe_and_scroll_learns_q4() {
             .expect("recipes")
             .iter()
             .any(|r| r["id"] == "rec_forge_hammer"),
-        "рецепт появился после обучения"
+        "рецепт появился после свитка"
     );
 
-    // Свиток учит q4-перекрафт (ранг 4) и расходуется.
-    set_prof(&db_url, &_char_id, "blacksmith", 150, 4).await;
-    grant(&db_url, &_char_id, "scroll_forge_sword_q4", 1).await;
+    // Повторный свиток уже известного рецепта — сообщение, без списания.
+    grant(&db_url, &char_id, "scroll_recipe_forge_hammer", 1).await;
+    let inv = inventory(&mut c).await;
+    let scroll = inv
+        .iter()
+        .find(|i| i["def_id"] == "scroll_recipe_forge_hammer")
+        .expect("свиток выдан");
+    let uid = scroll["uid"].as_str().expect("uid").to_string();
+    let seq = c.send("cmd/item.use", json!({ "item_uid": uid })).await;
+    let ack = c.ack(seq).await;
+    assert_eq!(ack["result"], "ok", "повторный свиток: {ack}");
+    let inv = inventory(&mut c).await;
+    assert!(
+        has_item(&inv, "scroll_recipe_forge_hammer"),
+        "уже изученный свиток не тратится"
+    );
+
+    // Свиток q4-перекрафта учит рецепт ранга 4.
+    set_prof(&db_url, &char_id, "blacksmith", 150, 4).await;
+    grant(&db_url, &char_id, "scroll_forge_sword_q4", 1).await;
     let inv = inventory(&mut c).await;
     let scroll = inv
         .iter()
@@ -237,7 +268,7 @@ async fn rax_teaches_recipe_and_scroll_learns_q4() {
     let uid = scroll["uid"].as_str().expect("uid").to_string();
     let seq = c.send("cmd/item.use", json!({ "item_uid": uid })).await;
     let ack = c.ack(seq).await;
-    assert_eq!(ack["result"], "ok", "use scroll: {ack}");
+    assert_eq!(ack["result"], "ok", "use scroll q4: {ack}");
     c.wait_event("evt/craft/recipe_learned").await;
     let inv = inventory(&mut c).await;
     assert!(!has_item(&inv, "scroll_forge_sword_q4"), "свиток списан");
@@ -265,6 +296,7 @@ async fn shared_errand_cooldown_and_profession_xp() {
     clear_cooldowns(&db_url).await;
     let ws = common::start_ws_server(&db_url).await;
     let (mut a, _login_a, _char_a) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &_char_a).await;
     move_to_forge(&mut a).await;
     learn_blacksmith(&mut a).await;
 
@@ -275,6 +307,7 @@ async fn shared_errand_cooldown_and_profession_xp() {
     assert_eq!(a.ack(seq).await["result"], "ok", "A accept");
 
     let (mut b, _login_b, _char_b) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &_char_b).await;
     let seq = b
         .send("cmd/quest.accept", json!({ "quest_id": "q_rax_ore" }))
         .await;
@@ -313,6 +346,7 @@ async fn rax_ore_errand_turns_in_by_dialog_reply() {
     clear_cooldowns(&db_url).await;
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, char_id) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     move_to_forge(&mut c).await;
     learn_blacksmith(&mut c).await;
 
@@ -360,6 +394,7 @@ async fn shared_errand_repeats_after_cooldown() {
     clear_cooldowns(&db_url).await;
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, char_id) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     move_to_forge(&mut c).await;
     learn_blacksmith(&mut c).await;
 
@@ -404,6 +439,7 @@ async fn lock_return_can_be_taken_again_after_done() {
     clear_cooldowns(&db_url).await;
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, char_id) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     move_to_forge(&mut c).await;
     set_quest_done(&db_url, &char_id, "q_lock_return").await;
 
@@ -434,6 +470,7 @@ async fn lock_chain_repairs_and_returns() {
     clear_cooldowns(&db_url).await;
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, char_id) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
 
     // Словен выдаёт сломанный замок после реплики.
     let seq = c
@@ -496,6 +533,7 @@ async fn lock_chain_repairs_and_returns() {
     );
     // Заказ общий: другой игрок у Ракса тоже видит прогресс.
     let (mut other, _login_other, _char_other) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &_char_other).await;
     move_to_forge(&mut other).await;
     let payload = talk(&mut other, "npc_rax").await;
     assert!(
@@ -578,6 +616,7 @@ async fn rank_quest_gates_gold_rank_up() {
     let _guard = ERRANDS.lock().await;
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, char_id) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     move_to_forge(&mut c).await;
     learn_blacksmith(&mut c).await;
     set_prof(&db_url, &char_id, "blacksmith", 50, 1).await;
@@ -623,6 +662,7 @@ async fn rank_quests_accept_by_dialog_reply() {
     let _guard = ERRANDS.lock().await;
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, _char_id) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &_char_id).await;
     move_to_forge(&mut c).await;
 
     // Ракс → «Что нужно для повышения ранга?» → испытание → «Берусь».
@@ -668,6 +708,7 @@ async fn palent_chain_grants_artifact_and_doubles_chance() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     move_to_forge(&mut c).await;
     learn_blacksmith(&mut c).await;
 

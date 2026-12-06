@@ -27,9 +27,9 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true,
       "required_level": 1,
-      "crit_output": "potion_heal"
+      "crit_output": "potion_heal",
+      "learned_by_default": false
     },
     {
       "id": "rec_staff_oak",
@@ -55,7 +55,8 @@
         "type": "staff_apprentice",
         "qty": 1
       },
-      "station_label": "Верстак (деревня)"
+      "station_label": "Верстак (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_scroll_frost",
@@ -89,7 +90,8 @@
         "qty": 1
       },
       "station_label": "Стол начертателя (деревня)",
-      "crit_output": "scroll_frost_q1"
+      "crit_output": "scroll_frost_q1",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_agate_1",
@@ -115,7 +117,8 @@
         "type": "gem_agate_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_agate_2",
@@ -141,7 +144,8 @@
         "type": "gem_agate_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_agate_3",
@@ -167,7 +171,8 @@
         "type": "gem_agate_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_malachite_1",
@@ -193,7 +198,8 @@
         "type": "gem_malachite_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_malachite_2",
@@ -219,7 +225,8 @@
         "type": "gem_malachite_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_malachite_3",
@@ -245,7 +252,8 @@
         "type": "gem_malachite_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_obsidian_1",
@@ -271,7 +279,8 @@
         "type": "gem_obsidian_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_obsidian_2",
@@ -297,7 +306,8 @@
         "type": "gem_obsidian_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_obsidian_3",
@@ -323,7 +333,8 @@
         "type": "gem_obsidian_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_amethyst_1",
@@ -349,7 +360,8 @@
         "type": "gem_amethyst_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_amethyst_2",
@@ -375,7 +387,8 @@
         "type": "gem_amethyst_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_amethyst_3",
@@ -401,7 +414,8 @@
         "type": "gem_amethyst_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_topaz_1",
@@ -427,7 +441,8 @@
         "type": "gem_topaz_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_topaz_2",
@@ -453,7 +468,8 @@
         "type": "gem_topaz_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_topaz_3",
@@ -479,7 +495,8 @@
         "type": "gem_topaz_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_ruby_1",
@@ -505,7 +522,8 @@
         "type": "gem_ruby_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_ruby_2",
@@ -531,7 +549,8 @@
         "type": "gem_ruby_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_ruby_3",
@@ -557,7 +576,8 @@
         "type": "gem_ruby_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_sapphire_1",
@@ -583,7 +603,8 @@
         "type": "gem_sapphire_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_sapphire_2",
@@ -609,7 +630,8 @@
         "type": "gem_sapphire_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_sapphire_3",
@@ -635,7 +657,8 @@
         "type": "gem_sapphire_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_emerald_1",
@@ -661,7 +684,8 @@
         "type": "gem_emerald_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_emerald_2",
@@ -687,7 +711,8 @@
         "type": "gem_emerald_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_emerald_3",
@@ -713,7 +738,8 @@
         "type": "gem_emerald_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_onyx_1",
@@ -739,7 +765,8 @@
         "type": "gem_onyx_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_onyx_2",
@@ -765,7 +792,8 @@
         "type": "gem_onyx_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_onyx_3",
@@ -791,7 +819,8 @@
         "type": "gem_onyx_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_opal_1",
@@ -817,7 +846,8 @@
         "type": "gem_opal_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_opal_2",
@@ -843,7 +873,8 @@
         "type": "gem_opal_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_opal_3",
@@ -869,7 +900,8 @@
         "type": "gem_opal_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_garnet_1",
@@ -895,7 +927,8 @@
         "type": "gem_garnet_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_garnet_2",
@@ -921,7 +954,8 @@
         "type": "gem_garnet_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_garnet_3",
@@ -947,7 +981,8 @@
         "type": "gem_garnet_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_aquamarine_1",
@@ -973,7 +1008,8 @@
         "type": "gem_aquamarine_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_aquamarine_2",
@@ -999,7 +1035,8 @@
         "type": "gem_aquamarine_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_aquamarine_3",
@@ -1025,7 +1062,8 @@
         "type": "gem_aquamarine_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_str_1",
@@ -1051,7 +1089,8 @@
         "type": "gem_stone_str_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_str_2",
@@ -1077,7 +1116,8 @@
         "type": "gem_stone_str_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_str_3",
@@ -1103,7 +1143,8 @@
         "type": "gem_stone_str_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_dex_1",
@@ -1129,7 +1170,8 @@
         "type": "gem_stone_dex_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_dex_2",
@@ -1155,7 +1197,8 @@
         "type": "gem_stone_dex_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_dex_3",
@@ -1181,7 +1224,8 @@
         "type": "gem_stone_dex_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_vit_1",
@@ -1207,7 +1251,8 @@
         "type": "gem_stone_vit_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_vit_2",
@@ -1233,7 +1278,8 @@
         "type": "gem_stone_vit_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_vit_3",
@@ -1259,7 +1305,8 @@
         "type": "gem_stone_vit_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_int_1",
@@ -1285,7 +1332,8 @@
         "type": "gem_stone_int_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_int_2",
@@ -1311,7 +1359,8 @@
         "type": "gem_stone_int_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_int_3",
@@ -1337,7 +1386,8 @@
         "type": "gem_stone_int_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_accuracy_1",
@@ -1363,7 +1413,8 @@
         "type": "gem_stone_accuracy_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_accuracy_2",
@@ -1389,7 +1440,8 @@
         "type": "gem_stone_accuracy_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_accuracy_3",
@@ -1415,7 +1467,8 @@
         "type": "gem_stone_accuracy_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_damage_1",
@@ -1441,7 +1494,8 @@
         "type": "gem_stone_damage_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_damage_2",
@@ -1467,7 +1521,8 @@
         "type": "gem_stone_damage_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_damage_3",
@@ -1493,7 +1548,8 @@
         "type": "gem_stone_damage_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_crit_chance_1",
@@ -1519,7 +1575,8 @@
         "type": "gem_stone_crit_chance_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_crit_chance_2",
@@ -1545,7 +1602,8 @@
         "type": "gem_stone_crit_chance_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_crit_chance_3",
@@ -1571,7 +1629,8 @@
         "type": "gem_stone_crit_chance_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_crit_damage_1",
@@ -1597,7 +1656,8 @@
         "type": "gem_stone_crit_damage_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_crit_damage_2",
@@ -1623,7 +1683,8 @@
         "type": "gem_stone_crit_damage_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_crit_damage_3",
@@ -1649,7 +1710,8 @@
         "type": "gem_stone_crit_damage_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_armor_1",
@@ -1675,7 +1737,8 @@
         "type": "gem_stone_armor_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_armor_2",
@@ -1701,7 +1764,8 @@
         "type": "gem_stone_armor_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_armor_3",
@@ -1727,7 +1791,8 @@
         "type": "gem_stone_armor_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_dodge_1",
@@ -1753,7 +1818,8 @@
         "type": "gem_stone_dodge_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_dodge_2",
@@ -1779,7 +1845,8 @@
         "type": "gem_stone_dodge_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_dodge_3",
@@ -1805,7 +1872,8 @@
         "type": "gem_stone_dodge_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_parry_1",
@@ -1831,7 +1899,8 @@
         "type": "gem_stone_parry_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_parry_2",
@@ -1857,7 +1926,8 @@
         "type": "gem_stone_parry_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_parry_3",
@@ -1883,7 +1953,8 @@
         "type": "gem_stone_parry_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_parry_chance_1",
@@ -1909,7 +1980,8 @@
         "type": "gem_stone_parry_chance_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_parry_chance_2",
@@ -1935,7 +2007,8 @@
         "type": "gem_stone_parry_chance_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_parry_chance_3",
@@ -1961,7 +2034,8 @@
         "type": "gem_stone_parry_chance_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_block_1",
@@ -1987,7 +2061,8 @@
         "type": "gem_stone_block_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_block_2",
@@ -2013,7 +2088,8 @@
         "type": "gem_stone_block_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_block_3",
@@ -2039,7 +2115,8 @@
         "type": "gem_stone_block_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_block_chance_1",
@@ -2065,7 +2142,8 @@
         "type": "gem_stone_block_chance_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_block_chance_2",
@@ -2091,7 +2169,8 @@
         "type": "gem_stone_block_chance_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_block_chance_3",
@@ -2117,7 +2196,8 @@
         "type": "gem_stone_block_chance_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_magic_defense_1",
@@ -2143,7 +2223,8 @@
         "type": "gem_stone_magic_defense_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_magic_defense_2",
@@ -2169,7 +2250,8 @@
         "type": "gem_stone_magic_defense_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_magic_defense_3",
@@ -2195,7 +2277,8 @@
         "type": "gem_stone_magic_defense_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_magic_dodge_1",
@@ -2221,7 +2304,8 @@
         "type": "gem_stone_magic_dodge_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_magic_dodge_2",
@@ -2247,7 +2331,8 @@
         "type": "gem_stone_magic_dodge_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_magic_dodge_3",
@@ -2273,7 +2358,8 @@
         "type": "gem_stone_magic_dodge_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_magic_resist_1",
@@ -2299,7 +2385,8 @@
         "type": "gem_stone_magic_resist_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_magic_resist_2",
@@ -2325,7 +2412,8 @@
         "type": "gem_stone_magic_resist_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_magic_resist_3",
@@ -2351,7 +2439,8 @@
         "type": "gem_stone_magic_resist_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_magic_dispel_1",
@@ -2377,7 +2466,8 @@
         "type": "gem_stone_magic_dispel_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_magic_dispel_2",
@@ -2403,7 +2493,8 @@
         "type": "gem_stone_magic_dispel_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_magic_dispel_3",
@@ -2429,7 +2520,8 @@
         "type": "gem_stone_magic_dispel_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_magic_crit_damage_1",
@@ -2455,7 +2547,8 @@
         "type": "gem_stone_magic_crit_damage_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_magic_crit_damage_2",
@@ -2481,7 +2574,8 @@
         "type": "gem_stone_magic_crit_damage_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_magic_crit_damage_3",
@@ -2507,7 +2601,8 @@
         "type": "gem_stone_magic_crit_damage_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_magic_crit_chance_1",
@@ -2533,7 +2628,8 @@
         "type": "gem_stone_magic_crit_chance_1",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_magic_crit_chance_2",
@@ -2559,7 +2655,8 @@
         "type": "gem_stone_magic_crit_chance_2",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_cut_stone_magic_crit_chance_3",
@@ -2585,7 +2682,8 @@
         "type": "gem_stone_magic_crit_chance_3",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_smelt_copper",
@@ -2612,7 +2710,8 @@
         "type": "ingot_copper",
         "qty": 1
       },
-      "station_label": "Горн (город)"
+      "station_label": "Горн (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_smelt_tin",
@@ -2892,7 +2991,8 @@
         "type": "tongs",
         "qty": 1
       },
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_hammer",
@@ -2927,8 +3027,8 @@
         "type": "hammer",
         "qty": 1
       },
-      "learned_by_default": false,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_leather_tan",
@@ -2955,7 +3055,8 @@
         "type": "leather",
         "qty": 1
       },
-      "station_label": "Верстак (деревня)"
+      "station_label": "Верстак (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_leather_pad",
@@ -2986,7 +3087,8 @@
         "type": "leather_pad",
         "qty": 2
       },
-      "station_label": "Верстак (деревня)"
+      "station_label": "Верстак (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_sword_copper",
@@ -3022,7 +3124,8 @@
         "qty": 1
       },
       "crit_output": "sword_copper_q1",
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_sword_copper_q1",
@@ -3218,8 +3321,8 @@
       },
       "quality_target": 4,
       "destroy_on_fail": true,
-      "learned_by_default": false,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_armor_bronze_forged",
@@ -3432,8 +3535,8 @@
       },
       "quality_target": 4,
       "destroy_on_fail": true,
-      "learned_by_default": false,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_shield_iron_forged",
@@ -3666,8 +3769,8 @@
       },
       "quality_target": 4,
       "destroy_on_fail": true,
-      "learned_by_default": false,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_dagger_copper",
@@ -3698,8 +3801,8 @@
         "type": "dagger_copper",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_helm_copper",
@@ -3730,8 +3833,8 @@
         "type": "helm_copper",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_gloves_copper",
@@ -3762,8 +3865,8 @@
         "type": "gloves_copper",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_boots_tin",
@@ -3794,8 +3897,8 @@
         "type": "boots_tin",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_bracers_tin",
@@ -3826,8 +3929,8 @@
         "type": "bracers_tin",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_buckler_tin",
@@ -3858,8 +3961,8 @@
         "type": "buckler_tin",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_mace_tin",
@@ -3890,8 +3993,8 @@
         "type": "mace_tin",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_pauldrons_tin",
@@ -3922,8 +4025,8 @@
         "type": "pauldrons_tin",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_cloak_tin",
@@ -3954,8 +4057,8 @@
         "type": "cloak_tin",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_sword_iron_short",
@@ -3990,8 +4093,8 @@
         "type": "sword_iron_short",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_legs_iron",
@@ -4022,8 +4125,8 @@
         "type": "legs_iron",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_body_iron",
@@ -4054,8 +4157,8 @@
         "type": "body_iron",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_axe_bronze",
@@ -4086,8 +4189,8 @@
         "type": "axe_bronze",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_helm_bronze",
@@ -4118,8 +4221,8 @@
         "type": "helm_bronze",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_gauntlets_bronze",
@@ -4150,8 +4253,8 @@
         "type": "gauntlets_bronze",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_sword_silver",
@@ -4186,8 +4289,8 @@
         "type": "sword_silver",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_body_silver",
@@ -4218,8 +4321,8 @@
         "type": "body_silver",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_bracers_silver",
@@ -4250,8 +4353,8 @@
         "type": "bracers_silver",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_helm_gold",
@@ -4282,8 +4385,8 @@
         "type": "helm_gold",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_legs_gold",
@@ -4314,8 +4417,8 @@
         "type": "legs_gold",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_buckler_gold",
@@ -4346,8 +4449,8 @@
         "type": "buckler_gold",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_sword_platinum",
@@ -4382,8 +4485,8 @@
         "type": "sword_platinum",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_body_platinum",
@@ -4414,8 +4517,8 @@
         "type": "body_platinum",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_buckler_platinum",
@@ -4446,8 +4549,8 @@
         "type": "buckler_platinum",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_helm_adamantite",
@@ -4478,8 +4581,8 @@
         "type": "helm_adamantite",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_legs_adamantite",
@@ -4510,8 +4613,8 @@
         "type": "legs_adamantite",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_forge_axe_adamantite",
@@ -4542,8 +4645,8 @@
         "type": "axe_adamantite",
         "qty": 1
       },
-      "learned_by_default": true,
-      "station_label": "Наковальня (город)"
+      "station_label": "Наковальня (город)",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_ring_copper",
@@ -4572,7 +4675,8 @@
         "qty": 1
       },
       "crit_output": "ring_copper_q1",
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_ring_copper_q1",
@@ -4612,7 +4716,8 @@
       },
       "quality_target": 1,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_ring_copper_q2",
@@ -4652,7 +4757,8 @@
       },
       "quality_target": 2,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_ring_copper_q3",
@@ -4692,7 +4798,8 @@
       },
       "quality_target": 3,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_ring_copper_q4",
@@ -4737,7 +4844,8 @@
       },
       "quality_target": 4,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_amulet_bronze_forged",
@@ -4766,7 +4874,8 @@
         "qty": 1
       },
       "crit_output": "amulet_bronze_forged_q1",
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_amulet_bronze_forged_q1",
@@ -4806,7 +4915,8 @@
       },
       "quality_target": 1,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_amulet_bronze_forged_q2",
@@ -4846,7 +4956,8 @@
       },
       "quality_target": 2,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_amulet_bronze_forged_q3",
@@ -4886,7 +4997,8 @@
       },
       "quality_target": 3,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_amulet_bronze_forged_q4",
@@ -4931,7 +5043,8 @@
       },
       "quality_target": 4,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_ring_silver_forged",
@@ -4960,7 +5073,8 @@
         "qty": 1
       },
       "crit_output": "ring_silver_forged_q1",
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_ring_silver_forged_q1",
@@ -5000,7 +5114,8 @@
       },
       "quality_target": 1,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_ring_silver_forged_q2",
@@ -5040,7 +5155,8 @@
       },
       "quality_target": 2,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_ring_silver_forged_q3",
@@ -5080,7 +5196,8 @@
       },
       "quality_target": 3,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_ring_silver_forged_q4",
@@ -5125,7 +5242,8 @@
       },
       "quality_target": 4,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_staff_copper",
@@ -5158,7 +5276,8 @@
         "qty": 1
       },
       "crit_output": "staff_copper_q1",
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_staff_copper_q1",
@@ -5202,7 +5321,8 @@
       },
       "quality_target": 1,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_staff_copper_q2",
@@ -5246,7 +5366,8 @@
       },
       "quality_target": 2,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_staff_copper_q3",
@@ -5290,7 +5411,8 @@
       },
       "quality_target": 3,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_staff_copper_q4",
@@ -5339,7 +5461,8 @@
       },
       "quality_target": 4,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_wand_copper",
@@ -5372,7 +5495,8 @@
         "qty": 1
       },
       "crit_output": "wand_copper_q1",
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_wand_copper_q1",
@@ -5416,7 +5540,8 @@
       },
       "quality_target": 1,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_wand_copper_q2",
@@ -5460,7 +5585,8 @@
       },
       "quality_target": 2,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_wand_copper_q3",
@@ -5504,7 +5630,8 @@
       },
       "quality_target": 3,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_wand_copper_q4",
@@ -5553,7 +5680,8 @@
       },
       "quality_target": 4,
       "destroy_on_fail": true,
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_ring_tin",
@@ -5585,7 +5713,8 @@
         "type": "ring_tin",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_amulet_tin",
@@ -5617,7 +5746,8 @@
         "type": "amulet_tin",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_ring_iron",
@@ -5649,7 +5779,8 @@
         "type": "ring_iron",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_amulet_bronze",
@@ -5681,7 +5812,8 @@
         "type": "amulet_bronze",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_ring_silver_simple",
@@ -5713,7 +5845,8 @@
         "type": "ring_silver_simple",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_amulet_gold_simple",
@@ -5745,7 +5878,8 @@
         "type": "amulet_gold_simple",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_ring_platinum",
@@ -5777,7 +5911,8 @@
         "type": "ring_platinum",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_amulet_platinum",
@@ -5809,7 +5944,8 @@
         "type": "amulet_platinum",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_ring_platinum_str",
@@ -5841,7 +5977,8 @@
         "type": "ring_platinum_str",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_ring_adamantite",
@@ -5873,7 +6010,8 @@
         "type": "ring_adamantite",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_amulet_adamantite",
@@ -5905,7 +6043,8 @@
         "type": "amulet_adamantite",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_jewel_ring_adamantite_int",
@@ -5937,7 +6076,8 @@
         "type": "ring_adamantite_int",
         "qty": 1
       },
-      "station_label": "Ювелирный стол"
+      "station_label": "Ювелирный стол",
+      "learned_by_default": false
     },
     {
       "id": "rec_tailor_linen_bag",
@@ -5965,7 +6105,7 @@
         "qty": 1
       },
       "station_label": "Швейный стол (деревня)",
-      "learned_by_default": true
+      "learned_by_default": false
     },
     {
       "id": "rec_tailor_wool_bag",
@@ -5997,7 +6137,7 @@
         "qty": 1
       },
       "station_label": "Швейный стол (деревня)",
-      "learned_by_default": true
+      "learned_by_default": false
     },
     {
       "id": "rec_tailor_silk_bag",
@@ -6029,7 +6169,7 @@
         "qty": 1
       },
       "station_label": "Швейный стол (деревня)",
-      "learned_by_default": true
+      "learned_by_default": false
     },
     {
       "id": "rec_tailor_rune_bag",
@@ -6061,7 +6201,7 @@
         "qty": 1
       },
       "station_label": "Швейный стол (деревня)",
-      "learned_by_default": true
+      "learned_by_default": false
     },
     {
       "id": "rec_medic_bandage_linen",
@@ -6084,7 +6224,7 @@
         "type": "bandage_linen",
         "qty": 2
       },
-      "learned_by_default": true
+      "learned_by_default": false
     },
     {
       "id": "rec_medic_bandage_silk",
@@ -6107,7 +6247,7 @@
         "type": "bandage_silk",
         "qty": 2
       },
-      "learned_by_default": true
+      "learned_by_default": false
     },
     {
       "id": "rec_medic_bandage_magic",
@@ -6130,7 +6270,7 @@
         "type": "bandage_magic",
         "qty": 2
       },
-      "learned_by_default": true
+      "learned_by_default": false
     },
     {
       "id": "rec_medic_bandage_rune",
@@ -6153,7 +6293,7 @@
         "type": "bandage_rune",
         "qty": 2
       },
-      "learned_by_default": true
+      "learned_by_default": false
     },
     {
       "id": "rec_lw_tan_2",
@@ -6181,7 +6321,8 @@
         "type": "leather_q2",
         "qty": 1
       },
-      "station_label": "Верстак (деревня)"
+      "station_label": "Верстак (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_lw_tan_3",
@@ -6209,7 +6350,8 @@
         "type": "leather_q3",
         "qty": 1
       },
-      "station_label": "Верстак (деревня)"
+      "station_label": "Верстак (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_lw_tan_4",
@@ -6237,7 +6379,8 @@
         "type": "leather_q4",
         "qty": 1
       },
-      "station_label": "Верстак (деревня)"
+      "station_label": "Верстак (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_lw_tan_5",
@@ -6265,7 +6408,8 @@
         "type": "leather_q5",
         "qty": 1
       },
-      "station_label": "Верстак (деревня)"
+      "station_label": "Верстак (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_lw_leather_vest",
@@ -6297,7 +6441,8 @@
         "qty": 1
       },
       "station_label": "Верстак (деревня)",
-      "crit_output": "armor_leather_vest_q1"
+      "crit_output": "armor_leather_vest_q1",
+      "learned_by_default": false
     },
     {
       "id": "rec_lw_leather_vest_q1",
@@ -6493,7 +6638,8 @@
         "qty": 1
       },
       "station_label": "Верстак (деревня)",
-      "crit_output": "leggings_leather_q1"
+      "crit_output": "leggings_leather_q1",
+      "learned_by_default": false
     },
     {
       "id": "rec_lw_leggings_leather_q1",
@@ -6689,7 +6835,8 @@
         "qty": 1
       },
       "station_label": "Верстак (деревня)",
-      "crit_output": "boots_leather_q1"
+      "crit_output": "boots_leather_q1",
+      "learned_by_default": false
     },
     {
       "id": "rec_lw_boots_leather_q1",
@@ -6884,7 +7031,8 @@
         "type": "helm_leather",
         "qty": 1
       },
-      "station_label": "Верстак (деревня)"
+      "station_label": "Верстак (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_lw_gloves_leather",
@@ -6915,7 +7063,8 @@
         "type": "gloves_leather",
         "qty": 1
       },
-      "station_label": "Верстак (деревня)"
+      "station_label": "Верстак (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_lw_shoulders_leather",
@@ -6946,7 +7095,8 @@
         "type": "shoulders_leather",
         "qty": 1
       },
-      "station_label": "Верстак (деревня)"
+      "station_label": "Верстак (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_lw_bracers_leather",
@@ -6977,7 +7127,8 @@
         "type": "bracers_leather",
         "qty": 1
       },
-      "station_label": "Верстак (деревня)"
+      "station_label": "Верстак (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_lw_cloak_leather",
@@ -7008,7 +7159,8 @@
         "type": "cloak_leather",
         "qty": 1
       },
-      "station_label": "Верстак (деревня)"
+      "station_label": "Верстак (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_lw_helm_leather_q2",
@@ -7041,7 +7193,8 @@
         "type": "helm_leather_q2",
         "qty": 1
       },
-      "station_label": "Верстак (деревня)"
+      "station_label": "Верстак (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_lw_gloves_leather_q3",
@@ -7074,7 +7227,8 @@
         "type": "gloves_leather_q3",
         "qty": 1
       },
-      "station_label": "Верстак (деревня)"
+      "station_label": "Верстак (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_lw_shoulders_leather_q3",
@@ -7107,7 +7261,8 @@
         "type": "shoulders_leather_q3",
         "qty": 1
       },
-      "station_label": "Верстак (деревня)"
+      "station_label": "Верстак (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_lw_bracers_leather_q4",
@@ -7140,7 +7295,8 @@
         "type": "bracers_leather_q4",
         "qty": 1
       },
-      "station_label": "Верстак (деревня)"
+      "station_label": "Верстак (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_lw_cloak_leather_q5",
@@ -7173,7 +7329,8 @@
         "type": "cloak_leather_q5",
         "qty": 1
       },
-      "station_label": "Верстак (деревня)"
+      "station_label": "Верстак (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_alc_essence_1",
@@ -7198,7 +7355,8 @@
         "type": "essence_q1",
         "qty": 1
       },
-      "station_label": "Алхимический стол (лаборатория)"
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": false
     },
     {
       "id": "rec_alc_essence_2",
@@ -7223,7 +7381,8 @@
         "type": "essence_q2",
         "qty": 1
       },
-      "station_label": "Алхимический стол (лаборатория)"
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": false
     },
     {
       "id": "rec_alc_essence_3",
@@ -7248,7 +7407,8 @@
         "type": "essence_q3",
         "qty": 1
       },
-      "station_label": "Алхимический стол (лаборатория)"
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": false
     },
     {
       "id": "rec_alc_essence_4",
@@ -7273,7 +7433,8 @@
         "type": "essence_q4",
         "qty": 1
       },
-      "station_label": "Алхимический стол (лаборатория)"
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": false
     },
     {
       "id": "rec_alc_essence_5",
@@ -7298,7 +7459,8 @@
         "type": "essence_q5",
         "qty": 1
       },
-      "station_label": "Алхимический стол (лаборатория)"
+      "station_label": "Алхимический стол (лаборатория)",
+      "learned_by_default": false
     },
     {
       "id": "rec_potion_mana",
@@ -7333,7 +7495,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "crit_output": "potion_mana"
+      "crit_output": "potion_mana",
+      "learned_by_default": false
     },
     {
       "id": "rec_potion_heal_small",
@@ -7363,7 +7526,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "crit_output": "potion_heal_small"
+      "crit_output": "potion_heal_small",
+      "learned_by_default": false
     },
     {
       "id": "rec_potion_mana_small",
@@ -7398,7 +7562,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "crit_output": "potion_mana_small"
+      "crit_output": "potion_mana_small",
+      "learned_by_default": false
     },
     {
       "id": "rec_potion_elixir",
@@ -7434,7 +7599,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "crit_output": "potion_elixir"
+      "crit_output": "potion_elixir",
+      "learned_by_default": false
     },
     {
       "id": "rec_potion_heal_q1",
@@ -7765,7 +7931,8 @@
         "type": "cloth_linen",
         "qty": 1
       },
-      "station_label": "Швейный стол (деревня)"
+      "station_label": "Швейный стол (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_tailor_weave_silk",
@@ -7797,7 +7964,8 @@
         "type": "cloth_silk",
         "qty": 1
       },
-      "station_label": "Швейный стол (деревня)"
+      "station_label": "Швейный стол (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_tailor_weave_magic",
@@ -7830,7 +7998,8 @@
         "type": "cloth_magic",
         "qty": 1
       },
-      "station_label": "Швейный стол (деревня)"
+      "station_label": "Швейный стол (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_tailor_weave_rune",
@@ -7863,7 +8032,8 @@
         "type": "cloth_rune",
         "qty": 1
       },
-      "station_label": "Швейный стол (деревня)"
+      "station_label": "Швейный стол (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_tailor_weave_celestial",
@@ -7895,7 +8065,8 @@
         "type": "cloth_celestial",
         "qty": 1
       },
-      "station_label": "Швейный стол (деревня)"
+      "station_label": "Швейный стол (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_tailor_robe_linen",
@@ -7928,7 +8099,8 @@
         "qty": 1
       },
       "station_label": "Швейный стол (деревня)",
-      "crit_output": "robe_linen_q1"
+      "crit_output": "robe_linen_q1",
+      "learned_by_default": false
     },
     {
       "id": "rec_tailor_robe_linen_q1",
@@ -8121,7 +8293,8 @@
         "qty": 1
       },
       "station_label": "Швейный стол (деревня)",
-      "crit_output": "hat_wool_q1"
+      "crit_output": "hat_wool_q1",
+      "learned_by_default": false
     },
     {
       "id": "rec_tailor_hat_wool_q1",
@@ -8314,7 +8487,8 @@
         "qty": 1
       },
       "station_label": "Швейный стол (деревня)",
-      "crit_output": "cloak_linen_q1"
+      "crit_output": "cloak_linen_q1",
+      "learned_by_default": false
     },
     {
       "id": "rec_tailor_cloak_linen_q1",
@@ -8506,7 +8680,8 @@
         "type": "gloves_cloth",
         "qty": 1
       },
-      "station_label": "Швейный стол (деревня)"
+      "station_label": "Швейный стол (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_tailor_cloak_traveler",
@@ -8538,7 +8713,8 @@
         "type": "cloak_traveler",
         "qty": 1
       },
-      "station_label": "Швейный стол (деревня)"
+      "station_label": "Швейный стол (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_tailor_shoulders_cloth",
@@ -8570,7 +8746,8 @@
         "type": "shoulders_cloth",
         "qty": 1
       },
-      "station_label": "Швейный стол (деревня)"
+      "station_label": "Швейный стол (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_tailor_bracers_cloth",
@@ -8602,7 +8779,8 @@
         "type": "bracers_cloth",
         "qty": 1
       },
-      "station_label": "Швейный стол (деревня)"
+      "station_label": "Швейный стол (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_tailor_hat_silk",
@@ -8634,7 +8812,8 @@
         "type": "hat_silk",
         "qty": 1
       },
-      "station_label": "Швейный стол (деревня)"
+      "station_label": "Швейный стол (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_tailor_gloves_silk",
@@ -8667,7 +8846,8 @@
         "type": "gloves_silk",
         "qty": 1
       },
-      "station_label": "Швейный стол (деревня)"
+      "station_label": "Швейный стол (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_tailor_boots_cloth",
@@ -8700,7 +8880,8 @@
         "type": "boots_cloth",
         "qty": 1
       },
-      "station_label": "Швейный стол (деревня)"
+      "station_label": "Швейный стол (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_tailor_cloak_silk",
@@ -8733,7 +8914,8 @@
         "type": "cloak_silk",
         "qty": 1
       },
-      "station_label": "Швейный стол (деревня)"
+      "station_label": "Швейный стол (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_scribe_parchment",
@@ -8760,7 +8942,8 @@
         "type": "parchment",
         "qty": 1
       },
-      "station_label": "Стол начертателя (деревня)"
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_scribe_parchment_q2",
@@ -8792,7 +8975,8 @@
         "type": "parchment_q2",
         "qty": 1
       },
-      "station_label": "Стол начертателя (деревня)"
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_scribe_parchment_q3",
@@ -8824,7 +9008,8 @@
         "type": "parchment_q3",
         "qty": 1
       },
-      "station_label": "Стол начертателя (деревня)"
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_scribe_parchment_q4",
@@ -8856,7 +9041,8 @@
         "type": "parchment_q4",
         "qty": 1
       },
-      "station_label": "Стол начертателя (деревня)"
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_scribe_parchment_q5",
@@ -8888,7 +9074,8 @@
         "type": "parchment_q5",
         "qty": 1
       },
-      "station_label": "Стол начертателя (деревня)"
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_scribe_ink",
@@ -8916,7 +9103,8 @@
         "type": "ink",
         "qty": 1
       },
-      "station_label": "Стол начертателя (деревня)"
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_scribe_ink_q2",
@@ -8949,7 +9137,8 @@
         "type": "ink_q2",
         "qty": 1
       },
-      "station_label": "Стол начертателя (деревня)"
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_scribe_ink_q3",
@@ -8982,7 +9171,8 @@
         "type": "ink_q3",
         "qty": 1
       },
-      "station_label": "Стол начертателя (деревня)"
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_scribe_ink_q4",
@@ -9015,7 +9205,8 @@
         "type": "ink_q4",
         "qty": 1
       },
-      "station_label": "Стол начертателя (деревня)"
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_scribe_ink_q5",
@@ -9048,7 +9239,8 @@
         "type": "ink_q5",
         "qty": 1
       },
-      "station_label": "Стол начертателя (деревня)"
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
     },
     {
       "id": "rec_scroll_frost_q1",
@@ -9246,7 +9438,8 @@
         "qty": 1
       },
       "station_label": "Стол начертателя (деревня)",
-      "crit_output": "scroll_fire_q1"
+      "crit_output": "scroll_fire_q1",
+      "learned_by_default": false
     },
     {
       "id": "rec_scroll_fire_q1",
@@ -9444,7 +9637,8 @@
         "qty": 1
       },
       "station_label": "Стол начертателя (деревня)",
-      "crit_output": "scroll_storm_q1"
+      "crit_output": "scroll_storm_q1",
+      "learned_by_default": false
     },
     {
       "id": "rec_scroll_storm_q1",
@@ -9654,8 +9848,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": false,
-      "crit_output": "elixir_mastery_1"
+      "crit_output": "elixir_mastery_1",
+      "learned_by_default": false
     },
     {
       "id": "rec_elixir_mastery_2",
@@ -9701,8 +9895,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": false,
-      "crit_output": "elixir_mastery_2"
+      "crit_output": "elixir_mastery_2",
+      "learned_by_default": false
     },
     {
       "id": "rec_elixir_mastery_3",
@@ -9753,8 +9947,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": false,
-      "crit_output": "elixir_mastery_3"
+      "crit_output": "elixir_mastery_3",
+      "learned_by_default": false
     },
     {
       "id": "rec_elixir_mastery_4",
@@ -9805,8 +9999,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": false,
-      "crit_output": "elixir_mastery_4"
+      "crit_output": "elixir_mastery_4",
+      "learned_by_default": false
     },
     {
       "id": "rec_elixir_mastery_5",
@@ -9862,8 +10056,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": false,
-      "crit_output": "elixir_mastery_5"
+      "crit_output": "elixir_mastery_5",
+      "learned_by_default": false
     },
     {
       "id": "rec_extract_1",
@@ -9889,7 +10083,7 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true
+      "learned_by_default": false
     },
     {
       "id": "rec_extract_2",
@@ -9915,7 +10109,7 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true
+      "learned_by_default": false
     },
     {
       "id": "rec_extract_3",
@@ -9941,7 +10135,7 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true
+      "learned_by_default": false
     },
     {
       "id": "rec_extract_4",
@@ -9967,7 +10161,7 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true
+      "learned_by_default": false
     },
     {
       "id": "rec_extract_5",
@@ -9993,7 +10187,7 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true
+      "learned_by_default": false
     },
     {
       "id": "rec_potion_heal_tonic",
@@ -10029,8 +10223,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true,
-      "crit_output": "potion_heal_tonic"
+      "crit_output": "potion_heal_tonic",
+      "learned_by_default": false
     },
     {
       "id": "rec_potion_mana_tonic",
@@ -10066,8 +10260,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true,
-      "crit_output": "potion_mana_tonic"
+      "crit_output": "potion_mana_tonic",
+      "learned_by_default": false
     },
     {
       "id": "rec_potion_heal_strong",
@@ -10103,8 +10297,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true,
-      "crit_output": "potion_heal_strong"
+      "crit_output": "potion_heal_strong",
+      "learned_by_default": false
     },
     {
       "id": "rec_potion_mana_strong",
@@ -10140,8 +10334,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true,
-      "crit_output": "potion_mana_strong"
+      "crit_output": "potion_mana_strong",
+      "learned_by_default": false
     },
     {
       "id": "rec_potion_heal_greater",
@@ -10177,8 +10371,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true,
-      "crit_output": "potion_heal_greater"
+      "crit_output": "potion_heal_greater",
+      "learned_by_default": false
     },
     {
       "id": "rec_potion_mana_greater",
@@ -10214,8 +10408,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true,
-      "crit_output": "potion_mana_greater"
+      "crit_output": "potion_mana_greater",
+      "learned_by_default": false
     },
     {
       "id": "rec_potion_heal_superior",
@@ -10251,8 +10445,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true,
-      "crit_output": "potion_heal_superior"
+      "crit_output": "potion_heal_superior",
+      "learned_by_default": false
     },
     {
       "id": "rec_potion_mana_superior",
@@ -10288,8 +10482,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true,
-      "crit_output": "potion_mana_superior"
+      "crit_output": "potion_mana_superior",
+      "learned_by_default": false
     },
     {
       "id": "rec_potion_heal_ultimate",
@@ -10325,8 +10519,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true,
-      "crit_output": "potion_heal_ultimate"
+      "crit_output": "potion_heal_ultimate",
+      "learned_by_default": false
     },
     {
       "id": "rec_potion_mana_ultimate",
@@ -10362,8 +10556,8 @@
         "qty": 1
       },
       "station_label": "Алхимический стол (лаборатория)",
-      "learned_by_default": true,
-      "crit_output": "potion_mana_ultimate"
+      "crit_output": "potion_mana_ultimate",
+      "learned_by_default": false
     }
   ]
 }

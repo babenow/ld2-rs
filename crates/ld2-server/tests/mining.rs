@@ -312,6 +312,7 @@ async fn mining_drops_gem_and_jeweler_cuts_it() {
         .await
     );
     let (mut c, _login, _char) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &_char).await;
     give_gold(&mut c, 1500).await;
     learn(&mut c, "mining").await;
     learn(&mut c, "jeweler").await;
@@ -424,6 +425,7 @@ async fn miner_lamp_doubles_ore() {
         .await
     );
     let (mut c, _login, _char) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &_char).await;
     give_gold(&mut c, 1500).await;
     learn(&mut c, "mining").await;
     give(&mut c, "pickaxe").await;
@@ -464,6 +466,7 @@ async fn mining_tools_description_reaches_snapshot() {
     };
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, _char) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &_char).await;
     for id in ["pickaxe_master", "artifact_lamp"] {
         let seq = c
             .send(
@@ -498,6 +501,7 @@ async fn personal_item_drop_destroys_it() {
     };
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, _char) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &_char).await;
     let uid = give(&mut c, "artifact_lamp").await;
     let seq = c
         .send(
@@ -536,6 +540,7 @@ async fn master_pickaxe_seals_on_first_gather() {
         .await
     );
     let (mut c, _login, _char) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &_char).await;
     give_gold(&mut c, 1500).await;
     learn(&mut c, "mining").await;
     let pickaxe = give(&mut c, "pickaxe_master").await;

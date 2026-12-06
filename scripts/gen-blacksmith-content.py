@@ -1015,7 +1015,7 @@ def generated_recipes() -> list[dict]:
                     "output": {"type": f"{key}_q{quality}", "qty": 1},
                     "quality_target": quality,
                     "destroy_on_fail": True,
-                    **({"learned_by_default": False} if quality == 4 else {}),
+                    "learned_by_default": False,
                     "station_label": ANVIL_LABEL,
                 }
             )
@@ -1037,7 +1037,7 @@ def generated_recipes() -> list[dict]:
                 "time_s": spec["time_s"],
                 "xp": {"profession": spec["xp"]},
                 "output": {"type": spec["id"], "qty": 1},
-                "learned_by_default": True,
+                "learned_by_default": False,
                 "station_label": ANVIL_LABEL,
             }
         )

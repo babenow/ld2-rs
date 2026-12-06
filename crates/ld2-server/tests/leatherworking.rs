@@ -92,6 +92,7 @@ async fn leatherworking_crafts_vest_and_tans_hide() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_leatherworking(&mut c).await;
 
     grant(&db_url, &char_id, "leather", 8).await;

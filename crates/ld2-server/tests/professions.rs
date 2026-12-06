@@ -106,6 +106,7 @@ async fn rank_up_at_trainer_needs_level_and_gold() {
     };
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, char_id) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     give_gold(&mut c, 3000).await;
 
     // Обучение Снятию шкур — дорогая цена профессии (500 з.).
@@ -196,6 +197,7 @@ async fn quest_rank_up_reward_respects_level_gate() {
     };
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, char_id) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     give_gold(&mut c, 1000).await;
 
     // Награда требует изученной профессии.
@@ -266,6 +268,7 @@ async fn learn_profession_with_limit() {
         .await
     );
     let (mut c, _login, _char) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &_char).await;
     // M14: обучение у тренера платное — даём золото (2 × 100).
     give_gold(&mut c, 1000).await;
 
@@ -331,6 +334,7 @@ async fn craft_requires_profession_station_tool_and_items() {
     };
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, _char) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &_char).await;
     // M14: обучение у тренера платное — даём золото (2 × 100).
     give_gold(&mut c, 1000).await;
 
@@ -467,6 +471,7 @@ async fn craft_job_finishes_and_survives_restart() {
     .await;
     let ws = server.ws.clone();
     let (mut c, login, _char) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &_char).await;
     // M14: обучение у тренера платное — даём золото.
     give_gold(&mut c, 1000).await;
 
@@ -566,6 +571,7 @@ async fn craft_start_consumes_ingredients_immediately() {
     };
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, _char) = in_world(&ws).await;
+    common::learn_all_recipes(&db_url, &_char).await;
 
     give(&mut c, "herb").await;
     give(&mut c, "herb").await;

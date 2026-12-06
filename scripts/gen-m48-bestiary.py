@@ -582,7 +582,7 @@ def main() -> None:
             "xp": {"profession": 30 + level},
             "output": {"type": output, "qty": 1},
             "station_label": "Швейный стол (деревня)",
-            "learned_by_default": True,
+            "learned_by_default": False,
         })
     for rec_id, name, rank, level, time_s, cloth, output in BANDAGE_RECIPES:
         if rec_id in have_recipes:
@@ -598,7 +598,7 @@ def main() -> None:
             "time_s": time_s,
             "xp": {"profession": 20 + level},
             "output": {"type": output, "qty": 2},
-            "learned_by_default": True,
+            "learned_by_default": False,
         })
     save("recipes.json", recipes)
 

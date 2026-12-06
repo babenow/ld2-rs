@@ -222,8 +222,17 @@ impl Session {
                 return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
             }
         };
-        if recipe.learned_by_default || known.contains(&recipe.id) {
-            return vec![Self::err(seq, ErrorCode::Profession, "рецепт уже известен")];
+        if known.contains(&recipe.id) {
+            // M100: повторное использование свитка — сообщение в журнал,
+            // свиток при этом не тратится.
+            return vec![Self::ack_payload(
+                seq,
+                &serde_json::json!({
+                    "already_known": true,
+                    "recipe_id": recipe.id,
+                    "name": recipe.name,
+                }),
+            )];
         }
         let learned = match db::professions::learned(pool, char_id).await {
             Ok(rows) => rows,

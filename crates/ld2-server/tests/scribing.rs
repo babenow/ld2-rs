@@ -63,12 +63,9 @@ async fn learn_recipe(db_url: &str, char_id: &str, recipe_id: &str) {
     .execute(&pool)
     .await
     .expect("уровень начертателя");
-    assert!(
-        ld2_server::db::craft::learn_recipe(&pool, char_id, recipe_id)
-            .await
-            .expect("учить рецепт"),
-        "рецепт {recipe_id} уже был изучен"
-    );
+    ld2_server::db::craft::learn_recipe(&pool, char_id, recipe_id)
+        .await
+        .expect("учить рецепт");
     pool.close().await;
 }
 
@@ -111,6 +108,7 @@ async fn scribing_crafts_parchment_ink_and_scroll() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_scribe(&mut c).await;
 
     grant(&db_url, &char_id, "branches", 4).await;
@@ -160,6 +158,7 @@ async fn scribing_recraft_makes_quality_scroll() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_scribe(&mut c).await;
 
     learn_recipe(&db_url, &char_id, "rec_scroll_frost_q1").await;

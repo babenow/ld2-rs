@@ -301,7 +301,7 @@ def main():
         ))
 
     heal_base = [r for r in recipes if r["id"] == "rec_potion_heal"][0]
-    heal_base["learned_by_default"] = True
+    heal_base["learned_by_default"] = False
     heal_base["rank"] = 1
     heal_base["required_level"] = 1
     # M95: стартовое зелье не даёт «пачку» опыта.
@@ -377,7 +377,7 @@ def main():
             f"rec_extract_{tier}", f"{name} (вытяжка)", 1, EXTRACT_LEVELS[tier - 1],
             [{"type": "herb", "id": herb, "qty": 3}], eid,
             [35, 45, 55, 70, 85][tier - 1], 5 + tier,
-            learned_by_default=True,
+            learned_by_default=False,
         ))
     for pid, name, _stat, _value, _rarity, _gold, level, extract, xp, time_s in TONICS:
         tier = next(t for t, (eid, *_rest) in EXTRACTS.items() if eid == extract)
@@ -391,7 +391,7 @@ def main():
             inputs[1] = {"type": "material", "id": "essence_q1", "qty": 2 if tier > 1 else 1}
         upsert(recipes, "id", recipe(
             f"rec_{pid}", name, 1, level, inputs, pid, xp, time_s,
-            learned_by_default=True,
+            learned_by_default=False,
         ))
 
     for base, tree in (("potion_heal", HEAL), ("potion_mana", MANA)):

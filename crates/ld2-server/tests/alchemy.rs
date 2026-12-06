@@ -124,12 +124,9 @@ async fn learn_recipe(db_url: &str, char_id: &str, recipe_id: &str) {
     .execute(&pool)
     .await
     .expect("уровень алхимика");
-    assert!(
-        ld2_server::db::craft::learn_recipe(&pool, char_id, recipe_id)
-            .await
-            .expect("учить рецепт"),
-        "рецепт {recipe_id} уже был изучен"
-    );
+    ld2_server::db::craft::learn_recipe(&pool, char_id, recipe_id)
+        .await
+        .expect("учить рецепт");
     pool.close().await;
 }
 
@@ -146,6 +143,7 @@ async fn alchemy_crafts_heal_and_mana_potions() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_alchemist(&mut c).await;
     move_route(&mut c, &["e_city", "e_north", "e_west", "e_west"]).await;
 
@@ -229,6 +227,7 @@ async fn alchemy_merges_three_potions_into_quality_one() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_alchemist(&mut c).await;
     move_route(&mut c, &["e_city", "e_north", "e_west", "e_west"]).await;
 
@@ -272,6 +271,7 @@ async fn elixir_grants_attribute_buff_for_half_hour() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_alchemist(&mut c).await;
     move_route(&mut c, &["e_city", "e_north", "e_west", "e_west"]).await;
     let before = snapshot(&mut c).await;
@@ -353,6 +353,7 @@ async fn alchemy_extract_tonic_gives_xp_and_heals() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_alchemist(&mut c).await;
     move_route(&mut c, &["e_city", "e_north", "e_west", "e_west"]).await;
 
@@ -415,6 +416,7 @@ async fn alchemy_crit_pours_second_potion_with_extra_flask() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_alchemist(&mut c).await;
     move_route(&mut c, &["e_city", "e_north", "e_west", "e_west"]).await;
 

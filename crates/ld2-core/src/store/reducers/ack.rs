@@ -7,7 +7,7 @@ impl AppStore {
     pub(crate) fn clear_pending(&mut self) {
         self.pending = None;
         self.pending_queue.clear();
-        // M85: невыполненные снятия резерва не переносим на новую сессию.
+
         self.shop_bought.clear();
     }
 
@@ -33,7 +33,6 @@ impl AppStore {
         }
 
         // M70e/M80: остаток покупки и выкупленный лот — по payload ack
-        // (pending могла перезаписать другая команда, напр. shop.list).
         if ack.is_ok() {
             self.patch_shop_stock(&ack);
             crate::store::npc::remove_bought_lot(&mut self.npc_dialog, &ack);
@@ -82,6 +81,7 @@ impl AppStore {
                 self.ack_social(act, &ack)
             }
             Act::LearnRecipe => self.ack_learn_recipe(&ack),
+            Act::Drop => super::recipe_scroll::drop_known(self, ack.payload.as_ref()),
             _ => {}
         }
         self.ack_post(act, ack);

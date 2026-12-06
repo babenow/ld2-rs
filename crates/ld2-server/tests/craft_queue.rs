@@ -83,6 +83,7 @@ async fn craft_queue_runs_two_items() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_blacksmith(&mut c).await;
     move_to_forge(&mut c).await;
     grant(&db_url, &char_id, "ingot_copper", 200).await;
@@ -130,6 +131,7 @@ async fn craft_queue_crits_to_q1() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_blacksmith(&mut c).await;
     move_to_forge(&mut c).await;
     grant(&db_url, &char_id, "ingot_copper", 45).await;
@@ -172,6 +174,7 @@ async fn craft_cancel_refunds_inputs() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_blacksmith(&mut c).await;
     move_to_forge(&mut c).await;
     grant(&db_url, &char_id, "ingot_copper", 45).await;
@@ -220,6 +223,7 @@ async fn craft_queue_can_fail_without_item() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_blacksmith(&mut c).await;
     move_to_forge(&mut c).await;
     grant(&db_url, &char_id, "ingot_copper", 45).await;
@@ -283,6 +287,7 @@ async fn craft_reports_materials_and_broadcasts_item() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_blacksmith(&mut c).await;
     move_to_forge(&mut c).await;
     grant(&db_url, &char_id, "ingot_copper", 45).await;
@@ -341,6 +346,7 @@ async fn second_server_start_keeps_foreign_active_craft() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_blacksmith(&mut c).await;
     move_to_forge(&mut c).await;
     grant(&db_url, &char_id, "ingot_copper", 45).await;
@@ -388,6 +394,7 @@ async fn crash_leftover_inputs_refund_on_login() {
     })
     .await;
     let (mut c, login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_blacksmith(&mut c).await;
     move_to_forge(&mut c).await;
     grant(&db_url, &char_id, "ingot_copper", 45).await;
@@ -451,6 +458,7 @@ async fn crafted_item_has_history_and_binds_on_equip() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_blacksmith(&mut c).await;
     move_to_forge(&mut c).await;
     grant(&db_url, &char_id, "ingot_copper", 45).await;

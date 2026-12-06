@@ -488,8 +488,8 @@ mod tests {
                 "{id}: уровень рецепта"
             );
             assert!(
-                recipe.learned_by_default,
-                "{id}: простой рецепт должен учиться сразу"
+                !recipe.learned_by_default,
+                "{id}: M100 — рецепт продаётся свитком"
             );
             assert!(recipe.crit_output.is_none(), "{id}: без крита");
             let ingot_type = format!("ingot_{ingot}");
@@ -653,7 +653,7 @@ mod tests {
                 u32::try_from(level).expect("уровень"),
                 "{id}: уровень рецепта"
             );
-            assert!(recipe.learned_by_default, "{id}: учится сразу");
+            assert!(!recipe.learned_by_default, "{id}: M100 — свиток");
             assert!(recipe.crit_output.is_none(), "{id}: без качества");
             let ingot_type = format!("ingot_{ingot}");
             assert!(
@@ -895,7 +895,8 @@ mod tests {
                 "{base}: crit_output"
             );
             assert!(!base_recipe.destroy_on_fail, "{base}: база не уничтожает");
-            assert!(base_recipe.learned_by_default, "{base}: учится сразу");
+            // M100: все рецепты учатся свитками, «базовых бесплатных» нет.
+            assert!(!base_recipe.learned_by_default, "{base}: только свиток");
             for quality in 1..=4u8 {
                 let recipe_id = format!("{recipe_base}_q{quality}");
                 let recipe = content
@@ -1009,7 +1010,8 @@ mod tests {
                 "{base}: crit_output"
             );
             assert!(!base_recipe.destroy_on_fail, "{base}: база не уничтожает");
-            assert!(base_recipe.learned_by_default, "{base}: учится сразу");
+            // M100: все рецепты учатся свитками, «базовых бесплатных» нет.
+            assert!(!base_recipe.learned_by_default, "{base}: только свиток");
             for quality in 1..=4u8 {
                 let recipe_id = format!("rec_tailor_{base}_q{quality}");
                 let recipe = content
@@ -1153,7 +1155,8 @@ mod tests {
                 "{base}: crit_output"
             );
             assert!(!base_recipe.destroy_on_fail, "{base}: база не уничтожает");
-            assert!(base_recipe.learned_by_default, "{base}: учится сразу");
+            // M100: все рецепты учатся свитками, «базовых бесплатных» нет.
+            assert!(!base_recipe.learned_by_default, "{base}: только свиток");
             for quality in 1..=4u8 {
                 let recipe_id = format!("rec_{base}_q{quality}");
                 let recipe = content
@@ -1262,7 +1265,8 @@ mod tests {
                 Some(base),
                 "{base}: M94 — крит даёт вторую порцию"
             );
-            assert!(base_recipe.learned_by_default, "{base}: учится сразу");
+            // M100: все рецепты учатся свитками, «базовых бесплатных» нет.
+            assert!(!base_recipe.learned_by_default, "{base}: только свиток");
             for quality in 1..=4u8 {
                 let recipe_id = format!("rec_{base}_q{quality}");
                 let recipe = content
@@ -1496,23 +1500,33 @@ mod tests {
             .iter()
             .find(|npc| npc["id"] == "npc_elder")
             .expect("нет npc_elder");
-        let trainer = elder["trainer"]["recipes"]
-            .as_array()
-            .expect("trainer.recipes");
+        // M100: рецепты учатся свитками — у тренера их нет.
+        assert!(
+            elder["trainer"].get("recipes").is_none(),
+            "M100: trainer.recipes"
+        );
+        let items_doc: serde_json::Value = serde_json::from_str(
+            &std::fs::read_to_string(dir.join("items.json")).expect("items.json"),
+        )
+        .expect("items.json JSON");
+        let items = items_doc["items"].as_array().expect("items");
         for base in ["potion_heal", "potion_mana"] {
             for quality in 1..=4u8 {
                 let id = format!("rec_{base}_q{quality}");
-                assert!(
-                    trainer.iter().any(|row| row["id"] == id.as_str()),
-                    "тренер не продаёт {id}"
-                );
+                let scroll = items
+                    .iter()
+                    .find(|it| it["stats"]["recipe_id"] == id.as_str())
+                    .unwrap_or_else(|| panic!("M100: нет свитка для {id}"));
+                assert_eq!(scroll["type"], "scroll", "свиток {id}: тип");
             }
         }
         for tier in 1..=5u8 {
             let id = format!("rec_elixir_mastery_{tier}");
             assert!(
-                trainer.iter().any(|row| row["id"] == id.as_str()),
-                "тренер не продаёт {id}"
+                items
+                    .iter()
+                    .any(|it| it["stats"]["recipe_id"] == id.as_str()),
+                "M100: нет свитка для {id}"
             );
         }
         // M93: экстракты каждой травы и отвары каждые пять уровней —
@@ -1539,8 +1553,8 @@ mod tests {
                 .unwrap_or_else(|| panic!("нет рецепта rec_extract_{tier}"));
             assert_eq!(recipe.output.item_type, eid, "rec_extract_{tier}: выход");
             assert!(
-                recipe.learned_by_default,
-                "rec_extract_{tier}: учится сразу"
+                !recipe.learned_by_default,
+                "rec_extract_{tier}: M100 — свиток"
             );
             let herb = herbs[usize::from(tier) - 1];
             assert!(

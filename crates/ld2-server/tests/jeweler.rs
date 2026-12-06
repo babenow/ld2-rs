@@ -93,6 +93,7 @@ async fn jeweler_crits_and_recrafts_to_q2() {
     .await;
     // Персонаж стартует в `l_village`, где стоит «Ювелирный стол».
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_jeweler(&mut c).await;
 
     // M43: payload рецептов обогащён именами и шансом качества.
@@ -196,6 +197,7 @@ async fn jeweler_artifact_raises_only_its_profession_chance() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_jeweler(&mut c).await;
 
     async fn chance(c: &mut ld2_test_kit::WsClient) -> f64 {
@@ -279,6 +281,7 @@ async fn jeweler_makes_staff_and_wand() {
     })
     .await;
     let (mut c, _login, char_id) = common::in_world_profile(&server.ws, "mage").await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_jeweler(&mut c).await;
 
     // Рецепты обеих линеек видны в списке, имена и инструмент — из контента.
@@ -405,6 +408,7 @@ async fn jeweler_simple_ring_is_available_from_start() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_jeweler(&mut c).await;
 
     let seq = c

@@ -192,3 +192,18 @@ pub async fn set_skill(pool: &sqlx::PgPool, char_id: &str, skill_id: &str, xp: i
     .await
     .expect("навык выставлен");
 }
+
+/// M100: выдать персонажу все рецепты (тестам крафта — свитки не нужны).
+pub async fn learn_all_recipes(db_url: &str, char_id: &str) {
+    let cfg = test_config(db_url, |_| {});
+    let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    sqlx::query(
+        "INSERT INTO character_recipes (character_id, recipe_id) \
+         SELECT $1, id FROM recipes ON CONFLICT DO NOTHING",
+    )
+    .bind(char_id)
+    .execute(&pool)
+    .await
+    .expect("все рецепты");
+    pool.close().await;
+}

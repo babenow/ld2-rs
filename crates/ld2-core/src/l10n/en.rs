@@ -36,7 +36,7 @@ pub(super) fn t(key: Key) -> &'static str {
         ErrRegisterFill => "Fill in all fields",
         ErrPasswordMismatch => "Passwords do not match",
         ErrBadEmail => "Invalid email (expected name@domain.tld)",
-        ErrRetryAfter => "Too many attempts — retry in {s}s", // M2: characters
+        ErrRetryAfter => "Too many attempts — retry in {s}s",
         CharactersTitle => "Characters",
         CharactersEmpty => "No characters yet — create the first one",
         SlotsUsed => "{used} of {limit} slots",
@@ -142,7 +142,6 @@ pub(super) fn t(key: Key) -> &'static str {
         InsertRune => "Insert",
         ExtractRune => "Extract",
         NoRunes => "No runes in inventory",
-        // M6: combat & statuses
         TargetLabel => "Target",
         BtnFlee => "Flee",
         TabHint => "Tab — next target",
@@ -608,6 +607,7 @@ pub(super) fn t(key: Key) -> &'static str {
         QuestsStatusOrders => "In progress: {n}",
         QuestsOrdersEmpty => "No active errands",
         QuestsOrdersUntil => "Remaining: {t}",
+        QuestsOrdersCarry => "Deliver: {name}",
         QuestLogAccepted => "Quest «{title}» accepted",
         QuestLogReady => "Quest «{title}»: ready to turn in",
         QuestLogDone => "Quest «{title}» completed",
@@ -647,9 +647,9 @@ pub(super) fn t(key: Key) -> &'static str {
         TrainerRecipesTitle => "Trainer recipes",
         LearnedLabel => "Learned",
         RecipeLearnedLog => "Recipe learned: {name}",
+        RecipeKnownLog => "Recipe already known: {name}",
         ScrollCasting => "Learning recipe",
         OrderProgressLabel => "Order: {title} · {time} left",
-        // M23: окно подятия предмета
         PickupTitle => "Pick Up",
         PickupEmpty => "Nothing to take",
         TakeAllBtn => "Take all",

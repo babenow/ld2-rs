@@ -1176,6 +1176,32 @@ mod tests {
         );
     }
 
+    /// M100: свиток уже изученного рецепта — строка в журнал, без траты.
+    #[test]
+    fn known_recipe_scroll_ack_logs_already_known() {
+        let mut store = in_game();
+        store.pending = Some(Act::Drop);
+        let ack = ld2_protocol::Ack::ok_with_payload(
+            1,
+            None,
+            &serde_json::json!({
+                "already_known": true,
+                "recipe_id": "rec_potion_heal",
+                "name": "Зелье лечения",
+            }),
+        )
+        .expect("ack");
+        store.apply_ack(ack);
+        assert!(
+            store
+                .log
+                .iter()
+                .any(|l| l.text.contains("Рецепт уже изучен") && l.text.contains("Зелье лечения")),
+            "журнал: {:?}",
+            store.log
+        );
+    }
+
     /// M14/F4: глобальный кулдаун — 1 с; повтор не укорачивает окно.
     #[test]
     fn global_cooldown_blocks_one_second_and_never_shrinks() {

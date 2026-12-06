@@ -219,6 +219,14 @@ async fn run() -> Result<(), AppError> {
         cfg.world.autosave_interval_s,
         cfg.world.content_poll_s
     );
+    // M100: старые изученные рецепты → свитки (миграция 0052); item_defs
+    // уже засеяны сидом выше.
+    match ld2_server::db::craft::grant_migrated_scrolls(&pool).await {
+        Ok(0) => {}
+        Ok(n) => tracing::info!("рецепты: выдано свитков за старые рецепты — {n}"),
+        Err(e) => tracing::warn!("рецепты: не удалось выдать свитки: {e}"),
+    }
+
     let state = std::sync::Arc::new(ld2_server::state::AppState::new(cfg, pool, seed.version));
 
     // Живой мир: мобы из сида (эфемерны — D26/отклонение M12.5) + тик-луп

@@ -63,12 +63,9 @@ async fn learn_recipe(db_url: &str, char_id: &str, recipe_id: &str) {
     .execute(&pool)
     .await
     .expect("уровень портного");
-    assert!(
-        ld2_server::db::craft::learn_recipe(&pool, char_id, recipe_id)
-            .await
-            .expect("учить рецепт"),
-        "рецепт {recipe_id} уже был изучен"
-    );
+    ld2_server::db::craft::learn_recipe(&pool, char_id, recipe_id)
+        .await
+        .expect("учить рецепт");
     pool.close().await;
 }
 
@@ -94,6 +91,7 @@ async fn tailoring_crafts_linen_robe() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_tailor(&mut c).await;
 
     grant(&db_url, &char_id, "cloth_linen", 5).await;
@@ -137,6 +135,7 @@ async fn tailoring_recraft_makes_quality_robe() {
     })
     .await;
     let (mut c, _login, char_id) = in_world(&server.ws).await;
+    common::learn_all_recipes(&db_url, &char_id).await;
     learn_tailor(&mut c).await;
 
     learn_recipe(&db_url, &char_id, "rec_tailor_robe_linen_q1").await;

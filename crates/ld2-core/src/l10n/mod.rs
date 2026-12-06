@@ -751,6 +751,7 @@ pub enum Key {
     QuestsStatusOrders,
     QuestsOrdersEmpty,
     QuestsOrdersUntil,
+    QuestsOrdersCarry,
     QuestLogAccepted,
     QuestLogReady,
     QuestLogDone,
@@ -804,10 +805,9 @@ pub enum Key {
     TrainerRecipesTitle,
     LearnedLabel,
     RecipeLearnedLog,
+    RecipeKnownLog,
     ScrollCasting,
-    /// M43e: прогресс заказа-ремонта в диалоге.
     OrderProgressLabel,
-    // M23: окно подятия предмета (лут трупа + рюкзак)
     PickupTitle,
     PickupEmpty,
     /// Кнопка «Взять всё» в статус-баре окна подятия.
@@ -1539,6 +1539,7 @@ mod tests {
         Key::QuestsStatusOrders,
         Key::QuestsOrdersEmpty,
         Key::QuestsOrdersUntil,
+        Key::QuestsOrdersCarry,
         Key::QuestLogAccepted,
         Key::QuestLogReady,
         Key::QuestLogDone,
@@ -1578,6 +1579,7 @@ mod tests {
         Key::TrainerRecipesTitle,
         Key::LearnedLabel,
         Key::RecipeLearnedLog,
+        Key::RecipeKnownLog,
         Key::ScrollCasting,
         Key::OrderProgressLabel,
         Key::PickupTitle,

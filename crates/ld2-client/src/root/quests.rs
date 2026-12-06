@@ -451,9 +451,16 @@ impl Root {
             .filter(|order| order.until_ms > now)
             .map(|order| (order.title.clone(), order.started_ms, order.until_ms))
             .collect();
-        let count = orders.len();
+        // M100: квестовые предметы «отнести» из рюкзака — без таймера.
+        let carry: Vec<(String, Option<String>, i64)> = self
+            .store
+            .snapshot
+            .as_ref()
+            .map(|snap| carried_quest_items(&snap.char.inventory))
+            .unwrap_or_default();
+        let count = orders.len() + carry.len();
         let mut list = div().flex().flex_col().gap_2().w_full();
-        if orders.is_empty() {
+        if orders.is_empty() && carry.is_empty() {
             list = list.child(
                 div()
                     .px_2()
@@ -504,6 +511,39 @@ impl Root {
                     ),
             );
         }
+        for (name, description, qty) in &carry {
+            let mut card = div()
+                .flex()
+                .flex_col()
+                .gap_1()
+                .p_2()
+                .rounded_md()
+                .bg(rgb(pal.panel))
+                .border_1()
+                .border_color(rgb(pal.border))
+                .child(div().font_weight(gpui::FontWeight::BOLD).child(tf(
+                    lang,
+                    Key::QuestsOrdersCarry,
+                    &[("name", name)],
+                )));
+            if *qty > 1 {
+                card = card.child(
+                    div()
+                        .text_size(px(crate::ui_tokens::FONT_XS))
+                        .text_color(rgb(pal.muted))
+                        .child(format!("×{qty}")),
+                );
+            }
+            if let Some(description) = description.as_deref().filter(|d| !d.is_empty()) {
+                card = card.child(
+                    div()
+                        .text_size(px(crate::ui_tokens::FONT_XS))
+                        .text_color(rgb(pal.muted))
+                        .child(description.to_string()),
+                );
+            }
+            list = list.child(card);
+        }
         let body = div()
             .flex()
             .flex_col()
@@ -546,9 +586,51 @@ impl Root {
     }
 }
 
+/// M100: квестовые предметы в рюкзаке — строки вкладки «Поручения».
+fn carried_quest_items(
+    inventory: &[ld2_protocol::types::ItemSnapshot],
+) -> Vec<(String, Option<String>, i64)> {
+    inventory
+        .iter()
+        .filter(|it| it.item_type == ld2_core::domain::ITEM_QUEST)
+        .map(|it| {
+            (
+                it.name.clone(),
+                it.description.clone(),
+                it.qty.unwrap_or(1).max(1),
+            )
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// M100: во вкладке «Поручения» — только квестовые предметы.
+    #[test]
+    fn carried_quest_items_filter_quest_type() {
+        let json = |id: &str, ty: &str| {
+            serde_json::json!({
+                "uid": id,
+                "type": ty,
+                "name": id,
+                "description": "описание",
+                "rarity": "common",
+                "upgrade": 0,
+            })
+        };
+        let items: Vec<ld2_protocol::types::ItemSnapshot> =
+            [json("broken_lock", "quest"), json("ore_copper", "material")]
+                .into_iter()
+                .map(|v| serde_json::from_value(v).expect("item"))
+                .collect();
+        let carry = carried_quest_items(&items);
+        assert_eq!(carry.len(), 1, "{carry:?}");
+        assert_eq!(carry[0].0, "broken_lock");
+        assert_eq!(carry[0].1.as_deref(), Some("описание"));
+        assert_eq!(carry[0].2, 1);
+    }
 
     /// M18/F36: классификация по вкладкам — взятые/сданные/доступные.
     #[test]

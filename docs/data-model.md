@@ -545,6 +545,7 @@ buyback_price = max(round(paid × npc_markup), 1)   # markup из shops.json
 | `accounts` | `id`, `login UNIQUE`, `password_hash`, `created_at`, `last_login_at`, `banned_until`, `last_char_id`, `email`, `role`, `shop_discount_bp` | аккаунт; `role ∈ player\|admin\|moderator`; скидка 0…10000 bp |
 | `refresh_tokens` | `id`, `account_id FK CASCADE`, `token_hash UNIQUE`, `expires_at`, `revoked_at`, `created_at` | refresh-сессии |
 | `characters` | `id TEXT PK`, `account_id FK`, `name`, `profile`, `location_id`, `hp_cur/hp_max`, `mp_cur/mp_max`, `xp_points`, `talent_points`, `state_version`, `created_at`, `deleted_at`, `attrs`, `total_xp`, `gender` | персонаж; уникальное имя среди живых; `deleted_at` — soft-delete; M96: `xp_points`/`talent_points` — очки за уровни (миграция 0050, `xp_pool` удалён); M97: `talent_points` начисляются с 10 уровня (`max(0, level − 9)`) |
+| `recipe_scroll_migration` | `character_id TEXT FK CASCADE`, `recipe_id TEXT`, `PRIMARY KEY (character_id, recipe_id)` | M100: очередь конвертации старых изученных рецептов в свитки; заполняется миграцией `0052_recipe_scrolls`, при старте сервер выдаёт предметы и очищает таблицу |
 | `character_talents` | `character_id TEXT FK CASCADE`, `talent_id TEXT`, `rank INTEGER CHECK (rank >= 1)`, `PRIMARY KEY (character_id, talent_id)` | M97: изученные таланты и их ранги (1–5); миграция `0051_character_talents`; очки — `characters.talent_points` |
 | `meta` | `key PK`, `value` | `content_version`, `spawn_location` |
 
@@ -610,7 +611,7 @@ buyback_price = max(round(paid × npc_markup), 1)   # markup из shops.json
 | Таблица | Колонки | Смысл |
 |---|---|---|
 | `locations` | `id`, `name`, `flags`, `text`, `exits`, `entities` | снимок локаций из контента; `exits`/`entities` — JSONB |
-| `recipes` | `id`, `name`, `profession`, `rank`, `station`, `tool_type`, `requires`, `inputs`, `time_s`, `xp_profession`, `output_type`, `output_qty`, `station_label`, `crit_output`, `quality_target`, `destroy_on_fail` | рецепты (M42: крит/перекрафт) |
+| `recipes` | `id`, `name`, `profession`, `rank`, `station`, `tool_type`, `requires`, `inputs`, `time_s`, `xp_profession`, `output_type`, `output_qty`, `station_label`, `crit_output`, `quality_target`, `destroy_on_fail`, `learned_by_default` | рецепты (M42: крит/перекрафт; M100: `learned_by_default` всегда `false` — учатся свитками) |
 | `craft_jobs` | `id`, `character_id`, `recipe_id`, `qty`, `output_type`, `output_qty`, `finishes_at`, `created_at` | запущенные крафты |
 | `shop_stock` | `npc_id` PK, `restock_at` BIGINT, `stock` JSONB, `updated_at` BIGINT | M75: склад торговца — один общий таймер (`restock_at`, epoch мс) и остатки партий (`def_id → qty`) на весь сервер; M79: реролл делает серверный тик (раз в секунду) и первое обращение после простоя, изменения сохраняются сразу; при старте склады грузятся обратно (таймер не начинается заново) |
 | `shop_buyback` | `id`, `character_id`, `npc_id`, `currency`, `item` JSONB, `paid`, `created_at` | M70b: проданные торговцу лоты для выкупа — `item` хранит состояние (`def_id`, `qty`, `upgrade`, `personal`, `owner`, `history`, `sockets`, `bonuses`), `paid` — сумма, полученная при продаже; последние 20 лотов на персонажа и NPC |

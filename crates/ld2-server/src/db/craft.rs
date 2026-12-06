@@ -224,3 +224,36 @@ pub async fn clear_active(pool: &PgPool, char_id: &str) -> Result<(), sqlx::Erro
         .await?;
     Ok(())
 }
+
+/// M100: выдать свитки за старые изученные рецепты (миграция 0052).
+/// В одной транзакции: каждому персонажу — по свитку из `item_defs`,
+/// затем маркеры удаляются. `Ok(0)` — конвертировать нечего.
+pub async fn grant_migrated_scrolls(pool: &PgPool) -> Result<u64, sqlx::Error> {
+    let mut tx = pool.begin().await?;
+    let rows = sqlx::query_as::<_, (String, String)>(
+        "SELECT m.character_id, d.id \
+         FROM recipe_scroll_migration m \
+         JOIN item_defs d ON d.stats->>'recipe_id' = m.recipe_id \
+         ORDER BY m.character_id, m.recipe_id",
+    )
+    .fetch_all(&mut *tx)
+    .await?;
+    for (char_id, def_id) in &rows {
+        sqlx::query(
+            "INSERT INTO items (character_id, def_id, qty, sort_order) \
+             VALUES ($1, $2, 1, COALESCE((SELECT MAX(sort_order) + 1 \
+             FROM items WHERE character_id = $1), 0))",
+        )
+        .bind(char_id)
+        .bind(def_id)
+        .execute(&mut *tx)
+        .await?;
+    }
+    if !rows.is_empty() {
+        sqlx::query("DELETE FROM recipe_scroll_migration")
+            .execute(&mut *tx)
+            .await?;
+    }
+    tx.commit().await?;
+    Ok(rows.len() as u64)
+}
