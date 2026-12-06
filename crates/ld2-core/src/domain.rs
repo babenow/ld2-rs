@@ -33,6 +33,8 @@ pub const ITEM_STAFF: &str = "staff";
 pub const ITEM_WAND: &str = "wand";
 pub const ITEM_POTION: &str = "potion";
 pub const ITEM_SCROLL: &str = "scroll";
+/// M101: свиток-рецепт (учит рецепт, отдельная категория рюкзака).
+pub const ITEM_RECIPE: &str = "recipe";
 pub const ITEM_MONEY: &str = "money";
 pub const ITEM_BAG: &str = "bag";
 pub const ITEM_ARTIFACT: &str = "artifact";
@@ -67,7 +69,8 @@ pub const ITEM_NEEDLE: &str = "needle";
 /// M83: таксономия товаров — общая с сервером (см. `ld2_protocol::trade`).
 pub use ld2_protocol::trade::{
     trade_category, TRADE_ARMOR, TRADE_ARTIFACT, TRADE_BAG, TRADE_CATEGORIES, TRADE_GEM,
-    TRADE_MAGIC, TRADE_MATERIAL, TRADE_MONEY, TRADE_OTHER, TRADE_POTION, TRADE_TOOL, TRADE_WEAPON,
+    TRADE_MAGIC, TRADE_MATERIAL, TRADE_MONEY, TRADE_OTHER, TRADE_POTION, TRADE_RECIPE, TRADE_TOOL,
+    TRADE_WEAPON,
 };
 
 /// Редкости предметов.

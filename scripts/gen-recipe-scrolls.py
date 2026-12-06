@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""M100: все рецепты — свитки, которые продаёт тренер профессии.
+"""M101: все рецепты — свитки-рецепты, которые продаёт тренер профессии.
 
 Идемпотентно:
 - каждому рецепту из `content/recipes.json` — предмет-свиток
@@ -54,14 +54,18 @@ def main() -> None:
         rid = recipe["id"]
         rank = int(recipe.get("rank", 1))
         item_id = by_recipe.get(rid) or scroll_id(rid)
-        if item_id in items:
-            item = items[item_id]
+        item = items.get(item_id)
+        if item is not None:
+            # M101: отдельная категория «Рецепты» и имя «Рецепт: …».
+            item["type"] = "recipe"
+            item["name"] = f"Рецепт: {recipe['name']}"
+            item["description"] = f"Учит рецепту «{recipe['name']}» ({recipe['profession']})."
             item.setdefault("stats", {})["recipe_id"] = rid
             continue
         item = {
             "id": item_id,
-            "type": "scroll",
-            "name": f"Свиток: {recipe['name']}",
+            "type": "recipe",
+            "name": f"Рецепт: {recipe['name']}",
             "description": f"Учит рецепту «{recipe['name']}» ({recipe['profession']}).",
             "rarity": RARITY.get(rank, "common"),
             "upgrade": 0,

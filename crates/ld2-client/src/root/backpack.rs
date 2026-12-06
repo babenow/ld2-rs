@@ -130,6 +130,7 @@ const TAB_WEAPON: &str = "weapon";
 const TAB_ARMOR: &str = "armor";
 const TAB_POTION: &str = "potion";
 const TAB_MAGIC: &str = "magic";
+const TAB_RECIPE: &str = "recipe";
 const TAB_MATERIAL: &str = "material";
 const TAB_TOOL: &str = "tool";
 const TAB_BAG: &str = "bag";
@@ -149,8 +150,10 @@ pub(crate) enum BackpackTab {
     Armor,
     /// Зелья (potion).
     Potion,
-    /// Магия: руны и свитки (rune, scroll).
+    /// Магия: руны и боевые свитки (rune, scroll).
     Magic,
+    /// M101: свитки-рецепты (recipe) — отдельная категория.
+    Recipe,
     /// Материалы ремёсел (herb, wood_oak, parchment, ink).
     Material,
     /// Инструменты (flask, chisel, quill).
@@ -170,13 +173,14 @@ pub(crate) enum BackpackTab {
 }
 
 impl BackpackTab {
-    pub(crate) fn all() -> [(BackpackTab, Key); 11] {
+    pub(crate) fn all() -> [(BackpackTab, Key); 12] {
         [
             (BackpackTab::All, Key::BpTabAll),
             (BackpackTab::Weapon, Key::BpTabWeapon),
             (BackpackTab::Armor, Key::BpTabArmor),
             (BackpackTab::Potion, Key::BpTabPotion),
             (BackpackTab::Magic, Key::BpTabMagic),
+            (BackpackTab::Recipe, Key::BpTabRecipe),
             (BackpackTab::Material, Key::BpTabMaterial),
             (BackpackTab::Tool, Key::BpTabTool),
             (BackpackTab::Other, Key::BpTabOther),
@@ -193,6 +197,7 @@ impl BackpackTab {
             BackpackTab::Armor => IconName::Shield,
             BackpackTab::Potion => IconName::Pipette,
             BackpackTab::Magic => IconName::WandSparkles,
+            BackpackTab::Recipe => IconName::BookOpen,
             BackpackTab::Material => IconName::Box,
             BackpackTab::Tool => IconName::Wrench,
             BackpackTab::Bag => IconName::Archive,
@@ -210,6 +215,7 @@ impl BackpackTab {
             BackpackTab::Armor => TAB_ARMOR,
             BackpackTab::Potion => TAB_POTION,
             BackpackTab::Magic => TAB_MAGIC,
+            BackpackTab::Recipe => TAB_RECIPE,
             BackpackTab::Material => TAB_MATERIAL,
             BackpackTab::Tool => TAB_TOOL,
             BackpackTab::Bag => TAB_BAG,
@@ -226,6 +232,7 @@ impl BackpackTab {
             TAB_ARMOR => BackpackTab::Armor,
             TAB_POTION => BackpackTab::Potion,
             TAB_MAGIC => BackpackTab::Magic,
+            TAB_RECIPE => BackpackTab::Recipe,
             TAB_MATERIAL => BackpackTab::Material,
             TAB_TOOL => BackpackTab::Tool,
             // M55: вкладки «Сумки» больше нет — старый конфиг открывает
@@ -255,6 +262,7 @@ pub(crate) fn tab_for_type(item_type: &str) -> BackpackTab {
         domain::TRADE_ARMOR => BackpackTab::Armor,
         domain::TRADE_POTION => BackpackTab::Potion,
         domain::TRADE_MAGIC => BackpackTab::Magic,
+        domain::TRADE_RECIPE => BackpackTab::Recipe,
         domain::TRADE_MATERIAL => BackpackTab::Material,
         domain::TRADE_TOOL => BackpackTab::Tool,
         domain::TRADE_BAG => BackpackTab::Bag,
@@ -1189,7 +1197,11 @@ mod tests {
     #[test]
     fn backpack_tabs_order_and_round_trip() {
         let all = BackpackTab::all();
-        assert_eq!(all.len(), 11, "M55: вкладки «Сумки» больше нет");
+        assert_eq!(
+            all.len(),
+            12,
+            "M55: вкладки «Сумки» больше нет; M101: «Рецепты»"
+        );
         assert!(
             all.iter().all(|(tab, _)| *tab != BackpackTab::Bag),
             "M55: «Сумки» убраны из ленты вкладок"

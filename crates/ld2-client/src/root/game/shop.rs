@@ -753,13 +753,14 @@ fn category_order(category: BackpackTab) -> u8 {
         BackpackTab::Armor => 2,
         BackpackTab::Potion => 3,
         BackpackTab::Magic => 4,
-        BackpackTab::Material => 5,
-        BackpackTab::Tool => 6,
-        BackpackTab::Bag => 7,
-        BackpackTab::Artifact => 8,
-        BackpackTab::Gem => 9,
-        BackpackTab::Currencies => 10,
-        BackpackTab::Other => 11,
+        BackpackTab::Recipe => 5,
+        BackpackTab::Material => 6,
+        BackpackTab::Tool => 7,
+        BackpackTab::Bag => 8,
+        BackpackTab::Artifact => 9,
+        BackpackTab::Gem => 10,
+        BackpackTab::Currencies => 11,
+        BackpackTab::Other => 12,
     }
 }
 

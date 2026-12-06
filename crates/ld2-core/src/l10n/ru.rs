@@ -142,7 +142,6 @@ pub(super) fn t(key: Key) -> &'static str {
         InsertRune => "Вставить",
         ExtractRune => "Извлечь",
         NoRunes => "Рун нет в инвентаре",
-        // M6: бой и статусы
         TargetLabel => "Цель",
         BtnFlee => "Отступить",
         TabHint => "Tab — смена цели",
@@ -192,7 +191,6 @@ pub(super) fn t(key: Key) -> &'static str {
         DurHm => "{h}ч{m}м",
         DurMs => "{m}м{s}с",
         DurS => "{s}с",
-        // M7: квесты и профессии
         QuestsTab => "Квесты",
         ProfessionsTab => "Профессии",
         ProfessionsPrimary => "Основные",
@@ -532,6 +530,7 @@ pub(super) fn t(key: Key) -> &'static str {
         ItemTypePotion => "Зелье",
         ItemTypeRune => "Руна",
         ItemTypeScroll => "Свиток",
+        ItemTypeRecipe => "Рецепт",
         ItemTypeArmor => "Броня",
         ItemTypeMoney => "Валюта",
         ItemTypeHerb => "Трава",
@@ -558,6 +557,7 @@ pub(super) fn t(key: Key) -> &'static str {
         BpTabWeapon => "Оружие",
         BpTabPotion => "Зелья",
         BpTabMagic => "Магия",
+        BpTabRecipe => "Рецепты",
         BpTabMaterial => "Материалы",
         BpTabTool => "Инструменты",
         BpTabBag => "Сумки",

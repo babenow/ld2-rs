@@ -25,7 +25,6 @@ pub(crate) enum SlotIcon {
 /// (поля нет) — фолбэк по типу предмета (как в инкрустации, §11):
 /// броня — самоцветы, прочее — руны.
 pub(crate) fn slot_icon(item_type: &str, socket: &ld2_protocol::types::Socket) -> SlotIcon {
-    // Неизвестное/отсутствующее значение — фолбэк по типу (§11).
     let is_gem = match socket.accepts.as_deref() {
         Some(domain::ITEM_GEM) => true,
         Some(domain::ITEM_RUNE) => false,
@@ -390,6 +389,7 @@ pub(crate) fn type_label(lang: Lang, item_type: &str) -> String {
         domain::ITEM_POTION => t(lang, Key::ItemTypePotion),
         domain::ITEM_RUNE => t(lang, Key::ItemTypeRune),
         domain::ITEM_SCROLL => t(lang, Key::ItemTypeScroll),
+        domain::ITEM_RECIPE => t(lang, Key::ItemTypeRecipe),
         domain::ITEM_ARMOR => t(lang, Key::ItemTypeArmor),
         domain::ITEM_MONEY => t(lang, Key::ItemTypeMoney),
         domain::ITEM_HERB => t(lang, Key::ItemTypeHerb),

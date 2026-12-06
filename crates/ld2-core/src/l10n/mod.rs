@@ -34,13 +34,11 @@ impl Lang {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Key {
     AppTitle,
-    // M33: премиум-аккаунт в title bar (золотым) и формы слова «день».
     PremiumLabel,
     PremiumTooltip,
     PremiumDayOne,
     PremiumDayFew,
     PremiumDayMany,
-    /// M34: аккаунт вытеснен повторным входом (тост на экране входа).
     SessionReplaced,
     Subtitle,
     Exit,
@@ -662,6 +660,7 @@ pub enum Key {
     ItemTypePotion,
     ItemTypeRune,
     ItemTypeScroll,
+    ItemTypeRecipe,
     ItemTypeArmor,
     ItemTypeMoney,
     ItemTypeHerb,
@@ -693,6 +692,7 @@ pub enum Key {
     BpTabWeapon,
     BpTabPotion,
     BpTabMagic,
+    BpTabRecipe,
     BpTabMaterial,
     BpTabTool,
     /// M28/B1: вкладка сумок-контейнеров.
@@ -1459,6 +1459,7 @@ mod tests {
         Key::ItemTypePotion,
         Key::ItemTypeRune,
         Key::ItemTypeScroll,
+        Key::ItemTypeRecipe,
         Key::ItemTypeArmor,
         Key::ItemTypeMoney,
         Key::ItemTypeHerb,
@@ -1489,6 +1490,7 @@ mod tests {
         Key::BpTabWeapon,
         Key::BpTabPotion,
         Key::BpTabMagic,
+        Key::BpTabRecipe,
         Key::BpTabMaterial,
         Key::BpTabTool,
         Key::BpTabBag,

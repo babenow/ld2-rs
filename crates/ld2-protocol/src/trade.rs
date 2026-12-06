@@ -11,11 +11,13 @@ pub const TRADE_TOOL: &str = "tool";
 pub const TRADE_BAG: &str = "bag";
 pub const TRADE_ARTIFACT: &str = "artifact";
 pub const TRADE_GEM: &str = "gem";
+/// M101: свитки-рецепты — отдельная категория рюкзака/витрины.
+pub const TRADE_RECIPE: &str = "recipe";
 pub const TRADE_MONEY: &str = "money";
 pub const TRADE_OTHER: &str = "other";
 
 /// Все категории (для валидации `buys` в контенте).
-pub const TRADE_CATEGORIES: [&str; 11] = [
+pub const TRADE_CATEGORIES: [&str; 12] = [
     TRADE_WEAPON,
     TRADE_ARMOR,
     TRADE_POTION,
@@ -25,6 +27,7 @@ pub const TRADE_CATEGORIES: [&str; 11] = [
     TRADE_BAG,
     TRADE_ARTIFACT,
     TRADE_GEM,
+    TRADE_RECIPE,
     TRADE_MONEY,
     TRADE_OTHER,
 ];
@@ -42,6 +45,7 @@ pub fn trade_category(item_type: &str) -> &'static str {
         "weapon" | "staff" | "wand" => TRADE_WEAPON,
         "potion" | "bandage" => TRADE_POTION,
         "rune" | "scroll" => TRADE_MAGIC,
+        "recipe" => TRADE_RECIPE,
         "herb" | "material" | "wood_oak" | "parchment" | "ink" | "ore_copper" | "branches"
         | "hide_scraps" | "hide" | "meat" | "offal" | "ammo" | "key" | "wool" | "cloth"
         | "leather" | "leather_pad" | "quest" => TRADE_MATERIAL,
@@ -70,6 +74,7 @@ mod tests {
         assert_eq!(trade_category("ore_copper"), TRADE_MATERIAL);
         assert_eq!(trade_category("pickaxe"), TRADE_TOOL);
         assert_eq!(trade_category("gem"), TRADE_GEM);
+        assert_eq!(trade_category("recipe"), TRADE_RECIPE);
         assert_eq!(trade_category("gold_coin"), TRADE_OTHER);
     }
 }

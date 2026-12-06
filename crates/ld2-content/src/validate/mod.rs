@@ -1517,7 +1517,7 @@ mod tests {
                     .iter()
                     .find(|it| it["stats"]["recipe_id"] == id.as_str())
                     .unwrap_or_else(|| panic!("M100: нет свитка для {id}"));
-                assert_eq!(scroll["type"], "scroll", "свиток {id}: тип");
+                assert_eq!(scroll["type"], "recipe", "M101: свиток-рецепт {id}: тип");
             }
         }
         for tier in 1..=5u8 {

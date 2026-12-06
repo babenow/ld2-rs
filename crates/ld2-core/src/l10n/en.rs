@@ -191,7 +191,6 @@ pub(super) fn t(key: Key) -> &'static str {
         DurHm => "{h}h {m}m",
         DurMs => "{m}m {s}s",
         DurS => "{s}s",
-        // M7: quests & professions
         QuestsTab => "Quests",
         ProfessionsTab => "Professions",
         ProfessionsPrimary => "Primary",
@@ -291,7 +290,6 @@ pub(super) fn t(key: Key) -> &'static str {
         ChRaid => "Raid",
         ChGuild => "Guild",
         ChWhisper => "Whisper",
-        // M8: party, trade, guild
         PartyLabel => "Party",
         PartyConvertRaidBtn => "To raid",
         PartyConvertPartyBtn => "To party",
@@ -530,6 +528,7 @@ pub(super) fn t(key: Key) -> &'static str {
         ItemTypePotion => "Potion",
         ItemTypeRune => "Rune",
         ItemTypeScroll => "Scroll",
+        ItemTypeRecipe => "Recipe",
         ItemTypeArmor => "Armor",
         ItemTypeMoney => "Currency",
         ItemTypeHerb => "Herb",
@@ -556,6 +555,7 @@ pub(super) fn t(key: Key) -> &'static str {
         BpTabWeapon => "Weapons",
         BpTabPotion => "Potions",
         BpTabMagic => "Magic",
+        BpTabRecipe => "Recipes",
         BpTabMaterial => "Materials",
         BpTabTool => "Tools",
         BpTabBag => "Bags",
