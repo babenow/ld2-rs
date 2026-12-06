@@ -49,19 +49,19 @@
         },
         {
           "id": "rec_extract_2",
-          "gold": 150
+          "gold": 400
         },
         {
           "id": "rec_extract_3",
-          "gold": 150
+          "gold": 1200
         },
         {
           "id": "rec_extract_4",
-          "gold": 150
+          "gold": 3500
         },
         {
           "id": "rec_extract_5",
-          "gold": 150
+          "gold": 9000
         },
         {
           "id": "rec_potion_elixir",

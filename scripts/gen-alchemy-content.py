@@ -213,18 +213,23 @@ def main():
     shops = load("shops.json")["npcs"]
     creatures = load("creatures.json")["creatures"]
 
-    for hid, (name, gold) in HERBS.items():
+    # M101: ступень травы/эссенции = её редкость (белая…фиолетовая),
+    # поэтому ранг рецепта растёт вместе с реагентами.
+    tier_rarity = ["common", "uncommon", "rare", "epic", "legendary"]
+    for idx, (hid, (name, gold)) in enumerate(HERBS.items(), start=1):
         if hid == "herb":
             continue
         upsert_item(items, {
-            "id": hid, "type": "herb", "name": name, "rarity": "common",
+            "id": hid, "type": "herb", "name": name,
+            "rarity": tier_rarity[min(idx, len(tier_rarity)) - 1],
             "upgrade": 0, "stats": {}, "gold_value": gold, "qty": 1,
         })
 
     for rank, (name, gold) in ESSENCES.items():
         upsert_item(items, {
             "id": f"essence_q{rank}", "type": "material", "name": name,
-            "rarity": "common", "upgrade": 0, "stats": {}, "gold_value": gold,
+            "rarity": tier_rarity[rank - 1],
+            "upgrade": 0, "stats": {}, "gold_value": gold,
             "qty": 1,
         })
 

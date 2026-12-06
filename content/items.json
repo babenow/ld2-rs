@@ -1732,7 +1732,7 @@
       "id": "essence_q2",
       "type": "material",
       "name": "Хороший экстракт трав",
-      "rarity": "common",
+      "rarity": "uncommon",
       "upgrade": 0,
       "stats": {},
       "gold_value": 12,
@@ -1743,7 +1743,7 @@
       "id": "essence_q3",
       "type": "material",
       "name": "Отличный экстракт трав",
-      "rarity": "common",
+      "rarity": "rare",
       "upgrade": 0,
       "stats": {},
       "gold_value": 24,
@@ -1754,7 +1754,7 @@
       "id": "essence_q4",
       "type": "material",
       "name": "Превосходный экстракт трав",
-      "rarity": "common",
+      "rarity": "epic",
       "upgrade": 0,
       "stats": {},
       "gold_value": 40,
@@ -1765,7 +1765,7 @@
       "id": "essence_q5",
       "type": "material",
       "name": "Великолепный экстракт трав",
-      "rarity": "common",
+      "rarity": "legendary",
       "upgrade": 0,
       "stats": {},
       "gold_value": 60,
@@ -4544,7 +4544,7 @@
       "id": "herb_q2",
       "type": "herb",
       "name": "Тысячелистник",
-      "rarity": "common",
+      "rarity": "uncommon",
       "upgrade": 0,
       "stats": {},
       "gold_value": 6,
@@ -4555,7 +4555,7 @@
       "id": "herb_q3",
       "type": "herb",
       "name": "Пустырник",
-      "rarity": "common",
+      "rarity": "rare",
       "upgrade": 0,
       "stats": {},
       "gold_value": 12,
@@ -4566,7 +4566,7 @@
       "id": "herb_q4",
       "type": "herb",
       "name": "Золототысячник",
-      "rarity": "common",
+      "rarity": "epic",
       "upgrade": 0,
       "stats": {},
       "gold_value": 20,
@@ -4577,7 +4577,7 @@
       "id": "herb_q5",
       "type": "herb",
       "name": "Лунный цвет",
-      "rarity": "common",
+      "rarity": "legendary",
       "upgrade": 0,
       "stats": {},
       "gold_value": 30,
@@ -8980,13 +8980,13 @@
       "type": "recipe",
       "name": "Рецепт: Экстракт тысячелистника (вытяжка)",
       "description": "Учит рецепту «Экстракт тысячелистника (вытяжка)» (Алхимия).",
-      "rarity": "common",
+      "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_extract_2"
       },
-      "gold_value": 150,
+      "gold_value": 400,
       "qty": 1
     },
     {
@@ -8994,13 +8994,13 @@
       "type": "recipe",
       "name": "Рецепт: Экстракт пустырника (вытяжка)",
       "description": "Учит рецепту «Экстракт пустырника (вытяжка)» (Алхимия).",
-      "rarity": "common",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_extract_3"
       },
-      "gold_value": 150,
+      "gold_value": 1200,
       "qty": 1
     },
     {
@@ -9008,13 +9008,13 @@
       "type": "recipe",
       "name": "Рецепт: Экстракт золототысячника (вытяжка)",
       "description": "Учит рецепту «Экстракт золототысячника (вытяжка)» (Алхимия).",
-      "rarity": "common",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_extract_4"
       },
-      "gold_value": 150,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -9022,13 +9022,13 @@
       "type": "recipe",
       "name": "Рецепт: Экстракт лунного цвета (вытяжка)",
       "description": "Учит рецепту «Экстракт лунного цвета (вытяжка)» (Алхимия).",
-      "rarity": "common",
+      "rarity": "legendary",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_extract_5"
       },
-      "gold_value": 150,
+      "gold_value": 9000,
       "qty": 1
     },
     {

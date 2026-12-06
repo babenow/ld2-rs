@@ -213,6 +213,22 @@ mod tests {
                 _ => 1,
             }
         };
+        // M101: тир трав и эссенций задаёт ранг экстрактов: лунный цвет —
+        // legendary, значит экстракт 5-го ранга (и свиток legendary).
+        for (id, rank) in [
+            ("rec_extract_1", 1),
+            ("rec_extract_2", 2),
+            ("rec_extract_3", 3),
+            ("rec_extract_4", 4),
+            ("rec_extract_5", 5),
+        ] {
+            let recipe = content
+                .recipes
+                .iter()
+                .find(|recipe| recipe.id == id)
+                .unwrap_or_else(|| panic!("нет рецепта {id}"));
+            assert_eq!(recipe.rank, rank, "{id}: ранг по тиру травы");
+        }
         for recipe in &content.recipes {
             for input in &recipe.inputs {
                 let Some(id) = input.def_id.as_deref() else {
