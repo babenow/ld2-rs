@@ -245,15 +245,26 @@ async fn recipe_scrolls_teach_and_trainer_teaches_for_gold() {
         "меч изучен: {offers:?}"
     );
     let mut seen_learned = false;
+    let mut prev_rank = 0;
+    let mut prev_learned = false;
     for offer in offers {
-        if offer["learned"] == true {
-            seen_learned = true;
-        } else {
+        let learned = offer["learned"] == true;
+        let rank = offer["rank"].as_i64().unwrap_or(0);
+        assert!(
+            learned || !seen_learned,
+            "изученный рецепт не выше невыученного: {offers:?}"
+        );
+        if learned == prev_learned {
             assert!(
-                !seen_learned,
-                "изученный рецепт не выше невыученного: {offers:?}"
+                rank >= prev_rank,
+                "рецепты внутри группы — по возрастанию ранга: {offers:?}"
             );
         }
+        if learned {
+            seen_learned = true;
+        }
+        prev_learned = learned;
+        prev_rank = rank;
     }
     let seq = c
         .send("cmd/craft.recipes", json!({ "profession": "blacksmith" }))
