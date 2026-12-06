@@ -542,6 +542,11 @@
               "action": "shop"
             },
             {
+              "id": "r_train",
+              "text": "Чему можешь научить?",
+              "action": "train"
+            },
+            {
               "id": "r_bye",
               "text": "Пока.",
               "next": null

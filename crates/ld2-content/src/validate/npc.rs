@@ -17,6 +17,9 @@ struct DialogRefs<'a> {
     profession_ids: &'a HashSet<&'a str>,
     quest_ids: &'a HashSet<&'a str>,
     shop_npc_ids: &'a HashSet<&'a str>,
+    /// M101: NPC, у которых маркер `trainer.professions` непуст —
+    /// они учат и без списка `training` (профессии/рецепты).
+    trainer_npc_ids: &'a HashSet<&'a str>,
 }
 
 /// Валидация диалогов NPC, магазинов, обучения и ссылок внутри них.
@@ -53,6 +56,18 @@ pub fn validate_npc_content(
         .collect();
     let dialog_npc_ids: HashSet<&str> = dialogs.npcs.iter().map(|npc| npc.id.as_str()).collect();
     let shop_npc_ids: HashSet<&str> = shops.npcs.iter().map(|npc| npc.id.as_str()).collect();
+    let trainer_npc_ids: HashSet<&str> = npc_entities
+        .iter()
+        .filter(|(_, entity)| {
+            entity
+                .extra
+                .get("trainer")
+                .and_then(|trainer| trainer.get("professions"))
+                .and_then(|list| list.as_array())
+                .is_some_and(|list| !list.is_empty())
+        })
+        .map(|(id, _)| *id)
+        .collect();
     check_duplicate_ids(dialogs, shops, &mut errors);
     let refs = DialogRefs {
         item_ids: &item_ids,
@@ -60,6 +75,7 @@ pub fn validate_npc_content(
         profession_ids: &profession_ids,
         quest_ids: &quest_ids,
         shop_npc_ids: &shop_npc_ids,
+        trainer_npc_ids: &trainer_npc_ids,
     };
     for npc in &dialogs.npcs {
         check_npc_dialog(npc, &npc_entities, &refs, &mut errors, &mut warnings);
@@ -180,7 +196,8 @@ fn check_npc_dialog(
                     }
                 }
                 Some("train") => {
-                    if npc.training.is_empty() {
+                    let teaches = refs.trainer_npc_ids.contains(npc.id.as_str());
+                    if npc.training.is_empty() && !teaches {
                         warnings.push(format!(
                             "диалоги: {} — action=train у реплики {}, но training пуст",
                             npc.id, reply.id

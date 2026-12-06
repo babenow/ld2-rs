@@ -63,3 +63,52 @@ pub(super) fn validate(
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    /// M101: Ракша — мастер алхимии: маркер тренера с профессией
+    /// `alchemist` и реплика «Обучение» в диалоге (раздел рецептов и
+    /// обучение профессии).
+    #[test]
+    fn alchemist_teaches_through_dialog() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let creatures: serde_json::Value = serde_json::from_str(
+            &std::fs::read_to_string(dir.join("creatures.json")).expect("creatures.json"),
+        )
+        .expect("creatures.json JSON");
+        let npc = creatures["creatures"]
+            .as_array()
+            .expect("creatures")
+            .iter()
+            .find(|npc| npc["id"] == "npc_alchemist")
+            .expect("нет npc_alchemist");
+        assert!(
+            npc["trainer"]["professions"]
+                .as_array()
+                .expect("professions")
+                .iter()
+                .any(|p| p == "alchemist"),
+            "Ракша не обучает алхимии"
+        );
+
+        let dialogs: serde_json::Value = serde_json::from_str(
+            &std::fs::read_to_string(dir.join("dialogs.json")).expect("dialogs.json"),
+        )
+        .expect("dialogs.json JSON");
+        let npc = dialogs["npcs"]
+            .as_array()
+            .expect("npcs")
+            .iter()
+            .find(|npc| npc["id"] == "npc_alchemist")
+            .expect("нет диалога npc_alchemist");
+        let has_train = npc["lines"]
+            .as_array()
+            .expect("lines")
+            .iter()
+            .flat_map(|line| line["replies"].as_array().into_iter().flatten())
+            .any(|reply| reply["action"] == "train");
+        assert!(has_train, "у Ракши нет реплики «Обучение»");
+    }
+}

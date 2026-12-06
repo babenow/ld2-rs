@@ -467,11 +467,22 @@ mod tests {
                                 "ответ {} с action=shop, но у {npc_id} нет магазина",
                                 reply.id
                             ),
-                            "train" => assert!(
-                                !npc.training.is_empty(),
-                                "ответ {} с action=train, но у {npc_id} нет training",
-                                reply.id
-                            ),
+                            "train" => {
+                                let teaches_professions = content
+                                    .locations
+                                    .iter()
+                                    .flat_map(|loc| loc.entities.iter())
+                                    .find(|e| e.id == *npc_id)
+                                    .and_then(|e| e.extra.get("trainer"))
+                                    .and_then(|t| t.get("professions"))
+                                    .and_then(|p| p.as_array())
+                                    .is_some_and(|arr| !arr.is_empty());
+                                assert!(
+                                    !npc.training.is_empty() || teaches_professions,
+                                    "ответ {} с action=train, но у {npc_id} нет обучения",
+                                    reply.id
+                                );
+                            }
                             other => panic!(
                                 "неизвестное действие {other} у ответа {} ({npc_id})",
                                 reply.id
