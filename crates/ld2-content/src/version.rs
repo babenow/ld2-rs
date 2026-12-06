@@ -70,6 +70,16 @@ pub fn version_raw(raw: &RawContent) -> Result<String, ContentError> {
     {
         files.insert("talents".to_string(), raw.talents.clone());
     }
+    // M101: каталог тренировочных рецептов — отдельный файл, его правка
+    // тоже обязана менять версию контента (hot reload).
+    if raw
+        .trainer_recipes
+        .get("trainers")
+        .and_then(|v| v.as_array())
+        .is_some_and(|list| !list.is_empty())
+    {
+        files.insert("trainer_recipes".to_string(), raw.trainer_recipes.clone());
+    }
     hash_value(serde_json::Value::Object(files))
 }
 
@@ -172,5 +182,21 @@ mod tests {
         assert_ne!(version_raw(&changed_shop).expect("версия"), before);
 
         assert_eq!(before, version_raw(&raw).expect("детерминизм"));
+    }
+
+    /// M101: версия учитывает trainer_recipes.json (общий каталог).
+    #[test]
+    fn version_raw_includes_trainer_recipes() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let raw = RawContent::load(&dir).expect("сырой контент");
+        let before = version_raw(&raw).expect("версия");
+        let mut changed = raw.clone();
+        if let Some(group) = changed.trainer_recipes["trainers"]
+            .as_array_mut()
+            .and_then(|groups| groups.first_mut())
+        {
+            group["recipes"][0]["gold"] = serde_json::Value::from(1);
+        }
+        assert_ne!(version_raw(&changed).expect("версия"), before);
     }
 }

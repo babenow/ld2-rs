@@ -101,6 +101,9 @@ pub struct RawContent {
     /// M97: деревья талантов (`talents.json`); редактор их пока не
     /// правит, но `typed()`/версия контента учитывают файл.
     pub talents: Value,
+    /// M101: каталог тренировочных рецептов (`trainer_recipes.json`) —
+    /// общий для всех мастеров; редактор его не ведёт.
+    pub trainer_recipes: Value,
 }
 
 impl RawContent {
@@ -117,6 +120,7 @@ impl RawContent {
             shops: read_value(dir, ContentFile::Shops)?,
             creature_defs: read_optional_value(dir, crate::load::CREATURES_FILE),
             talents: read_optional_value(dir, crate::load::TALENTS_FILE),
+            trainer_recipes: read_optional_value(dir, crate::load::TRAINER_RECIPES_FILE),
         })
     }
 
@@ -163,6 +167,10 @@ impl RawContent {
         let quests: QuestsRoot = parse_root(&self.quests, ContentFile::Quests)?;
         let talents: crate::load::TalentsRoot = serde_json::from_value(self.talents.clone())
             .map_err(|e| ContentError::Json(PathBuf::from(crate::load::TALENTS_FILE), e))?;
+        let trainer: crate::model::TrainerRecipesRoot =
+            serde_json::from_value(self.trainer_recipes.clone()).map_err(|e| {
+                ContentError::Json(PathBuf::from(crate::load::TRAINER_RECIPES_FILE), e)
+            })?;
         Ok(GameContent {
             locations: locations.locations,
             skills: skills.skills,
@@ -171,6 +179,7 @@ impl RawContent {
             recipes: recipes.recipes,
             quests: quests.quests,
             talents: talents.trees,
+            trainer_recipes: trainer.trainers,
         })
     }
 

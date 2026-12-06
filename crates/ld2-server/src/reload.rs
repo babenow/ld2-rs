@@ -40,11 +40,17 @@ pub async fn reload_state(state: &SharedState) -> Result<ReloadOutcome, ContentE
         warn!("деревья талантов не перезагружены: {e}");
         state.content().talents.clone()
     });
+    let trainer_recipes = content::load_trainer_recipes(&state.config.world.content_dir)
+        .unwrap_or_else(|e| {
+            warn!("тренировочные рецепты не перезагружены: {e}");
+            state.content().trainer_recipes.clone()
+        });
     state.set_content(ContentState {
         version: report.version.clone(),
         dialogs: report.dialogs,
         shops: report.shops,
         talents,
+        trainer_recipes,
     });
     // M70: настройки респавна магазинов живут в мире — обновляем их.
     // M75: новые торговцы получают склад сразу и сохраняются в БД.

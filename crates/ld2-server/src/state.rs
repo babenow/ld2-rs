@@ -29,6 +29,9 @@ pub struct ContentState {
     /// M97: деревья талантов (`content/talents.json`); пусто — старый
     /// каталог без талантов (окно покажет «нет деревьев»).
     pub talents: Vec<ld2_content::ContentTalentTree>,
+    /// M101: общий каталог тренировочных рецептов мастеров
+    /// (`content/trainer_recipes.json`); НПС берут из него.
+    pub trainer_recipes: Vec<ld2_content::ContentTrainerRecipes>,
 }
 
 /// Разделяемое состояние: конфиг (D25), пул PostgreSQL (D24) и
@@ -74,6 +77,9 @@ impl AppState {
                 .unwrap_or_default(),
             talents: crate::content::load_talents(&config.world.content_dir)
                 .map_err(|e| tracing::warn!("деревья талантов не загружены: {e}"))
+                .unwrap_or_default(),
+            trainer_recipes: crate::content::load_trainer_recipes(&config.world.content_dir)
+                .map_err(|e| tracing::warn!("тренировочные рецепты не загружены: {e}"))
                 .unwrap_or_default(),
         };
         // M32: ГПСЧ боевых бросков — фиксированное зерно у тестов.

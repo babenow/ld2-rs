@@ -12,6 +12,7 @@ mod npc;
 mod refs;
 mod report;
 mod talents;
+mod trainer_recipes;
 
 pub use items::*;
 pub use npc::*;
@@ -1490,23 +1491,25 @@ mod tests {
                 .any(|item| item == "artifact_alembic"),
             "куб не продаётся у городского старосты"
         );
-        let creatures: serde_json::Value = serde_json::from_str(
-            &std::fs::read_to_string(dir.join("creatures.json")).expect("creatures.json"),
+        // M101: тренировочные рецепты — общий каталог по профессиям.
+        let catalog: serde_json::Value = serde_json::from_str(
+            &std::fs::read_to_string(dir.join("trainer_recipes.json"))
+                .expect("trainer_recipes.json"),
         )
-        .expect("creatures.json JSON");
-        let elder = creatures["creatures"]
+        .expect("trainer_recipes.json JSON");
+        let alchemy = catalog["trainers"]
             .as_array()
-            .expect("creatures")
+            .expect("trainers")
             .iter()
-            .find(|npc| npc["id"] == "npc_elder")
-            .expect("нет npc_elder");
-        // M101: мастер профессии учит рецептам напрямую за золото.
-        let offers = elder["trainer"]["recipes"].as_array().expect("recipes");
-        let heal = offers
+            .find(|g| g["profession"] == "alchemist")
+            .expect("нет группы алхимии");
+        let heal = alchemy["recipes"]
+            .as_array()
+            .expect("recipes")
             .iter()
             .find(|r| r["id"] == "rec_potion_heal")
             .expect("М101: зелье лечения в обучении");
-        assert_eq!(heal["gold"], 150, "цена обучения");
+        assert_eq!(heal["gold"], 150, "базовая цена обучения");
         let items_doc: serde_json::Value = serde_json::from_str(
             &std::fs::read_to_string(dir.join("items.json")).expect("items.json"),
         )

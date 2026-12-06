@@ -615,4 +615,31 @@ pub struct GameContent {
     /// M97: деревья талантов по профилям (9 деревьев, 54 таланта).
     #[serde(default)]
     pub talents: Vec<ContentTalentTree>,
+    /// M101: тренировочные рецепты мастеров — общий каталог по профессиям
+    /// (`content/trainer_recipes.json`); НПС берут из него, чему учить.
+    #[serde(default)]
+    pub trainer_recipes: Vec<ContentTrainerRecipes>,
+}
+
+/// M101: каталог тренировочных рецептов одной профессии.
+#[derive(Debug, Clone, Default, serde::Deserialize, serde::Serialize)]
+pub struct ContentTrainerRecipes {
+    pub profession: String,
+    #[serde(default)]
+    pub recipes: Vec<ContentTrainerRecipe>,
+}
+
+/// M101: рецепт в каталоге обучения и его базовая цена (золото).
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+pub struct ContentTrainerRecipe {
+    pub id: String,
+    #[serde(default)]
+    pub gold: i64,
+}
+
+/// M101: корень `content/trainer_recipes.json`.
+#[derive(Debug, Clone, Default, serde::Deserialize, serde::Serialize)]
+pub struct TrainerRecipesRoot {
+    #[serde(default)]
+    pub trainers: Vec<ContentTrainerRecipes>,
 }

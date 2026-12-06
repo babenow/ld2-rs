@@ -16,12 +16,12 @@ mod seed;
 
 pub use seed::{fingerprint, load, reload, seed, validate};
 
-// E1 (M27): схема контента — общая с редактором (`ld2-content`).
 pub use ld2_content::{
-    load_talents, ContentExit, ContentGoal, ContentInput, ContentItemDef, ContentLocation,
-    ContentOutput, ContentProfession, ContentQuest, ContentRecipe, ContentRecipeXp,
-    ContentRequires, ContentSkill, ContentTalent, ContentTalentEffect, ContentTalentTree,
-    ContentTool, GameContent, CONTENT_FILES, TALENTS_FILE,
+    load_talents, load_trainer_recipes, ContentExit, ContentGoal, ContentInput, ContentItemDef,
+    ContentLocation, ContentOutput, ContentProfession, ContentQuest, ContentRecipe,
+    ContentRecipeXp, ContentRequires, ContentSkill, ContentTalent, ContentTalentEffect,
+    ContentTalentTree, ContentTool, ContentTrainerRecipe, ContentTrainerRecipes, GameContent,
+    CONTENT_FILES, TALENTS_FILE, TRAINER_RECIPES_FILE,
 };
 
 #[derive(Debug, thiserror::Error)]

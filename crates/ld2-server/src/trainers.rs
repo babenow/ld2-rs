@@ -97,34 +97,56 @@ pub async fn trainer_price(
     Ok(None)
 }
 
-/// M43e: цена редкого рецепта у тренера в локации
-/// (`trainer.recipes = [{id, gold}]`); `None` — никто не продаёт.
+/// M101: базовая цена рецепта в общем каталоге (профессия, золото).
+fn catalog_recipe<'a>(
+    content: &'a crate::state::ContentState,
+    recipe_id: &str,
+) -> Option<(&'a str, i64)> {
+    content.trainer_recipes.iter().find_map(|group| {
+        group
+            .recipes
+            .iter()
+            .find(|r| r.id == recipe_id)
+            .map(|r| (group.profession.as_str(), r.gold))
+    })
+}
+
+/// M101: цена обучения рецепту у мастера в локации — базовая цена каталога
+/// × наценка мастера (`trainer.recipe_markup`, по умолчанию 1.0). `None` —
+/// в этой локации рецепту не учат.
 pub async fn recipe_price(
     pool: &PgPool,
     location_id: &str,
     recipe_id: &str,
+    content: &crate::state::ContentState,
 ) -> Result<Option<i64>, sqlx::Error> {
+    let Some((profession, base)) = catalog_recipe(content, recipe_id) else {
+        return Ok(None);
+    };
     let Some(loc) = db::locations::get(pool, location_id).await? else {
         return Ok(None);
     };
     let entities: Vec<ld2_protocol::types::Entity> =
         serde_json::from_value(loc.entities).unwrap_or_default();
     for entity in &entities {
-        let Some(list) = entity
-            .extra
-            .get("trainer")
-            .and_then(|m| m.get("recipes"))
-            .and_then(|v| v.as_array())
-        else {
+        let Some(marker) = entity.extra.get("trainer") else {
             continue;
         };
-        for offer in list {
-            if offer.get("id").and_then(|v| v.as_str()) == Some(recipe_id) {
-                return Ok(Some(
-                    offer.get("gold").and_then(|v| v.as_i64()).unwrap_or(0),
-                ));
-            }
+        let teaches = marker
+            .get("professions")
+            .and_then(|v| v.as_array())
+            .map(|a| a.iter().filter_map(|v| v.as_str()).any(|p| p == profession))
+            .unwrap_or(false);
+        if !teaches {
+            continue;
         }
+        let markup = marker
+            .get("recipe_markup")
+            .and_then(|v| v.as_f64())
+            .unwrap_or(1.0);
+        #[allow(clippy::cast_possible_truncation)]
+        let gold = (base as f64 * markup).round() as i64;
+        return Ok(Some(gold));
     }
     Ok(None)
 }

@@ -29,16 +29,19 @@
 | Файл | Содержимое | Куда попадает |
 |---|---|---|
 | `locations.json` | 1201 локация | `locations` |
-| `items.json` | 500 определений | `item_defs` |
-| `skills.json` | 35 навыков | `skills` |
+| `items.json` | 815 определений (M101: +318 рецептов) | `item_defs` |
+| `skills.json` | 36 навыков | `skills` |
 | `professions.json` | 14 профессий | `professions` |
 | `recipes.json` | 318 рецептов | `recipes` |
 | `quests.json` | 1 квест | `quests` |
 | `dialogs.json` | 5 NPC | только память |
-| `shops.json` | 5 NPC | только память |
+| `shops.json` | 7 NPC | только память |
 | `creatures.json` | 71 определение НПС/монстров (M63) | подмешивается в `locations` |
+| `trainer_recipes.json` | 8 групп/318 офферов (M101) | только память (каталог мастеров) |
 
-`CONTENT_FILES` в `crates/ld2-content/src/load.rs` — эти девять файлов.
+`CONTENT_FILES` в `crates/ld2-content/src/load.rs` — девять файлов каталога;
+`creatures.json`, `talents.json` и `trainer_recipes.json` грузятся
+дополнительно и тоже входят в версию контента (hot reload).
 `load()` читает шесть обязательных в `GameContent`; пустой `locations` —
 `ContentError::Empty`. Диалоги и магазины грузятся отдельно
 (`Dialogs`/`Shops`) и в БД не сеются.

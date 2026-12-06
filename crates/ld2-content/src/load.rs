@@ -71,6 +71,9 @@ pub const CREATURES_FILE: &str = "creatures.json";
 /// каталоги без него грузятся с пустым списком деревьев).
 pub const TALENTS_FILE: &str = "talents.json";
 
+/// M101: тренировочные рецепты мастеров (файл необязателен).
+pub const TRAINER_RECIPES_FILE: &str = "trainer_recipes.json";
+
 /// Подмешать определения существ в локации: локальные поля важнее
 /// определения (`respawn`/`drops`/`description`-переопределения),
 /// `def_id` — ссылка, в снапшот не попадает.
@@ -142,6 +145,18 @@ pub fn load_talents(dir: &Path) -> Result<Vec<ContentTalentTree>, ContentError> 
     }
 }
 
+/// M101: каталог тренировочных рецептов; файла нет → пусто (старый каталог).
+pub fn load_trainer_recipes(dir: &Path) -> Result<Vec<ContentTrainerRecipes>, ContentError> {
+    let path = dir.join(TRAINER_RECIPES_FILE);
+    match std::fs::read_to_string(&path) {
+        Ok(text) => Ok(serde_json::from_str::<TrainerRecipesRoot>(&text)
+            .map_err(|e| ContentError::Json(path, e))?
+            .trainers),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
+        Err(e) => Err(ContentError::Io(path, e)),
+    }
+}
+
 pub fn load(dir: &Path) -> Result<GameContent, ContentError> {
     let read = |name: &str| -> Result<String, ContentError> {
         let path = dir.join(name);
@@ -175,6 +190,8 @@ pub fn load(dir: &Path) -> Result<GameContent, ContentError> {
             .map_err(|e| ContentError::Json(dir.join(TALENTS_FILE), e))?,
         Err(_) => TalentsRoot { trees: Vec::new() },
     };
+    // M101: каталог тренировочных рецептов необязателен.
+    let trainer_recipes = load_trainer_recipes(dir)?;
 
     if locations.locations.is_empty() {
         return Err(ContentError::Empty(dir.to_path_buf()));
@@ -187,5 +204,6 @@ pub fn load(dir: &Path) -> Result<GameContent, ContentError> {
         recipes: recipes.recipes,
         quests: quests.quests,
         talents: talents.trees,
+        trainer_recipes,
     })
 }

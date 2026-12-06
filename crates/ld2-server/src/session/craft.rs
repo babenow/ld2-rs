@@ -388,8 +388,7 @@ impl Session {
         outs
     }
 
-    /// M101: мастер профессии учит рецепту за золото — без свитка.
-    /// Свитки в его магазине тоже остаются (покупка в рюкзак).
+    /// M101: мастер учит рецепту за золото, свитки остаются в магазине.
     pub(super) async fn craft_learn_recipe(&mut self, env: &Envelope, seq: u32) -> Vec<Out> {
         if let Some(err) = self.require_auth(seq) {
             return vec![err];
@@ -451,7 +450,9 @@ impl Session {
             )];
         }
         // Цена — из прайса мастера в текущей локации.
-        let gold = match trainers::recipe_price(pool, &location, &recipe.id).await {
+        let gold = match trainers::recipe_price(pool, &location, &recipe.id, &self.state.content())
+            .await
+        {
             Ok(Some(gold)) => gold,
             Ok(None) => {
                 return vec![Self::err(

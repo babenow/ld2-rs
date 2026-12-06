@@ -7,8 +7,9 @@
 - `learned_by_default` у рецептов убирается (учиться только свитком);
 - свитки добавляются в магазин тренера профессии (`content/shops.json`):
   blacksmith → npc_rax, остальные профессии → npc_elder;
-- мастера профессий (`trainer.recipes` в `content/creatures.json`) учат
-  всем рецептам своей профессии за золото — без свитков; цена та же.
+- тренировочные рецепты — отдельный общий каталог
+  `content/trainer_recipes.json` (M101): по профессиям, с базовой ценой;
+  списки `trainer.recipes` из НПС удаляются — НПС смотрит в каталог.
 """
 
 from __future__ import annotations
@@ -111,19 +112,26 @@ def main() -> None:
 
     shops_doc["npcs"] = sorted(shops.values(), key=lambda s: s["id"])
 
-    # --- мастера профессий учат рецептам своей профессии за золото ---
+    # --- M101: общий каталог тренировочных рецептов по профессиям ---
+    by_profession: dict[str, list[dict]] = {}
+    for recipe in recipes_doc["recipes"]:
+        by_profession.setdefault(recipe["profession"], []).append(
+            {"id": recipe["id"], "gold": PRICE[int(recipe.get("rank", 1))]}
+        )
+    trainer_recipes = {
+        "trainers": [
+            {
+                "profession": prof,
+                "recipes": sorted(offers, key=lambda o: o["id"]),
+            }
+            for prof, offers in sorted(by_profession.items())
+        ]
+    }
+    # Списки в НПС больше не хранятся: НПС берёт рецепты из каталога.
     for creature in creatures_doc["creatures"]:
         trainer = creature.get("trainer") or (creature.get("extra") or {}).get("trainer")
-        if not trainer:
-            continue
-        taught = set(trainer.get("professions") or [])
-        offers = [
-            {"id": r["id"], "gold": PRICE[int(r.get("rank", 1))]}
-            for r in recipes_doc["recipes"]
-            if r["profession"] in taught
-            and TRAINER.get(r["profession"], DEFAULT_TRAINER) == creature["id"]
-        ]
-        trainer["recipes"] = sorted(offers, key=lambda o: o["id"])
+        if trainer and "recipes" in trainer:
+            trainer.pop("recipes")
 
     (CONTENT / "recipes.json").write_text(
         json.dumps(recipes_doc, ensure_ascii=False, indent=2) + "\n", "utf-8"
@@ -136,6 +144,9 @@ def main() -> None:
     )
     (CONTENT / "creatures.json").write_text(
         json.dumps(creatures_doc, ensure_ascii=False, indent=2) + "\n", "utf-8"
+    )
+    (CONTENT / "trainer_recipes.json").write_text(
+        json.dumps(trainer_recipes, ensure_ascii=False, indent=2) + "\n", "utf-8"
     )
     print(
         f"свитков: {len(by_recipe)}, предметов: {len(items_doc['items'])}, "

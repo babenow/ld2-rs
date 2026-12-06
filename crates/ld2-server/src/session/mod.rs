@@ -39,6 +39,7 @@ pub(crate) mod rules;
 mod socketing;
 mod talents;
 mod trade;
+mod trainer_recipes;
 mod upgrade;
 
 use rules::UpgradePreviewState;

@@ -394,63 +394,37 @@ impl Session {
                 .map(|id| serde_json::json!({ "id": id, "gold": gold }))
                 .collect::<Vec<_>>()
         };
-        // M43e: редкие рецепты, которые продаёт тренер
-        // (`trainer.recipes = [{id, gold}]`) — с именами/рангом/статусом.
-        let trainer_recipes = {
-            let offers = entity
-                .extra
-                .get("trainer")
-                .and_then(|m| m.get("recipes"))
-                .and_then(|v| v.as_array())
-                .cloned()
-                .unwrap_or_default();
-            if offers.is_empty() {
-                Vec::new()
-            } else {
-                let all = match db::craft::recipes(pool, None).await {
-                    Ok(rows) => rows,
-                    Err(e) => {
-                        warn!("npc.talk (рецепты тренера): {e}");
-                        return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
-                    }
-                };
-                let learned = match db::craft::learned_recipes(pool, &char_id).await {
-                    Ok(ids) => ids,
-                    Err(e) => {
-                        warn!("npc.talk (изученные рецепты): {e}");
-                        return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
-                    }
-                };
-                let prof_ranks = match db::professions::learned(pool, &char_id).await {
-                    Ok(rows) => rows,
-                    Err(e) => {
-                        warn!("npc.talk (ранги профессий): {e}");
-                        return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
-                    }
-                };
-                offers
-                    .iter()
-                    .filter_map(|offer| {
-                        let id = offer.get("id")?.as_str()?;
-                        let recipe = all.iter().find(|r| r.id == id)?;
-                        // Тренер не продаёт рецепты выше текущего ранга.
-                        let rank = prof_ranks
-                            .iter()
-                            .find(|(p, _, _, _)| p == &recipe.profession)
-                            .map(|(_, _, rank, _)| *rank)
-                            .unwrap_or(0);
-                        if recipe.rank > rank {
-                            return None;
-                        }
-                        Some(serde_json::json!({
-                            "id": recipe.id,
-                            "name": recipe.name,
-                            "rank": recipe.rank,
-                            "gold": offer.get("gold").and_then(|v| v.as_i64()).unwrap_or(0),
-                            "learned": recipe.learned_by_default || learned.contains(&recipe.id),
-                        }))
-                    })
-                    .collect::<Vec<_>>()
+        // M101: тренировочные рецепты — из общего каталога по профессиям.
+        let trainer_professions: Vec<String> = entity
+            .extra
+            .get("trainer")
+            .and_then(|m| m.get("professions"))
+            .and_then(|v| v.as_array())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_str().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default();
+        let markup = entity
+            .extra
+            .get("trainer")
+            .and_then(|m| m.get("recipe_markup"))
+            .and_then(|v| v.as_f64())
+            .unwrap_or(1.0);
+        let trainer_recipes = match super::trainer_recipes::offers(
+            pool,
+            &char_id,
+            &trainer_professions,
+            markup,
+            &self.state.content(),
+        )
+        .await
+        {
+            Ok(list) => list,
+            Err(e) => {
+                warn!("npc.talk (рецепты тренера): {e}");
+                return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
             }
         };
         vec![Self::ack_payload(
