@@ -601,16 +601,16 @@ impl AppStore {
     /// M43e: редкий рецепт куплен у тренера — отметить в панели и
     /// перезапросить список рецептов крафта.
     fn ack_learn_recipe(&mut self, ack: &ld2_protocol::Ack) {
-        let Some(payload) = ack.payload.as_ref() else {
-            return;
-        };
-        let Some(recipe_id) = payload["recipe_id"].as_str() else {
+        let Some(recipe_id) = ack.payload.as_ref().and_then(|p| p["recipe_id"].as_str()) else {
             return;
         };
         if let Some(dialog) = self.npc_dialog.as_mut() {
             if let Some(recipe) = dialog.recipes.iter_mut().find(|r| r.id == recipe_id) {
                 recipe.learned = true;
             }
+            // M101: изученный сразу вниз, в раздел изученных; в группах —
+            // по рангу (стабильно, как сортирует сервер).
+            dialog.recipes.sort_by_key(|r| (r.learned, r.rank));
         }
         self.recipes_loaded = false;
     }

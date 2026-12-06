@@ -4346,6 +4346,56 @@ mod tests {
         );
     }
 
+    /// M101: изученный рецепт сразу переезжает вниз — в раздел изученных,
+    /// внутри групп по возрастанию ранга (так же сортирует сервер).
+    #[test]
+    fn learn_recipe_ack_moves_it_to_learned_section() {
+        use crate::store::npc::{NpcDialogView, NpcRecipe};
+        let mut store = in_game();
+        store.npc_dialog = Some(NpcDialogView {
+            recipes: vec![
+                NpcRecipe {
+                    id: "a".into(),
+                    rank: 1,
+                    ..Default::default()
+                },
+                NpcRecipe {
+                    id: "b".into(),
+                    rank: 2,
+                    ..Default::default()
+                },
+                NpcRecipe {
+                    id: "c".into(),
+                    rank: 1,
+                    learned: true,
+                    ..Default::default()
+                },
+            ],
+            ..Default::default()
+        });
+        store.pending = Some(Act::LearnRecipe);
+        let ack = ld2_protocol::Ack {
+            v: 1,
+            msg_type: "ack".into(),
+            seq: 2,
+            state_version: None,
+            result: ld2_protocol::AckResult::Ok,
+            payload: Some(serde_json::json!({ "recipe_id": "b", "name": "Б" })),
+            error: None,
+        };
+        store.apply(IngressEvent::Ack(ack));
+        let recipes = &store.npc_dialog.as_ref().expect("диалог").recipes;
+        let ids: Vec<_> = recipes
+            .iter()
+            .map(|r| (r.id.as_str(), r.learned, r.rank))
+            .collect();
+        assert_eq!(
+            ids,
+            vec![("a", false, 1), ("c", true, 1), ("b", true, 2)],
+            "изученные — внизу, по рангу"
+        );
+    }
+
     #[test]
     fn recipe_learned_event_logs_and_refreshes_recipes() {
         let mut store = in_game();
