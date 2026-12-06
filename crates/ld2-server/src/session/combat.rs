@@ -535,9 +535,9 @@ impl Session {
                 )];
             }
         };
-        // Навык есть в контенте (группа нужна для потолка по уровню).
-        let content_skill = match db::skills::content_skill(pool, &cmd.skill_id).await {
-            Ok(Some(skill)) => skill,
+        // Навык есть в контенте.
+        match db::skills::content_skill(pool, &cmd.skill_id).await {
+            Ok(Some(_)) => {}
             Ok(None) => {
                 return vec![Self::err(seq, ErrorCode::XpPoints, "нет такого навыка")];
             }
@@ -545,7 +545,7 @@ impl Session {
                 warn!("skill.train (навык): {e}");
                 return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
             }
-        };
+        }
         // Прогресс: строка создаётся использованием навыка (тик боя/
         // крафта); без неё шкала пустая → отказ до оплаты.
         let (xp, rank) = match db::skills::learned(pool, &char_id).await {
@@ -568,9 +568,9 @@ impl Session {
             )];
         }
         let next = rank + 1;
-        // M31: потолок ранга по уровню персонажа — не более 2 за уровень
-        // для боевых/защитных/магических навыков (заказчик). Проверяем до
-        // шкалы 100 %: у потолка она может быть полной, но ранг не растёт.
+        // M99: потолок ранга по уровню персонажа — не более 2 за уровень
+        // для всех групп. Проверяем до шкалы 100 %: у потолка она может
+        // быть полной, но ранг не растёт.
         let total_xp = match db::characters::get(pool, &char_id).await {
             Ok(Some(row)) => row.total_xp,
             Ok(None) => {
@@ -583,7 +583,7 @@ impl Session {
         };
         let (char_level, ..) =
             crate::systems::level_for_total(total_xp, &self.state.config.gameplay.level);
-        let rank_cap = crate::systems::skill_rank_cap(cfg, &content_skill.skill_group, char_level);
+        let rank_cap = crate::systems::skill_rank_cap(cfg, char_level);
         if next as u32 > rank_cap {
             return vec![Self::err(
                 seq,

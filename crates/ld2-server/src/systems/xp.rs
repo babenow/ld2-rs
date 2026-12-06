@@ -8,7 +8,6 @@ const HIDE_CHANCE_MAX: f64 = 0.6;
 const CRIT_CHANCE_PER_RANK: f64 = 0.05;
 const RANK_MIN: u32 = 1;
 const RANK_MAX: u32 = 5;
-const SKILL_GROUP_WEAPON: &str = "weapon";
 
 /// Порог ранга: `round(base_xp × growth^rank)` (skills.md §2.2, D25).
 /// M21: порог **уровня** профессии: `round(base × growth^L)` — каждый
@@ -290,24 +289,14 @@ pub fn premium_gain(amount: i64, mult: f64) -> i64 {
     ((amount as f64) * mult.max(1.0)).round() as i64
 }
 
-/// M31: группы, для которых ранг ограничен уровнем персонажа
-/// (заказчик: боевые/защитные/магические — не более 2 за уровень).
-pub fn level_capped_group(group: &str) -> bool {
-    group == SKILL_GROUP_WEAPON || group == "defense" || group == "magic"
-}
-
-/// M31: потолок ранга навыка. Для боевых/защитных/магических —
-/// `min(rank_max, ranks_per_level × уровень персонажа)`, для остальных
-/// групп — только `rank_max`.
-pub fn skill_rank_cap(cfg: &SkillsSection, group: &str, char_level: u32) -> u32 {
-    if level_capped_group(group) {
-        char_level
-            .max(1)
-            .saturating_mul(cfg.ranks_per_level.max(1))
-            .min(cfg.rank_max)
-    } else {
-        cfg.rank_max
-    }
+/// M99: единый потолок ранга — не более `ranks_per_level` рангов за
+/// уровень персонажа для ВСЕХ групп (M31 ограничивал только боевые/
+/// защитные/магические): `min(rank_max, ranks_per_level × уровень)`.
+pub fn skill_rank_cap(cfg: &SkillsSection, char_level: u32) -> u32 {
+    char_level
+        .max(1)
+        .saturating_mul(cfg.ranks_per_level.max(1))
+        .min(cfg.rank_max)
 }
 
 /// Применить опыт убийства к навыку (skills.md §2.3): ранги растут, пока

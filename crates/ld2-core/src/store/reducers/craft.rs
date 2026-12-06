@@ -163,8 +163,6 @@ impl AppStore {
                     profession: ld2_protocol::types::ProfessionSnapshot,
                     #[serde(default)]
                     name: Option<String>,
-                    #[serde(default)]
-                    gain: Option<i64>,
                 }
                 let Ok(w) = serde_json::from_value::<WithProfession>(payload) else {
                     return vec![];
@@ -196,9 +194,6 @@ impl AppStore {
                         LogKind::Loot,
                         format!("Профессия «{name}»: ранг {}", w.profession.rank),
                     );
-                }
-                if let Some(gain) = w.gain.filter(|g| *g > 0) {
-                    self.push_log(LogKind::Xp, format!("{name}: опыт +{gain}"));
                 }
                 // Условие устойчиво: если записи в снапшоте ещё не
                 // было (old=None) — сравниваем с0, иначе повышение

@@ -477,7 +477,7 @@ impl Session {
             let rank_u32 = rank.max(0) as u32; // M31: потолок ранга по уровню — только когда он ниже
                                                // rank_max (иначе ограничение неинформативно → None).
             let group = skill.skill_group;
-            let cap = crate::systems::skill_rank_cap(&self.state.config.skills, &group, level);
+            let cap = crate::systems::skill_rank_cap(&self.state.config.skills, level);
             let rank_cap = (cap < self.state.config.skills.rank_max).then_some(cap);
             skills.push(SkillSnapshot {
                 id: skill.id,

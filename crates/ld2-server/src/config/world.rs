@@ -80,9 +80,8 @@ pub struct SkillsSection {
     pub rank_max: u32,
     /// Гейты по атрибутам: ранг → требуемое значение (→ `E_REQUIREMENT_ATTR`).
     pub gates: Vec<SkillGate>,
-    /// M31: потолок ранга боевых/защитных/магических навыков — не
-    /// более N рангов за уровень персонажа (2 → ранг ≤ 2×уровень).
-    /// Остальные группы (stealth/practice/social) не ограничены.
+    /// M31/M99: потолок ранга — не более N рангов за уровень персонажа
+    /// (2 → ранг ≤ 2×уровень) для ВСЕХ групп навыков.
     #[serde(default = "default_ranks_per_level")]
     pub ranks_per_level: u32,
     /// Опыт за убийство (skills.md §2.3): `(base + difficulty × per)`.

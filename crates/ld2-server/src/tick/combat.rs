@@ -1362,17 +1362,8 @@ pub(crate) async fn grant_kill_xp(state: &SharedState, work: &KillXp) -> Option<
         }
     }
 
-    // M31: потолок ранга боевых/защитных/магических навыков — не более
-    // 2 за уровень персонажа; группа берётся из контента (skills.md §3).
-    let group = match crate::db::skills::content_skill(pool, &skill_id).await {
-        Ok(Some(row)) => row.skill_group,
-        Ok(None) => String::new(),
-        Err(e) => {
-            warn!("тик (группа навыка {skill_id}): {e}");
-            String::new()
-        }
-    };
-    let rank_cap = crate::systems::skill_rank_cap(&state.config.skills, &group, level_after);
+    // M99: потолок ранга — единый для всех групп (2 за уровень).
+    let rank_cap = crate::systems::skill_rank_cap(&state.config.skills, level_after);
     let (new_xp, new_rank) =
         crate::systems::apply_kill_xp(xp, rank, gain, &state.config.skills, max_attr, rank_cap);
     // M98: без изменений навык не пишем, но событие с опытом персонажа
@@ -1418,14 +1409,14 @@ async fn grant_lore_xp(
     } else {
         ("bestiary", "all")
     };
-    let group = match crate::db::skills::content_skill(pool, skill_id).await {
-        Ok(Some(row)) => row.skill_group,
+    match crate::db::skills::content_skill(pool, skill_id).await {
+        Ok(Some(_)) => {}
         Ok(None) => return,
         Err(e) => {
             warn!("тик (знание {skill_id}): {e}");
             return;
         }
-    };
+    }
     let (xp, rank) = match crate::db::skills::learned_one(pool, &work.char_id, skill_id).await {
         Ok(Some((xp, rank))) => (xp, rank),
         Ok(None) => (0, 0),
@@ -1435,7 +1426,7 @@ async fn grant_lore_xp(
         }
     };
     let lore_gain = (gain / 5).max(1);
-    let rank_cap = crate::systems::skill_rank_cap(&state.config.skills, &group, level_after);
+    let rank_cap = crate::systems::skill_rank_cap(&state.config.skills, level_after);
     let (new_xp, new_rank) = crate::systems::apply_kill_xp(
         xp,
         rank,

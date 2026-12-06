@@ -310,10 +310,13 @@ impl AppStore {
                 let Ok(xp) = serde_json::from_value::<CharXp>(payload) else {
                     return vec![];
                 };
-                // M22: опыт персонажа — отдельная строка в журнале.
-                if xp.amount > 0 {
-                    self.push_log(LogKind::Xp, format!("Опыт +{}", xp.amount));
-                }
+                // M99: журнал — только повышения ранга навыка. Запоминаем
+                // ранг до применения события: опыт иначе засоряет журнал.
+                let prev_rank = self
+                    .snapshot
+                    .as_ref()
+                    .and_then(|snap| snap.char.skills.iter().find(|s| s.id == xp.skill_id))
+                    .map(|s| s.rank);
                 // Обновляем лист: навык и остаток очков опыта (ФР-04/M96).
                 if let Some(snap) = self.snapshot.as_mut() {
                     if let Some(points) = xp.xp_points_left {
@@ -336,25 +339,13 @@ impl AppStore {
                         }
                     }
                 }
-                // M52 (заказчик): в журнале — название навыка из
-                // контента, а не внутренний id («unarmed» → «Рукопашный бой»).
+                // M52: в журнале — название навыка из контента, а не id.
                 let skill_name = self.skill_display_name(&xp.skill_id);
-                let text = if xp.amount < 0 {
-                    // M18/F44: повышение ранга у тренера — очки пула
-                    // списаны (amount отрицательный), шкала обнулена.
-                    match xp.rank {
-                        Some(rank) => {
-                            format!("{skill_name} — ранг {rank}! (−{} очков)", -xp.amount)
-                        }
-                        None => format!("{skill_name} (−{} очков)", -xp.amount),
+                if let Some(rank) = xp.rank {
+                    if prev_rank.is_none_or(|prev| rank > prev) {
+                        self.push_log(LogKind::Xp, format!("{skill_name} — ранг {rank}!"));
                     }
-                } else {
-                    match xp.rank {
-                        Some(rank) => format!("+{} XP → {skill_name} — ранг {rank}!", xp.amount),
-                        None => format!("+{} XP → {skill_name}", xp.amount),
-                    }
-                };
-                self.push_log(LogKind::Xp, text);
+                }
                 vec![]
             }
             names::EVT_CHAR_STATS => {

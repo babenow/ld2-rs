@@ -896,8 +896,8 @@ mod tests {
         };
         let lines = log(&store);
         assert!(
-            lines.iter().any(|t| t == "Снятие шкур: опыт +600"),
-            "строка опыта: {lines:?}"
+            !lines.iter().any(|t| t.contains("опыт +")),
+            "M99: опыт профессии больше не пишется в журнал: {lines:?}"
         );
         assert!(
             lines
@@ -3375,7 +3375,7 @@ mod tests {
             "evt/char/xp",
             serde_json::json!({
                 "skill_id": "sword", "amount": 50, "skill_xp": 662,
-                "rank": 3, "xp_to_next": 480, "xp_points_left": 70,
+                "rank": 6, "xp_to_next": 1471, "xp_points_left": 70,
                 "progress": {"total_xp": 1200, "level": 8, "xp_in_level": 200, "xp_to_next": 400}
             }),
         ));
@@ -3389,31 +3389,32 @@ mod tests {
         assert_eq!(snap.char.xp_to_next, Some(400), "M98: до следующего");
         let entry = store.log.back().unwrap();
         assert_eq!(entry.kind, LogKind::Xp);
-        // M52 (заказчик): в журнале — название навыка из контента,
-        // а не внутренний id.
-        assert_eq!(entry.text, "+50 XP → Владение мечом — ранг 3!");
+        // M52/M99: в журнале — только название навыка и ранг.
+        assert_eq!(entry.text, "Владение мечом — ранг 6!");
+        assert!(
+            store.log.iter().all(|l| !l.text.contains("XP →")),
+            "M99: XP больше не пишется в журнал"
+        );
 
-        // M52: повышение ранга у тренера — тоже название, не id.
+        // M52: повышение ранга у тренера — только ранг.
         store.apply(evt(
             "evt/char/xp",
             serde_json::json!({
                 "skill_id": "sword", "amount": -120, "skill_xp": 0,
-                "rank": 4, "xp_to_next": 1471
+                "rank": 7, "xp_to_next": 1942
             }),
         ));
-        assert_eq!(
-            store.log.back().unwrap().text,
-            "Владение мечом — ранг 4! (−120 очков)"
-        );
+        assert_eq!(store.log.back().unwrap().text, "Владение мечом — ранг 7!");
 
-        // Неизвестный id (нет в снапшоте) — запасной вариант: id как есть.
+        // Неизвестный id: ранга нет — в журнал ничего не пишем.
+        let before = store.log.len();
         store.apply(evt(
             "evt/char/xp",
             serde_json::json!({
                 "skill_id": "unknown_skill", "amount": 5, "skill_xp": 5
             }),
         ));
-        assert_eq!(store.log.back().unwrap().text, "+5 XP → unknown_skill");
+        assert_eq!(store.log.len(), before, "без ранга строки нет");
     }
 
     // ─── M5: улучшение, инкрустация, патчи предметов ────────────────────────

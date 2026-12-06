@@ -489,21 +489,15 @@ mod tests {
         assert_eq!(base, 13, "пример: difficulty 3 → 13 XP");
     }
 
-    /// M31: боевые/защитные/магические навыки — не более 2 рангов за
-    /// уровень персонажа; остальные группы не ограничены уровнем.
+    /// M99: не более 2 рангов за уровень — для ВСЕХ групп навыков.
     #[test]
-    fn skill_rank_cap_follows_level_for_combat_groups() {
+    fn skill_rank_cap_is_uniform_for_all_groups() {
         let c = cfg();
-        assert_eq!(skill_rank_cap(&c, "weapon", 1), 2, "уровень 1 → 2 ранга");
-        assert_eq!(skill_rank_cap(&c, "defense", 5), 10);
-        assert_eq!(skill_rank_cap(&c, "magic", 10), 20);
-        assert_eq!(skill_rank_cap(&c, "weapon", 60), 30, "не выше rank_max");
-        assert_eq!(
-            skill_rank_cap(&c, "stealth", 1),
-            c.rank_max,
-            "воровские уровнем не ограничены"
-        );
-        assert_eq!(skill_rank_cap(&c, "practice", 1), c.rank_max);
+        assert_eq!(skill_rank_cap(&c, 1), 2, "уровень 1 → 2 ранга");
+        assert_eq!(skill_rank_cap(&c, 5), 10);
+        assert_eq!(skill_rank_cap(&c, 10), 20);
+        assert_eq!(skill_rank_cap(&c, 60), 30, "не выше rank_max");
+        assert_eq!(skill_rank_cap(&c, 0), 2, "уровень 0 → как 1-й");
     }
 
     /// M31: XP сверх потолка по уровню копится, ранг не растёт — при
@@ -511,12 +505,12 @@ mod tests {
     #[test]
     fn level_cap_holds_rank_but_keeps_xp() {
         let c = cfg();
-        let cap = skill_rank_cap(&c, "weapon", 1); // 2
+        let cap = skill_rank_cap(&c, 1); // 2
         let (xp, rank) = apply_kill_xp(0, 0, 10_000, &c, 100, cap);
         assert_eq!(rank, 2);
         assert!(xp >= xp_to_next(2, &c), "XP копится на потолке");
         // Уровень вырос → тот же XP добирает ранги дальше.
-        let (_, rank) = apply_kill_xp(xp, rank, 0, &c, 100, skill_rank_cap(&c, "weapon", 10));
+        let (_, rank) = apply_kill_xp(xp, rank, 0, &c, 100, skill_rank_cap(&c, 10));
         assert!(rank > 2, "после роста уровня ранг растёт: {rank}");
     }
 
