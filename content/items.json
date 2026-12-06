@@ -7350,7 +7350,7 @@
       "stats": {
         "recipe_id": "rec_forge_armor_bronze_forged_q4"
       },
-      "gold_value": 4000,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -7364,7 +7364,7 @@
       "stats": {
         "recipe_id": "rec_forge_shield_iron_forged_q4"
       },
-      "gold_value": 4500,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -8896,13 +8896,13 @@
       "type": "recipe",
       "name": "Рецепт: Эликсир мастерства I",
       "description": "Учит рецепту «Эликсир мастерства I» (Алхимия).",
-      "rarity": "common",
+      "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_elixir_mastery_1"
       },
-      "gold_value": 150,
+      "gold_value": 400,
       "qty": 1
     },
     {
@@ -8910,13 +8910,13 @@
       "type": "recipe",
       "name": "Рецепт: Эликсир мастерства II",
       "description": "Учит рецепту «Эликсир мастерства II» (Алхимия).",
-      "rarity": "uncommon",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_elixir_mastery_2"
       },
-      "gold_value": 400,
+      "gold_value": 1200,
       "qty": 1
     },
     {
@@ -8924,13 +8924,13 @@
       "type": "recipe",
       "name": "Рецепт: Эликсир мастерства III",
       "description": "Учит рецепту «Эликсир мастерства III» (Алхимия).",
-      "rarity": "rare",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_elixir_mastery_3"
       },
-      "gold_value": 1200,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -8938,13 +8938,13 @@
       "type": "recipe",
       "name": "Рецепт: Эликсир мастерства IV",
       "description": "Учит рецепту «Эликсир мастерства IV» (Алхимия).",
-      "rarity": "epic",
+      "rarity": "legendary",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_elixir_mastery_4"
       },
-      "gold_value": 3500,
+      "gold_value": 9000,
       "qty": 1
     },
     {
@@ -9064,13 +9064,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: доспех бронзовой волны",
       "description": "Учит рецепту «Перекрафт: доспех бронзовой волны» (Кузнечное дело).",
-      "rarity": "uncommon",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_forge_armor_bronze_forged_q2"
       },
-      "gold_value": 400,
+      "gold_value": 1200,
       "qty": 1
     },
     {
@@ -9078,13 +9078,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: безупречный бронзовый доспех",
       "description": "Учит рецепту «Перекрафт: безупречный бронзовый доспех» (Кузнечное дело).",
-      "rarity": "uncommon",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_forge_armor_bronze_forged_q3"
       },
-      "gold_value": 400,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -9470,13 +9470,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: щит железной стены",
       "description": "Учит рецепту «Перекрафт: щит железной стены» (Кузнечное дело).",
-      "rarity": "uncommon",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_forge_shield_iron_forged_q2"
       },
-      "gold_value": 400,
+      "gold_value": 1200,
       "qty": 1
     },
     {
@@ -9484,13 +9484,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: безупречный железный щит",
       "description": "Учит рецепту «Перекрафт: безупречный железный щит» (Кузнечное дело).",
-      "rarity": "uncommon",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_forge_shield_iron_forged_q3"
       },
-      "gold_value": 400,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -9512,13 +9512,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: клинок медной закалки",
       "description": "Учит рецепту «Перекрафт: клинок медной закалки» (Кузнечное дело).",
-      "rarity": "common",
+      "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_forge_sword_copper_q1"
       },
-      "gold_value": 150,
+      "gold_value": 400,
       "qty": 1
     },
     {
@@ -9526,13 +9526,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: медный клинок бури",
       "description": "Учит рецепту «Перекрафт: медный клинок бури» (Кузнечное дело).",
-      "rarity": "uncommon",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_forge_sword_copper_q2"
       },
-      "gold_value": 400,
+      "gold_value": 1200,
       "qty": 1
     },
     {
@@ -9540,13 +9540,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: безупречный медный клинок",
       "description": "Учит рецепту «Перекрафт: безупречный медный клинок» (Кузнечное дело).",
-      "rarity": "rare",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_forge_sword_copper_q3"
       },
-      "gold_value": 1200,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -9666,13 +9666,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: амулет стража рубежа",
       "description": "Учит рецепту «Перекрафт: амулет стража рубежа» (Ювелирное дело).",
-      "rarity": "uncommon",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_jewel_amulet_bronze_forged_q2"
       },
-      "gold_value": 400,
+      "gold_value": 1200,
       "qty": 1
     },
     {
@@ -9680,13 +9680,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: безупречный бронзовый амулет",
       "description": "Учит рецепту «Перекрафт: безупречный бронзовый амулет» (Ювелирное дело).",
-      "rarity": "uncommon",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_jewel_amulet_bronze_forged_q3"
       },
-      "gold_value": 400,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -9694,13 +9694,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: амулет обсидианового стража",
       "description": "Учит рецепту «Перекрафт: амулет обсидианового стража» (Ювелирное дело).",
-      "rarity": "uncommon",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_jewel_amulet_bronze_forged_q4"
       },
-      "gold_value": 400,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -9792,13 +9792,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: кольцо медной закалки",
       "description": "Учит рецепту «Перекрафт: кольцо медной закалки» (Ювелирное дело).",
-      "rarity": "common",
+      "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_jewel_ring_copper_q1"
       },
-      "gold_value": 150,
+      "gold_value": 400,
       "qty": 1
     },
     {
@@ -9806,13 +9806,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: медное кольцо бури",
       "description": "Учит рецепту «Перекрафт: медное кольцо бури» (Ювелирное дело).",
-      "rarity": "uncommon",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_jewel_ring_copper_q2"
       },
-      "gold_value": 400,
+      "gold_value": 1200,
       "qty": 1
     },
     {
@@ -9820,13 +9820,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: безупречное медное кольцо",
       "description": "Учит рецепту «Перекрафт: безупречное медное кольцо» (Ювелирное дело).",
-      "rarity": "rare",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_jewel_ring_copper_q3"
       },
-      "gold_value": 1200,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -9932,13 +9932,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: безупречный серебряный перстень",
       "description": "Учит рецепту «Перекрафт: безупречный серебряный перстень» (Ювелирное дело).",
-      "rarity": "rare",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_jewel_ring_silver_forged_q3"
       },
-      "gold_value": 1200,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -9946,13 +9946,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: перстень глубокой слезы",
       "description": "Учит рецепту «Перекрафт: перстень глубокой слезы» (Ювелирное дело).",
-      "rarity": "rare",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_jewel_ring_silver_forged_q4"
       },
-      "gold_value": 1200,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -10002,13 +10002,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: посох оловянной искры",
       "description": "Учит рецепту «Перекрафт: посох оловянной искры» (Ювелирное дело).",
-      "rarity": "common",
+      "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_jewel_staff_copper_q1"
       },
-      "gold_value": 150,
+      "gold_value": 400,
       "qty": 1
     },
     {
@@ -10016,13 +10016,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: посох бронзового пламени",
       "description": "Учит рецепту «Перекрафт: посох бронзового пламени» (Ювелирное дело).",
-      "rarity": "common",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_jewel_staff_copper_q2"
       },
-      "gold_value": 150,
+      "gold_value": 1200,
       "qty": 1
     },
     {
@@ -10030,13 +10030,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: безупречный серебряный посох",
       "description": "Учит рецепту «Перекрафт: безупречный серебряный посох» (Ювелирное дело).",
-      "rarity": "common",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_jewel_staff_copper_q3"
       },
-      "gold_value": 150,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -10044,13 +10044,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: посох алмазной звезды",
       "description": "Учит рецепту «Перекрафт: посох алмазной звезды» (Ювелирное дело).",
-      "rarity": "common",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_jewel_staff_copper_q4"
       },
-      "gold_value": 150,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -10072,13 +10072,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: жезл лунного света",
       "description": "Учит рецепту «Перекрафт: жезл лунного света» (Ювелирное дело).",
-      "rarity": "common",
+      "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_jewel_wand_copper_q1"
       },
-      "gold_value": 150,
+      "gold_value": 400,
       "qty": 1
     },
     {
@@ -10086,13 +10086,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: жезл бронзовой звезды",
       "description": "Учит рецепту «Перекрафт: жезл бронзовой звезды» (Ювелирное дело).",
-      "rarity": "common",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_jewel_wand_copper_q2"
       },
-      "gold_value": 150,
+      "gold_value": 1200,
       "qty": 1
     },
     {
@@ -10100,13 +10100,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: безупречный серебряный жезл",
       "description": "Учит рецепту «Перекрафт: безупречный серебряный жезл» (Ювелирное дело).",
-      "rarity": "common",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_jewel_wand_copper_q3"
       },
-      "gold_value": 150,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -10114,13 +10114,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: жезл глубокой слезы",
       "description": "Учит рецепту «Перекрафт: жезл глубокой слезы» (Ювелирное дело).",
-      "rarity": "common",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_jewel_wand_copper_q4"
       },
-      "gold_value": 150,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -10646,13 +10646,13 @@
       "type": "recipe",
       "name": "Рецепт: Большой лечебный отвар",
       "description": "Учит рецепту «Большой лечебный отвар» (Алхимия).",
-      "rarity": "common",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_potion_heal_greater"
       },
-      "gold_value": 150,
+      "gold_value": 1200,
       "qty": 1
     },
     {
@@ -10660,13 +10660,13 @@
       "type": "recipe",
       "name": "Рецепт: Улучшение: улучшенное зелье лечения",
       "description": "Учит рецепту «Улучшение: улучшенное зелье лечения» (Алхимия).",
-      "rarity": "common",
+      "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_potion_heal_q1"
       },
-      "gold_value": 150,
+      "gold_value": 400,
       "qty": 1
     },
     {
@@ -10674,13 +10674,13 @@
       "type": "recipe",
       "name": "Рецепт: Улучшение: отличное зелье лечения",
       "description": "Учит рецепту «Улучшение: отличное зелье лечения» (Алхимия).",
-      "rarity": "common",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_potion_heal_q2"
       },
-      "gold_value": 150,
+      "gold_value": 1200,
       "qty": 1
     },
     {
@@ -10688,13 +10688,13 @@
       "type": "recipe",
       "name": "Рецепт: Улучшение: превосходное зелье лечения",
       "description": "Учит рецепту «Улучшение: превосходное зелье лечения» (Алхимия).",
-      "rarity": "common",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_potion_heal_q3"
       },
-      "gold_value": 150,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -10702,13 +10702,13 @@
       "type": "recipe",
       "name": "Рецепт: Улучшение: легендарное зелье лечения",
       "description": "Учит рецепту «Улучшение: легендарное зелье лечения» (Алхимия).",
-      "rarity": "common",
+      "rarity": "legendary",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_potion_heal_q4"
       },
-      "gold_value": 150,
+      "gold_value": 9000,
       "qty": 1
     },
     {
@@ -10730,13 +10730,13 @@
       "type": "recipe",
       "name": "Рецепт: Крепкий лечебный отвар",
       "description": "Учит рецепту «Крепкий лечебный отвар» (Алхимия).",
-      "rarity": "common",
+      "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_potion_heal_strong"
       },
-      "gold_value": 150,
+      "gold_value": 400,
       "qty": 1
     },
     {
@@ -10744,13 +10744,13 @@
       "type": "recipe",
       "name": "Рецепт: Превосходный лечебный отвар",
       "description": "Учит рецепту «Превосходный лечебный отвар» (Алхимия).",
-      "rarity": "common",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_potion_heal_superior"
       },
-      "gold_value": 150,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -10772,13 +10772,13 @@
       "type": "recipe",
       "name": "Рецепт: Великий лечебный отвар",
       "description": "Учит рецепту «Великий лечебный отвар» (Алхимия).",
-      "rarity": "common",
+      "rarity": "legendary",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_potion_heal_ultimate"
       },
-      "gold_value": 150,
+      "gold_value": 9000,
       "qty": 1
     },
     {
@@ -10800,13 +10800,13 @@
       "type": "recipe",
       "name": "Рецепт: Большой отвар маны",
       "description": "Учит рецепту «Большой отвар маны» (Алхимия).",
-      "rarity": "common",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_potion_mana_greater"
       },
-      "gold_value": 150,
+      "gold_value": 1200,
       "qty": 1
     },
     {
@@ -10814,13 +10814,13 @@
       "type": "recipe",
       "name": "Рецепт: Улучшение: улучшенное зелье маны",
       "description": "Учит рецепту «Улучшение: улучшенное зелье маны» (Алхимия).",
-      "rarity": "common",
+      "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_potion_mana_q1"
       },
-      "gold_value": 150,
+      "gold_value": 400,
       "qty": 1
     },
     {
@@ -10828,13 +10828,13 @@
       "type": "recipe",
       "name": "Рецепт: Улучшение: отличное зелье маны",
       "description": "Учит рецепту «Улучшение: отличное зелье маны» (Алхимия).",
-      "rarity": "common",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_potion_mana_q2"
       },
-      "gold_value": 150,
+      "gold_value": 1200,
       "qty": 1
     },
     {
@@ -10842,13 +10842,13 @@
       "type": "recipe",
       "name": "Рецепт: Улучшение: превосходное зелье маны",
       "description": "Учит рецепту «Улучшение: превосходное зелье маны» (Алхимия).",
-      "rarity": "common",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_potion_mana_q3"
       },
-      "gold_value": 150,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -10856,13 +10856,13 @@
       "type": "recipe",
       "name": "Рецепт: Улучшение: легендарное зелье маны",
       "description": "Учит рецепту «Улучшение: легендарное зелье маны» (Алхимия).",
-      "rarity": "common",
+      "rarity": "legendary",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_potion_mana_q4"
       },
-      "gold_value": 150,
+      "gold_value": 9000,
       "qty": 1
     },
     {
@@ -10884,13 +10884,13 @@
       "type": "recipe",
       "name": "Рецепт: Крепкий отвар маны",
       "description": "Учит рецепту «Крепкий отвар маны» (Алхимия).",
-      "rarity": "common",
+      "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_potion_mana_strong"
       },
-      "gold_value": 150,
+      "gold_value": 400,
       "qty": 1
     },
     {
@@ -10898,13 +10898,13 @@
       "type": "recipe",
       "name": "Рецепт: Превосходный отвар маны",
       "description": "Учит рецепту «Превосходный отвар маны» (Алхимия).",
-      "rarity": "common",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_potion_mana_superior"
       },
-      "gold_value": 150,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -10926,13 +10926,13 @@
       "type": "recipe",
       "name": "Рецепт: Великий отвар маны",
       "description": "Учит рецепту «Великий отвар маны» (Алхимия).",
-      "rarity": "common",
+      "rarity": "legendary",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_potion_mana_ultimate"
       },
-      "gold_value": 150,
+      "gold_value": 9000,
       "qty": 1
     },
     {
@@ -11094,13 +11094,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: свиток искры",
       "description": "Учит рецепту «Перекрафт: свиток искры» (Начертание).",
-      "rarity": "common",
+      "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_scroll_fire_q1"
       },
-      "gold_value": 150,
+      "gold_value": 400,
       "qty": 1
     },
     {
@@ -11108,13 +11108,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: свиток пламени",
       "description": "Учит рецепту «Перекрафт: свиток пламени» (Начертание).",
-      "rarity": "uncommon",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_scroll_fire_q2"
       },
-      "gold_value": 400,
+      "gold_value": 1200,
       "qty": 1
     },
     {
@@ -11122,13 +11122,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: свиток пожара",
       "description": "Учит рецепту «Перекрафт: свиток пожара» (Начертание).",
-      "rarity": "rare",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_scroll_fire_q3"
       },
-      "gold_value": 1200,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -11136,13 +11136,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: свиток адского пламени",
       "description": "Учит рецепту «Перекрафт: свиток адского пламени» (Начертание).",
-      "rarity": "epic",
+      "rarity": "legendary",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_scroll_fire_q4"
       },
-      "gold_value": 3500,
+      "gold_value": 9000,
       "qty": 1
     },
     {
@@ -11164,13 +11164,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: свиток стужи",
       "description": "Учит рецепту «Перекрафт: свиток стужи» (Начертание).",
-      "rarity": "common",
+      "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_scroll_frost_q1"
       },
-      "gold_value": 150,
+      "gold_value": 400,
       "qty": 1
     },
     {
@@ -11178,13 +11178,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: свиток ледяного шипа",
       "description": "Учит рецепту «Перекрафт: свиток ледяного шипа» (Начертание).",
-      "rarity": "uncommon",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_scroll_frost_q2"
       },
-      "gold_value": 400,
+      "gold_value": 1200,
       "qty": 1
     },
     {
@@ -11192,13 +11192,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: свиток зимней бури",
       "description": "Учит рецепту «Перекрафт: свиток зимней бури» (Начертание).",
-      "rarity": "rare",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_scroll_frost_q3"
       },
-      "gold_value": 1200,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -11206,13 +11206,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: свиток вечной мерзлоты",
       "description": "Учит рецепту «Перекрафт: свиток вечной мерзлоты» (Начертание).",
-      "rarity": "epic",
+      "rarity": "legendary",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_scroll_frost_q4"
       },
-      "gold_value": 3500,
+      "gold_value": 9000,
       "qty": 1
     },
     {
@@ -11234,13 +11234,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: свиток порыва",
       "description": "Учит рецепту «Перекрафт: свиток порыва» (Начертание).",
-      "rarity": "common",
+      "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_scroll_storm_q1"
       },
-      "gold_value": 150,
+      "gold_value": 400,
       "qty": 1
     },
     {
@@ -11248,13 +11248,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: свиток молнии",
       "description": "Учит рецепту «Перекрафт: свиток молнии» (Начертание).",
-      "rarity": "uncommon",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_scroll_storm_q2"
       },
-      "gold_value": 400,
+      "gold_value": 1200,
       "qty": 1
     },
     {
@@ -11262,13 +11262,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: свиток грозы",
       "description": "Учит рецепту «Перекрафт: свиток грозы» (Начертание).",
-      "rarity": "rare",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_scroll_storm_q3"
       },
-      "gold_value": 1200,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -11276,13 +11276,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: свиток небесной кары",
       "description": "Учит рецепту «Перекрафт: свиток небесной кары» (Начертание).",
-      "rarity": "epic",
+      "rarity": "legendary",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_scroll_storm_q4"
       },
-      "gold_value": 3500,
+      "gold_value": 9000,
       "qty": 1
     },
     {
@@ -11486,13 +11486,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: шёлковый плащ",
       "description": "Учит рецепту «Перекрафт: шёлковый плащ» (Портняжное дело).",
-      "rarity": "common",
+      "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_tailor_cloak_linen_q1"
       },
-      "gold_value": 150,
+      "gold_value": 400,
       "qty": 1
     },
     {
@@ -11500,13 +11500,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: магический плащ",
       "description": "Учит рецепту «Перекрафт: магический плащ» (Портняжное дело).",
-      "rarity": "uncommon",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_tailor_cloak_linen_q2"
       },
-      "gold_value": 400,
+      "gold_value": 1200,
       "qty": 1
     },
     {
@@ -11514,13 +11514,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: рунный плащ",
       "description": "Учит рецепту «Перекрафт: рунный плащ» (Портняжное дело).",
-      "rarity": "rare",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_tailor_cloak_linen_q3"
       },
-      "gold_value": 1200,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -11528,13 +11528,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: небесный плащ",
       "description": "Учит рецепту «Перекрафт: небесный плащ» (Портняжное дело).",
-      "rarity": "epic",
+      "rarity": "legendary",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_tailor_cloak_linen_q4"
       },
-      "gold_value": 3500,
+      "gold_value": 9000,
       "qty": 1
     },
     {
@@ -11626,13 +11626,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: шёлковый колпак",
       "description": "Учит рецепту «Перекрафт: шёлковый колпак» (Портняжное дело).",
-      "rarity": "common",
+      "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_tailor_hat_wool_q1"
       },
-      "gold_value": 150,
+      "gold_value": 400,
       "qty": 1
     },
     {
@@ -11640,13 +11640,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: магический колпак",
       "description": "Учит рецепту «Перекрафт: магический колпак» (Портняжное дело).",
-      "rarity": "uncommon",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_tailor_hat_wool_q2"
       },
-      "gold_value": 400,
+      "gold_value": 1200,
       "qty": 1
     },
     {
@@ -11654,13 +11654,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: рунный колпак",
       "description": "Учит рецепту «Перекрафт: рунный колпак» (Портняжное дело).",
-      "rarity": "rare",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_tailor_hat_wool_q3"
       },
-      "gold_value": 1200,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -11668,13 +11668,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: небесный колпак",
       "description": "Учит рецепту «Перекрафт: небесный колпак» (Портняжное дело).",
-      "rarity": "epic",
+      "rarity": "legendary",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_tailor_hat_wool_q4"
       },
-      "gold_value": 3500,
+      "gold_value": 9000,
       "qty": 1
     },
     {
@@ -11710,13 +11710,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: шёлковая роба",
       "description": "Учит рецепту «Перекрафт: шёлковая роба» (Портняжное дело).",
-      "rarity": "common",
+      "rarity": "uncommon",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_tailor_robe_linen_q1"
       },
-      "gold_value": 150,
+      "gold_value": 400,
       "qty": 1
     },
     {
@@ -11724,13 +11724,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: магическая роба",
       "description": "Учит рецепту «Перекрафт: магическая роба» (Портняжное дело).",
-      "rarity": "uncommon",
+      "rarity": "rare",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_tailor_robe_linen_q2"
       },
-      "gold_value": 400,
+      "gold_value": 1200,
       "qty": 1
     },
     {
@@ -11738,13 +11738,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: рунная роба",
       "description": "Учит рецепту «Перекрафт: рунная роба» (Портняжное дело).",
-      "rarity": "rare",
+      "rarity": "epic",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_tailor_robe_linen_q3"
       },
-      "gold_value": 1200,
+      "gold_value": 3500,
       "qty": 1
     },
     {
@@ -11752,13 +11752,13 @@
       "type": "recipe",
       "name": "Рецепт: Перекрафт: небесная роба",
       "description": "Учит рецепту «Перекрафт: небесная роба» (Портняжное дело).",
-      "rarity": "epic",
+      "rarity": "legendary",
       "upgrade": 0,
       "cooldown_s": 1.0,
       "stats": {
         "recipe_id": "rec_tailor_robe_linen_q4"
       },
-      "gold_value": 3500,
+      "gold_value": 9000,
       "qty": 1
     },
     {

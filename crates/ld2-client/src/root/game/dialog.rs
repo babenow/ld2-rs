@@ -527,12 +527,11 @@ impl Root {
                     .py_1()
                     .rounded_md()
                     .bg(rgb(pal.panel))
-                    .child(
-                        div()
-                            .flex_grow_1()
-                            .min_w_0()
-                            .child(format!("{name} · {rank}")),
-                    )
+                    .child(super::recipe_color::rank_name(
+                        &format!("{name} · {rank}"),
+                        entry.rank,
+                        pal,
+                    ))
                     .child(
                         div()
                             .text_size(px(crate::ui_tokens::FONT_XS))

@@ -9,7 +9,10 @@
   blacksmith → npc_rax, остальные профессии → npc_elder;
 - тренировочные рецепты — отдельный общий каталог
   `content/trainer_recipes.json` (M101): по профессиям, с базовой ценой;
-  списки `trainer.recipes` из НПС удаляются — НПС смотрит в каталог.
+  списки `trainer.recipes` из НПС удаляются — НПС смотрит в каталог;
+- M101: ранги рецептов нормализуются по редкости реагентов — рецепт не
+  ниже самого «высокого» реагента. Запускать последним, после остальных
+  генераторов рецептов (они пишут старые ранги).
 """
 
 from __future__ import annotations
@@ -23,6 +26,7 @@ CONTENT = ROOT / "content"
 # Цена свитка по рангу рецепта (1..5), золото.
 PRICE = {1: 150, 2: 400, 3: 1200, 4: 3500, 5: 9000}
 RARITY = {1: "common", 2: "uncommon", 3: "rare", 4: "epic", 5: "legendary"}
+RARITY_TIER = {"common": 1, "uncommon": 2, "rare": 3, "epic": 4, "legendary": 5}
 
 # Профессия → NPC-тренер, в магазине которого лежат свитки.
 TRAINER = {
@@ -44,6 +48,19 @@ def main() -> None:
     profession_name = {p["id"]: p["name"] for p in professions_doc["professions"]}
 
     items = {it["id"]: it for it in items_doc["items"]}
+
+    # M101: рецепт не должен требовать реагент выше своего ранга — ранг
+    # рецепта поднимается до самой высокой редкости среди реагентов.
+    def reagent_rank(inp: dict) -> int:
+        iid = inp.get("id")
+        if not iid:
+            return 1
+        return RARITY_TIER.get((items.get(iid) or {}).get("rarity", "common"), 1)
+
+    for recipe in recipes_doc["recipes"]:
+        need = max([reagent_rank(inp) for inp in recipe.get("inputs", [])] + [1])
+        recipe["rank"] = min(5, max(int(recipe.get("rank", 1)), need))
+
     by_recipe: dict[str, str] = {}
     for item in items.values():
         rid = (item.get("stats") or {}).get("recipe_id")
@@ -65,6 +82,8 @@ def main() -> None:
             item["name"] = f"Рецепт: {recipe['name']}"
             item["description"] = f"Учит рецепту «{recipe['name']}» ({pname})."
             item.setdefault("stats", {})["recipe_id"] = rid
+            item["rarity"] = RARITY.get(rank, "common")
+            item["gold_value"] = PRICE.get(rank, 9000)
             continue
         item = {
             "id": item_id,

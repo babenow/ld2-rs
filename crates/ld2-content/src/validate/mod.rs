@@ -194,6 +194,41 @@ mod tests {
 
     /// M42: поля крита/перекрафта и вход по точному id парсятся, старый
     /// контент без них — валиден (дефолты).
+    /// M101: рецепт не использует реагенты выше своего ранга — редкость
+    /// реагента (common=1 … legendary=5) не выше ранга рецепта.
+    #[test]
+    fn recipes_use_reagents_not_above_rank() {
+        let content = repo_content();
+        let tier = |id: &str| {
+            let rarity = content
+                .items
+                .iter()
+                .find(|item| item.id == id)
+                .map(|item| item.rarity.as_str());
+            match rarity {
+                Some("uncommon") => 2,
+                Some("rare") => 3,
+                Some("epic") => 4,
+                Some("legendary") => 5,
+                _ => 1,
+            }
+        };
+        for recipe in &content.recipes {
+            for input in &recipe.inputs {
+                let Some(id) = input.def_id.as_deref() else {
+                    continue;
+                };
+                let reagent = tier(id);
+                assert!(
+                    reagent <= recipe.rank,
+                    "{}: реагент {id} ранга {reagent} выше ранга рецепта {}",
+                    recipe.id,
+                    recipe.rank
+                );
+            }
+        }
+    }
+
     #[test]
     fn recipe_quality_fields_and_input_id_round_trip() {
         let json = serde_json::json!({
@@ -1369,7 +1404,13 @@ mod tests {
                 .iter()
                 .find(|recipe| recipe.id == recipe_id)
                 .unwrap_or_else(|| panic!("нет {recipe_id}"));
-            assert_eq!(recipe.rank, i32::from(tier), "{recipe_id}: ранг");
+            // M101: ранг поднимается до редкости реагентов, поэтому
+            // эликсир ступени t может требовать ранг выше t.
+            assert!(
+                recipe.rank >= i32::from(tier) && recipe.rank <= 5,
+                "{recipe_id}: ранг {}",
+                recipe.rank
+            );
             assert!(!recipe.learned_by_default, "{recipe_id}: у тренера");
             assert!(
                 recipe.inputs.iter().any(|input| input

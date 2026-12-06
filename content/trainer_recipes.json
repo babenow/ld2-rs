@@ -25,19 +25,19 @@
         },
         {
           "id": "rec_elixir_mastery_1",
-          "gold": 150
-        },
-        {
-          "id": "rec_elixir_mastery_2",
           "gold": 400
         },
         {
-          "id": "rec_elixir_mastery_3",
+          "id": "rec_elixir_mastery_2",
           "gold": 1200
         },
         {
-          "id": "rec_elixir_mastery_4",
+          "id": "rec_elixir_mastery_3",
           "gold": 3500
+        },
+        {
+          "id": "rec_elixir_mastery_4",
+          "gold": 9000
         },
         {
           "id": "rec_elixir_mastery_5",
@@ -73,23 +73,23 @@
         },
         {
           "id": "rec_potion_heal_greater",
-          "gold": 150
+          "gold": 1200
         },
         {
           "id": "rec_potion_heal_q1",
-          "gold": 150
+          "gold": 400
         },
         {
           "id": "rec_potion_heal_q2",
-          "gold": 150
+          "gold": 1200
         },
         {
           "id": "rec_potion_heal_q3",
-          "gold": 150
+          "gold": 3500
         },
         {
           "id": "rec_potion_heal_q4",
-          "gold": 150
+          "gold": 9000
         },
         {
           "id": "rec_potion_heal_small",
@@ -97,11 +97,11 @@
         },
         {
           "id": "rec_potion_heal_strong",
-          "gold": 150
+          "gold": 400
         },
         {
           "id": "rec_potion_heal_superior",
-          "gold": 150
+          "gold": 3500
         },
         {
           "id": "rec_potion_heal_tonic",
@@ -109,7 +109,7 @@
         },
         {
           "id": "rec_potion_heal_ultimate",
-          "gold": 150
+          "gold": 9000
         },
         {
           "id": "rec_potion_mana",
@@ -117,23 +117,23 @@
         },
         {
           "id": "rec_potion_mana_greater",
-          "gold": 150
+          "gold": 1200
         },
         {
           "id": "rec_potion_mana_q1",
-          "gold": 150
+          "gold": 400
         },
         {
           "id": "rec_potion_mana_q2",
-          "gold": 150
+          "gold": 1200
         },
         {
           "id": "rec_potion_mana_q3",
-          "gold": 150
+          "gold": 3500
         },
         {
           "id": "rec_potion_mana_q4",
-          "gold": 150
+          "gold": 9000
         },
         {
           "id": "rec_potion_mana_small",
@@ -141,11 +141,11 @@
         },
         {
           "id": "rec_potion_mana_strong",
-          "gold": 150
+          "gold": 400
         },
         {
           "id": "rec_potion_mana_superior",
-          "gold": 150
+          "gold": 3500
         },
         {
           "id": "rec_potion_mana_tonic",
@@ -153,7 +153,7 @@
         },
         {
           "id": "rec_potion_mana_ultimate",
-          "gold": 150
+          "gold": 9000
         }
       ]
     },
@@ -170,15 +170,15 @@
         },
         {
           "id": "rec_forge_armor_bronze_forged_q2",
-          "gold": 400
+          "gold": 1200
         },
         {
           "id": "rec_forge_armor_bronze_forged_q3",
-          "gold": 400
+          "gold": 3500
         },
         {
           "id": "rec_forge_armor_bronze_forged_q4",
-          "gold": 400
+          "gold": 3500
         },
         {
           "id": "rec_forge_axe_adamantite",
@@ -290,15 +290,15 @@
         },
         {
           "id": "rec_forge_shield_iron_forged_q2",
-          "gold": 400
+          "gold": 1200
         },
         {
           "id": "rec_forge_shield_iron_forged_q3",
-          "gold": 400
+          "gold": 3500
         },
         {
           "id": "rec_forge_shield_iron_forged_q4",
-          "gold": 400
+          "gold": 3500
         },
         {
           "id": "rec_forge_sword_copper",
@@ -306,15 +306,15 @@
         },
         {
           "id": "rec_forge_sword_copper_q1",
-          "gold": 150
-        },
-        {
-          "id": "rec_forge_sword_copper_q2",
           "gold": 400
         },
         {
-          "id": "rec_forge_sword_copper_q3",
+          "id": "rec_forge_sword_copper_q2",
           "gold": 1200
+        },
+        {
+          "id": "rec_forge_sword_copper_q3",
+          "gold": 3500
         },
         {
           "id": "rec_forge_sword_copper_q4",
@@ -783,15 +783,15 @@
         },
         {
           "id": "rec_jewel_amulet_bronze_forged_q2",
-          "gold": 400
+          "gold": 1200
         },
         {
           "id": "rec_jewel_amulet_bronze_forged_q3",
-          "gold": 400
+          "gold": 3500
         },
         {
           "id": "rec_jewel_amulet_bronze_forged_q4",
-          "gold": 400
+          "gold": 3500
         },
         {
           "id": "rec_jewel_amulet_gold_simple",
@@ -819,15 +819,15 @@
         },
         {
           "id": "rec_jewel_ring_copper_q1",
-          "gold": 150
-        },
-        {
-          "id": "rec_jewel_ring_copper_q2",
           "gold": 400
         },
         {
-          "id": "rec_jewel_ring_copper_q3",
+          "id": "rec_jewel_ring_copper_q2",
           "gold": 1200
+        },
+        {
+          "id": "rec_jewel_ring_copper_q3",
+          "gold": 3500
         },
         {
           "id": "rec_jewel_ring_copper_q4",
@@ -859,11 +859,11 @@
         },
         {
           "id": "rec_jewel_ring_silver_forged_q3",
-          "gold": 1200
+          "gold": 3500
         },
         {
           "id": "rec_jewel_ring_silver_forged_q4",
-          "gold": 1200
+          "gold": 3500
         },
         {
           "id": "rec_jewel_ring_silver_simple",
@@ -879,19 +879,19 @@
         },
         {
           "id": "rec_jewel_staff_copper_q1",
-          "gold": 150
+          "gold": 400
         },
         {
           "id": "rec_jewel_staff_copper_q2",
-          "gold": 150
+          "gold": 1200
         },
         {
           "id": "rec_jewel_staff_copper_q3",
-          "gold": 150
+          "gold": 3500
         },
         {
           "id": "rec_jewel_staff_copper_q4",
-          "gold": 150
+          "gold": 3500
         },
         {
           "id": "rec_jewel_wand_copper",
@@ -899,19 +899,19 @@
         },
         {
           "id": "rec_jewel_wand_copper_q1",
-          "gold": 150
+          "gold": 400
         },
         {
           "id": "rec_jewel_wand_copper_q2",
-          "gold": 150
+          "gold": 1200
         },
         {
           "id": "rec_jewel_wand_copper_q3",
-          "gold": 150
+          "gold": 3500
         },
         {
           "id": "rec_jewel_wand_copper_q4",
-          "gold": 150
+          "gold": 3500
         }
       ]
     },
@@ -1114,19 +1114,19 @@
         },
         {
           "id": "rec_scroll_fire_q1",
-          "gold": 150
-        },
-        {
-          "id": "rec_scroll_fire_q2",
           "gold": 400
         },
         {
-          "id": "rec_scroll_fire_q3",
+          "id": "rec_scroll_fire_q2",
           "gold": 1200
         },
         {
-          "id": "rec_scroll_fire_q4",
+          "id": "rec_scroll_fire_q3",
           "gold": 3500
+        },
+        {
+          "id": "rec_scroll_fire_q4",
+          "gold": 9000
         },
         {
           "id": "rec_scroll_frost",
@@ -1134,19 +1134,19 @@
         },
         {
           "id": "rec_scroll_frost_q1",
-          "gold": 150
-        },
-        {
-          "id": "rec_scroll_frost_q2",
           "gold": 400
         },
         {
-          "id": "rec_scroll_frost_q3",
+          "id": "rec_scroll_frost_q2",
           "gold": 1200
         },
         {
-          "id": "rec_scroll_frost_q4",
+          "id": "rec_scroll_frost_q3",
           "gold": 3500
+        },
+        {
+          "id": "rec_scroll_frost_q4",
+          "gold": 9000
         },
         {
           "id": "rec_scroll_storm",
@@ -1154,19 +1154,19 @@
         },
         {
           "id": "rec_scroll_storm_q1",
-          "gold": 150
-        },
-        {
-          "id": "rec_scroll_storm_q2",
           "gold": 400
         },
         {
-          "id": "rec_scroll_storm_q3",
+          "id": "rec_scroll_storm_q2",
           "gold": 1200
         },
         {
-          "id": "rec_scroll_storm_q4",
+          "id": "rec_scroll_storm_q3",
           "gold": 3500
+        },
+        {
+          "id": "rec_scroll_storm_q4",
+          "gold": 9000
         }
       ]
     },
@@ -1187,19 +1187,19 @@
         },
         {
           "id": "rec_tailor_cloak_linen_q1",
-          "gold": 150
-        },
-        {
-          "id": "rec_tailor_cloak_linen_q2",
           "gold": 400
         },
         {
-          "id": "rec_tailor_cloak_linen_q3",
+          "id": "rec_tailor_cloak_linen_q2",
           "gold": 1200
         },
         {
-          "id": "rec_tailor_cloak_linen_q4",
+          "id": "rec_tailor_cloak_linen_q3",
           "gold": 3500
+        },
+        {
+          "id": "rec_tailor_cloak_linen_q4",
+          "gold": 9000
         },
         {
           "id": "rec_tailor_cloak_silk",
@@ -1227,19 +1227,19 @@
         },
         {
           "id": "rec_tailor_hat_wool_q1",
-          "gold": 150
-        },
-        {
-          "id": "rec_tailor_hat_wool_q2",
           "gold": 400
         },
         {
-          "id": "rec_tailor_hat_wool_q3",
+          "id": "rec_tailor_hat_wool_q2",
           "gold": 1200
         },
         {
-          "id": "rec_tailor_hat_wool_q4",
+          "id": "rec_tailor_hat_wool_q3",
           "gold": 3500
+        },
+        {
+          "id": "rec_tailor_hat_wool_q4",
+          "gold": 9000
         },
         {
           "id": "rec_tailor_linen_bag",
@@ -1251,19 +1251,19 @@
         },
         {
           "id": "rec_tailor_robe_linen_q1",
-          "gold": 150
-        },
-        {
-          "id": "rec_tailor_robe_linen_q2",
           "gold": 400
         },
         {
-          "id": "rec_tailor_robe_linen_q3",
+          "id": "rec_tailor_robe_linen_q2",
           "gold": 1200
         },
         {
-          "id": "rec_tailor_robe_linen_q4",
+          "id": "rec_tailor_robe_linen_q3",
           "gold": 3500
+        },
+        {
+          "id": "rec_tailor_robe_linen_q4",
+          "gold": 9000
         },
         {
           "id": "rec_tailor_rune_bag",

@@ -46,6 +46,7 @@ pub(crate) mod entities;
 mod gather;
 mod map;
 mod money;
+mod recipe_color;
 pub(crate) mod shop;
 pub(crate) mod shop_buyback;
 pub(crate) mod shop_cart;

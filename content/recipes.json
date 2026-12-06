@@ -3131,7 +3131,7 @@
       "id": "rec_forge_sword_copper_q1",
       "name": "Перекрафт: клинок медной закалки",
       "profession": "blacksmith",
-      "rank": 1,
+      "rank": 2,
       "required_level": 38,
       "station": "anvil",
       "tool": {
@@ -3179,7 +3179,7 @@
       "id": "rec_forge_sword_copper_q2",
       "name": "Перекрафт: медный клинок бури",
       "profession": "blacksmith",
-      "rank": 2,
+      "rank": 3,
       "required_level": 75,
       "station": "anvil",
       "tool": {
@@ -3227,7 +3227,7 @@
       "id": "rec_forge_sword_copper_q3",
       "name": "Перекрафт: безупречный медный клинок",
       "profession": "blacksmith",
-      "rank": 3,
+      "rank": 4,
       "required_level": 113,
       "station": "anvil",
       "tool": {
@@ -3405,7 +3405,7 @@
       "id": "rec_forge_armor_bronze_forged_q2",
       "name": "Перекрафт: доспех бронзовой волны",
       "profession": "blacksmith",
-      "rank": 2,
+      "rank": 3,
       "required_level": 75,
       "station": "anvil",
       "tool": {
@@ -3449,7 +3449,7 @@
       "id": "rec_forge_armor_bronze_forged_q3",
       "name": "Перекрафт: безупречный бронзовый доспех",
       "profession": "blacksmith",
-      "rank": 2,
+      "rank": 4,
       "required_level": 75,
       "station": "anvil",
       "tool": {
@@ -3493,7 +3493,7 @@
       "id": "rec_forge_armor_bronze_forged_q4",
       "name": "Перекрафт: доспех медного владыки",
       "profession": "blacksmith",
-      "rank": 2,
+      "rank": 4,
       "required_level": 75,
       "station": "anvil",
       "tool": {
@@ -3627,7 +3627,7 @@
       "id": "rec_forge_shield_iron_forged_q2",
       "name": "Перекрафт: щит железной стены",
       "profession": "blacksmith",
-      "rank": 2,
+      "rank": 3,
       "required_level": 50,
       "station": "anvil",
       "tool": {
@@ -3675,7 +3675,7 @@
       "id": "rec_forge_shield_iron_forged_q3",
       "name": "Перекрафт: безупречный железный щит",
       "profession": "blacksmith",
-      "rank": 2,
+      "rank": 4,
       "required_level": 50,
       "station": "anvil",
       "tool": {
@@ -3723,7 +3723,7 @@
       "id": "rec_forge_shield_iron_forged_q4",
       "name": "Перекрафт: щит последнего рубежа",
       "profession": "blacksmith",
-      "rank": 2,
+      "rank": 4,
       "required_level": 50,
       "station": "anvil",
       "tool": {
@@ -4682,7 +4682,7 @@
       "id": "rec_jewel_ring_copper_q1",
       "name": "Перекрафт: кольцо медной закалки",
       "profession": "jeweler",
-      "rank": 1,
+      "rank": 2,
       "required_level": 38,
       "station": "jeweler_table",
       "tool": {
@@ -4723,7 +4723,7 @@
       "id": "rec_jewel_ring_copper_q2",
       "name": "Перекрафт: медное кольцо бури",
       "profession": "jeweler",
-      "rank": 2,
+      "rank": 3,
       "required_level": 75,
       "station": "jeweler_table",
       "tool": {
@@ -4764,7 +4764,7 @@
       "id": "rec_jewel_ring_copper_q3",
       "name": "Перекрафт: безупречное медное кольцо",
       "profession": "jeweler",
-      "rank": 3,
+      "rank": 4,
       "required_level": 113,
       "station": "jeweler_table",
       "tool": {
@@ -4922,7 +4922,7 @@
       "id": "rec_jewel_amulet_bronze_forged_q2",
       "name": "Перекрафт: амулет стража рубежа",
       "profession": "jeweler",
-      "rank": 2,
+      "rank": 3,
       "required_level": 75,
       "station": "jeweler_table",
       "tool": {
@@ -4963,7 +4963,7 @@
       "id": "rec_jewel_amulet_bronze_forged_q3",
       "name": "Перекрафт: безупречный бронзовый амулет",
       "profession": "jeweler",
-      "rank": 2,
+      "rank": 4,
       "required_level": 75,
       "station": "jeweler_table",
       "tool": {
@@ -5004,7 +5004,7 @@
       "id": "rec_jewel_amulet_bronze_forged_q4",
       "name": "Перекрафт: амулет обсидианового стража",
       "profession": "jeweler",
-      "rank": 2,
+      "rank": 4,
       "required_level": 75,
       "station": "jeweler_table",
       "tool": {
@@ -5162,7 +5162,7 @@
       "id": "rec_jewel_ring_silver_forged_q3",
       "name": "Перекрафт: безупречный серебряный перстень",
       "profession": "jeweler",
-      "rank": 3,
+      "rank": 4,
       "required_level": 100,
       "station": "jeweler_table",
       "tool": {
@@ -5203,7 +5203,7 @@
       "id": "rec_jewel_ring_silver_forged_q4",
       "name": "Перекрафт: перстень глубокой слезы",
       "profession": "jeweler",
-      "rank": 3,
+      "rank": 4,
       "required_level": 100,
       "station": "jeweler_table",
       "tool": {
@@ -5283,7 +5283,7 @@
       "id": "rec_jewel_staff_copper_q1",
       "name": "Перекрафт: посох оловянной искры",
       "profession": "jeweler",
-      "rank": 1,
+      "rank": 2,
       "required_level": 38,
       "station": "jeweler_table",
       "tool": {
@@ -5328,7 +5328,7 @@
       "id": "rec_jewel_staff_copper_q2",
       "name": "Перекрафт: посох бронзового пламени",
       "profession": "jeweler",
-      "rank": 1,
+      "rank": 3,
       "required_level": 75,
       "station": "jeweler_table",
       "tool": {
@@ -5373,7 +5373,7 @@
       "id": "rec_jewel_staff_copper_q3",
       "name": "Перекрафт: безупречный серебряный посох",
       "profession": "jeweler",
-      "rank": 1,
+      "rank": 4,
       "required_level": 113,
       "station": "jeweler_table",
       "tool": {
@@ -5418,7 +5418,7 @@
       "id": "rec_jewel_staff_copper_q4",
       "name": "Перекрафт: посох алмазной звезды",
       "profession": "jeweler",
-      "rank": 1,
+      "rank": 4,
       "required_level": 150,
       "station": "jeweler_table",
       "tool": {
@@ -5502,7 +5502,7 @@
       "id": "rec_jewel_wand_copper_q1",
       "name": "Перекрафт: жезл лунного света",
       "profession": "jeweler",
-      "rank": 1,
+      "rank": 2,
       "required_level": 38,
       "station": "jeweler_table",
       "tool": {
@@ -5547,7 +5547,7 @@
       "id": "rec_jewel_wand_copper_q2",
       "name": "Перекрафт: жезл бронзовой звезды",
       "profession": "jeweler",
-      "rank": 1,
+      "rank": 3,
       "required_level": 75,
       "station": "jeweler_table",
       "tool": {
@@ -5592,7 +5592,7 @@
       "id": "rec_jewel_wand_copper_q3",
       "name": "Перекрафт: безупречный серебряный жезл",
       "profession": "jeweler",
-      "rank": 1,
+      "rank": 4,
       "required_level": 113,
       "station": "jeweler_table",
       "tool": {
@@ -5637,7 +5637,7 @@
       "id": "rec_jewel_wand_copper_q4",
       "name": "Перекрафт: жезл глубокой слезы",
       "profession": "jeweler",
-      "rank": 1,
+      "rank": 4,
       "required_level": 150,
       "station": "jeweler_table",
       "tool": {
@@ -7606,7 +7606,7 @@
       "id": "rec_potion_heal_q1",
       "name": "Улучшение: улучшенное зелье лечения",
       "profession": "alchemist",
-      "rank": 1,
+      "rank": 2,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 38,
@@ -7644,7 +7644,7 @@
       "id": "rec_potion_heal_q2",
       "name": "Улучшение: отличное зелье лечения",
       "profession": "alchemist",
-      "rank": 1,
+      "rank": 3,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 75,
@@ -7682,7 +7682,7 @@
       "id": "rec_potion_heal_q3",
       "name": "Улучшение: превосходное зелье лечения",
       "profession": "alchemist",
-      "rank": 1,
+      "rank": 4,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 113,
@@ -7720,7 +7720,7 @@
       "id": "rec_potion_heal_q4",
       "name": "Улучшение: легендарное зелье лечения",
       "profession": "alchemist",
-      "rank": 1,
+      "rank": 5,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 150,
@@ -7758,7 +7758,7 @@
       "id": "rec_potion_mana_q1",
       "name": "Улучшение: улучшенное зелье маны",
       "profession": "alchemist",
-      "rank": 1,
+      "rank": 2,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 38,
@@ -7796,7 +7796,7 @@
       "id": "rec_potion_mana_q2",
       "name": "Улучшение: отличное зелье маны",
       "profession": "alchemist",
-      "rank": 1,
+      "rank": 3,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 75,
@@ -7834,7 +7834,7 @@
       "id": "rec_potion_mana_q3",
       "name": "Улучшение: превосходное зелье маны",
       "profession": "alchemist",
-      "rank": 1,
+      "rank": 4,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 113,
@@ -7872,7 +7872,7 @@
       "id": "rec_potion_mana_q4",
       "name": "Улучшение: легендарное зелье маны",
       "profession": "alchemist",
-      "rank": 1,
+      "rank": 5,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 150,
@@ -8106,7 +8106,7 @@
       "id": "rec_tailor_robe_linen_q1",
       "name": "Перекрафт: шёлковая роба",
       "profession": "tailor",
-      "rank": 1,
+      "rank": 2,
       "station": "tailor_table",
       "tool": {
         "type": "needle"
@@ -8146,7 +8146,7 @@
       "id": "rec_tailor_robe_linen_q2",
       "name": "Перекрафт: магическая роба",
       "profession": "tailor",
-      "rank": 2,
+      "rank": 3,
       "station": "tailor_table",
       "tool": {
         "type": "needle"
@@ -8186,7 +8186,7 @@
       "id": "rec_tailor_robe_linen_q3",
       "name": "Перекрафт: рунная роба",
       "profession": "tailor",
-      "rank": 3,
+      "rank": 4,
       "station": "tailor_table",
       "tool": {
         "type": "needle"
@@ -8226,7 +8226,7 @@
       "id": "rec_tailor_robe_linen_q4",
       "name": "Перекрафт: небесная роба",
       "profession": "tailor",
-      "rank": 4,
+      "rank": 5,
       "station": "tailor_table",
       "tool": {
         "type": "needle"
@@ -8300,7 +8300,7 @@
       "id": "rec_tailor_hat_wool_q1",
       "name": "Перекрафт: шёлковый колпак",
       "profession": "tailor",
-      "rank": 1,
+      "rank": 2,
       "station": "tailor_table",
       "tool": {
         "type": "needle"
@@ -8340,7 +8340,7 @@
       "id": "rec_tailor_hat_wool_q2",
       "name": "Перекрафт: магический колпак",
       "profession": "tailor",
-      "rank": 2,
+      "rank": 3,
       "station": "tailor_table",
       "tool": {
         "type": "needle"
@@ -8380,7 +8380,7 @@
       "id": "rec_tailor_hat_wool_q3",
       "name": "Перекрафт: рунный колпак",
       "profession": "tailor",
-      "rank": 3,
+      "rank": 4,
       "station": "tailor_table",
       "tool": {
         "type": "needle"
@@ -8420,7 +8420,7 @@
       "id": "rec_tailor_hat_wool_q4",
       "name": "Перекрафт: небесный колпак",
       "profession": "tailor",
-      "rank": 4,
+      "rank": 5,
       "station": "tailor_table",
       "tool": {
         "type": "needle"
@@ -8494,7 +8494,7 @@
       "id": "rec_tailor_cloak_linen_q1",
       "name": "Перекрафт: шёлковый плащ",
       "profession": "tailor",
-      "rank": 1,
+      "rank": 2,
       "station": "tailor_table",
       "tool": {
         "type": "needle"
@@ -8534,7 +8534,7 @@
       "id": "rec_tailor_cloak_linen_q2",
       "name": "Перекрафт: магический плащ",
       "profession": "tailor",
-      "rank": 2,
+      "rank": 3,
       "station": "tailor_table",
       "tool": {
         "type": "needle"
@@ -8574,7 +8574,7 @@
       "id": "rec_tailor_cloak_linen_q3",
       "name": "Перекрафт: рунный плащ",
       "profession": "tailor",
-      "rank": 3,
+      "rank": 4,
       "station": "tailor_table",
       "tool": {
         "type": "needle"
@@ -8614,7 +8614,7 @@
       "id": "rec_tailor_cloak_linen_q4",
       "name": "Перекрафт: небесный плащ",
       "profession": "tailor",
-      "rank": 4,
+      "rank": 5,
       "station": "tailor_table",
       "tool": {
         "type": "needle"
@@ -9246,7 +9246,7 @@
       "id": "rec_scroll_frost_q1",
       "name": "Перекрафт: свиток стужи",
       "profession": "scribe",
-      "rank": 1,
+      "rank": 2,
       "station": "scribe_table",
       "tool": {
         "type": "quill"
@@ -9287,7 +9287,7 @@
       "id": "rec_scroll_frost_q2",
       "name": "Перекрафт: свиток ледяного шипа",
       "profession": "scribe",
-      "rank": 2,
+      "rank": 3,
       "station": "scribe_table",
       "tool": {
         "type": "quill"
@@ -9328,7 +9328,7 @@
       "id": "rec_scroll_frost_q3",
       "name": "Перекрафт: свиток зимней бури",
       "profession": "scribe",
-      "rank": 3,
+      "rank": 4,
       "station": "scribe_table",
       "tool": {
         "type": "quill"
@@ -9369,7 +9369,7 @@
       "id": "rec_scroll_frost_q4",
       "name": "Перекрафт: свиток вечной мерзлоты",
       "profession": "scribe",
-      "rank": 4,
+      "rank": 5,
       "station": "scribe_table",
       "tool": {
         "type": "quill"
@@ -9445,7 +9445,7 @@
       "id": "rec_scroll_fire_q1",
       "name": "Перекрафт: свиток искры",
       "profession": "scribe",
-      "rank": 1,
+      "rank": 2,
       "station": "scribe_table",
       "tool": {
         "type": "quill"
@@ -9486,7 +9486,7 @@
       "id": "rec_scroll_fire_q2",
       "name": "Перекрафт: свиток пламени",
       "profession": "scribe",
-      "rank": 2,
+      "rank": 3,
       "station": "scribe_table",
       "tool": {
         "type": "quill"
@@ -9527,7 +9527,7 @@
       "id": "rec_scroll_fire_q3",
       "name": "Перекрафт: свиток пожара",
       "profession": "scribe",
-      "rank": 3,
+      "rank": 4,
       "station": "scribe_table",
       "tool": {
         "type": "quill"
@@ -9568,7 +9568,7 @@
       "id": "rec_scroll_fire_q4",
       "name": "Перекрафт: свиток адского пламени",
       "profession": "scribe",
-      "rank": 4,
+      "rank": 5,
       "station": "scribe_table",
       "tool": {
         "type": "quill"
@@ -9644,7 +9644,7 @@
       "id": "rec_scroll_storm_q1",
       "name": "Перекрафт: свиток порыва",
       "profession": "scribe",
-      "rank": 1,
+      "rank": 2,
       "station": "scribe_table",
       "tool": {
         "type": "quill"
@@ -9685,7 +9685,7 @@
       "id": "rec_scroll_storm_q2",
       "name": "Перекрафт: свиток молнии",
       "profession": "scribe",
-      "rank": 2,
+      "rank": 3,
       "station": "scribe_table",
       "tool": {
         "type": "quill"
@@ -9726,7 +9726,7 @@
       "id": "rec_scroll_storm_q3",
       "name": "Перекрафт: свиток грозы",
       "profession": "scribe",
-      "rank": 3,
+      "rank": 4,
       "station": "scribe_table",
       "tool": {
         "type": "quill"
@@ -9767,7 +9767,7 @@
       "id": "rec_scroll_storm_q4",
       "name": "Перекрафт: свиток небесной кары",
       "profession": "scribe",
-      "rank": 4,
+      "rank": 5,
       "station": "scribe_table",
       "tool": {
         "type": "quill"
@@ -9808,7 +9808,7 @@
       "id": "rec_elixir_mastery_1",
       "name": "Эликсир мастерства I",
       "profession": "alchemist",
-      "rank": 1,
+      "rank": 2,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 1,
@@ -9855,7 +9855,7 @@
       "id": "rec_elixir_mastery_2",
       "name": "Эликсир мастерства II",
       "profession": "alchemist",
-      "rank": 2,
+      "rank": 3,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 50,
@@ -9902,7 +9902,7 @@
       "id": "rec_elixir_mastery_3",
       "name": "Эликсир мастерства III",
       "profession": "alchemist",
-      "rank": 3,
+      "rank": 4,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 100,
@@ -9954,7 +9954,7 @@
       "id": "rec_elixir_mastery_4",
       "name": "Эликсир мастерства IV",
       "profession": "alchemist",
-      "rank": 4,
+      "rank": 5,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 150,
@@ -10267,7 +10267,7 @@
       "id": "rec_potion_heal_strong",
       "name": "Крепкий лечебный отвар",
       "profession": "alchemist",
-      "rank": 1,
+      "rank": 2,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 15,
@@ -10304,7 +10304,7 @@
       "id": "rec_potion_mana_strong",
       "name": "Крепкий отвар маны",
       "profession": "alchemist",
-      "rank": 1,
+      "rank": 2,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 20,
@@ -10341,7 +10341,7 @@
       "id": "rec_potion_heal_greater",
       "name": "Большой лечебный отвар",
       "profession": "alchemist",
-      "rank": 1,
+      "rank": 3,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 25,
@@ -10378,7 +10378,7 @@
       "id": "rec_potion_mana_greater",
       "name": "Большой отвар маны",
       "profession": "alchemist",
-      "rank": 1,
+      "rank": 3,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 30,
@@ -10415,7 +10415,7 @@
       "id": "rec_potion_heal_superior",
       "name": "Превосходный лечебный отвар",
       "profession": "alchemist",
-      "rank": 1,
+      "rank": 4,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 35,
@@ -10452,7 +10452,7 @@
       "id": "rec_potion_mana_superior",
       "name": "Превосходный отвар маны",
       "profession": "alchemist",
-      "rank": 1,
+      "rank": 4,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 40,
@@ -10489,7 +10489,7 @@
       "id": "rec_potion_heal_ultimate",
       "name": "Великий лечебный отвар",
       "profession": "alchemist",
-      "rank": 1,
+      "rank": 5,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 45,
@@ -10526,7 +10526,7 @@
       "id": "rec_potion_mana_ultimate",
       "name": "Великий отвар маны",
       "profession": "alchemist",
-      "rank": 1,
+      "rank": 5,
       "station": "alchemy_table",
       "requires": {},
       "required_level": 45,

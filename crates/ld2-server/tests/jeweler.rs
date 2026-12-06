@@ -129,7 +129,7 @@ async fn jeweler_crits_and_recrafts_to_q2() {
     );
 
     // q2-перекрафт: ранг 2 и 75-й уровень; бронза вместо олова.
-    set_jeweler_progress(&db_url, &char_id, 75, 2).await;
+    set_jeweler_progress(&db_url, &char_id, 75, 3).await;
     grant(&db_url, &char_id, "ingot_copper", 10).await;
     grant(&db_url, &char_id, "ingot_tin", 5).await;
     grant(&db_url, &char_id, "ingot_bronze", 5).await;

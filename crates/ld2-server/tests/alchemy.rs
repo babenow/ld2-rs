@@ -93,6 +93,22 @@ async fn learn_alchemist(c: &mut ld2_test_kit::WsClient) {
     c.wait_event("evt/craft/profession").await;
 }
 
+/// M101: рецепт улучшения q1 после нормализации рангов требует ранг 2.
+async fn set_profession_rank(db_url: &str, char_id: &str, profession_id: &str, rank: i32) {
+    let cfg = common::test_config(db_url, |_| {});
+    let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    sqlx::query(
+        "UPDATE character_professions SET rank = $1 WHERE character_id = $2 AND profession_id = $3",
+    )
+    .bind(rank)
+    .bind(char_id)
+    .bind(profession_id)
+    .execute(&pool)
+    .await
+    .expect("profession rank");
+    pool.close().await;
+}
+
 /// Ждём патч ресурсов от `item.use` (hp/mp).
 async fn wait_stats(c: &mut ld2_test_kit::WsClient) -> serde_json::Value {
     tokio::time::timeout(std::time::Duration::from_secs(5), async {
@@ -232,6 +248,7 @@ async fn alchemy_merges_three_potions_into_quality_one() {
     move_route(&mut c, &["e_city", "e_north", "e_west", "e_west"]).await;
 
     learn_recipe(&db_url, &char_id, "rec_potion_heal_q1").await;
+    set_profession_rank(&db_url, &char_id, "alchemist", 2).await;
     grant(&db_url, &char_id, "potion_heal", 3).await;
     grant(&db_url, &char_id, "essence_q2", 2).await;
     grant(&db_url, &char_id, "flask_q2", 1).await;
@@ -273,11 +290,13 @@ async fn elixir_grants_attribute_buff_for_half_hour() {
     let (mut c, _login, char_id) = in_world(&server.ws).await;
     common::learn_all_recipes(&db_url, &char_id).await;
     learn_alchemist(&mut c).await;
+    set_profession_rank(&db_url, &char_id, "alchemist", 2).await;
     move_route(&mut c, &["e_city", "e_north", "e_west", "e_west"]).await;
     let before = snapshot(&mut c).await;
     let attrs_before = before["char"]["attrs"].clone();
 
     learn_recipe(&db_url, &char_id, "rec_elixir_mastery_1").await;
+    set_profession_rank(&db_url, &char_id, "alchemist", 2).await;
     for (def_id, qty) in [
         ("herb_q2", 4),
         ("essence_q1", 2),

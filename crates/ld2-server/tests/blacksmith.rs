@@ -144,7 +144,7 @@ async fn blacksmith_crits_and_recrafts_to_q2() {
     assert_eq!(sword["xp"]["effective"], sword["xp"]["profession"]);
 
     // q2-перекрафт: ранг 2 и 75-й уровень; бронза вместо меди.
-    set_blacksmith_progress(&db_url, &char_id, 75, 2).await;
+    set_blacksmith_progress(&db_url, &char_id, 75, 3).await;
     grant(&db_url, &char_id, "ingot_copper", 45).await;
     grant(&db_url, &char_id, "ingot_bronze", 30).await;
     grant(&db_url, &char_id, "wood_oak", 10).await;
@@ -217,7 +217,7 @@ async fn blacksmith_recraft_failure_destroys_item() {
     let (mut c, _login, char_id) = in_world(&server.ws).await;
     common::learn_all_recipes(&db_url, &char_id).await;
     learn_blacksmith(&mut c).await;
-    set_blacksmith_progress(&db_url, &char_id, 75, 2).await;
+    set_blacksmith_progress(&db_url, &char_id, 75, 3).await;
     learn_recipe(&db_url, &char_id, "rec_forge_sword_copper_q2").await;
     move_to_forge(&mut c).await;
 
