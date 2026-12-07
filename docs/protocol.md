@@ -183,7 +183,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
   "inventory": { "slots": 20, "bag_slots": 4,   // M28: базовые ячейки и слоты под сумки (0 — выключить)
                  "equip_slots": ["head","shoulders","bracers","gloves","body","legs","feet","cloak","ring1","ring2","amulet","main_hand","off_hand","artifact1","artifact2"] },
   "upgrade": { "max_level": 9, "preview": true, "shows_chance": true, "duration_s": 3.0 },
-  "magic": { "rune_recharge": "time", "rune_recharge_s": 30, "scroll_requires_target": true,  // time|item (M18/F58c); с на один заряд (M24, без поля — 30)
+  "magic": { "rune_recharge": "time", "rune_recharge_s": 30, "scroll_requires_target": true,  // time|item (M18/F58c); с на 1 рунной энергии (M24/M102, без поля — 30)
              "mana": { "regen_out_s": 45, "regen_in_pct_s": 1.0, "rune_cost": 10 } },
   "quests": { "max_active": 10 },             // M18/F36: лимит текущих квестов
   "characters": [
@@ -215,7 +215,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 { "cur": 42, "max": 60 }
 
 // Mp — ресурс класса (D4; M17/F30e): у мага — мана (каст руны тратит
-// ману и заряд), у воина — ярость (растёт от урона, падает вне боя),
+// ману и рунную энергию, M102), у воина — ярость (растёт от урона, падает вне боя),
 // у лучника — энергия (тратится активными навыками, +20/сек)
 { "cur": 45, "max": 60 }
 
@@ -280,7 +280,7 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
                     "rune": { "name": "Руна Лок", "spell": "fire_dart", "charges": 0, "max": 0,
                               "cost": 3,                      // M102: рунная энергия за каст/прок
                               "damage": 12,
-                              "glyph": "f",                   // M18/F58f: знак руны (контент stats.glyph); аддитивно
+                              "glyph": "l",                   // M18/F58f/M103: один знак руны (контент stats.glyph); аддитивно
                               "detail": ["+12 к урону"],       // подпись слота (что даёт); сервер-строки §8
                               "rarity": "uncommon" } },      // M18/F58f: раритет вставленного — знак самоцвета
                { "index": 1, "accepts": "rune", "rune": null } ],   // старый сервер поля не шлёт → клиент фолбэчит; у руны может быть "class" (M24)
@@ -527,8 +527,8 @@ Manager / Secret Service), service = `ld2.client`, ключ = `<host>:<login>`. 
 | `E_VEIN_EMPTY` | жила пуста: руда ещё не возродилась (M39; клиент пишет журнальную строку «В жиле нет больше руды…») |
 | `E_NOT_IN_COMBAT` / `E_IN_COMBAT` | бой разрешён/запрещён здесь |
 | `E_COOLDOWN` | действие на кулдауне |
-| `E_NO_CHARGES` | у руны нет зарядов (меньше затраты `cost`, M18/F58c) |
-| `E_NOT_ENOUGH_MP` | не хватает маны для каста (D4: руна тратит ману + заряд) |
+| `E_NO_CHARGES` | не хватает рунной энергии на `cost` (M102) |
+| `E_NOT_ENOUGH_MP` | не хватает маны для каста (D4: руна тратит ману и энергию) |
 | `E_NO_RUNE_SLOT` | предмет без свободного/подходящего сокета |
 | `E_DUPLICATE_RUNE` | та же руна уже вставлена в предмет (не стакается, M18/F58f) |
 | `E_REQUIREMENT_ATTR` | не хватает атрибута/уровня |

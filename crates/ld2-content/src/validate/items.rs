@@ -66,7 +66,7 @@ pub const SPELL_SCHOOLS: [&str; 3] = ["fire", "frost", "storm"];
 pub const EFFECT_KINDS: [&str; 5] = ["stun", "root", "bleed", "burn", "poison"];
 /// Известные ключи `stats` — редактор показывает их формами; незнакомые
 /// ключи сохраняются как есть (открытая схема) и дают предупреждение.
-pub const ITEM_STAT_KEYS: [&str; 23] = [
+pub const ITEM_STAT_KEYS: [&str; 24] = [
     "dmg",
     "param",
     "armor",
@@ -90,6 +90,7 @@ pub const ITEM_STAT_KEYS: [&str; 23] = [
     "effect",
     "recipe_id",
     "bonuses",
+    "rank",
 ];
 
 /// Значение `stats`-поля как число (с учётом `{value: N}`-обёртки).
@@ -102,6 +103,61 @@ fn num(value: &serde_json::Value) -> Option<f64> {
 }
 
 /// Неизвестный числовой параметр в `stats.param`: {crit_chance: 3}.
+/// M103: руна — белая (common), один ascii-глиф, ранг 1..=3 и
+/// непустые пассивные бонусы с известными параметрами.
+fn validate_rune(
+    item_id: &str,
+    rarity: &str,
+    stats: &serde_json::Map<String, serde_json::Value>,
+    warnings: &mut Vec<String>,
+) {
+    if rarity != "common" {
+        warnings.push(format!(
+            "предмет {item_id}: руна должна быть обычной (rarity common)"
+        ));
+    }
+    match stats.get("rank").and_then(num) {
+        Some(rank) if (1.0..=3.0).contains(&rank) && rank.fract() == 0.0 => {}
+        _ => warnings.push(format!(
+            "предмет {item_id}: руна — stats.rank должен быть целым 1..=3"
+        )),
+    }
+    let rows = stats.get("bonuses").and_then(|value| value.as_array());
+    if rows.is_none_or(|rows| rows.is_empty()) {
+        warnings.push(format!(
+            "предмет {item_id}: руна — stats.bonuses должен быть непустым массивом"
+        ));
+    }
+    for row in rows.into_iter().flatten() {
+        let Some(param) = row.get("param").and_then(|value| value.as_str()) else {
+            warnings.push(format!("предмет {item_id}: stats.bonuses[] без param"));
+            continue;
+        };
+        if !ITEM_PARAMS.contains(&param) && !ITEM_ATTRS.contains(&param) {
+            warnings.push(format!(
+                "предмет {item_id}: stats.bonuses — неизвестный параметр {param}"
+            ));
+        }
+        if row
+            .get("value")
+            .and_then(num)
+            .is_none_or(|value| value == 0.0)
+        {
+            warnings.push(format!(
+                "предмет {item_id}: stats.bonuses[].value не может быть 0"
+            ));
+        }
+    }
+    match stats.get("glyph").and_then(|value| value.as_str()) {
+        Some(glyph)
+            if glyph.chars().count() == 1 && glyph.chars().all(|ch| ch.is_ascii_alphabetic()) => {}
+        Some(_) => warnings.push(format!(
+            "предмет {item_id}: руна — глиф должен быть одной ascii-буквой"
+        )),
+        None => warnings.push(format!("предмет {item_id}: у руны отсутствует stats.glyph")),
+    }
+}
+
 fn validate_item_params(
     stats: &serde_json::Map<String, serde_json::Value>,
     item_id: &str,
@@ -423,46 +479,7 @@ pub fn validate_items(content: &GameContent) -> Vec<String> {
             }
         }
         if item.item_type == ITEM_RUNE {
-            if let Some(bonuses) = stats.get("bonuses") {
-                let rows = bonuses.as_array();
-                if rows.is_none_or(|rows| rows.is_empty()) {
-                    warnings.push(format!(
-                        "предмет {item_id}: руна — stats.bonuses должен быть непустым массивом"
-                    ));
-                }
-                for row in rows.into_iter().flatten() {
-                    let Some(param) = row.get("param").and_then(|value| value.as_str()) else {
-                        warnings.push(format!("предмет {item_id}: stats.bonuses[] без param"));
-                        continue;
-                    };
-                    if !ITEM_PARAMS.contains(&param) && !ITEM_ATTRS.contains(&param) {
-                        warnings.push(format!(
-                            "предмет {item_id}: stats.bonuses — неизвестный параметр {param}"
-                        ));
-                    }
-                    if row
-                        .get("value")
-                        .and_then(num)
-                        .is_none_or(|value| value == 0.0)
-                    {
-                        warnings.push(format!(
-                            "предмет {item_id}: stats.bonuses[].value не может быть 0"
-                        ));
-                    }
-                }
-            } else {
-                warnings.push(format!(
-                    "предмет {item_id}: у руны отсутствует stats.bonuses"
-                ));
-            }
-            match stats.get("glyph").and_then(|value| value.as_str()) {
-                Some(glyph)
-                    if !glyph.is_empty() && glyph.chars().all(|ch| ch.is_ascii_alphabetic()) => {}
-                Some(_) => warnings.push(format!(
-                    "предмет {item_id}: руна — глиф должен быть непустым набором ascii-букв"
-                )),
-                None => warnings.push(format!("предмет {item_id}: у руны отсутствует stats.glyph")),
-            }
+            validate_rune(item_id, &item.rarity, stats, &mut warnings);
         }
         if let Some(school) = stats.get("school").and_then(|value| value.as_str()) {
             if !SPELL_SCHOOLS.contains(&school) {

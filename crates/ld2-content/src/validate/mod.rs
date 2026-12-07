@@ -245,6 +245,56 @@ mod tests {
         }
     }
 
+    /// M103: обычные руны — белые, у каждой один уникальный глиф, а
+    /// пассивный бонус на 1 больше камня того же ранга.
+    #[test]
+    fn runes_are_white_and_beat_gems_of_rank() {
+        let content = repo_content();
+        let mut glyphs = std::collections::BTreeSet::new();
+        for item in content.items.iter().filter(|item| item.item_type == "rune") {
+            assert_eq!(item.rarity, "common", "{}: руна должна быть белой", item.id);
+            let glyph = item
+                .stats
+                .get("glyph")
+                .and_then(|value| value.as_str())
+                .unwrap_or("");
+            assert_eq!(glyph.chars().count(), 1, "{}: глиф — одна буква", item.id);
+            assert!(
+                glyphs.insert(glyph.to_string()),
+                "{}: глиф {glyph} повторяется",
+                item.id
+            );
+            let rank = item
+                .stats
+                .get("rank")
+                .and_then(|value| value.as_u64())
+                .unwrap_or(0);
+            assert!((1..=3).contains(&rank), "{}: ранг 1..=3", item.id);
+            let bonuses = item
+                .stats
+                .get("bonuses")
+                .and_then(|value| value.as_array())
+                .expect("stats.bonuses");
+            for row in bonuses {
+                let param = row.get("param").and_then(|value| value.as_str()).unwrap();
+                let value = row.get("value").and_then(|value| value.as_i64()).unwrap();
+                let gem_id = format!("gem_stone_{param}_{rank}");
+                let gem = content
+                    .items
+                    .iter()
+                    .find(|gem| gem.id == gem_id)
+                    .unwrap_or_else(|| panic!("{}: нет камня {gem_id}", item.id));
+                let gem_value = gem.bonuses.first().map(|bonus| bonus.value).unwrap_or(0);
+                assert!(
+                    value > gem_value,
+                    "{}: +{value} {param} должно быть больше {gem_id} (+{gem_value})",
+                    item.id
+                );
+            }
+        }
+        assert_eq!(glyphs.len(), 18, "по глифу на каждую из 18 рун");
+    }
+
     #[test]
     fn recipe_quality_fields_and_input_id_round_trip() {
         let json = serde_json::json!({

@@ -363,6 +363,16 @@ STAT_NAMES = {
     "str": "силе", "dex": "ловкости", "vit": "живучести", "int": "интеллекту",
 }
 
+# M103: русские названия параметров рун для описаний.
+RUNE_PARAM_NAMES = {
+    "accuracy": "точности", "armor": "брони", "damage": "урону",
+    "crit_chance": "шансу крита", "crit_damage": "критическому урону",
+    "dodge": "уклонению", "magic_crit_chance": "шансу маг. крита",
+    "magic_crit_damage": "маг. критическому урону",
+    "magic_resist": "сопротивлению магии", "parry_chance": "парированию",
+    "hp": "здоровью",
+}
+
 
 # ─── Механика: короткая строка по статам ──────────────────────────────────
 def mechanics(item):
@@ -396,6 +406,8 @@ def mechanics(item):
                 pct = "%" if b.get("pct") else ""
                 parts.append(f"+{b['value']}{pct} к {b['id']}.")
     elif t == "rune":
+        if st.get("rank"):
+            parts.append(f"Ранг {st['rank']}.")
         if st.get("spell"):
             parts.append(f"Заклинание «{st['spell']}», урон "
                          f"{st.get('damage', '?')}.")
@@ -403,8 +415,8 @@ def mechanics(item):
             rows = []
             for b in st["bonuses"]:
                 pct = "%" if b.get("pct") else ""
-                name = STAT_NAMES.get(b["param"], b["param"])
-                rows.append(f"+{b['value']}{pct} {name}")
+                name = RUNE_PARAM_NAMES.get(b["param"], b["param"])
+                rows.append(f"+{b['value']}{pct} к {name}")
             parts.append("Пассивно: " + ", ".join(rows) + ".")
         if st.get("chance"):
             parts.append(f"Прок {round(st['chance'] * 100, 1):g}% за удар, "
@@ -414,8 +426,8 @@ def mechanics(item):
             rows = []
             for b in buff.get("effects") or []:
                 pct = "%" if b.get("pct") else ""
-                name = STAT_NAMES.get(b["param"], b["param"])
-                rows.append(f"+{b['value']}{pct} {name}")
+                name = RUNE_PARAM_NAMES.get(b["param"], b["param"])
+                rows.append(f"+{b['value']}{pct} к {name}")
             parts.append(f"На себя «{buff['title']}»: " + ", ".join(rows) +
                          f" на {buff.get('duration_s', '?')} с.")
         eff = st.get("effect") or {}

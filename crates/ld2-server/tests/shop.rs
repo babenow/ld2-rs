@@ -163,7 +163,7 @@ async fn shop_lists_prices_and_buys() {
 
     // Цены: server_markup дефолтный 1.0, наценка Старосты 1.15.
     // potion_heal 25г → floor(28.75)=28; armor_bronze 120 → 138;
-    // sword_knight 180 → 207; rune_fire 55 → 63.
+    // sword_knight 180 → 207; rune_fire 40 → 46.
     let ack = shop_list(&mut c, "npc_elder").await;
     assert_eq!(ack["result"], "ok", "shop.list: {ack}");
     let gold = prices(&ack, "gold_coin");
@@ -174,7 +174,7 @@ async fn shop_lists_prices_and_buys() {
     );
     assert_eq!(gold.get("armor_bronze"), Some(&138));
     assert_eq!(gold.get("sword_knight"), Some(&207));
-    assert_eq!(gold.get("rune_fire"), Some(&63));
+    assert_eq!(gold.get("rune_fire"), Some(&46));
 
     // M18/F40: каждая позиция несёт полный снапшот (карточка по клику).
     let tabs = ack["payload"]["shop"]["tabs"].as_array().expect("вкладки");

@@ -242,9 +242,9 @@ async fn socket_insert_cast_extract_flow() {
     assert_eq!(rune["name"], "Руна Лок", "руна в сокете: {ack}");
     assert_eq!(rune["spell"], "fire_dart");
     // M18/F58f: знак руны — контент-поле glyph, копируется в сокет.
-    assert_eq!(rune["glyph"], "f", "glyph из параметров руны: {ack}");
+    assert_eq!(rune["glyph"], "l", "glyph из параметров руны: {ack}");
     // M18/F58f: раритет вставленного — знак самоцвета по раритету.
-    assert_eq!(rune["rarity"], "uncommon", "rarity из контента: {ack}");
+    assert_eq!(rune["rarity"], "common", "rarity из контента: {ack}");
     // M18/F58f: подпись слота (что даёт) — серверные строки из params.
     let detail = rune["detail"].as_array().expect("detail в сокете");
     assert!(
@@ -1579,7 +1579,7 @@ async fn rune_passive_bonus_reaches_derived_stats() {
         .unwrap_or(0);
     assert_eq!(
         after,
-        before + 10,
-        "пассивный бонус руны +10 armor: {before} → {after}"
+        before + 3,
+        "пассивный бонус белой руны +3 armor: {before} → {after}"
     );
 }
