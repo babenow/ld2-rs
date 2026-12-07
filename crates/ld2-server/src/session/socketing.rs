@@ -14,8 +14,9 @@ use serde_json::Value;
 use tracing::warn;
 
 use super::rules::{item_snapshot, rune_slots, socket_accepts};
+use super::socket_words;
 use super::{out_event, refresh_char_runes, Out, Session};
-use crate::consts::{ITEM_TYPE_GEM, ITEM_TYPE_RUNE};
+use crate::consts::{ITEM_TYPE_GEM, ITEM_TYPE_RUNE, ITEM_TYPE_RUNE_WORD};
 use crate::db;
 
 impl Session {
@@ -86,13 +87,17 @@ impl Session {
             return vec![Self::err(seq, ErrorCode::Internal, "нет определения руны")];
         };
         // M17/F30c: в сокет идут руны и самоцветы (броня).
-        if !matches!(rune_def.item_type.as_str(), ITEM_TYPE_RUNE | ITEM_TYPE_GEM) {
+        if !matches!(
+            rune_def.item_type.as_str(),
+            ITEM_TYPE_RUNE | ITEM_TYPE_RUNE_WORD | ITEM_TYPE_GEM
+        ) {
             return vec![Self::err(
                 seq,
                 ErrorCode::NoRuneSlot,
                 "в сокет идут руны и самоцветы",
             )];
         }
+        let is_word = rune_def.item_type == ITEM_TYPE_RUNE_WORD;
         // M18/F58 (ADR-012): принимает слот — его `accepts`, а не тип
         // предмета: отсюда самоцветы в оружие (слоты со `accepts: gem`)
         // и отказ «руна в гемный слот». Правило сверяется после поиска
@@ -116,7 +121,12 @@ impl Session {
         // по индексу и `rune_slots` предмета (тот же хелпер, что и в
         // снапшоте — клиент и сервер видят слот одинаково).
         let accepts = socket_accepts(slot, cmd.socket_index, rune_slots(&staff_def));
-        if accepts != rune_def.item_type {
+        let insert_type = if is_word {
+            ITEM_TYPE_RUNE
+        } else {
+            rune_def.item_type.as_str()
+        };
+        if accepts != insert_type {
             let takes = match accepts.as_str() {
                 ITEM_TYPE_GEM => "самоцветы",
                 _ => "руны",
@@ -131,7 +141,7 @@ impl Session {
         // одна и та же руна не может стоять в двух слотах предмета;
         // гемы не ограничиваются. После accepts: «не тот слот» важнее
         // «дубликата».
-        if rune_def.item_type == ITEM_TYPE_RUNE
+        if rune_def.item_type != ITEM_TYPE_GEM
             && sockets
                 .iter()
                 .any(|s| s.get("def_id").and_then(|v| v.as_str()) == Some(rune_def.id.as_str()))
@@ -142,58 +152,29 @@ impl Session {
                 "эта руна уже вставлена в предмет",
             )];
         }
-        // Индекс проверен выше — запись безопасна.
-        let slot = &mut sockets[cmd.socket_index as usize];
-        // M102: заряды заменены общим пулом рунной энергии.
-        let cost = crate::systems::rune_energy_cost(&rune_def.stats);
-        let spell = rune_def
+        // M104: слово занимает 2–3 свободных сокета-руны; обычная руна — один.
+        let need = rune_def
             .stats
-            .get("spell")
-            .and_then(|v| v.as_str())
-            .unwrap_or_default()
-            .to_string();
-        // M17/F30a: damage руны пишется в сокет — прибавляется к урону
-        // оружия (stats::derive) и попадает в снапшот.
-        let damage = rune_def.stats.get("damage").and_then(|v| v.as_i64());
-        // M18/F58f: настраиваемый знак руны — поле `glyph` её параметров
-        // (латинские буквы, можно несколько — глифы Dwarven Runes);
-        // без поля клиент фолбэчит хешем имени.
-        let glyph = rune_def
-            .stats
-            .get("glyph")
-            .and_then(|v| v.as_str())
-            .map(str::to_string);
-        let mut rune_obj = serde_json::json!({
-            "name": rune_def.name,
-            "spell": spell,
-            "charges": 0,
-            "max": 0,
-            "cost": cost,
-            "damage": damage,
-        });
-        if let Some(g) = glyph {
-            rune_obj["glyph"] = serde_json::json!(g);
+            .get("sockets")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(2) as usize;
+        let indices: Vec<usize> = if is_word {
+            let free = socket_words::free_rune_indices(&staff_def, &sockets);
+            if free.len() < need {
+                return vec![Self::err(
+                    seq,
+                    ErrorCode::NoRuneSlot,
+                    format!("нужно {need} свободных сокетов"),
+                )];
+            }
+            free[..need].to_vec()
+        } else {
+            vec![cmd.socket_index as usize]
+        };
+        for &i in &indices {
+            let rune_obj = socket_words::rune_payload(&rune_def, is_word, i == indices[0]);
+            sockets[i] = serde_json::json!({ "index": i, "def_id": rune_def.id, "rune": rune_obj });
         }
-        // M24: класс руны (stats.class) — в сокет, чтобы клиент гасил
-        // кнопку каста не своему классу; нет поля — любой (§11).
-        if let Some(class) = rune_def.stats.get("class").and_then(|v| v.as_str()) {
-            rune_obj["class"] = serde_json::json!(class);
-        }
-        // M18/F58f: раритет вставленного — символ самоцвета в UI
-        // зависит от него (предмет и слот; §8 — сервер-истина).
-        rune_obj["rarity"] = serde_json::json!(rune_def.rarity);
-        // M18/F58f: подпись занятого слота — что даёт вставка (урон/
-        // шанс/бафф/эффект/трата; самоцвет — атрибут) — для окна
-        // информации (§8: строки формирует сервер).
-        let detail = crate::systems::slot_detail_lines(&rune_def.item_type, &rune_def.stats);
-        if !detail.is_empty() {
-            rune_obj["detail"] = serde_json::json!(detail);
-        }
-        *slot = serde_json::json!({
-            "index": cmd.socket_index,
-            "def_id": rune_def.id,
-            "rune": rune_obj
-        });
         // M24 фикс (указание заказчика): инкрустация — в ОДИН предмет.
         // Стак (qty>1) не заполняется целиком: целевая штука — новая
         // строка (паритет фикса заточки a996b53), старый стак убывает
@@ -371,7 +352,7 @@ impl Session {
         if sockets.is_empty() {
             sockets = Self::empty_sockets_list(staff_def.sockets);
         }
-        let Some(slot) = sockets.get_mut(cmd.socket_index as usize) else {
+        let Some(slot) = sockets.get(cmd.socket_index as usize) else {
             return vec![Self::err(seq, ErrorCode::NoRuneSlot, "нет такого сокета")];
         };
         let has_rune = slot.get("rune").is_some_and(|r| !r.is_null());
@@ -385,6 +366,9 @@ impl Session {
         let Some(rune_def_id) = rune_def_id else {
             return vec![Self::err(seq, ErrorCode::NoRuneSlot, "сокет пуст")];
         };
+        // M104: слово занимает несколько сокетов — чистим всё слово.
+        let is_word = slot.get("rune").and_then(|r| r.get("word_owner")).is_some()
+            || slot.get("word_owner").is_some();
         // M18 (указание заказчика): извлечённый самоцвет по
         // возможности идёт в существующий стак — слот не занимает,
         // лимит проверяем с учётом стака (take_loot_fits).
@@ -409,7 +393,16 @@ impl Session {
                 return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];
             }
         }
-        *slot = serde_json::json!({ "index": cmd.socket_index, "rune": null });
+        if is_word {
+            for (i, s) in sockets.iter_mut().enumerate() {
+                if s.get("def_id").and_then(|v| v.as_str()) == Some(rune_def_id.as_str()) {
+                    *s = serde_json::json!({ "index": i as u32, "rune": null });
+                }
+            }
+        } else {
+            sockets[cmd.socket_index as usize] =
+                serde_json::json!({ "index": cmd.socket_index, "rune": null });
+        }
         if let Err(e) = db::items::set_sockets(pool, &staff.uid, Value::Array(sockets)).await {
             warn!("socket.extract (запись): {e}");
             return vec![Self::err(seq, ErrorCode::Internal, "внутренняя ошибка")];

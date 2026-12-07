@@ -13179,6 +13179,496 @@
       "qty": 1,
       "bag_slots": 12,
       "description": "Шерстяная сумка — мягкая и вместительная. Двадцать четыре ячейки рюкзака. Вмещает 12 предметов."
+    },
+    {
+      "id": "rune_great_fire",
+      "type": "rune",
+      "name": "Великая руна Лок",
+      "rarity": "common",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "fire_dart",
+        "damage": 18,
+        "chance": 0.12,
+        "cost": 4,
+        "rank": 4,
+        "glyph": "c",
+        "bonuses": [
+          {
+            "param": "magic_crit_chance",
+            "value": 6
+          }
+        ],
+        "school": "fire",
+        "class": "mage",
+        "effect": {
+          "kind": "burn",
+          "value": 18,
+          "period_s": 1,
+          "duration_s": 10,
+          "title": "Пламя Локи"
+        }
+      },
+      "gold_value": 3500,
+      "description": "Великая руна Лок: руна, которую вставляют в гнездо предмета. Ранг 4. Заклинание «fire_dart», урон 18. Пассивно: +6 к шансу маг. крита. Прок 12% за удар, тратит 4 рунной энергии. На противника «Пламя Локи»: 18 каждые 1 с на 10 с."
+    },
+    {
+      "id": "rune_great_frost",
+      "type": "rune",
+      "name": "Великая руна Нид",
+      "rarity": "common",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "frost_bolt",
+        "damage": 16,
+        "chance": 0.1,
+        "cost": 4,
+        "rank": 4,
+        "glyph": "d",
+        "bonuses": [
+          {
+            "param": "magic_resist",
+            "value": 6
+          }
+        ],
+        "school": "frost",
+        "class": "mage",
+        "effect": {
+          "kind": "stun",
+          "duration_s": 3,
+          "title": "Окоченение"
+        }
+      },
+      "gold_value": 3500,
+      "description": "Великая руна Нид: руна, которую вставляют в гнездо предмета. Ранг 4. Заклинание «frost_bolt», урон 16. Пассивно: +6 к сопротивлению магии. Прок 10% за удар, тратит 4 рунной энергии. На противника «Окоченение» на 3 с."
+    },
+    {
+      "id": "rune_great_fury",
+      "type": "rune",
+      "name": "Великая руна Один",
+      "rarity": "common",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "fury",
+        "damage": 15,
+        "chance": 0.1,
+        "cost": 4,
+        "rank": 4,
+        "glyph": "g",
+        "bonuses": [
+          {
+            "param": "crit_chance",
+            "value": 6
+          }
+        ],
+        "class": "warrior",
+        "buff": {
+          "title": "Ярость Одина",
+          "duration_s": 15,
+          "max_stacks": 2,
+          "effects": [
+            {
+              "param": "crit_chance",
+              "value": 12
+            }
+          ]
+        }
+      },
+      "gold_value": 3500,
+      "description": "Великая руна Один: руна, которую вставляют в гнездо предмета. Ранг 4. Заклинание «fury», урон 15. Пассивно: +6 к шансу крита. Прок 10% за удар, тратит 4 рунной энергии. На себя «Ярость Одина»: +12 к шансу крита на 15 с."
+    },
+    {
+      "id": "rune_great_warding",
+      "type": "rune",
+      "name": "Великая руна Баль",
+      "rarity": "common",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "fortitude",
+        "damage": 10,
+        "chance": 0.04,
+        "cost": 6,
+        "rank": 4,
+        "glyph": "j",
+        "bonuses": [
+          {
+            "param": "armor",
+            "value": 9
+          }
+        ],
+        "class": "warrior",
+        "buff": {
+          "title": "Щит Бальдра",
+          "duration_s": 30,
+          "max_stacks": 1,
+          "effects": [
+            {
+              "param": "hp",
+              "value": 15,
+              "pct": true
+            },
+            {
+              "param": "armor",
+              "value": 15,
+              "pct": true
+            }
+          ]
+        }
+      },
+      "gold_value": 3500,
+      "description": "Великая руна Баль: руна, которую вставляют в гнездо предмета. Ранг 4. Заклинание «fortitude», урон 10. Пассивно: +9 к брони. Прок 4% за удар, тратит 6 рунной энергии. На себя «Щит Бальдра»: +15% к здоровью, +15% к брони на 30 с."
+    },
+    {
+      "id": "rune_great_hawk_sting",
+      "type": "rune",
+      "name": "Великая руна Фен",
+      "rarity": "common",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "hawks_eye",
+        "damage": 16,
+        "chance": 0.07,
+        "cost": 6,
+        "rank": 4,
+        "glyph": "p",
+        "bonuses": [
+          {
+            "param": "crit_damage",
+            "value": 15
+          }
+        ],
+        "class": "archer",
+        "buff": {
+          "title": "Жало Фенрира",
+          "duration_s": 15,
+          "max_stacks": 1,
+          "effects": [
+            {
+              "param": "damage",
+              "value": 15,
+              "pct": true
+            }
+          ]
+        },
+        "effect": {
+          "kind": "poison",
+          "value": 16,
+          "period_s": 2,
+          "duration_s": 30,
+          "title": "Отравление"
+        }
+      },
+      "gold_value": 3500,
+      "description": "Великая руна Фен: руна, которую вставляют в гнездо предмета. Ранг 4. Заклинание «hawks_eye», урон 16. Пассивно: +15 к критическому урону. Прок 7% за удар, тратит 6 рунной энергии. На себя «Жало Фенрира»: +15% к урону на 15 с. На противника «Отравление»: 16 каждые 2 с на 30 с."
+    },
+    {
+      "id": "rune_great_storm",
+      "type": "rune",
+      "name": "Великая руна Тор",
+      "rarity": "common",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "storm_bolt",
+        "damage": 20,
+        "chance": 0.08,
+        "cost": 6,
+        "rank": 4,
+        "glyph": "q",
+        "bonuses": [
+          {
+            "param": "magic_crit_damage",
+            "value": 15
+          }
+        ],
+        "school": "storm",
+        "class": "mage",
+        "effect": {
+          "kind": "burn",
+          "value": 20,
+          "period_s": 1,
+          "duration_s": 8,
+          "title": "Разряд"
+        }
+      },
+      "gold_value": 3500,
+      "description": "Великая руна Тор: руна, которую вставляют в гнездо предмета. Ранг 4. Заклинание «storm_bolt», урон 20. Пассивно: +15 к маг. критическому урону. Прок 8% за удар, тратит 6 рунной энергии. На противника «Разряд»: 20 каждые 1 с на 8 с."
+    },
+    {
+      "id": "word_ember",
+      "type": "rune_word",
+      "name": "Слово Угля",
+      "rarity": "epic",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "flame_word",
+        "damage": 16,
+        "chance": 0.1,
+        "cost": 5,
+        "rank": 5,
+        "glyph": "ls",
+        "sockets": 2,
+        "bonuses": [
+          {
+            "param": "magic_crit_chance",
+            "value": 5
+          }
+        ],
+        "school": "fire",
+        "class": "mage",
+        "effect": {
+          "kind": "burn",
+          "value": 18,
+          "period_s": 2,
+          "duration_s": 10,
+          "title": "Пламя слова"
+        },
+        "runes": [
+          "rune_fire",
+          "rune_flame_gust"
+        ]
+      },
+      "gold_value": 3000,
+      "description": "Слово Угля: рунное слово начертателя — вставляется в сокеты оружия. Ранг 5. Занимает 2 сокета. Заклинание «flame_word», урон 16. Пассивно: +5 к шансу маг. крита. Прок 10% за удар, тратит 5 рунной энергии. На противника «Пламя слова»: 18 каждые 2 с на 10 с."
+    },
+    {
+      "id": "word_frost",
+      "type": "rune_word",
+      "name": "Слово Стужи",
+      "rarity": "epic",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "frost_bolt",
+        "damage": 18,
+        "chance": 0.09,
+        "cost": 6,
+        "rank": 5,
+        "glyph": "nt",
+        "sockets": 3,
+        "bonuses": [
+          {
+            "param": "magic_resist",
+            "value": 2
+          },
+          {
+            "param": "magic_crit_damage",
+            "value": 4
+          },
+          {
+            "param": "magic_crit_chance",
+            "value": 2
+          }
+        ],
+        "school": "frost",
+        "class": "mage",
+        "effect": {
+          "kind": "stun",
+          "duration_s": 3,
+          "title": "Стынь"
+        },
+        "runes": [
+          "rune_frost",
+          "rune_storm",
+          "rune_flame_spark"
+        ]
+      },
+      "gold_value": 3000,
+      "description": "Слово Стужи: рунное слово начертателя — вставляется в сокеты оружия. Ранг 5. Занимает 3 сокета. Заклинание «frost_bolt», урон 18. Пассивно: +2 к сопротивлению магии, +4 к маг. критическому урону, +2 к шансу маг. крита. Прок 9% за удар, тратит 6 рунной энергии. На противника «Стынь» на 3 с."
+    },
+    {
+      "id": "word_hunt",
+      "type": "rune_word",
+      "name": "Слово Охоты",
+      "rarity": "epic",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "hawks_eye",
+        "damage": 14,
+        "chance": 0.1,
+        "cost": 4,
+        "rank": 5,
+        "glyph": "ew",
+        "sockets": 2,
+        "bonuses": [
+          {
+            "param": "accuracy",
+            "value": 3
+          },
+          {
+            "param": "dodge",
+            "value": 3
+          }
+        ],
+        "class": "archer",
+        "effect": {
+          "kind": "poison",
+          "value": 14,
+          "period_s": 2,
+          "duration_s": 24,
+          "title": "Яд охоты"
+        },
+        "runes": [
+          "rune_hawk_eye",
+          "rune_hawk_wind"
+        ]
+      },
+      "gold_value": 3000,
+      "description": "Слово Охоты: рунное слово начертателя — вставляется в сокеты оружия. Ранг 5. Занимает 2 сокета. Заклинание «hawks_eye», урон 14. Пассивно: +3 к точности, +3 к уклонению. Прок 10% за удар, тратит 4 рунной энергии. На противника «Яд охоты»: 14 каждые 2 с на 24 с."
+    },
+    {
+      "id": "word_blood",
+      "type": "rune_word",
+      "name": "Слово Крови",
+      "rarity": "epic",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "hemorrhage",
+        "damage": 15,
+        "chance": 0.09,
+        "cost": 4,
+        "rank": 5,
+        "glyph": "ky",
+        "sockets": 2,
+        "bonuses": [
+          {
+            "param": "damage",
+            "value": 4
+          },
+          {
+            "param": "crit_damage",
+            "value": 8
+          }
+        ],
+        "class": "warrior",
+        "effect": {
+          "kind": "bleed",
+          "value": 6,
+          "duration_s": 8,
+          "title": "Кровотечение"
+        },
+        "runes": [
+          "rune_bloodletter",
+          "rune_wolf_blood"
+        ]
+      },
+      "gold_value": 3000,
+      "description": "Слово Крови: рунное слово начертателя — вставляется в сокеты оружия. Ранг 5. Занимает 2 сокета. Заклинание «hemorrhage», урон 15. Пассивно: +4 к урону, +8 к критическому урону. Прок 9% за удар, тратит 4 рунной энергии. На противника «Кровотечение»: 6 на 8 с."
+    },
+    {
+      "id": "word_fury",
+      "type": "rune_word",
+      "name": "Слово Ярости",
+      "rarity": "epic",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "fury",
+        "damage": 16,
+        "chance": 0.08,
+        "cost": 5,
+        "rank": 5,
+        "glyph": "ouv",
+        "sockets": 3,
+        "bonuses": [
+          {
+            "param": "crit_chance",
+            "value": 7
+          },
+          {
+            "param": "accuracy",
+            "value": 3
+          }
+        ],
+        "class": "warrior",
+        "buff": {
+          "title": "Слово Ярости",
+          "duration_s": 15,
+          "max_stacks": 2,
+          "effects": [
+            {
+              "param": "crit_chance",
+              "value": 12
+            }
+          ]
+        },
+        "runes": [
+          "rune_fury",
+          "rune_wolf_rage",
+          "rune_marksman"
+        ]
+      },
+      "gold_value": 3000,
+      "description": "Слово Ярости: рунное слово начертателя — вставляется в сокеты оружия. Ранг 5. Занимает 3 сокета. Заклинание «fury», урон 16. Пассивно: +7 к шансу крита, +3 к точности. Прок 8% за удар, тратит 5 рунной энергии. На себя «Слово Ярости»: +12 к шансу крита на 15 с."
+    },
+    {
+      "id": "word_ward",
+      "type": "rune_word",
+      "name": "Слово Защиты",
+      "rarity": "epic",
+      "upgrade": 0,
+      "cooldown_s": 1.0,
+      "stats": {
+        "spell": "fortitude",
+        "damage": 12,
+        "chance": 0.06,
+        "cost": 6,
+        "rank": 5,
+        "glyph": "ba",
+        "sockets": 2,
+        "bonuses": [
+          {
+            "param": "armor",
+            "value": 3
+          },
+          {
+            "param": "parry_chance",
+            "value": 3
+          }
+        ],
+        "class": "warrior",
+        "buff": {
+          "title": "Слово Защиты",
+          "duration_s": 30,
+          "max_stacks": 1,
+          "effects": [
+            {
+              "param": "hp",
+              "value": 15,
+              "pct": true
+            },
+            {
+              "param": "armor",
+              "value": 15,
+              "pct": true
+            }
+          ]
+        },
+        "runes": [
+          "rune_warding",
+          "rune_stunning"
+        ]
+      },
+      "gold_value": 3000,
+      "description": "Слово Защиты: рунное слово начертателя — вставляется в сокеты оружия. Ранг 5. Занимает 2 сокета. Заклинание «fortitude», урон 12. Пассивно: +3 к брони, +3 к парированию. Прок 6% за удар, тратит 6 рунной энергии. На себя «Слово Защиты»: +15% к здоровью, +15% к брони на 30 с."
+    },
+    {
+      "id": "rune_dust",
+      "type": "material",
+      "name": "Рунная пыль",
+      "rarity": "uncommon",
+      "upgrade": 0,
+      "stats": {},
+      "gold_value": 5,
+      "description": "Рунная пыль: крошка разобранных рун, идёт в рунные слова."
     }
   ]
 }

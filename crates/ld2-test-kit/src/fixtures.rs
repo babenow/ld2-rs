@@ -16,8 +16,6 @@ pub const PASSWORD: &str = "demo123";
 pub const REFRESH_TOKEN: &str = "rt_mock_refresh";
 /// Второй фикстурный аккаунт (DoD M8: «2 клиента») — свой персонаж `c2`.
 pub const LOGIN2: &str = "demo2";
-/// Пароль тот же — тестам удобнее, логин разный.
-pub const PASSWORD2: &str = "demo123";
 /// Стоимость каста руны в мане (D4: руна тратит ману + заряд).
 pub const RUNE_MP_COST: i64 = 10;
 /// Лимит первичных профессий (D10, §5).
@@ -58,7 +56,7 @@ pub fn chars_for(login: &str) -> Vec<CharacterSummary> {
 }
 /// Проверка учётных данных фикстурных аккаунтов.
 pub fn account(login: &str, password: &str) -> bool {
-    (login == LOGIN && password == PASSWORD) || (login == LOGIN2 && password == PASSWORD2)
+    (login == LOGIN && password == PASSWORD) || (login == LOGIN2 && password == PASSWORD)
 }
 
 /// Есть ли логин среди фикстур (зарегистрированные учитываются отдельно).
@@ -350,6 +348,7 @@ pub fn staff_item() -> ItemSnapshot {
                     glyph: None,
                     detail: None,
                     rarity: None,
+                    word_owner: None,
                 }),
                 accepts: Some("rune".into()),
             },

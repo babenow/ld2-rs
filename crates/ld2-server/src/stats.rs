@@ -112,6 +112,8 @@ fn socketed_rune_damage(equipped: &[ItemSnapshot]) -> i64 {
         .filter(|i| i.item_type == ITEM_TYPE_WEAPON)
         .flat_map(|i| i.sockets.iter().flatten())
         .filter_map(|s| s.rune.as_ref())
+        // M104: слово занимает несколько сокетов — урон один раз.
+        .filter(|r| r.word_owner != Some(false))
         .filter_map(|r| r.damage)
         .sum()
 }
@@ -831,6 +833,7 @@ mod tests {
                     glyph: None,
                     detail: None,
                     rarity: None,
+                    word_owner: None,
                 }),
                 accepts: Some("rune".into()),
             }])

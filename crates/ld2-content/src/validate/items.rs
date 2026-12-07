@@ -9,6 +9,7 @@ const ITEM_WEAPON: &str = "weapon";
 const ITEM_STAFF: &str = "staff";
 const ITEM_WAND: &str = "wand";
 const ITEM_RUNE: &str = "rune";
+const ITEM_RUNE_WORD: &str = "rune_word";
 const MIN_BURN_PERIOD_S: f64 = 0.5;
 
 // ─── Схема предметов (§1.1 docs/data-model.md) ─────────────────────────────
@@ -66,7 +67,7 @@ pub const SPELL_SCHOOLS: [&str; 3] = ["fire", "frost", "storm"];
 pub const EFFECT_KINDS: [&str; 5] = ["stun", "root", "bleed", "burn", "poison"];
 /// Известные ключи `stats` — редактор показывает их формами; незнакомые
 /// ключи сохраняются как есть (открытая схема) и дают предупреждение.
-pub const ITEM_STAT_KEYS: [&str; 24] = [
+pub const ITEM_STAT_KEYS: [&str; 26] = [
     "dmg",
     "param",
     "armor",
@@ -91,6 +92,8 @@ pub const ITEM_STAT_KEYS: [&str; 24] = [
     "recipe_id",
     "bonuses",
     "rank",
+    "sockets",
+    "runes",
 ];
 
 /// Значение `stats`-поля как число (с учётом `{value: N}`-обёртки).
@@ -117,9 +120,9 @@ fn validate_rune(
         ));
     }
     match stats.get("rank").and_then(num) {
-        Some(rank) if (1.0..=3.0).contains(&rank) && rank.fract() == 0.0 => {}
+        Some(rank) if (1.0..=4.0).contains(&rank) && rank.fract() == 0.0 => {}
         _ => warnings.push(format!(
-            "предмет {item_id}: руна — stats.rank должен быть целым 1..=3"
+            "предмет {item_id}: руна — stats.rank должен быть целым 1..=4"
         )),
     }
     let rows = stats.get("bonuses").and_then(|value| value.as_array());
@@ -155,6 +158,42 @@ fn validate_rune(
             "предмет {item_id}: руна — глиф должен быть одной ascii-буквой"
         )),
         None => warnings.push(format!("предмет {item_id}: у руны отсутствует stats.glyph")),
+    }
+}
+
+/// M104: рунное слово — ранг 5, 2–3 сокета, глиф 2–3 букв.
+fn validate_rune_word(
+    item_id: &str,
+    stats: &serde_json::Map<String, serde_json::Value>,
+    warnings: &mut Vec<String>,
+) {
+    if stats.get("rank").and_then(num) != Some(5.0) {
+        warnings.push(format!(
+            "предмет {item_id}: слово — stats.rank должен быть 5"
+        ));
+    }
+    let sockets = stats.get("sockets").and_then(num);
+    if !matches!(sockets, Some(s) if (2.0..=3.0).contains(&s) && s.fract() == 0.0) {
+        warnings.push(format!(
+            "предмет {item_id}: слово — stats.sockets должен быть целым 2..=3"
+        ));
+    }
+    let runes = stats.get("runes").and_then(|value| value.as_array());
+    if runes.is_none_or(|rows| rows.len() != sockets.unwrap_or(0.0) as usize) {
+        warnings.push(format!(
+            "предмет {item_id}: слово — stats.runes должен совпадать с sockets"
+        ));
+    }
+    match stats.get("glyph").and_then(|value| value.as_str()) {
+        Some(glyph)
+            if (2..=3).contains(&glyph.chars().count())
+                && glyph.chars().all(|ch| ch.is_ascii_alphabetic()) => {}
+        Some(_) => warnings.push(format!(
+            "предмет {item_id}: слово — глиф должен быть 2–3 ascii-буквами"
+        )),
+        None => warnings.push(format!(
+            "предмет {item_id}: у слова отсутствует stats.glyph"
+        )),
     }
 }
 
@@ -481,6 +520,9 @@ pub fn validate_items(content: &GameContent) -> Vec<String> {
         if item.item_type == ITEM_RUNE {
             validate_rune(item_id, &item.rarity, stats, &mut warnings);
         }
+        if item.item_type == ITEM_RUNE_WORD {
+            validate_rune_word(item_id, stats, &mut warnings);
+        }
         if let Some(school) = stats.get("school").and_then(|value| value.as_str()) {
             if !SPELL_SCHOOLS.contains(&school) {
                 warnings.push(format!(
@@ -506,6 +548,31 @@ pub fn validate_items(content: &GameContent) -> Vec<String> {
         validate_item_buff(stats, "buff", item_id, &mut warnings);
         validate_item_buff(stats, "buff2", item_id, &mut warnings);
         validate_item_effect(stats, item_id, &mut warnings);
+    }
+
+    // M104: руны слова существуют и являются рунами.
+    let rune_ids: HashSet<&str> = content
+        .items
+        .iter()
+        .filter(|item| item.item_type == ITEM_RUNE)
+        .map(|item| item.id.as_str())
+        .collect();
+    for item in &content.items {
+        if item.item_type != ITEM_RUNE_WORD {
+            continue;
+        }
+        let rows = item.stats.get("runes").and_then(|value| value.as_array());
+        for row in rows.into_iter().flatten() {
+            let Some(rune) = row.as_str() else {
+                continue;
+            };
+            if !rune_ids.contains(rune) {
+                warnings.push(format!(
+                    "предмет {}: слово — неизвестная руна {rune}",
+                    item.id
+                ));
+            }
+        }
     }
 
     warnings

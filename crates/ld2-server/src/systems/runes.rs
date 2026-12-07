@@ -45,6 +45,11 @@ fn attr_title(id: &str) -> &str {
 /// `stats` — параметры определения.
 pub fn slot_detail_lines(item_type: &str, stats: &serde_json::Value) -> Vec<String> {
     let mut lines = Vec::new();
+    if item_type == "rune_word" {
+        if let Some(n) = stats.get("sockets").and_then(|v| v.as_i64()) {
+            lines.push(format!("занимает {n} сокета"));
+        }
+    }
     if item_type == ITEM_TYPE_GEM {
         // Самоцвет: атрибут из контента (str/dex/vit/int + value).
         if let (Some(attr), Some(value)) = (

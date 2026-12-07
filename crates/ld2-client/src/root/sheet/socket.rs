@@ -75,13 +75,6 @@ impl Root {
             self.store.close_socketing();
             return div().size_full();
         };
-        // M18/F32: от оружия/посоха — только руны, от брони — только
-        // самоцветы; у цели иного типа вставлять нечего.
-        let insert_type = match staff.item_type.as_str() {
-            domain::ITEM_WEAPON | domain::ITEM_STAFF | domain::ITEM_WAND => domain::ITEM_RUNE,
-            "armor" => domain::ITEM_GEM,
-            _ => "",
-        };
         let runes: Vec<ItemSnapshot> = snap
             .char
             .inventory
@@ -91,11 +84,18 @@ impl Root {
             // должны быть и самоцветы; заодно — только вставки, которым
             // есть свободный подходящий слот.
             .filter(|i| inscribe_target_possible(&i.item_type, &staff))
+            // M104: слово требует 2–3 свободных рунных сокета.
+            .filter(|i| {
+                let need = i.stats.get("sockets").and_then(|v| v.as_u64()).unwrap_or(1) as usize;
+                free_rune_sockets(&staff) >= need
+            })
             // M18/F58f: уже вставленные руны не предлагаем (дубликаты
             // не стакаются — сервер и так откажет, §9).
             .filter(|i| {
-                insert_type != domain::ITEM_RUNE
-                    || !rune_already_inserted(&i.name, staff.sockets.iter().flatten())
+                !matches!(
+                    i.item_type.as_str(),
+                    domain::ITEM_RUNE | domain::ITEM_RUNE_WORD
+                ) || !rune_already_inserted(&i.name, staff.sockets.iter().flatten())
             })
             .cloned()
             .collect();
@@ -168,9 +168,16 @@ impl Root {
                     // сервера поля нет — фолбэк по типу цели (§11).
                     let slot_inserts: Vec<&ItemSnapshot> = runes
                         .iter()
-                        .filter(|i| match socket.accepts.as_deref() {
-                            Some(accepts) => i.item_type == accepts,
-                            None => inscribe_target_allowed(&i.item_type, staff.item_type.as_str()),
+                        .filter(|i| {
+                            let kind = if i.item_type == domain::ITEM_RUNE_WORD {
+                                domain::ITEM_RUNE
+                            } else {
+                                i.item_type.as_str()
+                            };
+                            match socket.accepts.as_deref() {
+                                Some(accepts) => kind == accepts,
+                                None => inscribe_target_allowed(kind, staff.item_type.as_str()),
+                            }
                         })
                         .collect();
                     let index = socket.index;
@@ -276,13 +283,26 @@ impl Root {
             .char
             .inventory
             .iter()
-            .filter(|i| match socket.accepts.as_deref() {
-                Some(accepts) => i.item_type == accepts,
-                None => inscribe_target_allowed(&i.item_type, staff.item_type.as_str()),
+            .filter(|i| {
+                let kind = if i.item_type == domain::ITEM_RUNE_WORD {
+                    domain::ITEM_RUNE
+                } else {
+                    i.item_type.as_str()
+                };
+                match socket.accepts.as_deref() {
+                    Some(accepts) => kind == accepts,
+                    None => inscribe_target_allowed(kind, staff.item_type.as_str()),
+                }
             })
             .filter(|i| {
-                i.item_type != domain::ITEM_RUNE
-                    || !rune_already_inserted(&i.name, staff.sockets.iter().flatten())
+                !matches!(
+                    i.item_type.as_str(),
+                    domain::ITEM_RUNE | domain::ITEM_RUNE_WORD
+                ) || !rune_already_inserted(&i.name, staff.sockets.iter().flatten())
+            })
+            .filter(|i| {
+                let need = i.stats.get("sockets").and_then(|v| v.as_u64()).unwrap_or(1) as usize;
+                free_rune_sockets(&staff) >= need
             })
             .cloned()
             .collect();

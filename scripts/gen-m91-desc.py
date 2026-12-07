@@ -405,9 +405,11 @@ def mechanics(item):
             elif b.get("kind") == "param":
                 pct = "%" if b.get("pct") else ""
                 parts.append(f"+{b['value']}{pct} к {b['id']}.")
-    elif t == "rune":
+    elif t in ("rune", "rune_word"):
         if st.get("rank"):
             parts.append(f"Ранг {st['rank']}.")
+        if st.get("sockets"):
+            parts.append(f"Занимает {st['sockets']} сокета.")
         if st.get("spell"):
             parts.append(f"Заклинание «{st['spell']}», урон "
                          f"{st.get('damage', '?')}.")
@@ -571,6 +573,7 @@ def generated_family(item):
         "shield": f"{name}: щит для ближнего боя.",
         "gem": f"{name}: самоцвет для гнезда предмета.",
         "rune": f"{name}: руна, которую вставляют в гнездо предмета.",
+        "rune_word": f"{name}: рунное слово начертателя — вставляется в сокеты оружия.",
         "scroll": f"{name}: разовый свиток заклинания.",
         "potion": f"{name}: зелье, вываренное алхимиком.",
         "bag": f"{name}: заплечная сумка.",

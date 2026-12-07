@@ -29,6 +29,8 @@ pub const ITEM_ARMOR: &str = "armor";
 pub const ITEM_SHIELD: &str = "shield";
 pub const ITEM_GEM: &str = "gem";
 pub const ITEM_RUNE: &str = "rune";
+/// M104: рунное слово начертателя.
+pub const ITEM_RUNE_WORD: &str = "rune_word";
 pub const ITEM_STAFF: &str = "staff";
 pub const ITEM_WAND: &str = "wand";
 pub const ITEM_POTION: &str = "potion";

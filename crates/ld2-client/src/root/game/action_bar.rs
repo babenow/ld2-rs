@@ -584,7 +584,7 @@ fn spell_options(snap: &StateSnapshot) -> Vec<(String, String)> {
     for item in equipped_rune_items(snap) {
         for socket in item.sockets.iter().flatten() {
             let Some(rune) = &socket.rune else { continue };
-            if rune.spell.is_empty() {
+            if rune.spell.is_empty() || rune.word_owner == Some(false) {
                 continue;
             }
             out.push((

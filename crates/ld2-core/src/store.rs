@@ -3685,6 +3685,7 @@ mod tests {
             glyph: None,
             detail: None,
             rarity: None,
+            word_owner: None,
         });
         store.apply(evt(
             "evt/item/state",

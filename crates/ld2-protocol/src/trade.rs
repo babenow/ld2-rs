@@ -44,7 +44,7 @@ pub fn trade_category(item_type: &str) -> &'static str {
         }
         "weapon" | "staff" | "wand" => TRADE_WEAPON,
         "potion" | "bandage" => TRADE_POTION,
-        "rune" | "scroll" => TRADE_MAGIC,
+        "rune" | "rune_word" | "scroll" => TRADE_MAGIC,
         "recipe" => TRADE_RECIPE,
         "herb" | "material" | "wood_oak" | "parchment" | "ink" | "ore_copper" | "branches"
         | "hide_scraps" | "hide" | "meat" | "offal" | "ammo" | "key" | "wool" | "cloth"

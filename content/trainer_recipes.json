@@ -1069,6 +1069,102 @@
       "profession": "scribe",
       "recipes": [
         {
+          "id": "rec_great_rune_fire",
+          "gold": 3500
+        },
+        {
+          "id": "rec_great_rune_frost",
+          "gold": 3500
+        },
+        {
+          "id": "rec_great_rune_fury",
+          "gold": 3500
+        },
+        {
+          "id": "rec_great_rune_hawk_sting",
+          "gold": 3500
+        },
+        {
+          "id": "rec_great_rune_storm",
+          "gold": 3500
+        },
+        {
+          "id": "rec_great_rune_warding",
+          "gold": 3500
+        },
+        {
+          "id": "rec_rune_binding",
+          "gold": 400
+        },
+        {
+          "id": "rec_rune_bloodletter",
+          "gold": 400
+        },
+        {
+          "id": "rec_rune_fire",
+          "gold": 150
+        },
+        {
+          "id": "rec_rune_flame_ash",
+          "gold": 1200
+        },
+        {
+          "id": "rec_rune_flame_gust",
+          "gold": 400
+        },
+        {
+          "id": "rec_rune_flame_spark",
+          "gold": 150
+        },
+        {
+          "id": "rec_rune_frost",
+          "gold": 150
+        },
+        {
+          "id": "rec_rune_fury",
+          "gold": 400
+        },
+        {
+          "id": "rec_rune_hawk_eye",
+          "gold": 150
+        },
+        {
+          "id": "rec_rune_hawk_sting",
+          "gold": 1200
+        },
+        {
+          "id": "rec_rune_hawk_wind",
+          "gold": 400
+        },
+        {
+          "id": "rec_rune_marksman",
+          "gold": 150
+        },
+        {
+          "id": "rec_rune_storm",
+          "gold": 150
+        },
+        {
+          "id": "rec_rune_stunning",
+          "gold": 400
+        },
+        {
+          "id": "rec_rune_warding",
+          "gold": 150
+        },
+        {
+          "id": "rec_rune_wolf_blood",
+          "gold": 400
+        },
+        {
+          "id": "rec_rune_wolf_rage",
+          "gold": 150
+        },
+        {
+          "id": "rec_rune_wolf_wail",
+          "gold": 1200
+        },
+        {
           "id": "rec_scribe_ink",
           "gold": 150
         },
@@ -1166,6 +1262,30 @@
         },
         {
           "id": "rec_scroll_storm_q4",
+          "gold": 9000
+        },
+        {
+          "id": "rec_word_blood",
+          "gold": 9000
+        },
+        {
+          "id": "rec_word_ember",
+          "gold": 9000
+        },
+        {
+          "id": "rec_word_frost",
+          "gold": 9000
+        },
+        {
+          "id": "rec_word_fury",
+          "gold": 9000
+        },
+        {
+          "id": "rec_word_hunt",
+          "gold": 9000
+        },
+        {
+          "id": "rec_word_ward",
           "gold": 9000
         }
       ]

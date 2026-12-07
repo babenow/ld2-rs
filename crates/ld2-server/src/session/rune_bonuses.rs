@@ -16,15 +16,27 @@ pub(super) async fn socket_bonuses(
     for (uid, sockets_json) in equipped_sockets {
         let sockets: Vec<Value> = serde_json::from_value(sockets_json.clone()).unwrap_or_default();
         for socket in sockets {
+            // M104: копии слова в занятых им сокетах — бонус один раз.
+            if socket
+                .get("rune")
+                .and_then(|r| r.get("word_owner"))
+                .and_then(|v| v.as_bool())
+                == Some(false)
+            {
+                continue;
+            }
             let Some(gem_id) = socket.get("def_id").and_then(|v| v.as_str()) else {
                 continue;
             };
             let Ok(Some(gem)) = db::items::def(pool, gem_id).await else {
                 continue;
             };
-            if gem.item_type != crate::consts::ITEM_TYPE_GEM
-                && gem.item_type != crate::consts::ITEM_TYPE_RUNE
-            {
+            if !matches!(
+                gem.item_type.as_str(),
+                crate::consts::ITEM_TYPE_GEM
+                    | crate::consts::ITEM_TYPE_RUNE
+                    | crate::consts::ITEM_TYPE_RUNE_WORD
+            ) {
                 continue;
             }
             let mut bonuses = super::rules::content_bonuses(&gem);

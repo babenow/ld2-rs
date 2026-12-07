@@ -24,6 +24,10 @@ pub struct RuneInfo {
     /// или руны → клиент фолбэчит стабильным хешем имени руны.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub glyph: Option<String>,
+    /// M104: слово занимает несколько сокетов; `false` — копия-заполнитель
+    /// (второй/третий слот), чтобы каст и прок срабатывали один раз.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub word_owner: Option<bool>,
     /// M24: класс руны (`stats.class`: warrior|archer|mage) — каст
     /// и авто-приём только своему классу; аддитивно §11: поля нет у
     /// сервера/старой записи → любому классу.

@@ -45,6 +45,7 @@ mod creature_desc;
 mod dual_wield;
 mod equip;
 mod guild;
+mod inscribe;
 mod item_desc;
 mod popup;
 mod socket;
@@ -56,6 +57,7 @@ use super::{
     act_btn, char_card_origin, clamp_char_size, scrollable_tab, DragSource, ItemDrag, PopupDrag,
     PopupKind, PopupResize, Root, SendSlot,
 };
+pub(crate) use inscribe::*;
 pub(crate) use item_desc::item_description_body;
 pub(crate) use widgets::*;
 
@@ -164,6 +166,7 @@ mod tests {
                 glyph: None,
                 detail: None,
                 rarity: None,
+                word_owner: None,
             }),
         };
         // Оружие: rune, rune, gem — гем идёт в слот2, руна в свободный0.
@@ -210,6 +213,7 @@ mod tests {
                 glyph: Some("f".into()),
                 detail: None,
                 rarity: None,
+                word_owner: None,
             }),
         };
         let occupied = socket_with("Руна огня");
@@ -257,6 +261,7 @@ mod tests {
                 glyph: Some("f".into()),
                 detail: None,
                 rarity: None,
+                word_owner: None,
             }),
         };
 
@@ -295,6 +300,7 @@ mod tests {
                 glyph: None,
                 detail: None,
                 rarity: Some("rare".into()),
+                word_owner: None,
             }),
         };
         assert_eq!(
@@ -415,6 +421,7 @@ mod tests {
                 glyph: None,
                 detail: None,
                 rarity: None,
+                word_owner: None,
             }),
             accepts: Some("rune".into()),
         };

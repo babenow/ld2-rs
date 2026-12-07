@@ -10558,6 +10558,1972 @@
       "station_label": "Алхимический стол (лаборатория)",
       "learned_by_default": false,
       "crit_output": "potion_mana_ultimate"
+    },
+    {
+      "id": "rec_rune_binding",
+      "name": "Руна Игг",
+      "profession": "scribe",
+      "rank": 2,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 50,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment_q2",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q2",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q2",
+          "qty": 1
+        }
+      ],
+      "time_s": 7,
+      "xp": {
+        "profession": 500
+      },
+      "output": {
+        "type": "rune_binding",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_rune_bloodletter",
+      "name": "Руна Каш",
+      "profession": "scribe",
+      "rank": 2,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 50,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment_q2",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q2",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q2",
+          "qty": 1
+        }
+      ],
+      "time_s": 7,
+      "xp": {
+        "profession": 500
+      },
+      "output": {
+        "type": "rune_bloodletter",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_rune_fire",
+      "name": "Руна Лок",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q1",
+          "qty": 1
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 250
+      },
+      "output": {
+        "type": "rune_fire",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_rune_flame_ash",
+      "name": "Руна Хель",
+      "profession": "scribe",
+      "rank": 3,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 100,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment_q3",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q3",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q3",
+          "qty": 1
+        }
+      ],
+      "time_s": 8,
+      "xp": {
+        "profession": 900
+      },
+      "output": {
+        "type": "rune_flame_ash",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_rune_flame_gust",
+      "name": "Руна Соль",
+      "profession": "scribe",
+      "rank": 2,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 50,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment_q2",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q2",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q2",
+          "qty": 1
+        }
+      ],
+      "time_s": 7,
+      "xp": {
+        "profession": 500
+      },
+      "output": {
+        "type": "rune_flame_gust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_rune_flame_spark",
+      "name": "Руна Мани",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q1",
+          "qty": 1
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 250
+      },
+      "output": {
+        "type": "rune_flame_spark",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_rune_frost",
+      "name": "Руна Нид",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q1",
+          "qty": 1
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 250
+      },
+      "output": {
+        "type": "rune_frost",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_rune_fury",
+      "name": "Руна Один",
+      "profession": "scribe",
+      "rank": 2,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 50,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment_q2",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q2",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q2",
+          "qty": 1
+        }
+      ],
+      "time_s": 7,
+      "xp": {
+        "profession": 500
+      },
+      "output": {
+        "type": "rune_fury",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_rune_hawk_eye",
+      "name": "Руна Хейм",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q1",
+          "qty": 1
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 250
+      },
+      "output": {
+        "type": "rune_hawk_eye",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_rune_hawk_sting",
+      "name": "Руна Фен",
+      "profession": "scribe",
+      "rank": 3,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 100,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment_q3",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q3",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q3",
+          "qty": 1
+        }
+      ],
+      "time_s": 8,
+      "xp": {
+        "profession": 900
+      },
+      "output": {
+        "type": "rune_hawk_sting",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_rune_hawk_wind",
+      "name": "Руна Сив",
+      "profession": "scribe",
+      "rank": 2,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 50,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment_q2",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q2",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q2",
+          "qty": 1
+        }
+      ],
+      "time_s": 7,
+      "xp": {
+        "profession": 500
+      },
+      "output": {
+        "type": "rune_hawk_wind",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_rune_marksman",
+      "name": "Руна Улль",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q1",
+          "qty": 1
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 250
+      },
+      "output": {
+        "type": "rune_marksman",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_rune_storm",
+      "name": "Руна Тор",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q1",
+          "qty": 1
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 250
+      },
+      "output": {
+        "type": "rune_storm",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_rune_stunning",
+      "name": "Руна Тал",
+      "profession": "scribe",
+      "rank": 2,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 50,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment_q2",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q2",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q2",
+          "qty": 1
+        }
+      ],
+      "time_s": 7,
+      "xp": {
+        "profession": 500
+      },
+      "output": {
+        "type": "rune_stunning",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_rune_warding",
+      "name": "Руна Баль",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q1",
+          "qty": 1
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 250
+      },
+      "output": {
+        "type": "rune_warding",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_rune_wolf_blood",
+      "name": "Руна Ёрд",
+      "profession": "scribe",
+      "rank": 2,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 50,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment_q2",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q2",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q2",
+          "qty": 1
+        }
+      ],
+      "time_s": 7,
+      "xp": {
+        "profession": 500
+      },
+      "output": {
+        "type": "rune_wolf_blood",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_rune_wolf_rage",
+      "name": "Руна Ван",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q1",
+          "qty": 1
+        }
+      ],
+      "time_s": 6,
+      "xp": {
+        "profession": 250
+      },
+      "output": {
+        "type": "rune_wolf_rage",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_rune_wolf_wail",
+      "name": "Руна Фрей",
+      "profession": "scribe",
+      "rank": 3,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 100,
+      "inputs": [
+        {
+          "type": "parchment",
+          "id": "parchment_q3",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q3",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q3",
+          "qty": 1
+        }
+      ],
+      "time_s": 8,
+      "xp": {
+        "profession": 900
+      },
+      "output": {
+        "type": "rune_wolf_wail",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_great_rune_fire",
+      "name": "Великая руна Лок",
+      "profession": "scribe",
+      "rank": 4,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_fire",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q4",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q4",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q4",
+          "qty": 1
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 1500
+      },
+      "output": {
+        "type": "rune_great_fire",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_great_rune_frost",
+      "name": "Великая руна Нид",
+      "profession": "scribe",
+      "rank": 4,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_frost",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q4",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q4",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q4",
+          "qty": 1
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 1500
+      },
+      "output": {
+        "type": "rune_great_frost",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_great_rune_fury",
+      "name": "Великая руна Один",
+      "profession": "scribe",
+      "rank": 4,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_fury",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q4",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q4",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q4",
+          "qty": 1
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 1500
+      },
+      "output": {
+        "type": "rune_great_fury",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_great_rune_warding",
+      "name": "Великая руна Баль",
+      "profession": "scribe",
+      "rank": 4,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_warding",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q4",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q4",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q4",
+          "qty": 1
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 1500
+      },
+      "output": {
+        "type": "rune_great_warding",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_great_rune_hawk_sting",
+      "name": "Великая руна Фен",
+      "profession": "scribe",
+      "rank": 4,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_hawk_sting",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q4",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q4",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q4",
+          "qty": 1
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 1500
+      },
+      "output": {
+        "type": "rune_great_hawk_sting",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_great_rune_storm",
+      "name": "Великая руна Тор",
+      "profession": "scribe",
+      "rank": 4,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 150,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_storm",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q4",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q4",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q4",
+          "qty": 1
+        }
+      ],
+      "time_s": 10,
+      "xp": {
+        "profession": 1500
+      },
+      "output": {
+        "type": "rune_great_storm",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_word_ember",
+      "name": "Слово Угля",
+      "profession": "scribe",
+      "rank": 5,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 200,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_fire",
+          "qty": 1
+        },
+        {
+          "type": "rune",
+          "id": "rune_flame_gust",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q5",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q5",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q5",
+          "qty": 1
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 2000
+      },
+      "output": {
+        "type": "word_ember",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_word_frost",
+      "name": "Слово Стужи",
+      "profession": "scribe",
+      "rank": 5,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 200,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_frost",
+          "qty": 1
+        },
+        {
+          "type": "rune",
+          "id": "rune_storm",
+          "qty": 1
+        },
+        {
+          "type": "rune",
+          "id": "rune_flame_spark",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q5",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q5",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q5",
+          "qty": 1
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 2000
+      },
+      "output": {
+        "type": "word_frost",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_word_hunt",
+      "name": "Слово Охоты",
+      "profession": "scribe",
+      "rank": 5,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 200,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_hawk_eye",
+          "qty": 1
+        },
+        {
+          "type": "rune",
+          "id": "rune_hawk_wind",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q5",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q5",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q5",
+          "qty": 1
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 2000
+      },
+      "output": {
+        "type": "word_hunt",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_word_blood",
+      "name": "Слово Крови",
+      "profession": "scribe",
+      "rank": 5,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 200,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_bloodletter",
+          "qty": 1
+        },
+        {
+          "type": "rune",
+          "id": "rune_wolf_blood",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q5",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q5",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q5",
+          "qty": 1
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 2000
+      },
+      "output": {
+        "type": "word_blood",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_word_fury",
+      "name": "Слово Ярости",
+      "profession": "scribe",
+      "rank": 5,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 200,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_fury",
+          "qty": 1
+        },
+        {
+          "type": "rune",
+          "id": "rune_wolf_rage",
+          "qty": 1
+        },
+        {
+          "type": "rune",
+          "id": "rune_marksman",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q5",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q5",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q5",
+          "qty": 1
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 2000
+      },
+      "output": {
+        "type": "word_fury",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_word_ward",
+      "name": "Слово Защиты",
+      "profession": "scribe",
+      "rank": 5,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 200,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_warding",
+          "qty": 1
+        },
+        {
+          "type": "rune",
+          "id": "rune_stunning",
+          "qty": 1
+        },
+        {
+          "type": "parchment",
+          "id": "parchment_q5",
+          "qty": 1
+        },
+        {
+          "type": "ink",
+          "id": "ink_q5",
+          "qty": 1
+        },
+        {
+          "type": "material",
+          "id": "essence_q5",
+          "qty": 1
+        }
+      ],
+      "time_s": 12,
+      "xp": {
+        "profession": 2000
+      },
+      "output": {
+        "type": "word_ward",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": false
+    },
+    {
+      "id": "rec_disassemble_rune_binding",
+      "name": "Разобрать: Руна Игг",
+      "profession": "scribe",
+      "rank": 2,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_binding",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 125
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_bloodletter",
+      "name": "Разобрать: Руна Каш",
+      "profession": "scribe",
+      "rank": 2,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_bloodletter",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 125
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_fire",
+      "name": "Разобрать: Руна Лок",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_fire",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 62
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_flame_ash",
+      "name": "Разобрать: Руна Хель",
+      "profession": "scribe",
+      "rank": 3,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_flame_ash",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 225
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_flame_gust",
+      "name": "Разобрать: Руна Соль",
+      "profession": "scribe",
+      "rank": 2,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_flame_gust",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 125
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_flame_spark",
+      "name": "Разобрать: Руна Мани",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_flame_spark",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 62
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_frost",
+      "name": "Разобрать: Руна Нид",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_frost",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 62
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_fury",
+      "name": "Разобрать: Руна Один",
+      "profession": "scribe",
+      "rank": 2,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_fury",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 125
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_hawk_eye",
+      "name": "Разобрать: Руна Хейм",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_hawk_eye",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 62
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_hawk_sting",
+      "name": "Разобрать: Руна Фен",
+      "profession": "scribe",
+      "rank": 3,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_hawk_sting",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 225
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_hawk_wind",
+      "name": "Разобрать: Руна Сив",
+      "profession": "scribe",
+      "rank": 2,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_hawk_wind",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 125
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_marksman",
+      "name": "Разобрать: Руна Улль",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_marksman",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 62
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_storm",
+      "name": "Разобрать: Руна Тор",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_storm",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 62
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_stunning",
+      "name": "Разобрать: Руна Тал",
+      "profession": "scribe",
+      "rank": 2,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_stunning",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 125
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_warding",
+      "name": "Разобрать: Руна Баль",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_warding",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 62
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_wolf_blood",
+      "name": "Разобрать: Руна Ёрд",
+      "profession": "scribe",
+      "rank": 2,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_wolf_blood",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 125
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_wolf_rage",
+      "name": "Разобрать: Руна Ван",
+      "profession": "scribe",
+      "rank": 1,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_wolf_rage",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 62
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_wolf_wail",
+      "name": "Разобрать: Руна Фрей",
+      "profession": "scribe",
+      "rank": 3,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_wolf_wail",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 225
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_great_fire",
+      "name": "Разобрать: Великая руна Лок",
+      "profession": "scribe",
+      "rank": 4,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_great_fire",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 375
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_great_frost",
+      "name": "Разобрать: Великая руна Нид",
+      "profession": "scribe",
+      "rank": 4,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_great_frost",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 375
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_great_fury",
+      "name": "Разобрать: Великая руна Один",
+      "profession": "scribe",
+      "rank": 4,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_great_fury",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 375
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_great_warding",
+      "name": "Разобрать: Великая руна Баль",
+      "profession": "scribe",
+      "rank": 4,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_great_warding",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 375
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_great_hawk_sting",
+      "name": "Разобрать: Великая руна Фен",
+      "profession": "scribe",
+      "rank": 4,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_great_hawk_sting",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 375
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
+    },
+    {
+      "id": "rec_disassemble_rune_great_storm",
+      "name": "Разобрать: Великая руна Тор",
+      "profession": "scribe",
+      "rank": 4,
+      "station": "scribe_table",
+      "tool": {
+        "type": "quill"
+      },
+      "requires": {},
+      "required_level": 1,
+      "inputs": [
+        {
+          "type": "rune",
+          "id": "rune_great_storm",
+          "qty": 1
+        }
+      ],
+      "time_s": 3,
+      "xp": {
+        "profession": 375
+      },
+      "output": {
+        "type": "rune_dust",
+        "qty": 1
+      },
+      "station_label": "Стол начертателя (деревня)",
+      "learned_by_default": true
     }
   ]
 }

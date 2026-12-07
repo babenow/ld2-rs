@@ -269,7 +269,7 @@ mod tests {
                 .get("rank")
                 .and_then(|value| value.as_u64())
                 .unwrap_or(0);
-            assert!((1..=3).contains(&rank), "{}: ранг 1..=3", item.id);
+            assert!((1..=4).contains(&rank), "{}: ранг 1..=4", item.id);
             let bonuses = item
                 .stats
                 .get("bonuses")
@@ -278,7 +278,7 @@ mod tests {
             for row in bonuses {
                 let param = row.get("param").and_then(|value| value.as_str()).unwrap();
                 let value = row.get("value").and_then(|value| value.as_i64()).unwrap();
-                let gem_id = format!("gem_stone_{param}_{rank}");
+                let gem_id = format!("gem_stone_{param}_{}", rank.min(3));
                 let gem = content
                     .items
                     .iter()
@@ -292,7 +292,41 @@ mod tests {
                 );
             }
         }
-        assert_eq!(glyphs.len(), 18, "по глифу на каждую из 18 рун");
+        assert_eq!(
+            glyphs.len(),
+            24,
+            "24 руны (18 обычных + 6 великих) с уникальными глифами"
+        );
+        let words: Vec<_> = content
+            .items
+            .iter()
+            .filter(|item| item.item_type == "rune_word")
+            .collect();
+        assert_eq!(words.len(), 6, "шесть рунных слов");
+        for word in words {
+            assert_eq!(word.rarity, "epic", "{}: слово эпическое", word.id);
+            let rank = word.stats.get("rank").and_then(|value| value.as_u64());
+            assert_eq!(rank, Some(5), "{}: слово 5 ранга", word.id);
+            let sockets = word.stats.get("sockets").and_then(|value| value.as_u64());
+            assert!(matches!(sockets, Some(2..=3)), "{}: 2–3 сокета", word.id);
+            let runes = word.stats.get("runes").and_then(|value| value.as_array());
+            assert_eq!(
+                runes.map(Vec::len),
+                sockets.map(|s| s as usize),
+                "{}: руны=сокеты",
+                word.id
+            );
+            let glyph = word
+                .stats
+                .get("glyph")
+                .and_then(|value| value.as_str())
+                .unwrap_or("");
+            assert!(
+                (2..=3).contains(&glyph.chars().count()),
+                "{}: глиф слова",
+                word.id
+            );
+        }
     }
 
     #[test]

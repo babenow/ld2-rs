@@ -84,12 +84,11 @@ pub(crate) fn equipped_rune_items(snap: &StateSnapshot) -> Vec<&ItemSnapshot> {
         .iter()
         .filter(|i| equipped.contains(i.uid.as_str()))
         .filter(|i| {
-            i.sockets
-                .iter()
-                .flatten()
-                // M24: самоцветы живут в том же поле `rune`, но
-                // заклинания не имеют — на панель каста не идут.
-                .any(|s| s.rune.as_ref().is_some_and(|r| !r.spell.is_empty()))
+            i.sockets.iter().flatten().any(|s| {
+                s.rune
+                    .as_ref()
+                    .is_some_and(|r| !r.spell.is_empty() && r.word_owner != Some(false))
+            })
         })
         .collect()
 }
@@ -103,16 +102,14 @@ impl Root {
             .store
             .session
             .as_ref()
-            .map(|s| s.magic.mana.rune_cost)
-            .unwrap_or(0);
+            .map_or(0, |s| s.magic.mana.rune_cost);
         for staff in equipped_rune_items(snap) {
             if let Some(socket) = staff.sockets.iter().flatten().find(|socket| {
                 socket.rune.as_ref().is_some_and(|r| {
-                    snap.char.rune_energy as i64 >= r.cost.unwrap_or(1)
-                        // M24: самоцвет — не руна, каст не из него.
+                    r.word_owner != Some(false)
+                        && snap.char.rune_energy as i64 >= r.cost.unwrap_or(1)
                         && !r.spell.is_empty()
                         && (rune_cost <= 0 || snap.char.mp.cur >= rune_cost)
-                        // M24: класс руны — каст только своему классу.
                         && r.class
                             .as_deref()
                             .is_none_or(|c| snap.char.profile.as_deref() == Some(c))

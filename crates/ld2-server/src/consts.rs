@@ -43,6 +43,7 @@ pub const ITEM_TYPE_ARMOR: &str = "armor";
 pub const ITEM_TYPE_SHIELD: &str = "shield";
 pub const ITEM_TYPE_GEM: &str = "gem";
 pub const ITEM_TYPE_RUNE: &str = "rune";
+pub const ITEM_TYPE_RUNE_WORD: &str = "rune_word";
 pub const ITEM_TYPE_STAFF: &str = "staff";
 pub const ITEM_TYPE_WAND: &str = "wand";
 pub const ITEM_TYPE_POTION: &str = "potion";

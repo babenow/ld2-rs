@@ -55,6 +55,9 @@ pub(super) fn validate(
         }
     }
     for recipe in &content.recipes {
+        if recipe.learned_by_default {
+            continue;
+        }
         if !seen.contains(recipe.id.as_str()) {
             problems.push(format!(
                 "тренировочные рецепты: {} не в каталоге",

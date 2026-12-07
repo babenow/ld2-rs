@@ -40,6 +40,7 @@ mod recipe_learn;
 mod rune_bonuses;
 pub(crate) use char_runes::refresh_char_runes;
 pub(crate) mod rules;
+mod socket_words;
 mod socketing;
 mod talents;
 mod trade;

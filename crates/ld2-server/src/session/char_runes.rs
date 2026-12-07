@@ -33,6 +33,10 @@ pub(crate) async fn refresh_char_runes(state: &crate::state::SharedState, char_i
         let Some(rune) = slot.get("rune").filter(|r| !r.is_null()) else {
             continue;
         };
+        // M104: копии слова в занятых им сокетах не участвуют повторно.
+        if rune.get("word_owner").and_then(|v| v.as_bool()) == Some(false) {
+            continue;
+        }
         let Some(rune_def_id) = slot.get("def_id").and_then(|v| v.as_str()) else {
             continue;
         };
