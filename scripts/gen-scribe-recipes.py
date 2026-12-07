@@ -29,7 +29,7 @@ def mats(rank):
 def recipe(rid, name, rank, inputs, xp, out_id, time_s, default=False, gold=1):
     return {
         "id": rid, "name": name, "profession": "scribe", "rank": rank,
-        "station": "scribe_table", "tool": {"type": "quill"}, "requires": {},
+        "station": "scribe_table", "requires": {},
         "required_level": 1 if default else {1: 1, 2: 50, 3: 100, 4: 150, 5: 200}[rank],
         "inputs": inputs, "time_s": time_s, "xp": {"profession": xp},
         "output": {"type": out_id, "qty": 1},

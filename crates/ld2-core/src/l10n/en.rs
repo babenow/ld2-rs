@@ -295,7 +295,7 @@ pub(super) fn t(key: Key) -> &'static str {
         PartyConvertRaidBtn => "To raid",
         PartyConvertPartyBtn => "To party",
         StationNoProfession => "Nothing happens…",
-        StationNoTool => "A blacksmith hammer is required.",
+        StationNoTool => "A tool is required.",
         CraftRank => "Rank {n}",
         CraftMaterials => "Materials",
         CraftStation => "Station",

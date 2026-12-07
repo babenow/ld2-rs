@@ -111,7 +111,7 @@ async fn scribe_crafts_runes_great_runes_words_and_dust() {
     assert_eq!(c.ack(seq).await["result"], "ok", "learn scribe");
     c.wait_event("evt/craft/profession").await;
     common::learn_all_recipes(&db_url, &char_id).await;
-    grant(&db_url, &char_id, "quill", 1).await;
+    // M104-fix: стол начертателя не требует инструмента — только профессию.
 
     // Руна 1 ранга: пергамент + чернила + эссенция.
     for id in ["parchment", "ink", "essence_q1"] {

@@ -296,7 +296,7 @@ pub(super) fn t(key: Key) -> &'static str {
         PartyConvertRaidBtn => "В рейд",
         PartyConvertPartyBtn => "В группу",
         StationNoProfession => "Никакого эффекта…",
-        StationNoTool => "Нужен кузнечный молот.",
+        StationNoTool => "Нужен инструмент.",
         CraftRank => "Ранг {n}",
         CraftMaterials => "Материалы",
         CraftStation => "Станок",

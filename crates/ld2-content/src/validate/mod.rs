@@ -110,6 +110,33 @@ mod tests {
         );
     }
 
+    /// M104-fix: стол начертателя работает по профессии, без инструмента.
+    #[test]
+    fn scribe_station_and_recipes_need_no_tool() {
+        let content = repo_content();
+        let station = content
+            .locations
+            .iter()
+            .flat_map(|location| &location.entities)
+            .find(|entity| entity.id == "st_scribe")
+            .expect("стол начертателя");
+        assert!(
+            station.extra.get("tool").is_none(),
+            "станция не должна требовать инструмент"
+        );
+        for recipe in content
+            .recipes
+            .iter()
+            .filter(|recipe| recipe.profession == "scribe")
+        {
+            assert!(
+                recipe.tool.is_none(),
+                "{} не должен требовать инструмент",
+                recipe.id
+            );
+        }
+    }
+
     /// E5.2: битые ссылки диалогов/магазинов — предупреждения (не ошибки).
     #[test]
     fn broken_npc_references_are_warnings() {

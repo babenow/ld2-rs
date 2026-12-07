@@ -64,9 +64,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -8923,9 +8920,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -8951,9 +8945,6 @@
       "profession": "scribe",
       "rank": 2,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 50,
       "inputs": [
@@ -8984,9 +8975,6 @@
       "profession": "scribe",
       "rank": 3,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 100,
       "inputs": [
@@ -9017,9 +9005,6 @@
       "profession": "scribe",
       "rank": 4,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 150,
       "inputs": [
@@ -9050,9 +9035,6 @@
       "profession": "scribe",
       "rank": 5,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 200,
       "inputs": [
@@ -9083,9 +9065,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -9112,9 +9091,6 @@
       "profession": "scribe",
       "rank": 2,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 50,
       "inputs": [
@@ -9146,9 +9122,6 @@
       "profession": "scribe",
       "rank": 3,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 100,
       "inputs": [
@@ -9180,9 +9153,6 @@
       "profession": "scribe",
       "rank": 4,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 150,
       "inputs": [
@@ -9214,9 +9184,6 @@
       "profession": "scribe",
       "rank": 5,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 200,
       "inputs": [
@@ -9248,9 +9215,6 @@
       "profession": "scribe",
       "rank": 2,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 38,
       "inputs": [
@@ -9289,9 +9253,6 @@
       "profession": "scribe",
       "rank": 3,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 75,
       "inputs": [
@@ -9330,9 +9291,6 @@
       "profession": "scribe",
       "rank": 4,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 113,
       "inputs": [
@@ -9371,9 +9329,6 @@
       "profession": "scribe",
       "rank": 5,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 150,
       "inputs": [
@@ -9412,9 +9367,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 10,
       "inputs": [
@@ -9447,9 +9399,6 @@
       "profession": "scribe",
       "rank": 2,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 38,
       "inputs": [
@@ -9488,9 +9437,6 @@
       "profession": "scribe",
       "rank": 3,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 75,
       "inputs": [
@@ -9529,9 +9475,6 @@
       "profession": "scribe",
       "rank": 4,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 113,
       "inputs": [
@@ -9570,9 +9513,6 @@
       "profession": "scribe",
       "rank": 5,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 150,
       "inputs": [
@@ -9611,9 +9551,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 20,
       "inputs": [
@@ -9646,9 +9583,6 @@
       "profession": "scribe",
       "rank": 2,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 38,
       "inputs": [
@@ -9687,9 +9621,6 @@
       "profession": "scribe",
       "rank": 3,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 75,
       "inputs": [
@@ -9728,9 +9659,6 @@
       "profession": "scribe",
       "rank": 4,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 113,
       "inputs": [
@@ -9769,9 +9697,6 @@
       "profession": "scribe",
       "rank": 5,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 150,
       "inputs": [
@@ -10565,9 +10490,6 @@
       "profession": "scribe",
       "rank": 2,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 50,
       "inputs": [
@@ -10604,9 +10526,6 @@
       "profession": "scribe",
       "rank": 2,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 50,
       "inputs": [
@@ -10643,9 +10562,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -10682,9 +10598,6 @@
       "profession": "scribe",
       "rank": 3,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 100,
       "inputs": [
@@ -10721,9 +10634,6 @@
       "profession": "scribe",
       "rank": 2,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 50,
       "inputs": [
@@ -10760,9 +10670,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -10799,9 +10706,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -10838,9 +10742,6 @@
       "profession": "scribe",
       "rank": 2,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 50,
       "inputs": [
@@ -10877,9 +10778,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -10916,9 +10814,6 @@
       "profession": "scribe",
       "rank": 3,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 100,
       "inputs": [
@@ -10955,9 +10850,6 @@
       "profession": "scribe",
       "rank": 2,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 50,
       "inputs": [
@@ -10994,9 +10886,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -11033,9 +10922,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -11072,9 +10958,6 @@
       "profession": "scribe",
       "rank": 2,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 50,
       "inputs": [
@@ -11111,9 +10994,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -11150,9 +11030,6 @@
       "profession": "scribe",
       "rank": 2,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 50,
       "inputs": [
@@ -11189,9 +11066,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -11228,9 +11102,6 @@
       "profession": "scribe",
       "rank": 3,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 100,
       "inputs": [
@@ -11267,9 +11138,6 @@
       "profession": "scribe",
       "rank": 4,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 150,
       "inputs": [
@@ -11311,9 +11179,6 @@
       "profession": "scribe",
       "rank": 4,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 150,
       "inputs": [
@@ -11355,9 +11220,6 @@
       "profession": "scribe",
       "rank": 4,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 150,
       "inputs": [
@@ -11399,9 +11261,6 @@
       "profession": "scribe",
       "rank": 4,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 150,
       "inputs": [
@@ -11443,9 +11302,6 @@
       "profession": "scribe",
       "rank": 4,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 150,
       "inputs": [
@@ -11487,9 +11343,6 @@
       "profession": "scribe",
       "rank": 4,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 150,
       "inputs": [
@@ -11531,9 +11384,6 @@
       "profession": "scribe",
       "rank": 5,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 200,
       "inputs": [
@@ -11580,9 +11430,6 @@
       "profession": "scribe",
       "rank": 5,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 200,
       "inputs": [
@@ -11634,9 +11481,6 @@
       "profession": "scribe",
       "rank": 5,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 200,
       "inputs": [
@@ -11683,9 +11527,6 @@
       "profession": "scribe",
       "rank": 5,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 200,
       "inputs": [
@@ -11732,9 +11573,6 @@
       "profession": "scribe",
       "rank": 5,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 200,
       "inputs": [
@@ -11786,9 +11624,6 @@
       "profession": "scribe",
       "rank": 5,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 200,
       "inputs": [
@@ -11835,9 +11670,6 @@
       "profession": "scribe",
       "rank": 2,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -11864,9 +11696,6 @@
       "profession": "scribe",
       "rank": 2,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -11893,9 +11722,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -11922,9 +11748,6 @@
       "profession": "scribe",
       "rank": 3,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -11951,9 +11774,6 @@
       "profession": "scribe",
       "rank": 2,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -11980,9 +11800,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -12009,9 +11826,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -12038,9 +11852,6 @@
       "profession": "scribe",
       "rank": 2,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -12067,9 +11878,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -12096,9 +11904,6 @@
       "profession": "scribe",
       "rank": 3,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -12125,9 +11930,6 @@
       "profession": "scribe",
       "rank": 2,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -12154,9 +11956,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -12183,9 +11982,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -12212,9 +12008,6 @@
       "profession": "scribe",
       "rank": 2,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -12241,9 +12034,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -12270,9 +12060,6 @@
       "profession": "scribe",
       "rank": 2,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -12299,9 +12086,6 @@
       "profession": "scribe",
       "rank": 1,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -12328,9 +12112,6 @@
       "profession": "scribe",
       "rank": 3,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -12357,9 +12138,6 @@
       "profession": "scribe",
       "rank": 4,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -12386,9 +12164,6 @@
       "profession": "scribe",
       "rank": 4,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -12415,9 +12190,6 @@
       "profession": "scribe",
       "rank": 4,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -12444,9 +12216,6 @@
       "profession": "scribe",
       "rank": 4,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -12473,9 +12242,6 @@
       "profession": "scribe",
       "rank": 4,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [
@@ -12502,9 +12268,6 @@
       "profession": "scribe",
       "rank": 4,
       "station": "scribe_table",
-      "tool": {
-        "type": "quill"
-      },
       "requires": {},
       "required_level": 1,
       "inputs": [

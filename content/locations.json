@@ -62,8 +62,7 @@
           "kind": "object",
           "name": "Стол начертателя",
           "station": "scribe_table",
-          "profession": "scribe",
-          "tool": "quill"
+          "profession": "scribe"
         },
         {
           "id": "st_jeweler",

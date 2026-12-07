@@ -116,7 +116,6 @@ def recipe(rid, name, rank, level, inputs, time_s, xp, output, **kw):
         "profession": "scribe",
         "rank": rank,
         "station": "scribe_table",
-        "tool": {"type": "quill"},
         "requires": {},
         "required_level": level,
         "inputs": inputs_json(inputs),
@@ -206,36 +205,18 @@ def main():
             recipes_by_id[rc["id"]] = rc
             added_recipes += 1
 
-    # Перо начертателя и артефакт — у городского старосты.
+    # Артефакт — у городского старосты.
     for npc in shops_doc["npcs"]:
         if npc["id"] != "npc_city_elder":
             continue
         for tab in npc["currencies"]:
             if tab["currency"] != "gold_coin":
                 continue
-            if "tool_quill" not in tab["items"]:
-                anchor = "tool_needle"
-                pos = tab["items"].index(anchor) + 1 if anchor in tab["items"] else len(tab["items"])
-                tab["items"].insert(pos, "tool_quill")
-            npc.setdefault("stock", {})["tool_quill"] = [1, 3]
             if ARTIFACT["id"] not in tab["items"]:
                 anchor = "artifact_spindle"
                 pos = tab["items"].index(anchor) + 1 if anchor in tab["items"] else len(tab["items"])
                 tab["items"].insert(pos, ARTIFACT["id"])
             npc.setdefault("stock", {})[ARTIFACT["id"]] = [1, 1]
-
-    # Перекрафты — у старосты (тренер всех профессий).
-    for creature in creatures_doc["creatures"]:
-        if creature.get("id") != "npc_elder":
-            continue
-        trainer = creature.setdefault("trainer", {})
-        trainer.setdefault("recipes", [])
-        have = {r["id"] for r in trainer["recipes"]}
-        for rc in new_recipes:
-            if rc.get("quality_target") and rc["id"] not in have:
-                gold = 300 if rc["quality_target"] == 1 else 450 if rc["quality_target"] == 2 \
-                    else 700 if rc["quality_target"] == 3 else 1200
-                trainer["recipes"].append({"id": rc["id"], "gold": gold})
 
     for path, doc in [
         (CONTENT / "items.json", items_doc),

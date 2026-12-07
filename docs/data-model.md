@@ -248,7 +248,7 @@ level)`. Две шкалы: **уровень** 0…250 и **ранг** 1…5; р
 |---|---|---|---|---|---|---|---|
 | `rec_potion_heal` | alchemist | `alchemy_table` | — | `herb` ×2, `flask_q1` | 3 с | 65 | `potion_heal` |
 | `rec_staff_oak` | woodcarver | `workbench` | `chisel` | `wood_oak` ×3 | 5 с | 65 | `staff_apprentice` |
-| `rec_scroll_frost` | scribe | `scribe_table` | `quill` | `parchment` ×1, `ink` ×1 | 4 с | 65 | `scroll_frost` |
+| `rec_scroll_frost` | scribe | `scribe_table` | — | `parchment` ×1, `ink` ×1 | 4 с | 65 | `scroll_frost` |
 
 Станок ищется среди объектов локации по `station`; рецепт без станка
 крафтится где угодно. Запущенный крафт хранится в `craft_jobs`
