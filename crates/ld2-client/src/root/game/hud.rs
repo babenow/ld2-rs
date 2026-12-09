@@ -297,7 +297,7 @@ impl Root {
                 block = block.child(view);
             }
         }
-        if entity.kind == EntityKind::Monster {
+        if entity.kind == EntityKind::Monster && self.config.enemy_hp_visible {
             if let (Some(next), Some(interval)) = (entity.next_attack_at, entity.attack_interval) {
                 if interval > 0 {
                     let now = self.now_ms();
@@ -339,10 +339,12 @@ impl Root {
                 );
                 // M53: каст-бар — как бар атаки, на всё время подготовки
                 // навыка (`evt/mob/cast.ends_at`).
-                if let Some((started, ends)) = self.store.mob_casts.get(&target_id) {
-                    let span = (*ends - *started).max(1) as f32;
-                    let frac = ((self.now_ms() - *started) as f32 / span).clamp(0.0, 1.0);
-                    block = block.child(bar(frac, String::new(), pal.warn, pal));
+                if self.config.enemy_hp_visible {
+                    if let Some((started, ends)) = self.store.mob_casts.get(&target_id) {
+                        let span = (*ends - *started).max(1) as f32;
+                        let frac = ((self.now_ms() - *started) as f32 / span).clamp(0.0, 1.0);
+                        block = block.child(bar(frac, String::new(), pal.warn, pal));
+                    }
                 }
             }
         }
@@ -355,8 +357,6 @@ impl Root {
     // ── центр: локация, выходы, сущности ──────────────────────────────────
 
     pub(crate) fn location_block(&mut self, pal: &Palette, loc: &LocationSnapshot) -> Div {
-        // M25: без названия и флагов (заказчик): описание, дивидер
-        // Ely и сразу лог — приклеен к низу описания.
         let mut col = div().flex().flex_col();
         col = col.child(
             div()
