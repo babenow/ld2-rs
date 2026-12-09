@@ -291,8 +291,9 @@ impl Root {
         let hp = (
             self.config.enemy_hp_display.clone(),
             self.config.enemy_hp_visible,
+            self.config.target_hp_visible,
         );
-        body = body.child(widgets::enemy_hp_row(cx, pal, lang, hp.0, hp.1));
+        body = body.child(widgets::enemy_hp_row(cx, pal, lang, hp.0, hp.1, hp.2));
 
         // Путь конфига (ФР-19: импорт/экспорт — правка файла вручную).
         if let Ok(dirs) = ld2_core::config::project_dirs() {

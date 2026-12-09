@@ -243,6 +243,7 @@ pub(super) fn t(key: Key) -> &'static str {
         SettingsAfarLiving => "«Вдали»: только живые",
         SettingsAfarNpcs => "«Вдали»: показывать NPC",
         SettingsEnemyHp => "Отображение HP противников",
+        SettingsTargetHp => "HP цели",
         EnemyHpNumbers => "Цифрами",
         EnemyHpBar => "Шкалой",
         EnemyHpPercents => "Процентами",
@@ -297,7 +298,6 @@ pub(super) fn t(key: Key) -> &'static str {
         ChRaid => "Рейд",
         ChGuild => "Гильдия",
         ChWhisper => "Шёпот",
-        // M8: группа, сделка, гильдия
         PartyLabel => "Группа",
         PartyConvertRaidBtn => "В рейд",
         PartyConvertPartyBtn => "В группу",

@@ -291,13 +291,13 @@ impl Root {
             if let Some(view) = super::entities::enemy_hp_view(
                 &hp,
                 ld2_core::config::enemy_hp_mode(&self.config.enemy_hp_display),
-                self.config.enemy_hp_visible,
+                self.config.target_hp_visible,
                 pal,
             ) {
                 block = block.child(view);
             }
         }
-        if entity.kind == EntityKind::Monster && self.config.enemy_hp_visible {
+        if entity.kind == EntityKind::Monster && self.config.target_hp_visible {
             if let (Some(next), Some(interval)) = (entity.next_attack_at, entity.attack_interval) {
                 if interval > 0 {
                     let now = self.now_ms();
@@ -339,7 +339,7 @@ impl Root {
                 );
                 // M53: каст-бар — как бар атаки, на всё время подготовки
                 // навыка (`evt/mob/cast.ends_at`).
-                if self.config.enemy_hp_visible {
+                if self.config.target_hp_visible {
                     if let Some((started, ends)) = self.store.mob_casts.get(&target_id) {
                         let span = (*ends - *started).max(1) as f32;
                         let frac = ((self.now_ms() - *started) as f32 / span).clamp(0.0, 1.0);

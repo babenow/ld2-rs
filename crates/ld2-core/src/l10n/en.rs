@@ -243,6 +243,7 @@ pub(super) fn t(key: Key) -> &'static str {
         SettingsAfarLiving => "Far away: living only",
         SettingsAfarNpcs => "Far away: show NPCs",
         SettingsEnemyHp => "Enemy HP display",
+        SettingsTargetHp => "Target HP",
         EnemyHpNumbers => "Numbers",
         EnemyHpBar => "Bar",
         EnemyHpPercents => "Percents",
@@ -602,7 +603,6 @@ pub(super) fn t(key: Key) -> &'static str {
         QuestsStatusCurrent => "Current: {cur} / {max}",
         QuestsStatusDone => "Completed: {done}",
         QuestsPick => "Select a quest on the left",
-        // M91: active errands and quest log lines.
         QuestsTabOrders => "Errands",
         QuestsStatusOrders => "In progress: {n}",
         QuestsOrdersEmpty => "No active errands",

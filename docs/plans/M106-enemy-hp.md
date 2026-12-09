@@ -9,9 +9,11 @@
 ## Решение
 
 - `config.toml`: `enemy_hp_display` (`numbers` | `bar` | `percents` |
-  `numbers_percents` | `numbers_bar`, дефолт) и `enemy_hp_visible`.
-- Настройки → «Основные»: Select «Отображение HP противников» (5 видов);
-  выбор вида включает показ после скрытия.
+  `numbers_percents` | `numbers_bar`, дефолт), `enemy_hp_visible` (списки
+  и тултипы) и `target_hp_visible` (блок цели, по умолчанию включён).
+- Настройки → «Основные»: Select «Отображение HP противников» (5 видов),
+  отдельный Switch показа и отдельный Switch «HP цели»; смена вида показ
+  не включает (M106-fix).
 - Горячая клавиша `H` — `hotkeys.toggle_enemy_hp` (ремаппится, строка в
   настройках хоткеев) — переключает `enemy_hp_visible` и сохраняет конфиг.
 - Рендер: `enemy_hp_view` в `root/game/entities.rs`; применяется в
@@ -23,4 +25,6 @@
 
 - `enemy_hp_display_defaults_and_sanitizes` (core, конфиг),
   `enemy_hp_text_formats_numbers_percents` (client).
-- fmt/clippy, полный suite, бюджет 258/475.
+- M106-fix: тултип строки не показывает HP при скрытом показе; полоски
+  атаки/каста в цели скрываются вместе с «HP цели».
+- fmt/clippy, полный suite, бюджет 258/476.

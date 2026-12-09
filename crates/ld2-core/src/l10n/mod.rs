@@ -304,6 +304,7 @@ pub enum Key {
     SettingsAfarNpcs,
     /// M106: подпись настройки «Отображение HP противников».
     SettingsEnemyHp,
+    SettingsTargetHp,
     /// M106: вид HP противников — цифрами.
     EnemyHpNumbers,
     /// M106: вид HP противников — шкалой.
@@ -812,7 +813,6 @@ pub enum Key {
     OrderProgressLabel,
     PickupTitle,
     PickupEmpty,
-    /// Кнопка «Взять всё» в статус-баре окна подятия.
     TakeAllBtn,
     /// Счётчик предметов в статус-баре окна подятия (`{n}`).
     PickupCount,
@@ -1174,6 +1174,7 @@ mod tests {
         Key::SettingsAfarLiving,
         Key::SettingsAfarNpcs,
         Key::SettingsEnemyHp,
+        Key::SettingsTargetHp,
         Key::EnemyHpNumbers,
         Key::EnemyHpBar,
         Key::EnemyHpPercents,

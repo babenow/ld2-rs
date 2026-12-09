@@ -117,6 +117,9 @@ pub struct Config {
     /// M106: показывать HP противников (горячая клавиша переключает).
     #[serde(default = "default_true")]
     pub enemy_hp_visible: bool,
+    /// M106: HP в блоке цели — отдельная настройка (по умолчанию видно).
+    #[serde(default = "default_true")]
+    pub target_hp_visible: bool,
     /// M54 (заказчик): избранные рецепты окна станции (id рецептов);
     /// фильтр «Избранное» показывает только их.
     #[serde(default)]
@@ -529,6 +532,7 @@ impl Default for Config {
             afar_show_npcs: true,
             enemy_hp_display: default_enemy_hp_display(),
             enemy_hp_visible: true,
+            target_hp_visible: true,
             craft_favorites: Vec::new(),
             action_bar: Vec::new(),
             hotkeys: Hotkeys::default(),
@@ -892,6 +896,7 @@ mod tests {
         let def = Config::default();
         assert_eq!(def.enemy_hp_display, ENEMY_HP_NUMBERS_BAR);
         assert!(def.enemy_hp_visible, "по умолчанию HP видно");
+        assert!(def.target_hp_visible, "по умолчанию HP цели видно");
         assert_eq!(enemy_hp_mode("percents"), EnemyHpMode::Percents);
         assert_eq!(enemy_hp_mode("unknown"), EnemyHpMode::NumbersBar);
 

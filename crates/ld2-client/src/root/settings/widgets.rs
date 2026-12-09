@@ -82,6 +82,7 @@ pub(super) fn enemy_hp_row(
     lang: Lang,
     mode: String,
     visible: bool,
+    target_visible: bool,
 ) -> Div {
     let choices = vec![
         Choice::new(
@@ -121,9 +122,27 @@ pub(super) fn enemy_hp_row(
                 cx.notify();
             });
         });
-    row(
-        pal,
-        t(lang, Key::SettingsEnemyHp).to_string(),
-        vec![div().child(toggle), div().child(select)],
-    )
+    let target_this = cx.entity();
+    let target_toggle =
+        Switch::new("ld2-target-hp-visible", target_visible).on_change(move |on, _w, acx| {
+            target_this.update(acx, |root, cx| {
+                root.config.target_hp_visible = on;
+                root.save_config();
+                cx.notify();
+            });
+        });
+    div()
+        .flex()
+        .flex_col()
+        .gap_2()
+        .child(row(
+            pal,
+            t(lang, Key::SettingsEnemyHp).to_string(),
+            vec![div().child(toggle), div().child(select)],
+        ))
+        .child(row(
+            pal,
+            t(lang, Key::SettingsTargetHp).to_string(),
+            vec![div().child(target_toggle)],
+        ))
 }
