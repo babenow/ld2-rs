@@ -361,11 +361,7 @@ impl Root {
         col = col.child(
             div()
                 .id("location_text")
-                // M25 (заказчик): журнал ровно под текстом описания —
-                // бокс по содержимому (без пустоты фиксированных 110px);
-                // сверх max_h — прокрутка.
-                .max_h(px(200.0))
-                .overflow_y_scroll()
+                // M105: прокрутка — у общей карточки контента.
                 .child(
                     div()
                         .text_size(px(crate::ui_tokens::FONT_MD))
@@ -411,29 +407,35 @@ impl Root {
         );
         col = col.child(Divider::horizontal());
         if loc.exits.is_empty() {
-            col = col.child(
+            return col.child(
                 div()
                     .text_color(rgb(pal.muted))
                     .child(t(lang, Key::NoExits)),
             );
         }
-        for exit in &loc.exits {
-            let id = exit.id.clone();
-            let arrow = match exit.dir.as_deref() {
-                Some(domain::DIR_NORTH) => "↑",
-                Some(domain::DIR_SOUTH) => "↓",
-                Some(domain::DIR_EAST) => "→",
-                Some(domain::DIR_WEST) => "←",
-                _ => "",
-            };
-            let label = if arrow.is_empty() {
-                exit.label.clone()
-            } else {
-                format!("{} {arrow}", exit.label)
-            };
-            col = col.child(btn(cx, label, pal.panel, pal.accent, Click::MoveExit(id)));
+        // M105: по 4 выхода в высоту, остальные — следующей колонкой.
+        let mut grid = div().flex().flex_row().gap_2().items_start();
+        for chunk in loc.exits.chunks(4) {
+            let mut column = div().flex().flex_col().gap_1();
+            for exit in chunk {
+                let id = exit.id.clone();
+                let arrow = match exit.dir.as_deref() {
+                    Some(domain::DIR_NORTH) => "↑",
+                    Some(domain::DIR_SOUTH) => "↓",
+                    Some(domain::DIR_EAST) => "→",
+                    Some(domain::DIR_WEST) => "←",
+                    _ => "",
+                };
+                let label = if arrow.is_empty() {
+                    exit.label.clone()
+                } else {
+                    format!("{} {arrow}", exit.label)
+                };
+                column = column.child(btn(cx, label, pal.panel, pal.accent, Click::MoveExit(id)));
+            }
+            grid = grid.child(column);
         }
-        col
+        col.child(grid)
     }
 
     pub(crate) fn entities_block(

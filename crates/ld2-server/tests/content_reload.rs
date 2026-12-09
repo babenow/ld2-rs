@@ -129,3 +129,72 @@ async fn reload_applies_content_and_invalidates_caches() {
     server.stop().await;
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// M105 (#164): сид удаляет рецепт, исчезнувший из контента.
+///
+/// Гейт отдельный от hot reload: тест меняет `meta.content_version`
+/// глобальной тестовой БД и должен идти без параллельных пересевов.
+#[tokio::test(flavor = "multi_thread")]
+async fn seed_deletes_recipe_missing_from_content() {
+    let Some(db_url) = common::test_url() else {
+        eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
+        return;
+    };
+    if std::env::var_os("LD2_TEST_CONTENT_SYNC").is_none() {
+        eprintln!("пропуск: LD2_TEST_CONTENT_SYNC не задан (тест меняет версию контента БД)");
+        return;
+    }
+
+    let dir = temp_content();
+    let pool = sqlx::PgPool::connect(&db_url).await.expect("тестовая БД");
+
+    // Базовая версия: пробы в контенте нет.
+    ld2_server::content::seed(&pool, &dir)
+        .await
+        .expect("базовый сид");
+    let count = |pool: sqlx::PgPool| async move {
+        sqlx::query_scalar::<_, i64>("SELECT count(*) FROM recipes WHERE id = 'rec_stale_probe'")
+            .fetch_one(&pool)
+            .await
+            .expect("count рецепта")
+    };
+    assert_eq!(count(pool.clone()).await, 0, "пробы нет в живом контенте");
+
+    // Добавили рецепт-пробу копией рабочего и пересеяли.
+    let recipes_path = dir.join("recipes.json");
+    let mut data = read_json(&recipes_path);
+    let mut probe = data["recipes"]
+        .as_array()
+        .expect("recipes[]")
+        .iter()
+        .find(|r| r["id"] == json!("rec_rune_fire"))
+        .cloned()
+        .expect("rec_rune_fire");
+    probe["id"] = json!("rec_stale_probe");
+    probe["name"] = json!("Рецепт-проба");
+    data["recipes"]
+        .as_array_mut()
+        .expect("recipes[]")
+        .push(probe);
+    write_json(&recipes_path, &data);
+    ld2_server::content::seed(&pool, &dir)
+        .await
+        .expect("сид с пробой");
+    assert_eq!(count(pool.clone()).await, 1, "проба засижена");
+
+    // Вернули исходный recipes.json: исчезнувшая строка должна удалиться.
+    std::fs::copy(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/recipes.json"),
+        &recipes_path,
+    )
+    .expect("вернуть recipes.json");
+    ld2_server::content::seed(&pool, &dir)
+        .await
+        .expect("сид без пробы");
+    assert_eq!(
+        count(pool.clone()).await,
+        0,
+        "исчезнувший из контента рецепт удалён из БД"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}

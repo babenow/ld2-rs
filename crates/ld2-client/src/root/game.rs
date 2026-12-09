@@ -189,36 +189,39 @@ impl Root {
                     .gap_2()
                     .flex_grow_1()
                     .min_w_0()
-                    // Не выше остатка экрана: журнальный блок сжимается
-                    // до своего min_h, а не выдавливает колонку наружу.
                     .min_h_0()
-                    // M14/F2: описание локации — всегда первая строка.
-                    .child(self.location_block(pal, &snap.location))
-                    // Таргет — под описанием (перенос из левой колонки).
-                    .child(self.target_block(cx, pal, &snap))
-                    .children(self.notice_line(pal))
-                    // M49 (заказчик): раздел «Вдали» — в центральной
-                    // колонке, вверху: между блоком цели и группами
-                    // «Игроки/Монстры/НПС», до журнала в левой колонке.
-                    .children(self.afar_block(
-                        cx,
-                        pal,
-                        &snap.location,
-                        snap.location.flags.iter().any(|f| f == "safe"),
-                    ))
-                    .child(self.entities_block(cx, pal, &snap.location))
-                    // M64: боевые кнопки переехали в нижнюю панель
-                    // действий (отдельный layout).
-                    .child(self.exits_row(cx, pal, &snap.location))
+                    .child(
+                        div()
+                            .id("ld2-game-content")
+                            .flex()
+                            .flex_col()
+                            .gap_2()
+                            .flex_grow_1()
+                            .min_h_0()
+                            .p_2()
+                            .rounded_md()
+                            .bg(rgb(pal.panel))
+                            .border_1()
+                            .border_color(rgb(pal.border))
+                            .overflow_y_scroll()
+                            .child(self.location_block(pal, &snap.location))
+                            .child(self.target_block(cx, pal, &snap))
+                            .children(self.notice_line(pal))
+                            .children(self.afar_block(
+                                cx,
+                                pal,
+                                &snap.location,
+                                snap.location.flags.iter().any(|f| f == "safe"),
+                            ))
+                            .child(self.entities_block(cx, pal, &snap.location)),
+                    )
                     .children((self.store.target.is_some()).then(|| {
                         div()
                             .text_size(px(crate::ui_tokens::FONT_SM))
                             .text_color(rgb(pal.muted))
                             .child(t(self.lang, Key::AltNavHint))
                     }))
-                    // M66: панель действий — по ширине центральной
-                    // колонки и у её нижнего края.
-                    .child(div().flex_grow_1())
+                    .child(self.exits_row(cx, pal, &snap.location))
                     .child(self.action_bar(cx, pal, &snap)),
             )
             // M26: правая колонка —20 %: карта-граф мира (верх,

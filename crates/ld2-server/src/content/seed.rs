@@ -80,3 +80,113 @@ pub async fn reload(pool: &PgPool, dir: impl AsRef<Path>) -> Result<ReloadReport
 fn content_version(raw: &ld2_content::RawContent) -> Result<String, ContentError> {
     ld2_content::version_raw(raw).map_err(ContentError::Load)
 }
+
+/// M105 (#164): удалить из БД сущности, исчезнувшие из контента.
+///
+/// Ссылки персонажей закрываются каскадами (`character_quests`,
+/// `character_recipes`, `craft_jobs`, `character_professions`); предметы
+/// и локации, на которые ещё ссылаются живые строки, **сохраняются** —
+/// иначе сид уронил бы FK `items.def_id` или оставил персонажа в
+/// несуществующей локации. Вызывается в транзакции сида до коммита.
+pub(super) async fn sync_missing(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    content: &GameContent,
+) -> Result<(), sqlx::Error> {
+    let quests: Vec<String> = content.quests.iter().map(|q| q.id.clone()).collect();
+    let recipes: Vec<String> = content.recipes.iter().map(|r| r.id.clone()).collect();
+    let professions: Vec<String> = content.professions.iter().map(|p| p.id.clone()).collect();
+    let skills: Vec<String> = content.skills.iter().map(|s| s.id.clone()).collect();
+    let items: Vec<String> = content.items.iter().map(|i| i.id.clone()).collect();
+    let locations: Vec<String> = content.locations.iter().map(|l| l.id.clone()).collect();
+
+    let deleted = sqlx::query("DELETE FROM quests WHERE NOT (id = ANY($1))")
+        .bind(&quests)
+        .execute(&mut **tx)
+        .await?
+        .rows_affected();
+    tracing::info!(table = "quests", deleted, "сид: удалены исчезнувшие строки");
+
+    let deleted = sqlx::query("DELETE FROM recipes WHERE NOT (id = ANY($1))")
+        .bind(&recipes)
+        .execute(&mut **tx)
+        .await?
+        .rows_affected();
+    tracing::info!(
+        table = "recipes",
+        deleted,
+        "сид: удалены исчезнувшие строки"
+    );
+
+    let deleted = sqlx::query("DELETE FROM character_skills WHERE NOT (skill_id = ANY($1))")
+        .bind(&skills)
+        .execute(&mut **tx)
+        .await?
+        .rows_affected();
+    if deleted > 0 {
+        tracing::warn!(rows = deleted, "сид: удалён прогресс исчезнувших навыков");
+    }
+
+    let deleted = sqlx::query("DELETE FROM professions WHERE NOT (id = ANY($1))")
+        .bind(&professions)
+        .execute(&mut **tx)
+        .await?
+        .rows_affected();
+    tracing::info!(
+        table = "professions",
+        deleted,
+        "сид: удалены исчезнувшие строки"
+    );
+
+    let deleted = sqlx::query("DELETE FROM skills WHERE NOT (id = ANY($1))")
+        .bind(&skills)
+        .execute(&mut **tx)
+        .await?
+        .rows_affected();
+    tracing::info!(table = "skills", deleted, "сид: удалены исчезнувшие строки");
+
+    let deleted = sqlx::query(
+        "DELETE FROM item_defs d WHERE NOT (d.id = ANY($1)) \
+         AND NOT EXISTS (SELECT 1 FROM items i WHERE i.def_id = d.id)",
+    )
+    .bind(&items)
+    .execute(&mut **tx)
+    .await?
+    .rows_affected();
+    tracing::info!(
+        table = "item_defs",
+        deleted,
+        "сид: удалены исчезнувшие строки"
+    );
+
+    let deleted = sqlx::query(
+        "DELETE FROM locations l WHERE NOT (l.id = ANY($1)) \
+         AND NOT EXISTS (SELECT 1 FROM characters c WHERE c.location_id = l.id)",
+    )
+    .bind(&locations)
+    .execute(&mut **tx)
+    .await?
+    .rows_affected();
+    tracing::info!(
+        table = "locations",
+        deleted,
+        "сид: удалены исчезнувшие строки"
+    );
+
+    let kept: Vec<String> =
+        sqlx::query_scalar("SELECT id FROM item_defs WHERE NOT (id = ANY($1)) ORDER BY id")
+            .bind(&items)
+            .fetch_all(&mut **tx)
+            .await?;
+    if !kept.is_empty() {
+        tracing::warn!(?kept, "сид: предметы сохранены — на них ссылаются инстансы");
+    }
+    let kept: Vec<String> =
+        sqlx::query_scalar("SELECT id FROM locations WHERE NOT (id = ANY($1)) ORDER BY id")
+            .bind(&locations)
+            .fetch_all(&mut **tx)
+            .await?;
+    if !kept.is_empty() {
+        tracing::warn!(?kept, "сид: локации сохранены — в них стоят персонажи");
+    }
+    Ok(())
+}

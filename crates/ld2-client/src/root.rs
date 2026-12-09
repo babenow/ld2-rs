@@ -385,7 +385,6 @@ pub struct Root {
     craft_station: Option<String>,
     craft_selected: Option<String>,
     craft_qty: i64,
-    craft_scroll: ScrollHandle,
     /// M43e: поиск рецептов в окне станции.
     craft_search: Option<Entity<TextInput>>,
     craft_only_available: bool,
@@ -693,7 +692,6 @@ impl Root {
             craft_station: None,
             craft_selected: None,
             craft_qty: 1,
-            craft_scroll: ScrollHandle::new(),
             craft_search: None,
             craft_only_available: false,
             shop_mode: crate::root::game::shop::ShopMode::Goods,

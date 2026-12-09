@@ -5,9 +5,8 @@
 //! обязательны. Сверка `meta.content_version` = sha256 по каноническому
 //! дереву **всего** контента: версия не изменилась → БД не трогается
 //! вообще (ручные правки переживают перезапуск — критерий M12.3);
-//! изменилась → upsert локаций/навыков/предметов и обновление версии.
-//! Удалённые из контента сущности из БД **не** дропаются (на них могут
-//! ссылаться персонажи).
+//! изменилась → upsert, обновление версии и удаление исчезнувших строк
+//! (M105/#164), кроме предметов/локаций со ссылками персонажей.
 use std::path::{Path, PathBuf};
 
 use sqlx::PgPool;
@@ -70,7 +69,6 @@ async fn seed_content(
             applied: false,
         });
     }
-
     let spawn = content
         .locations
         .iter()
@@ -230,6 +228,7 @@ async fn seed_content(
         .execute(&mut *tx)
         .await?;
     }
+    seed::sync_missing(&mut tx, content).await?; // M105/#164: удалить исчезнувшее
     if let Some(spawn) = &spawn {
         sqlx::query(
             "INSERT INTO meta (key, value) VALUES ('spawn_location', $1) \
