@@ -1,6 +1,6 @@
 //! Строки настроек: подпись — ползунок — значение (M14/F8, M39).
 
-use ely::forms::{Choice, Select};
+use ely::forms::{Choice, Select, Switch};
 
 use super::*;
 
@@ -81,6 +81,7 @@ pub(super) fn enemy_hp_row(
     pal: &Palette,
     lang: Lang,
     mode: String,
+    visible: bool,
 ) -> Div {
     let choices = vec![
         Choice::new(
@@ -102,13 +103,20 @@ pub(super) fn enemy_hp_row(
         ),
     ];
     let this = cx.entity();
+    let toggle = Switch::new("ld2-enemy-hp-visible", visible).on_change(move |on, _window, acx| {
+        this.update(acx, |root, cx| {
+            root.config.enemy_hp_visible = on;
+            root.save_config();
+            cx.notify();
+        });
+    });
+    let this = cx.entity();
     let select = Select::new("ld2-enemy-hp-mode", choices)
         .selected(mode)
         .on_change(move |value, _window, acx| {
             let value = value.to_string();
             this.update(acx, |root, cx| {
                 root.config.enemy_hp_display = value;
-                root.config.enemy_hp_visible = true;
                 root.save_config();
                 cx.notify();
             });
@@ -116,6 +124,6 @@ pub(super) fn enemy_hp_row(
     row(
         pal,
         t(lang, Key::SettingsEnemyHp).to_string(),
-        vec![div().child(select)],
+        vec![div().child(toggle), div().child(select)],
     )
 }
