@@ -287,15 +287,12 @@ impl Root {
             })],
         ));
 
-        // M106-fix: показ HP — отдельный переключатель, вид — рядом;
-        // смена вида больше не включает показ принудительно.
-        body = body.child(widgets::enemy_hp_row(
-            cx,
-            pal,
-            lang,
+        // M106-fix: показ HP — отдельный переключатель, вид — рядом.
+        let hp = (
             self.config.enemy_hp_display.clone(),
             self.config.enemy_hp_visible,
-        ));
+        );
+        body = body.child(widgets::enemy_hp_row(cx, pal, lang, hp.0, hp.1));
 
         // Путь конфига (ФР-19: импорт/экспорт — правка файла вручную).
         if let Ok(dirs) = ld2_core::config::project_dirs() {
