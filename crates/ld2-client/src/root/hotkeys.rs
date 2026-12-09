@@ -82,6 +82,13 @@ impl Root {
             cx.notify();
             return;
         }
+        // M106: быстрое скрытие/показ HP противников.
+        if keystroke_matches(&self.config.hotkeys.toggle_enemy_hp, ks) {
+            self.config.enemy_hp_visible = !self.config.enemy_hp_visible;
+            self.save_config();
+            cx.notify();
+            return;
+        }
         // M15/F25/M16: Esc закрывает верхнее из окон — но не поверх
         // настроек/диалога выхода (они ловят Esc сами).
         if self.esc_closes_top(ks, cx) {

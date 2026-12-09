@@ -242,6 +242,12 @@ pub(super) fn t(key: Key) -> &'static str {
         SettingsAfarCollapsed => "Far away: groups collapsed",
         SettingsAfarLiving => "Far away: living only",
         SettingsAfarNpcs => "Far away: show NPCs",
+        SettingsEnemyHp => "Enemy HP display",
+        EnemyHpNumbers => "Numbers",
+        EnemyHpBar => "Bar",
+        EnemyHpPercents => "Percents",
+        EnemyHpNumbersPercents => "Numbers and percents",
+        EnemyHpNumbersBar => "Numbers and bar",
         AfarNeedRanged => "Ranged weapon required",
         ChNeedParty => "You are not in a party — channel unavailable",
         ChNeedRaid => "You are not in a raid — channel unavailable",
@@ -364,7 +370,6 @@ pub(super) fn t(key: Key) -> &'static str {
         GuildMembers => "Members",
         GuildBrowseLbl => "World guilds",
         GuildLogLbl => "Log",
-        // M9: settings
         SettingsTitle => "Settings",
         SettingsTheme => "Theme",
         ThemeDark => "Dark",
@@ -403,7 +408,6 @@ pub(super) fn t(key: Key) -> &'static str {
         NotifyTradeOpen => "Trade opened",
         NotifyWhisper => "New whisper",
         NotifyUpgrade => "Upgrade finished",
-        // M14 F1: header
         BadgePvp => "PvP",
         BadgeSafe => "Safe",
         ExitCountdown => "Exit in {s}s",
@@ -417,7 +421,6 @@ pub(super) fn t(key: Key) -> &'static str {
         RoleModerator => "Moderator",
         SystemChatLocked => "Only admins and moderators can post to system",
         ChDelete => "Delete message",
-        // M14 F4: action panel and hotkeys
         HkCleave => "Cleave",
         HkRune => "Rune",
         BtnCharacter => "Character",
@@ -479,16 +482,13 @@ pub(super) fn t(key: Key) -> &'static str {
         SettingsGeneral => "General",
         SettingsConnection => "Connection",
         SettingsChangeHost => "Connect to another",
-        // M14 F13: combat line styling in the log
         SettingsLogDamageColor => "Damage color",
         SettingsLogAttackColor => "Attack color",
         SettingsDamageBold => "Bold",
         SettingsFonts => "Fonts",
-        // M16/F29g: backpack all-items tab (first)
         BpTabAll => "All items",
         BpTabArmor => "Armor",
         RememberPassword => "Remember password",
-        // M16/F29e: item stats, rarities, equip slots, types
         StatDamage => "Damage",
         StatHeal => "Heal",
         StatMana => "Mana",

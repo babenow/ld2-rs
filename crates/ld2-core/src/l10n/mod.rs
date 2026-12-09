@@ -66,7 +66,6 @@ pub enum Key {
     ErrPasswordMismatch,
     ErrBadEmail,
     ErrRetryAfter,
-    // M2: персонажи (ФР-02)
     CharactersTitle,
     CharactersEmpty,
     SlotsUsed,
@@ -109,7 +108,6 @@ pub enum Key {
     MapLabel,
     SettingsLogHeight,
     Examine,
-    // M35: карточка осмотра чужого персонажа (ПКМ).
     InspectTitle,
     InspectLevel,
     InspectEquipment,
@@ -117,13 +115,11 @@ pub enum Key {
     InspectProfessions,
     InspectNoProfessions,
     InspectRank,
-    // M36: предупреждение о бездействии (AFK).
     AfkWarning,
     AfkOffline,
     /// M18/F35: пункт контекстного меню NPC — открыть диалог.
     BtnTalk,
     Attack,
-    // M64: нижняя панель действий.
     ActionBarSpells,
     ActionBarActions,
     ActionPotion1,
@@ -168,7 +164,6 @@ pub enum Key {
     DeathConfirm,
     ItemDescTitle,
     ReqLabel,
-    // M5: hotbar/улучшение/инкрустация (ФР-09, ФР-10)
     HotbarLabel,
     NoCharge,
     NotEnoughMp,
@@ -181,7 +176,6 @@ pub enum Key {
     InsertRune,
     ExtractRune,
     NoRunes,
-    // M6: бой и статусы (ФР-05, ФР-11)
     TargetLabel,
     BtnFlee,
     TabHint,
@@ -196,7 +190,6 @@ pub enum Key {
     BuffsHeader,
     NoBuffs,
     BackpackUsage,
-    // M18: подсказка выбора в слот окна инкрустации (по типу слота)
     PickRune,
     PickGem,
     SettingsDomain,
@@ -207,9 +200,7 @@ pub enum Key {
     DiscInsecure,
     StatusResolveFailed,
     QtyLabel,
-    // M20: execute-диалог — отправка ввода
     DialogSend,
-    // M20/F20b+c: группы сущностей и действия ресурсов/земли
     ResourcesLabel,
     ObjectsLabel,
     GatherBtn,
@@ -238,7 +229,6 @@ pub enum Key {
     DurHm,
     DurMs,
     DurS,
-    // M7: квесты и профессии (ФР-12, ФР-08)
     QuestsTab,
     ProfessionsTab,
     // Отдельное окно профессий (подобно квестам/рюкзаку)
@@ -251,13 +241,11 @@ pub enum Key {
     HkOpenProfessions,
     /// M26: строка настроек хоткея окна карты.
     HkOpenMap,
-    // M21: карточка профессии — шкалы и ранги
     ProfSlotFirst,
     ProfSlotSecond,
     ProfLevelLabel,
     ProfRankUpBtn,
     ProfRankUpHint,
-    // M22: снятие шкур
     SkinBtn,
     GutBtn,
     /// M24: руна чужого класса — кнопка каста недоступна.
@@ -314,6 +302,18 @@ pub enum Key {
     SettingsAfarLiving,
     /// M49: «Вдали» — показывать NPC (настройки).
     SettingsAfarNpcs,
+    /// M106: подпись настройки «Отображение HP противников».
+    SettingsEnemyHp,
+    /// M106: вид HP противников — цифрами.
+    EnemyHpNumbers,
+    /// M106: вид HP противников — шкалой.
+    EnemyHpBar,
+    /// M106: вид HP противников — процентами.
+    EnemyHpPercents,
+    /// M106: вид HP противников — цифрами и процентами.
+    EnemyHpNumbersPercents,
+    /// M106: вид HP противников — цифрами и шкалой.
+    EnemyHpNumbersBar,
     /// M49: взять цель «вдали» можно только с дальнобойным оружием.
     AfarNeedRanged,
     /// R-чат (заказчик 2026-11-20): канал группы без группы.
@@ -1173,6 +1173,12 @@ mod tests {
         Key::SettingsAfarCollapsed,
         Key::SettingsAfarLiving,
         Key::SettingsAfarNpcs,
+        Key::SettingsEnemyHp,
+        Key::EnemyHpNumbers,
+        Key::EnemyHpBar,
+        Key::EnemyHpPercents,
+        Key::EnemyHpNumbersPercents,
+        Key::EnemyHpNumbersBar,
         Key::AfarNeedRanged,
         Key::ChNeedParty,
         Key::ChNeedRaid,

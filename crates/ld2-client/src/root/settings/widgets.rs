@@ -1,5 +1,7 @@
 //! Строки настроек: подпись — ползунок — значение (M14/F8, M39).
 
+use ely::forms::{Choice, Select};
+
 use super::*;
 
 /// M14/F8 (фикс смоука): слайдер Ely сам ширины не имеет — `Track`
@@ -70,4 +72,50 @@ pub(super) fn px_row(cx: &mut Context<'_, Root>, pal: &Palette, lang: Lang, spec
                 }),
         ))
         .child(value_readout(pal, format!("{} px", value.round() as i32)))
+}
+
+/// M106: строка «Отображение HP противников» — Select из пяти видов.
+/// Выбор вида заодно включает показ (после скрытия горячей клавишей).
+pub(super) fn enemy_hp_row(
+    cx: &mut Context<'_, Root>,
+    pal: &Palette,
+    lang: Lang,
+    mode: String,
+) -> Div {
+    let choices = vec![
+        Choice::new(
+            ld2_core::config::ENEMY_HP_NUMBERS,
+            t(lang, Key::EnemyHpNumbers),
+        ),
+        Choice::new(ld2_core::config::ENEMY_HP_BAR, t(lang, Key::EnemyHpBar)),
+        Choice::new(
+            ld2_core::config::ENEMY_HP_PERCENTS,
+            t(lang, Key::EnemyHpPercents),
+        ),
+        Choice::new(
+            ld2_core::config::ENEMY_HP_NUMBERS_PERCENTS,
+            t(lang, Key::EnemyHpNumbersPercents),
+        ),
+        Choice::new(
+            ld2_core::config::ENEMY_HP_NUMBERS_BAR,
+            t(lang, Key::EnemyHpNumbersBar),
+        ),
+    ];
+    let this = cx.entity();
+    let select = Select::new("ld2-enemy-hp-mode", choices)
+        .selected(mode)
+        .on_change(move |value, _window, acx| {
+            let value = value.to_string();
+            this.update(acx, |root, cx| {
+                root.config.enemy_hp_display = value;
+                root.config.enemy_hp_visible = true;
+                root.save_config();
+                cx.notify();
+            });
+        });
+    row(
+        pal,
+        t(lang, Key::SettingsEnemyHp).to_string(),
+        vec![div().child(select)],
+    )
 }

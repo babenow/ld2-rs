@@ -24,8 +24,6 @@ impl Root {
     /// M14/F14: тело настроек для диалога `settings_dialog` — без
     /// заголовка и кнопки «Закрыть» (их даёт Dialog: крестик/Esc/скрим).
     fn settings_content(&mut self, cx: &mut Context<'_, Self>, pal: &Palette) -> Div {
-        // Размер задаёт карточка settings_layer (760×560); здесь —
-        // растяжение на остаток, чтобы тело скроллилось внутри.
         let mut root = div().flex().flex_col().gap_3().flex_grow_1().min_h_0();
         let active = match self.settings_tab {
             SettingsTab::General => domain::BAG_KIND_GENERAL,
@@ -33,7 +31,6 @@ impl Root {
             SettingsTab::Connection => "connection",
             SettingsTab::Hotkeys => "hotkeys",
         };
-        // M14/F12: иконки вкладок (метки без изменений).
         let choices = vec![
             Choice::new(domain::BAG_KIND_GENERAL, t(self.lang, Key::SettingsGeneral))
                 .icon(IconName::SlidersHorizontal),
@@ -83,7 +80,6 @@ impl Root {
         let notify = self.config.notify;
         let mut body = div().flex().flex_col().gap_3();
 
-        // Тема.
         body = body.child(row(
             pal,
             t(lang, Key::SettingsTheme).to_string(),
@@ -113,7 +109,6 @@ impl Root {
             ],
         ));
 
-        // M14/F8: язык (перенесён из шапки) — зеркало строки «Тема».
         body = body.child(row(
             pal,
             t(lang, Key::Language).to_string(),
@@ -143,8 +138,6 @@ impl Root {
             ],
         ));
 
-        // M14/F13: стиль строк боя в журнале: цвета — ColorPicker,
-        // жирность урона — Вкл/Выкл (зеркало «Уведомлений»).
         body = body.child(color_picker_row(
             cx,
             pal,
@@ -169,7 +162,6 @@ impl Root {
                 set: |root, v| root.config.log_attack_color = v,
             },
         ));
-        // M14/F14: флаг — слайдер-переключатель (Ely Switch).
         body = body.child(row(
             pal,
             t(lang, Key::SettingsDamageBold).to_string(),
@@ -186,7 +178,6 @@ impl Root {
             })],
         ));
 
-        // Лимит истории чата.
         body = body.child(row(
             pal,
             t(lang, Key::SettingsChatLimit).to_string(),
@@ -230,7 +221,6 @@ impl Root {
             })],
         ));
 
-        // M50 (заказчик): журнал мира — первой вкладкой блока чата.
         body = body.child(row(
             pal,
             t(lang, Key::SettingsJournalInChat).to_string(),
@@ -247,7 +237,6 @@ impl Root {
             })],
         ));
 
-        // M49: раздел «Вдали» — группы свёрнуты по умолчанию.
         body = body.child(row(
             pal,
             t(lang, Key::SettingsAfarCollapsed).to_string(),
@@ -298,6 +287,14 @@ impl Root {
             })],
         ));
 
+        // M106: вид HP противников (5 вариантов, выбор включает показ).
+        body = body.child(widgets::enemy_hp_row(
+            cx,
+            pal,
+            lang,
+            self.config.enemy_hp_display.clone(),
+        ));
+
         // Путь конфига (ФР-19: импорт/экспорт — правка файла вручную).
         if let Ok(dirs) = ld2_core::config::project_dirs() {
             body = body.child(
@@ -315,9 +312,6 @@ impl Root {
     fn settings_tab_fonts(&mut self, cx: &mut Context<'_, Self>, pal: &Palette) -> Div {
         let lang = self.lang;
         let mut body = div().flex().flex_col().gap_3();
-        // M11.5: размер шрифта (НФР: 1.0…1.4, min 12px) — Slider Ely
-        // пишет Theme.font_scale (отклонение M10 «font_scale не
-        // применяется» снято).
         body = body.child(
             div()
                 .flex()
@@ -561,7 +555,7 @@ pub(super) struct HotkeyRowSpec {
 
 /// Все ремаппингуемые действия: навигация/цикл (ФР-19) + боевые
 /// панели (M14/F4, цифры 1–6 — Esc занят диалогами).
-pub(super) const HOTKEY_ROWS: [HotkeyRowSpec; 16] = [
+pub(super) const HOTKEY_ROWS: [HotkeyRowSpec; 17] = [
     HotkeyRowSpec {
         id: "ld2-hk-nav-up",
         label: Key::HkNavUp,
@@ -657,6 +651,12 @@ pub(super) const HOTKEY_ROWS: [HotkeyRowSpec; 16] = [
         label: Key::HkOpenMap,
         get: |hk| hk.open_map.as_str(),
         set: |hk, v| hk.open_map = v,
+    },
+    HotkeyRowSpec {
+        id: "ld2-hk-enemy-hp",
+        label: Key::SettingsEnemyHp,
+        get: |hk| hk.toggle_enemy_hp.as_str(),
+        set: |hk, v| hk.toggle_enemy_hp = v,
     },
 ];
 

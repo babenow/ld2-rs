@@ -88,6 +88,46 @@ pub(crate) fn monster_category_label(
     Some(ld2_core::l10n::t(lang, key).to_string())
 }
 
+/// M106: текстовый вид HP (цифры/проценты); у видов со шкалой — `None`.
+pub(crate) fn enemy_hp_text(
+    hp: &ld2_protocol::types::Hp,
+    mode: ld2_core::config::EnemyHpMode,
+) -> Option<String> {
+    use ld2_core::config::EnemyHpMode;
+    let nums = format!("{}/{}", hp.cur, hp.max);
+    let pct = (hp.cur as f64 / hp.max.max(1) as f64 * 100.0).round() as i64;
+    match mode {
+        EnemyHpMode::Numbers => Some(nums),
+        EnemyHpMode::Percents => Some(format!("{pct}%")),
+        EnemyHpMode::NumbersPercents => Some(format!("{nums} · {pct}%")),
+        EnemyHpMode::Bar | EnemyHpMode::NumbersBar => None,
+    }
+}
+
+/// M106: HP противника в выбранном виде; скрыто — `None`.
+pub(crate) fn enemy_hp_view(
+    hp: &ld2_protocol::types::Hp,
+    mode: ld2_core::config::EnemyHpMode,
+    visible: bool,
+    pal: &Palette,
+) -> Option<Div> {
+    if !visible {
+        return None;
+    }
+    let frac = hp.cur as f32 / hp.max.max(1) as f32;
+    use ld2_core::config::EnemyHpMode;
+    Some(match mode {
+        EnemyHpMode::Bar => super::bar(frac, String::new(), pal.danger, pal),
+        EnemyHpMode::NumbersBar => {
+            super::bar(frac, format!("{}/{}", hp.cur, hp.max), pal.danger, pal)
+        }
+        _ => div()
+            .text_size(px(crate::ui_tokens::FONT_SM))
+            .text_color(rgb(pal.muted))
+            .child(enemy_hp_text(hp, mode).unwrap_or_default()),
+    })
+}
+
 impl Root {
     /// Строка сущности: левый клик — цель, ПКМ — действия (ФР-03/05).
     pub(crate) fn entity_row(
@@ -164,13 +204,9 @@ impl Root {
                             Some(EntityKind::Object) if ground => {
                                 this.on_click(Click::UseItem(id.clone()), cx);
                             }
-                            // M23: сундук — то же окно подятия, что и
-                            // труп (лут + рюкзак); ПКМ — меню.
                             Some(EntityKind::Container) => {
                                 this.on_click(Click::LootOpen(id.clone()), cx);
                             }
-                            // M23: ЛКМ по трупу — окно подятия предмета
-                            // (лут слева, рюкзак справа); ПКМ — меню.
                             Some(EntityKind::Corpse) => {
                                 this.on_click(Click::LootOpen(id.clone()), cx);
                             }
@@ -201,14 +237,16 @@ impl Root {
             // M53 (заказчик): свечение карточки — босс как легендарка,
             // элита как эпик, но слабее.
             card = card.shadow(mob_card_glow(&entity, pal));
-            // HP — над именем (заказчик).
+            // HP — над именем (заказчик); M106: вид — из настроек.
             if let Some(hp) = &entity.hp {
-                card = card.child(bar(
-                    hp.cur as f32 / hp.max.max(1) as f32,
-                    format!("{}/{}", hp.cur, hp.max),
-                    pal.danger,
+                if let Some(view) = enemy_hp_view(
+                    hp,
+                    ld2_core::config::enemy_hp_mode(&self.config.enemy_hp_display),
+                    self.config.enemy_hp_visible,
                     pal,
-                ));
+                ) {
+                    card = card.child(view);
+                }
             }
             let mut mid = div().flex().flex_row().items_center().gap_2();
             let mut name_cell = div().flex().flex_row().items_center().gap_1().flex_grow_1();
@@ -357,12 +395,14 @@ impl Root {
                 }
             }
             if let Some(hp) = &entity.hp {
-                row = row.child(bar(
-                    hp.cur as f32 / hp.max.max(1) as f32,
-                    format!("{}/{}", hp.cur, hp.max),
-                    pal.danger,
+                if let Some(view) = enemy_hp_view(
+                    hp,
+                    ld2_core::config::enemy_hp_mode(&self.config.enemy_hp_display),
+                    self.config.enemy_hp_visible,
                     pal,
-                ));
+                ) {
+                    row = row.child(view);
+                }
             }
             row = self.entity_mob_status(row, &entity, lang, pal);
             for tag in entity.tags.iter().flatten() {
@@ -1019,5 +1059,26 @@ mod tests {
         let glow = mob_card_glow(&boss, &pal);
         assert_eq!(glow.len(), 1, "босс светится");
         assert_eq!(glow[0].blur_radius, gpui::px(8.0), "свечение легендарки");
+    }
+
+    /// M106: текстовые виды HP — цифры, проценты и их комбинация.
+    #[test]
+    fn enemy_hp_text_formats_numbers_percents() {
+        use ld2_core::config::EnemyHpMode;
+        let hp = ld2_protocol::types::Hp { cur: 142, max: 300 };
+        assert_eq!(
+            enemy_hp_text(&hp, EnemyHpMode::Numbers).as_deref(),
+            Some("142/300")
+        );
+        assert_eq!(
+            enemy_hp_text(&hp, EnemyHpMode::Percents).as_deref(),
+            Some("47%")
+        );
+        assert_eq!(
+            enemy_hp_text(&hp, EnemyHpMode::NumbersPercents).as_deref(),
+            Some("142/300 · 47%")
+        );
+        assert_eq!(enemy_hp_text(&hp, EnemyHpMode::Bar), None);
+        assert_eq!(enemy_hp_text(&hp, EnemyHpMode::NumbersBar), None);
     }
 }

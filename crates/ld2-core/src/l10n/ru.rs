@@ -242,6 +242,12 @@ pub(super) fn t(key: Key) -> &'static str {
         SettingsAfarCollapsed => "«Вдали»: группы свёрнуты",
         SettingsAfarLiving => "«Вдали»: только живые",
         SettingsAfarNpcs => "«Вдали»: показывать NPC",
+        SettingsEnemyHp => "Отображение HP противников",
+        EnemyHpNumbers => "Цифрами",
+        EnemyHpBar => "Шкалой",
+        EnemyHpPercents => "Процентами",
+        EnemyHpNumbersPercents => "Цифрами и процентами",
+        EnemyHpNumbersBar => "Цифрами и шкалой",
         AfarNeedRanged => "Нужно дальнобойное оружие",
         ChNeedParty => "Вы не в группе — канал недоступен",
         ChNeedRaid => "Вы не в рейде — канал недоступен",
@@ -365,7 +371,6 @@ pub(super) fn t(key: Key) -> &'static str {
         GuildMembers => "Состав",
         GuildBrowseLbl => "Гильдии мира",
         GuildLogLbl => "Журнал",
-        // M9: настройки
         SettingsTitle => "Настройки",
         SettingsTheme => "Тема",
         ThemeDark => "Тёмная",
@@ -404,7 +409,6 @@ pub(super) fn t(key: Key) -> &'static str {
         NotifyTradeOpen => "С кем-то открыта сделка",
         NotifyWhisper => "Новое сообщение (шёпот)",
         NotifyUpgrade => "Улучшение завершено",
-        // M14 F1: шапка окна
         BadgePvp => "PvP",
         BadgeSafe => "Безопасно",
         ExitCountdown => "Выход через {s} с",
@@ -418,7 +422,6 @@ pub(super) fn t(key: Key) -> &'static str {
         RoleModerator => "Модератор",
         SystemChatLocked => "В системный канал пишут только админ и модератор",
         ChDelete => "Удалить сообщение",
-        // M14 F4: панель действий и хоткеи
         HkCleave => "Раскол",
         HkRune => "Руна",
         BtnCharacter => "Персонаж",
@@ -480,17 +483,14 @@ pub(super) fn t(key: Key) -> &'static str {
         SettingsGeneral => "Основные",
         SettingsConnection => "Подключение",
         SettingsChangeHost => "Подключиться к другому",
-        // M14 F13: стиль строк боя в журнале
         SettingsLogDamageColor => "Цвет урона",
         SettingsLogAttackColor => "Цвет атак",
         SettingsDamageBold => "Жирным",
         // M14 F14: вкладка
         SettingsFonts => "Шрифты",
-        // M16/F29g: первая вкладка рюкзака
         BpTabAll => "Все предметы",
         BpTabArmor => "Броня",
         RememberPassword => "Запомнить пароль",
-        // M16/F29e: характеристики, редкости, слоты, типы
         StatDamage => "Урон",
         StatHeal => "Лечение",
         StatMana => "Мана",

@@ -288,15 +288,15 @@ impl Root {
                 entity.name
             )));
         if let Some(hp) = entity.hp {
-            block = block.child(bar(
-                hp.cur as f32 / hp.max.max(1) as f32,
-                format!("{}/{}", hp.cur, hp.max),
-                pal.danger,
+            if let Some(view) = super::entities::enemy_hp_view(
+                &hp,
+                ld2_core::config::enemy_hp_mode(&self.config.enemy_hp_display),
+                self.config.enemy_hp_visible,
                 pal,
-            ));
+            ) {
+                block = block.child(view);
+            }
         }
-        // M53 (заказчик): прогресс-бар атаки цели перенесён из карточки
-        // монстра в блок цели.
         if entity.kind == EntityKind::Monster {
             if let (Some(next), Some(interval)) = (entity.next_attack_at, entity.attack_interval) {
                 if interval > 0 {

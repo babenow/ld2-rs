@@ -110,6 +110,13 @@ pub struct Config {
     /// M49: показывать NPC в разделе «Вдали» (можно отключить).
     #[serde(default = "default_true")]
     pub afar_show_npcs: bool,
+    /// M106: вид HP противников в списке/блоке цели: `numbers`, `bar`,
+    /// `percents`, `numbers_percents`, `numbers_bar` (дефолт).
+    #[serde(default = "default_enemy_hp_display")]
+    pub enemy_hp_display: String,
+    /// M106: показывать HP противников (горячая клавиша переключает).
+    #[serde(default = "default_true")]
+    pub enemy_hp_visible: bool,
     /// M54 (заказчик): избранные рецепты окна станции (id рецептов);
     /// фильтр «Избранное» показывает только их.
     #[serde(default)]
@@ -227,6 +234,9 @@ pub struct Hotkeys {
     /// Открыть/закрыть окно карты (дефолт «m» — map).
     #[serde(default = "hk_map")]
     pub open_map: String,
+    /// M106: показать/скрыть HP противников (дефолт «h» — health).
+    #[serde(default = "hk_toggle_enemy_hp")]
+    pub toggle_enemy_hp: String,
 }
 
 fn hk_alt_up() -> String {
@@ -283,6 +293,41 @@ fn hk_professions() -> String {
 fn hk_map() -> String {
     "m".into()
 }
+fn hk_toggle_enemy_hp() -> String {
+    "h".into()
+}
+
+/// M106: идентификаторы вида HP противников в `config.toml`.
+pub const ENEMY_HP_NUMBERS: &str = "numbers";
+pub const ENEMY_HP_BAR: &str = "bar";
+pub const ENEMY_HP_PERCENTS: &str = "percents";
+pub const ENEMY_HP_NUMBERS_PERCENTS: &str = "numbers_percents";
+pub const ENEMY_HP_NUMBERS_BAR: &str = "numbers_bar";
+
+/// M106: разобранный вид HP противников.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EnemyHpMode {
+    Numbers,
+    Bar,
+    Percents,
+    NumbersPercents,
+    NumbersBar,
+}
+
+/// M106: строка конфига → вид HP; неизвестное значение — дефолт.
+pub fn enemy_hp_mode(value: &str) -> EnemyHpMode {
+    match value {
+        ENEMY_HP_NUMBERS => EnemyHpMode::Numbers,
+        ENEMY_HP_BAR => EnemyHpMode::Bar,
+        ENEMY_HP_PERCENTS => EnemyHpMode::Percents,
+        ENEMY_HP_NUMBERS_PERCENTS => EnemyHpMode::NumbersPercents,
+        _ => EnemyHpMode::NumbersBar,
+    }
+}
+
+fn default_enemy_hp_display() -> String {
+    ENEMY_HP_NUMBERS_BAR.into()
+}
 
 impl Default for Hotkeys {
     fn default() -> Self {
@@ -303,6 +348,7 @@ impl Default for Hotkeys {
             open_quests: hk_quests(),
             open_professions: hk_professions(),
             open_map: hk_map(),
+            toggle_enemy_hp: hk_toggle_enemy_hp(),
         }
     }
 }
@@ -327,6 +373,7 @@ impl Hotkeys {
             ("open_quests", &mut self.open_quests),
             ("open_professions", &mut self.open_professions),
             ("open_map", &mut self.open_map),
+            ("toggle_enemy_hp", &mut self.toggle_enemy_hp),
         ]
     }
 }
@@ -436,6 +483,11 @@ impl Config {
         if self.theme != "light" {
             self.theme = default_theme();
         }
+        if enemy_hp_mode(&self.enemy_hp_display) == EnemyHpMode::NumbersBar
+            && self.enemy_hp_display != ENEMY_HP_NUMBERS_BAR
+        {
+            self.enemy_hp_display = default_enemy_hp_display();
+        }
         self
     }
 }
@@ -475,6 +527,8 @@ impl Default for Config {
             afar_groups_collapsed: true,
             afar_only_living: true,
             afar_show_npcs: true,
+            enemy_hp_display: default_enemy_hp_display(),
+            enemy_hp_visible: true,
             craft_favorites: Vec::new(),
             action_bar: Vec::new(),
             hotkeys: Hotkeys::default(),
@@ -829,6 +883,24 @@ mod tests {
             ..Config::default()
         };
         assert_eq!(ok.sanitize_for(true).host, "ws://localhost:24817/ws");
+    }
+
+    /// M106: вид HP противников по умолчанию — цифры и шкала; битое
+    /// значение из config.toml нормализуется в дефолт, показ включён.
+    #[test]
+    fn enemy_hp_display_defaults_and_sanitizes() {
+        let def = Config::default();
+        assert_eq!(def.enemy_hp_display, ENEMY_HP_NUMBERS_BAR);
+        assert!(def.enemy_hp_visible, "по умолчанию HP видно");
+        assert_eq!(enemy_hp_mode("percents"), EnemyHpMode::Percents);
+        assert_eq!(enemy_hp_mode("unknown"), EnemyHpMode::NumbersBar);
+
+        let cfg = Config {
+            enemy_hp_display: "unknown".into(),
+            ..Config::default()
+        }
+        .sanitize();
+        assert_eq!(cfg.enemy_hp_display, ENEMY_HP_NUMBERS_BAR);
     }
 
     #[test]

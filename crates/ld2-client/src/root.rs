@@ -1133,8 +1133,8 @@ mod tests {
     fn hotkey_rows_cover_nav_and_six_actions() {
         assert_eq!(
             HOTKEY_ROWS.len(),
-            16,
-            "навигация/цикл + 6 действий + окна персонажа/рюкзака/квестов/профессий/карты"
+            17,
+            "навигация/цикл + 6 действий + окна персонажа/рюкзака/квестов/профессий/карты + HP противников"
         );
         let ids: std::collections::HashSet<_> = HOTKEY_ROWS.iter().map(|r| r.id).collect();
         assert_eq!(ids.len(), HOTKEY_ROWS.len(), "id строк уникальны");
