@@ -10,8 +10,6 @@ fn is_nearby(entity: &Entity) -> bool {
     entity.extra.get("nearby").and_then(|v| v.as_bool()) == Some(true)
 }
 
-/// M49: что попадает в раздел «Вдали» — только «живые» (игроки,
-/// монстры и животные, NPC); показ NPC можно отключить настройкой.
 /// M59: ключ группы «Вдали» — (подпись выхода, id локации).
 fn afar_group(entity: &Entity) -> (String, String) {
     let get = |k: &str| entity.extra.get(k).and_then(|v| v.as_str());
@@ -153,8 +151,6 @@ impl Root {
         snap: &StateSnapshot,
     ) -> Div {
         let lang = self.lang;
-        // M24: ширина задаётся контейнером в game_screen (30 %,
-        // резиновая); колонка тянется на всю его ширину.
         let mut col = div().flex().flex_col().gap_2().w_full();
 
         // Имя + бейджи статусов (ФР-11): серверные сроки, now = лок + offset.
@@ -228,8 +224,6 @@ impl Root {
                     snap.char.xp_points
                 )),
         );
-        // M24: единый прогресс-бар (разделка/инкрустация/заточка) —
-        // под панелью персонажа (ХП/ресурс; плавность — быстрый тик).
         col = col.when_some(self.progress_bar(pal), |d, b| d.child(b));
 
         // M14/F1: «Сменить персонажа»/«Выйти» переехали в меню шапки.
@@ -279,6 +273,7 @@ impl Root {
             .px_2()
             .py_1()
             .rounded_md()
+            .relative()
             .bg(rgb(pal.panel))
             .border_1()
             .border_color(rgb(pal.border))
@@ -350,6 +345,10 @@ impl Root {
         }
         if let Some(status) = self.target_status(&entity, lang, pal) {
             block = block.child(status);
+        }
+        // M108: последний урон игрока всплывает у блока цели.
+        if let Some(float) = self.damage_float_overlay(&target_id, pal) {
+            block = block.child(float);
         }
         block
     }

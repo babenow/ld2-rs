@@ -157,6 +157,8 @@ impl AppStore {
             lang: Lang::Ru,
             rune_recharge_phase_ms: None,
             target: None,
+            last_hit: None,
+            hit_seq: 0,
             combat_cooldowns: BTreeMap::new(),
             global_cooldown_until: 0,
             crime_log: Vec::new(),
@@ -852,7 +854,6 @@ impl Gender {
         }
     }
 
-    /// Локализованное название пола.
     pub fn label_key(self) -> crate::l10n::Key {
         use crate::l10n::Key;
         match self {
@@ -862,7 +863,6 @@ impl Gender {
     }
 }
 
-/// Заголовок преступления из конфига сервера (§5 kinds), фолбэк — kind.
 pub fn crime_kind_title(store: &AppStore, kind: &str) -> String {
     store
         .session
@@ -2378,7 +2378,19 @@ mod tests {
             })
         };
         store.apply(evt("evt/combat/hit", hit(&char_id)));
+        // M108: свой урон запоминается для всплывающего числа у цели.
+        let last = store.last_hit.clone().expect("удар записан");
+        assert_eq!(
+            (last.target.as_str(), last.amount, last.crit),
+            ("m_3", 7, false)
+        );
+        let seq = last.seq;
         store.apply(evt("evt/combat/hit", hit("m_3")));
+        assert_eq!(
+            store.last_hit.as_ref().unwrap().seq,
+            seq,
+            "чужой удар не меняет всплывающий урон"
+        );
 
         let kinds: Vec<LogKind> = store.log.iter().map(|e| e.kind).collect();
         assert_eq!(

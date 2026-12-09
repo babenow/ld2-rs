@@ -62,6 +62,23 @@ impl AppStore {
                     },
                     hit.text,
                 );
+                // M108: урон игрока по врагу — всплывающее число у цели.
+                if mine
+                    && !hit.miss
+                    && hit.amount > 0
+                    && self
+                        .snapshot
+                        .as_ref()
+                        .is_some_and(|s| s.char.id != hit.target)
+                {
+                    self.hit_seq = self.hit_seq.saturating_add(1);
+                    self.last_hit = Some(LastHit {
+                        seq: self.hit_seq,
+                        target: hit.target.clone(),
+                        amount: hit.amount,
+                        crit: hit.crit,
+                    });
+                }
                 vec![]
             }
             _ => vec![],

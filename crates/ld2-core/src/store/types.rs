@@ -254,6 +254,15 @@ pub struct HarvestProgress {
 
 // ── AppStore и типы, на которые он ссылается напрямую (RF4a, часть 2) ──
 
+/// M108: последний удар игрока по врагу (для всплывающего урона).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LastHit {
+    pub seq: u64,
+    pub target: String,
+    pub amount: i64,
+    pub crit: bool,
+}
+
 #[derive(Debug)]
 pub struct AppStore {
     pub screen: Screen,
@@ -318,6 +327,11 @@ pub struct AppStore {
     pub rune_recharge_phase_ms: Option<i64>,
     /// Выбранная цель (ФР-05): клик по строке / Tab.
     pub target: Option<String>,
+    /// M108: последний урон игрока по врагу — для всплывающего числа у
+    /// блока цели (анимация в клиенте).
+    pub last_hit: Option<LastHit>,
+    /// M108: счётчик ударов; клиент запускает анимацию по смене seq.
+    pub hit_seq: u64,
     /// Кулдауны активных навыков: skill_id → until epoch (ФР-05).
     pub combat_cooldowns: BTreeMap<String, i64>,
     /// M53: подготовка навыка моба — entity_id → (начало, конец) в мс

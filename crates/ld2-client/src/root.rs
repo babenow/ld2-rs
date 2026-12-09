@@ -595,6 +595,8 @@ pub struct Root {
     afar_seen: std::collections::HashSet<String>,
     /// M64: открытый список назначения ячейки панели `(ряд, ячейка)`.
     action_pick: Option<(u8, u8)>,
+    /// M108: всплывающий урон у блока цели (последний удар игрока).
+    damage_float: game::damage_float::DamageFloat,
     last_chat_len: usize,
     /// M10.5: свёрнут ли пати-виджет (ФР-19, из конфига).
     party_collapsed: bool,
@@ -803,6 +805,7 @@ impl Root {
             afar_collapsed: std::collections::HashSet::new(),
             afar_seen: std::collections::HashSet::new(),
             action_pick: None,
+            damage_float: Default::default(),
             last_chat_len: 0,
             party_collapsed,
             create_name: None,

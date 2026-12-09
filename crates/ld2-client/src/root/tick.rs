@@ -37,6 +37,7 @@ impl Root {
             }
         }
         self.tick_drag(cx);
+        self.tick_damage_float();
         self.tick_pumps(cx);
         self.tick_craft_refresh();
         self.tick_craft_recipes();
@@ -116,6 +117,7 @@ impl Root {
             || t.rune_buffs
             || t.attack_bar
             || t.stun
+            || self.damage_float_active()
             || t.log
         {
             // gpui перерисовывается только по notify (аналог request_repaint).
@@ -132,6 +134,7 @@ impl Root {
                 || t.rune_bar
                 || t.rune_buffs
                 || t.attack_bar
+                || self.damage_float_active()
             {
                 50
             } else {
@@ -142,11 +145,6 @@ impl Root {
 
     /// R-dnd: завершение drag вне зон → подтверждение выброса (RF3c).
     fn tick_drag(&mut self, cx: &mut Context<'_, Self>) {
-        // R-dnd: drag закончился и НИ ОДНА зона не поглотила его своим
-        // on_drop (hover hit-test — работает для drag из любого места,
-        // в отличие от on_drag_move, который срабатывает только у
-        // элемента, где drag начался) — отпускание вне зон:
-        // подтверждение выброса (заказчик).
         // R-dnd: drag закончился и НИ ОДНА зона не поглотила его своим
         // on_drop (hover hit-test — работает для drag из любого места,
         // в отличие от on_drag_move, который срабатывает только у

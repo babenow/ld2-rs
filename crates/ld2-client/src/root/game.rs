@@ -40,6 +40,8 @@ const ROUND_UP_MS: i64 = 999;
 
 pub(crate) mod action_bar;
 mod buff_rows;
+mod center;
+pub(crate) mod damage_float;
 mod dialog;
 pub(crate) mod entities;
 mod gather;
@@ -156,7 +158,6 @@ impl Root {
             .p(px(crate::ui_tokens::SPACE_12))
             // M14/F18: резиновая вёрстка — min_w_0 позволяет колонкам
             // сжиматься ниже min-content (иначе правая колонка
-            // вылезала за рамки окна); min_w(360) у листа остаётся
             // жёстким полом на минимуме окна (960×640).
             .child(
                 div()
@@ -207,13 +208,12 @@ impl Root {
                             .child(self.location_block(pal, &snap.location))
                             .child(self.target_block(cx, pal, &snap))
                             .children(self.notice_line(pal))
-                            .children(self.afar_block(
+                            .child(self.center_columns(
                                 cx,
                                 pal,
                                 &snap.location,
                                 snap.location.flags.iter().any(|f| f == "safe"),
-                            ))
-                            .child(self.entities_block(cx, pal, &snap.location)),
+                            )),
                     )
                     .children((self.store.target.is_some()).then(|| {
                         div()
