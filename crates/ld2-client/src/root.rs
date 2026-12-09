@@ -86,7 +86,7 @@ use ely::forms::{
     PasswordInput, Slider, Switch, TextInput,
 };
 use ely::layout::{ScrollArea, Scrollbar};
-use ely::navigation::Tabs;
+use ely::navigation::{TabPlacement, Tabs};
 use ely::overlays::Dialog;
 use ely::primitives::{IconName, Tooltip};
 use ely::shell::WindowControls;

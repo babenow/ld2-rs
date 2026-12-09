@@ -1,7 +1,5 @@
 //! Русские строки UI (основной язык, P0).
-
 use super::Key;
-
 pub(super) fn t(key: Key) -> &'static str {
     use Key::*;
     match key {
@@ -256,7 +254,7 @@ pub(super) fn t(key: Key) -> &'static str {
         StatusBarAuthor => "Автор: {author} · версия {v}",
         DropConfirmTitle => "Выбросить предмет?",
         DropConfirmHint => "{name} упадёт на землю локации — его сможет поднять любой.",
-        QtyAll => "Все",
+        QtyAll | RarityAll => "Все",
         EffectBurn => "Горение",
         PerTick => "/тик",
         StatCost => "Цена",
@@ -354,7 +352,7 @@ pub(super) fn t(key: Key) -> &'static str {
         TradeSetGold => "Предложить",
         TradePropose => "Зафиксировать",
         TradeAccept => "Принять",
-        TradeCancel => "Отмена",
+        TradeCancel | CancelBtn => "Отмена",
         TradeAddItem => "+ предмет",
         TradeValue => "Оценка: {v} зол.",
         TradeWarn => "Сделка безвозвратна",
@@ -413,7 +411,6 @@ pub(super) fn t(key: Key) -> &'static str {
         BadgeSafe => "Безопасно",
         ExitCountdown => "Выход через {s} с",
         ExitNowBtn => "Выйти сейчас",
-        CancelBtn => "Отмена",
         SkillInfoBtn => "О навыке",
         WarnCaps => "Caps Lock включён — учётные данные вводятся с заглавными",
         WarnRuLayout => "Раскладка клавиатуры — русская, переключите на английскую",
@@ -481,6 +478,8 @@ pub(super) fn t(key: Key) -> &'static str {
         SettingsChatFont => "Шрифт чата",
         SettingsLogFont => "Шрифт лога",
         SettingsGeneral => "Основные",
+        SettingsInterface => "Интерфейс",
+        SettingsJournal => "Журнал",
         SettingsConnection => "Подключение",
         SettingsChangeHost => "Подключиться к другому",
         SettingsLogDamageColor => "Цвет урона",
@@ -661,7 +660,6 @@ pub(super) fn t(key: Key) -> &'static str {
         AdminSearch => "Поиск предмета…",
         AdminInvSearch => "Поиск в рюкзаке…",
         AdminNothing => "Ничего не найдено",
-        RarityAll => "Все",
         AdminPlayerName => "Имя игрока…",
         AdminTargetGo => "Перейти",
         AdminClearAll => "Удалить все",

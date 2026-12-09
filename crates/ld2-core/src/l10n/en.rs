@@ -1,7 +1,5 @@
 //! English UI strings (P1 — полный перевод на M9, ADR-003 D8).
-
 use super::Key;
-
 pub(super) fn t(key: Key) -> &'static str {
     use Key::*;
     match key {
@@ -256,7 +254,7 @@ pub(super) fn t(key: Key) -> &'static str {
         StatusBarAuthor => "Author: {author} · v{v}",
         DropConfirmTitle => "Drop item?",
         DropConfirmHint => "{name} will fall to the ground — anyone can pick it up.",
-        QtyAll => "All",
+        QtyAll | RarityAll => "All",
         EffectBurn => "Burning",
         PerTick => "/tick",
         StatCost => "Cost",
@@ -354,7 +352,7 @@ pub(super) fn t(key: Key) -> &'static str {
         TradeSetGold => "Offer",
         TradePropose => "Lock",
         TradeAccept => "Accept",
-        TradeCancel => "Cancel",
+        TradeCancel | CancelBtn => "Cancel",
         TradeAddItem => "+ item",
         TradeValue => "Value: {v} gold",
         TradeWarn => "Trade is final",
@@ -413,7 +411,6 @@ pub(super) fn t(key: Key) -> &'static str {
         BadgeSafe => "Safe",
         ExitCountdown => "Exit in {s}s",
         ExitNowBtn => "Exit now",
-        CancelBtn => "Cancel",
         SkillInfoBtn => "About the skill",
         WarnCaps => "Caps Lock is on — credentials will be typed in uppercase",
         WarnRuLayout => "Keyboard layout is Russian — switch to English",
@@ -481,6 +478,8 @@ pub(super) fn t(key: Key) -> &'static str {
         SettingsChatFont => "Chat font",
         SettingsLogFont => "Log font",
         SettingsGeneral => "General",
+        SettingsInterface => "Interface",
+        SettingsJournal => "Journal",
         SettingsConnection => "Connection",
         SettingsChangeHost => "Connect to another",
         SettingsLogDamageColor => "Damage color",
@@ -660,7 +659,6 @@ pub(super) fn t(key: Key) -> &'static str {
         AdminSearch => "Search items…",
         AdminInvSearch => "Search backpack…",
         AdminNothing => "Nothing found",
-        RarityAll => "All",
         AdminPlayerName => "Player name…",
         AdminTargetGo => "Apply",
         AdminClearAll => "Delete all",

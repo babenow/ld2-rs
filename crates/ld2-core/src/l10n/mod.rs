@@ -29,7 +29,6 @@ impl Lang {
         }
     }
 }
-
 /// Строковые ключи UI (M0-шелл + M2: аккаунт/персонажи).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Key {
@@ -606,6 +605,8 @@ pub enum Key {
     SettingsLogFont,
     // M14 F9: вкладка настроек
     SettingsGeneral,
+    SettingsInterface,
+    SettingsJournal,
     // M14 F11: вкладка «Подключение»
     SettingsConnection,
     SettingsChangeHost,
@@ -848,7 +849,6 @@ pub fn monster_category_key(category: &str) -> Option<Key> {
         _ => return None,
     })
 }
-
 pub fn t(lang: Lang, key: Key) -> &'static str {
     match lang {
         Lang::Ru => ru::t(key),
@@ -1413,6 +1413,8 @@ mod tests {
         Key::SettingsChatFont,
         Key::SettingsLogFont,
         Key::SettingsGeneral,
+        Key::SettingsInterface,
+        Key::SettingsJournal,
         Key::SettingsConnection,
         Key::SettingsChangeHost,
         Key::SettingsLogDamageColor,
