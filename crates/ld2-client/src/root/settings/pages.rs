@@ -198,8 +198,9 @@ impl Root {
             self.config.enemy_hp_display.clone(),
             self.config.enemy_hp_visible,
             self.config.target_hp_visible,
+            self.config.damage_float_place.clone(),
         );
-        body = body.child(widgets::enemy_hp_row(cx, pal, lang, hp.0, hp.1, hp.2));
+        body = body.child(widgets::enemy_hp_row(cx, pal, lang, hp.0, hp.1, hp.2, hp.3));
 
         body
     }

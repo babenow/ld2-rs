@@ -83,6 +83,7 @@ pub(super) fn enemy_hp_row(
     mode: String,
     visible: bool,
     target_visible: bool,
+    place: String,
 ) -> Div {
     let choices = vec![
         Choice::new(
@@ -131,6 +132,28 @@ pub(super) fn enemy_hp_row(
                 cx.notify();
             });
         });
+    // M108-fix: где всплывает урон — у цели или в списке существ.
+    let places = vec![
+        Choice::new(
+            ld2_core::config::DAMAGE_FLOAT_TARGET,
+            t(lang, Key::DamageFloatTarget),
+        ),
+        Choice::new(
+            ld2_core::config::DAMAGE_FLOAT_LIST,
+            t(lang, Key::DamageFloatList),
+        ),
+    ];
+    let this = cx.entity();
+    let place_select = Select::new("ld2-damage-float-place", places)
+        .selected(place)
+        .on_change(move |value, _window, acx| {
+            let value = value.to_string();
+            this.update(acx, |root, cx| {
+                root.config.damage_float_place = value;
+                root.save_config();
+                cx.notify();
+            });
+        });
     div()
         .flex()
         .flex_col()
@@ -144,5 +167,10 @@ pub(super) fn enemy_hp_row(
             pal,
             t(lang, Key::SettingsTargetHp).to_string(),
             vec![div().child(target_toggle)],
+        ))
+        .child(row(
+            pal,
+            t(lang, Key::SettingsDamageFloat).to_string(),
+            vec![div().child(place_select)],
         ))
 }

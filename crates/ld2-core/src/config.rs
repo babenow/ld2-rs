@@ -120,6 +120,10 @@ pub struct Config {
     /// M106: HP в блоке цели — отдельная настройка (по умолчанию видно).
     #[serde(default = "default_true")]
     pub target_hp_visible: bool,
+    /// M108: где всплывает урон игрока — у блока цели (`target`) или в
+    /// списке существ (`list`); массовый урон всегда в списке.
+    #[serde(default = "default_damage_float_place")]
+    pub damage_float_place: String,
     /// M54 (заказчик): избранные рецепты окна станции (id рецептов);
     /// фильтр «Избранное» показывает только их.
     #[serde(default)]
@@ -307,6 +311,10 @@ pub const ENEMY_HP_PERCENTS: &str = "percents";
 pub const ENEMY_HP_NUMBERS_PERCENTS: &str = "numbers_percents";
 pub const ENEMY_HP_NUMBERS_BAR: &str = "numbers_bar";
 
+/// M108: всплывающий урон — у цели (`target`) или в списке (`list`).
+pub const DAMAGE_FLOAT_TARGET: &str = "target";
+pub const DAMAGE_FLOAT_LIST: &str = "list";
+
 /// M106: разобранный вид HP противников.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EnemyHpMode {
@@ -330,6 +338,19 @@ pub fn enemy_hp_mode(value: &str) -> EnemyHpMode {
 
 fn default_enemy_hp_display() -> String {
     ENEMY_HP_NUMBERS_BAR.into()
+}
+
+fn default_damage_float_place() -> String {
+    DAMAGE_FLOAT_TARGET.into()
+}
+
+/// M108: строка конфига → место всплывающего урона (неизвестное — цель).
+pub fn damage_float_place(value: &str) -> &'static str {
+    if value == DAMAGE_FLOAT_LIST {
+        DAMAGE_FLOAT_LIST
+    } else {
+        DAMAGE_FLOAT_TARGET
+    }
 }
 
 impl Default for Hotkeys {
@@ -491,6 +512,9 @@ impl Config {
         {
             self.enemy_hp_display = default_enemy_hp_display();
         }
+        if self.damage_float_place != DAMAGE_FLOAT_LIST {
+            self.damage_float_place = DAMAGE_FLOAT_TARGET.into();
+        }
         self
     }
 }
@@ -532,6 +556,7 @@ impl Default for Config {
             afar_show_npcs: true,
             enemy_hp_display: default_enemy_hp_display(),
             enemy_hp_visible: true,
+            damage_float_place: default_damage_float_place(),
             target_hp_visible: true,
             craft_favorites: Vec::new(),
             action_bar: Vec::new(),
@@ -897,6 +922,9 @@ mod tests {
         assert_eq!(def.enemy_hp_display, ENEMY_HP_NUMBERS_BAR);
         assert!(def.enemy_hp_visible, "по умолчанию HP видно");
         assert!(def.target_hp_visible, "по умолчанию HP цели видно");
+        assert_eq!(def.damage_float_place, DAMAGE_FLOAT_TARGET);
+        assert_eq!(damage_float_place("list"), DAMAGE_FLOAT_LIST);
+        assert_eq!(damage_float_place("what"), DAMAGE_FLOAT_TARGET);
         assert_eq!(enemy_hp_mode("percents"), EnemyHpMode::Percents);
         assert_eq!(enemy_hp_mode("unknown"), EnemyHpMode::NumbersBar);
 

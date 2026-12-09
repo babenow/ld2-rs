@@ -128,6 +128,59 @@ pub(crate) fn enemy_hp_view(
     })
 }
 
+/// M25/R-dnd: имя цели в строке — босс, предмет на земле или обычное
+/// имя (у NPC с тегом «<Кузнец>»).
+fn entity_name_cell(entity: &Entity, ground: Option<&ItemSnapshot>, pal: &Palette) -> Div {
+    let mut cell = div();
+    // M25: босс — особая строка: череп перед именем (цвет
+    // опасности), глиф/имя текущей фазы и каст (подготовка).
+    if entity.boss.is_some() {
+        cell = cell.child(fa_icon("solid/skull", px(13.0), rgb(pal.danger)));
+        cell = cell.child(
+            div()
+                .flex_grow_1()
+                .font_weight(gpui::FontWeight::BOLD)
+                .text_color(rgb(pal.danger))
+                .child(entity.name.clone()),
+        );
+    } else if let Some(snap) = ground {
+        // R-dnd (заказчик): подпись как в рюкзаке — цвет редкости,
+        // +N, ×qty, иконки слотов; свечение эпика/легендарки.
+        cell = cell.shadow(crate::root::sheet::rarity_glow_inset(&snap.rarity, pal));
+        cell = cell.child(
+            div()
+                .flex_grow_1()
+                .child(crate::root::sheet::item_label_stack(
+                    snap,
+                    crate::root::sheet::item_color(snap, pal),
+                )),
+        );
+    } else {
+        let tags: Vec<String> = entity.tags.clone().unwrap_or_default();
+        if entity.kind == EntityKind::Npc && !tags.is_empty() {
+            // M43e: тег под именем: «Ракс <Кузнец>».
+            cell = cell.child(
+                div()
+                    .flex_grow_1()
+                    .flex_row()
+                    .flex_wrap()
+                    .gap_1()
+                    .items_center()
+                    .child(entity.name.clone())
+                    .child(
+                        div()
+                            .text_size(px(crate::ui_tokens::FONT_XS))
+                            .text_color(rgb(pal.muted))
+                            .child(format!("<{}>", tags.join(", "))),
+                    ),
+            );
+        } else {
+            cell = cell.child(div().flex_grow_1().child(entity.name.clone()));
+        }
+    }
+    cell
+}
+
 impl Root {
     /// Строка сущности: левый клик — цель, ПКМ — действия (ФР-03/05).
     pub(crate) fn entity_row(
@@ -267,6 +320,12 @@ impl Root {
                     }))
                     .child(entity.name.clone()),
             );
+            // M108-fix: урон — от правого края имени в карточке.
+            if self.config.damage_float_place == ld2_core::config::DAMAGE_FLOAT_LIST || !selected {
+                if let Some(cell) = self.damage_float_cell(&entity.id, pal) {
+                    name_cell = name_cell.child(cell);
+                }
+            }
             mid = mid.child(name_cell);
             // M48: значок категории монстра (гуманоид/животное/…).
             if let Some(label) = monster_category_label(&entity, lang) {
@@ -310,52 +369,7 @@ impl Root {
             card = self.entity_mob_status(card, &entity, lang, pal);
             row = row.child(card);
         } else {
-            // M25: босс — особая строка: череп перед именем (цвет
-            // опасности), глиф/имя текущей фазы и каст (подготовка).
-            if entity.boss.is_some() {
-                row = row.child(fa_icon("solid/skull", px(13.0), rgb(pal.danger)));
-                row = row.child(
-                    div()
-                        .flex_grow_1()
-                        .font_weight(gpui::FontWeight::BOLD)
-                        .text_color(rgb(pal.danger))
-                        .child(entity.name.clone()),
-                );
-            } else if let Some(snap) = &ground_snap {
-                // R-dnd (заказчик): подпись как в рюкзаке — цвет редкости,
-                // +N, ×qty, иконки слотов; свечение эпика/легендарки.
-                row = row.shadow(crate::root::sheet::rarity_glow_inset(&snap.rarity, pal));
-                row = row.child(
-                    div()
-                        .flex_grow_1()
-                        .child(crate::root::sheet::item_label_stack(
-                            snap,
-                            crate::root::sheet::item_color(snap, pal),
-                        )),
-                );
-            } else {
-                let tags: Vec<String> = entity.tags.clone().unwrap_or_default();
-                if entity.kind == EntityKind::Npc && !tags.is_empty() {
-                    // M43e: тег под именем: «Ракс <Кузнец>».
-                    row = row.child(
-                        div()
-                            .flex_grow_1()
-                            .flex_row()
-                            .flex_wrap()
-                            .gap_1()
-                            .items_center()
-                            .child(entity.name.clone())
-                            .child(
-                                div()
-                                    .text_size(px(crate::ui_tokens::FONT_XS))
-                                    .text_color(rgb(pal.muted))
-                                    .child(format!("<{}>", tags.join(", "))),
-                            ),
-                    );
-                } else {
-                    row = row.child(div().flex_grow_1().child(entity.name.clone()));
-                }
-            }
+            row = row.child(entity_name_cell(&entity, ground_snap.as_ref(), pal));
             // M45: моб соседней локации — пометка «[Лес]» (бить можно
             // только дистанционным оружием).
             if entity.extra.get("nearby").and_then(|v| v.as_bool()) == Some(true) {
@@ -416,6 +430,13 @@ impl Root {
                         .text_color(rgb(pal.warn))
                         .child(tag.clone()),
                 );
+            }
+        }
+        if entity.kind != EntityKind::Monster
+            && (self.config.damage_float_place == ld2_core::config::DAMAGE_FLOAT_LIST || !selected)
+        {
+            if let Some(cell) = self.damage_float_cell(&entity.id, pal) {
+                row = row.child(cell);
             }
         }
         if entity.kind == EntityKind::Resource {

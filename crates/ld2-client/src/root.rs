@@ -596,7 +596,7 @@ pub struct Root {
     /// M64: открытый список назначения ячейки панели `(ряд, ячейка)`.
     action_pick: Option<(u8, u8)>,
     /// M108: всплывающий урон у блока цели (последний удар игрока).
-    damage_float: game::damage_float::DamageFloat,
+    damage_float: game::damage_float::DamageFloats,
     last_chat_len: usize,
     /// M10.5: свёрнут ли пати-виджет (ФР-19, из конфига).
     party_collapsed: bool,

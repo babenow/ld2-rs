@@ -157,7 +157,7 @@ impl AppStore {
             lang: Lang::Ru,
             rune_recharge_phase_ms: None,
             target: None,
-            last_hit: None,
+            hits: Vec::new(),
             hit_seq: 0,
             combat_cooldowns: BTreeMap::new(),
             global_cooldown_until: 0,
@@ -2379,23 +2379,36 @@ mod tests {
         };
         store.apply(evt("evt/combat/hit", hit(&char_id)));
         // M108: свой урон запоминается для всплывающего числа у цели.
-        let last = store.last_hit.clone().expect("удар записан");
+        let last = store.hits.last().cloned().expect("удар записан");
         assert_eq!(
             (last.target.as_str(), last.amount, last.crit),
             ("m_3", 7, false)
         );
         let seq = last.seq;
+        let second = serde_json::json!({
+            "source": char_id, "source_name": "Ким", "target": "m_4", "target_name": "Волк-2",
+            "kind": "melee", "amount": 9, "crit": true, "miss": false,
+            "text": "удар по второму"
+        });
+        store.apply(evt("evt/combat/hit", second));
+        assert_eq!(store.hits.len(), 2, "массовый урон копится в очереди");
+        assert_eq!(store.hits[1].target, "m_4");
         store.apply(evt("evt/combat/hit", hit("m_3")));
         assert_eq!(
-            store.last_hit.as_ref().unwrap().seq,
-            seq,
+            store.hits.last().unwrap().seq,
+            seq + 1,
             "чужой удар не меняет всплывающий урон"
         );
 
         let kinds: Vec<LogKind> = store.log.iter().map(|e| e.kind).collect();
         assert_eq!(
             kinds,
-            vec![LogKind::Location, LogKind::CombatOut, LogKind::CombatIn],
+            vec![
+                LogKind::Location,
+                LogKind::CombatOut,
+                LogKind::CombatOut,
+                LogKind::CombatIn
+            ],
             "свой урон — исходящий, чужой — входящий (ФР-05)"
         );
     }

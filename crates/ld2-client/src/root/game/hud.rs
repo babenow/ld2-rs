@@ -277,11 +277,11 @@ impl Root {
             .bg(rgb(pal.panel))
             .border_1()
             .border_color(rgb(pal.border))
-            .child(div().font_weight(gpui::FontWeight::BOLD).child(format!(
-                "{}: {}",
-                t(lang, Key::TargetLabel),
-                entity.name
-            )));
+            .child(self.damage_float_target_header(
+                format!("{}: {}", t(lang, Key::TargetLabel), entity.name),
+                &target_id,
+                pal,
+            ));
         if let Some(hp) = entity.hp {
             if let Some(view) = super::entities::enemy_hp_view(
                 &hp,
@@ -345,10 +345,6 @@ impl Root {
         }
         if let Some(status) = self.target_status(&entity, lang, pal) {
             block = block.child(status);
-        }
-        // M108: последний урон игрока всплывает у блока цели.
-        if let Some(float) = self.damage_float_overlay(&target_id, pal) {
-            block = block.child(float);
         }
         block
     }

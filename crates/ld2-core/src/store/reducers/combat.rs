@@ -62,7 +62,8 @@ impl AppStore {
                     },
                     hit.text,
                 );
-                // M108: урон игрока по врагу — всплывающее число у цели.
+                // M108: урон игрока по врагам — всплывающие числа
+                // (очередь, чтобы не терять массовые удары).
                 if mine
                     && !hit.miss
                     && hit.amount > 0
@@ -72,12 +73,15 @@ impl AppStore {
                         .is_some_and(|s| s.char.id != hit.target)
                 {
                     self.hit_seq = self.hit_seq.saturating_add(1);
-                    self.last_hit = Some(LastHit {
+                    self.hits.push(LastHit {
                         seq: self.hit_seq,
                         target: hit.target.clone(),
                         amount: hit.amount,
                         crit: hit.crit,
                     });
+                    if self.hits.len() > 64 {
+                        self.hits.remove(0);
+                    }
                 }
                 vec![]
             }

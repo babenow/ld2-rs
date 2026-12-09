@@ -1,5 +1,8 @@
-//! M108: всплывающий урон у блока цели — последний удар игрока
-//! поднимается вверх и растворяется.
+//! M108: всплывающий урон — последний удар игрока поднимается вверх и
+//! растворяется; M108-fix: по настройке у цели или в списке, массовые
+//! удары — у каждой цели в списке.
+
+use std::collections::BTreeMap;
 
 use super::super::*;
 
@@ -14,58 +17,85 @@ pub(crate) fn float_pose(now: i64, at_ms: i64) -> (f32, f32) {
     (t * RISE_PX + 2.0, 1.0 - t)
 }
 
-/// Состояние всплывающего удара (M108); `at_ms == 0` — анимации нет.
-#[derive(Debug, Clone, Default)]
+/// Один всплывающий удар по цели.
+#[derive(Debug, Clone)]
 pub(crate) struct DamageFloat {
-    pub(crate) seq: u64,
-    pub(crate) target: String,
     pub(crate) amount: i64,
     pub(crate) crit: bool,
     pub(crate) at_ms: i64,
 }
 
+/// Активные числа по entity_id + последний обработанный seq.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct DamageFloats {
+    seen: u64,
+    map: BTreeMap<String, DamageFloat>,
+}
+
 impl Root {
-    /// Запускает/гасит анимацию по `AppStore::last_hit` (M108).
+    /// Подхватывает новые удары из стора и гасит истёкшие (M108).
     pub(crate) fn tick_damage_float(&mut self) {
         let now = self.now_ms();
-        if let Some(hit) = &self.store.last_hit {
-            if hit.seq > self.damage_float.seq {
-                self.damage_float = DamageFloat {
-                    seq: hit.seq,
-                    target: hit.target.clone(),
-                    amount: hit.amount,
-                    crit: hit.crit,
-                    at_ms: now,
-                };
+        for hit in &self.store.hits {
+            if hit.seq > self.damage_float.seen {
+                self.damage_float.map.insert(
+                    hit.target.clone(),
+                    DamageFloat {
+                        amount: hit.amount,
+                        crit: hit.crit,
+                        at_ms: now,
+                    },
+                );
+                self.damage_float.seen = hit.seq;
             }
         }
-        if self.damage_float.at_ms > 0 && now - self.damage_float.at_ms >= FLOAT_MS {
-            self.damage_float.at_ms = 0;
-        }
+        self.damage_float
+            .map
+            .retain(|_, f| now - f.at_ms < FLOAT_MS);
     }
 
     /// Идёт ли анимация — повод для частого тика.
     pub(crate) fn damage_float_active(&self) -> bool {
-        self.damage_float.at_ms > 0
+        !self.damage_float.map.is_empty()
     }
 
-    /// Наложение для блока цели `target_id` (если удар был по нему).
-    pub(crate) fn damage_float_overlay(&self, target_id: &str, pal: &Palette) -> Option<Div> {
-        let f = &self.damage_float;
-        if f.at_ms == 0 || f.target != target_id {
-            return None;
+    /// Заголовок блока цели с числом урона у правого края (M108-fix).
+    pub(crate) fn damage_float_target_header(
+        &self,
+        title: String,
+        target_id: &str,
+        pal: &Palette,
+    ) -> Div {
+        let mut head = div()
+            .flex()
+            .flex_row()
+            .items_center()
+            .justify_between()
+            .child(div().font_weight(gpui::FontWeight::BOLD).child(title));
+        if self.config.damage_float_place == ld2_core::config::DAMAGE_FLOAT_TARGET {
+            if let Some(cell) = self.damage_float_cell(target_id, pal) {
+                head = head.child(cell);
+            }
         }
+        head
+    }
+
+    /// Ячейка числа у имени цели; `None` — по ней не бьют сейчас.
+    pub(crate) fn damage_float_cell(&self, target_id: &str, pal: &Palette) -> Option<Div> {
+        let f = self.damage_float.map.get(target_id)?;
         let (rise, opacity) = float_pose(self.now_ms(), f.at_ms);
         Some(
-            div()
-                .absolute()
-                .right(px(10.0))
-                .top(px(-rise))
-                .opacity(opacity)
-                .text_size(px(crate::ui_tokens::FONT_MD))
-                .font_weight(gpui::FontWeight::BOLD)
-                .text_color(rgb(if f.crit { pal.gold } else { pal.danger }))
-                .child(format!("-{}", f.amount)),
+            div().relative().w(px(52.0)).h(px(16.0)).child(
+                div()
+                    .absolute()
+                    .left_0()
+                    .top(px(-rise))
+                    .opacity(opacity)
+                    .text_size(px(crate::ui_tokens::FONT_MD))
+                    .font_weight(gpui::FontWeight::BOLD)
+                    .text_color(rgb(if f.crit { pal.gold } else { pal.danger }))
+                    .child(format!("-{}", f.amount)),
+            ),
         )
     }
 }
