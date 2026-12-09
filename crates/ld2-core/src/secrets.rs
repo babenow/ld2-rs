@@ -188,6 +188,11 @@ fn get_with_timeout(
     login: &str,
     timeout: std::time::Duration,
 ) -> Option<String> {
+    // M106-fix: dev-секрет читается без keyring — иначе на каждый запуск
+    // всплывал диалог доступа macOS и старт ждал таймаут впустую.
+    if let Some(secret) = dev_store::get(service, host, login) {
+        return Some(secret);
+    }
     let (tx, rx) = std::sync::mpsc::channel();
     let service = service.to_string();
     let host = host.to_string();
