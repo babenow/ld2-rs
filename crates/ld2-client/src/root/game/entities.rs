@@ -142,12 +142,9 @@ impl Root {
         let player_corpse = entity.kind == EntityKind::Corpse && entity.was_player.unwrap_or(false);
         let selected = self.store.target.as_deref() == Some(entity.id.as_str());
         let id = entity.id.clone();
-
-        // R-dnd (заказчик): предмет на земле — отображение как в
-        // рюкзаке (extra["item"] = ItemSnapshot); старый сервер поля
-        // не шлёт → прежний вид (аддитивно §11).
+        // R-dnd: предмет на земле — как в рюкзаке (extra["item"]);
+        // старый сервер поля не шлёт → прежний вид (аддитивно §11).
         let ground_snap = ground_snapshot(&entity);
-
         let mut row = div()
             .id(format!("ld2-ent-{}", entity.id))
             .flex()
@@ -219,7 +216,10 @@ impl Root {
         // Тултип: у предмета на земле — карточка описания (как в
         // рюкзаке), у прочих сущностей — прежний текстовый.
         if ground_snap.is_none() {
-            row = row.tooltip(Tooltip::text(entity_tooltip(&entity)));
+            row = row.tooltip(Tooltip::text(entity_tooltip(
+                &entity,
+                self.config.enemy_hp_visible,
+            )));
         }
 
         if player_corpse {
@@ -959,11 +959,15 @@ impl Root {
 /// Подсказка строки сущности: имя, HP и теги. M63 (заказчик):
 /// подробные статы моба убраны из тултипа — они и описание вида
 /// живут в окне «Описание» (пункт меню карточки).
-pub(crate) fn entity_tooltip(entity: &Entity) -> String {
-    let hp = entity
-        .hp
-        .map(|hp| format!(" · {}/{}", hp.cur, hp.max))
-        .unwrap_or_default();
+pub(crate) fn entity_tooltip(entity: &Entity, show_hp: bool) -> String {
+    let hp = if show_hp {
+        entity
+            .hp
+            .map(|hp| format!(" · {}/{}", hp.cur, hp.max))
+            .unwrap_or_default()
+    } else {
+        String::new()
+    };
     let tags = entity
         .tags
         .iter()
@@ -1080,5 +1084,19 @@ mod tests {
         );
         assert_eq!(enemy_hp_text(&hp, EnemyHpMode::Bar), None);
         assert_eq!(enemy_hp_text(&hp, EnemyHpMode::NumbersBar), None);
+    }
+
+    /// M106-fix: при скрытом HP тултип строки тоже без цифр здоровья.
+    #[test]
+    fn entity_tooltip_hides_hp_when_disabled() {
+        let mob = entity(serde_json::json!({
+            "id": "m_1", "kind": "monster", "name": "Волк",
+            "hp": {"cur": 18, "max": 18}, "tags": ["aggro"]
+        }));
+        let shown = entity_tooltip(&mob, true);
+        assert!(shown.contains("18/18"), "HP показан: {shown}");
+        let hidden = entity_tooltip(&mob, false);
+        assert!(!hidden.contains("18/18"), "HP скрыт: {hidden}");
+        assert!(hidden.contains("Волк") && hidden.contains("aggro"));
     }
 }
