@@ -350,6 +350,11 @@ async fn skill_use_power_strike_gate_damage_and_cooldown() {
             )
             .await;
         let ack = c.ack(seq).await;
+        // Ярость могла кончиться после серии промахов — пополняем.
+        if ack["error"]["code"] == "E_NOT_ENOUGH_MP" {
+            set_resource(&db_url, &char_id, 100, 100).await;
+            continue;
+        }
         if ack["error"]["code"] == "E_COOLDOWN" {
             let wait = ack["error"]["retry_after_s"].as_u64().unwrap_or(1).max(1);
             tokio::time::sleep(std::time::Duration::from_secs(wait)).await;
