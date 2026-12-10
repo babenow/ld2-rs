@@ -190,6 +190,7 @@ fn get_with_timeout(
 ) -> Option<String> {
     // M106-fix: dev-секрет читается без keyring — иначе на каждый запуск
     // всплывал диалог доступа macOS и старт ждал таймаут впустую.
+    #[cfg(debug_assertions)]
     if let Some(secret) = dev_store::get(service, host, login) {
         return Some(secret);
     }
