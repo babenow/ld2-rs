@@ -13,7 +13,8 @@ pub mod validate;
 pub mod version;
 
 pub use load::{
-    load, load_talents, load_trainer_recipes, CONTENT_FILES, TALENTS_FILE, TRAINER_RECIPES_FILE,
+    load, load_skills, load_talents, load_trainer_recipes, CONTENT_FILES, TALENTS_FILE,
+    TRAINER_RECIPES_FILE,
 };
 pub use model::*;
 pub use raw::{ContentFile, RawContent};

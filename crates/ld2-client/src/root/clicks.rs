@@ -259,6 +259,16 @@ impl Root {
                     self.store.begin_global_cooldown(self.now_ms());
                 }
             }
+            Click::UseAbility(id) => {
+                let cmd = ld2_protocol::cmd::SkillUse {
+                    skill_id: id,
+                    target_id: self.store.target.clone(),
+                };
+                if self.send_or_notice(&cmd, SendSlot::World) {
+                    self.store.on_world_sent(Act::Cast);
+                    self.store.begin_global_cooldown(self.now_ms());
+                }
+            }
             _ => return false,
         }
         true

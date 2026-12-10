@@ -115,7 +115,6 @@ mod tests {
             ],
             kill_xp_base: 4,
             kill_xp_per_difficulty: 3,
-            active: Default::default(),
         }
     }
 

@@ -7,6 +7,7 @@
 
 use ld2_protocol::types::{Entity, Exit, ItemBonus, Requires};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 /// Строка content-файла: выход хранит целевую локацию (`to`) — на проводе
 /// её быть не должно (§6 [`Exit`] без `to`).
@@ -65,6 +66,9 @@ pub struct ContentSkill {
     /// `default` — старый skills.json без поля продолжает грузиться.
     #[serde(default)]
     pub description: String,
+    /// M109: активная способность навыка (открывается рангом `req_rank`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub active: Option<ContentAbility>,
     /// Неизвестные поля схемы (открытый контент, §6/§11): сохраняются
     /// при пересохранении — редактор не теряет данные сервера.
     #[serde(flatten)]
@@ -146,6 +150,68 @@ pub struct ContentItemDef {
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
+/// M109: активная способность навыка или таланта (контент).
+///
+/// Одна и та же схема у `skills.json` (`active` навыка — открывается
+/// рангом навыка) и `talents.json` (`active` таланта — открывается
+/// первым рангом, дальше усиливается). Параметры `damage_mult`/
+/// `heal_pct`/`buff_pct` — базовые на первом ранге, `per_rank_*` —
+/// прибавка за каждый следующий ранг таланта.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ContentAbility {
+    /// Уникальный id приёма (он же `skill_id` в `cmd/skill.use`).
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub description: String,
+    /// `damage` | `heal` | `stun` | `buff`.
+    #[serde(default = "default_ability_kind")]
+    pub kind: String,
+    /// Стоимость в ресурсе класса (ярость/энергия/мана), 0 — бесплатно.
+    #[serde(default)]
+    pub cost: i64,
+    pub cooldown_s: f64,
+    /// Множитель урона от базового урона листа (kind damage/stun).
+    #[serde(default)]
+    pub damage_mult: f64,
+    /// Прибавка к множителю за каждый ранг таланта выше первого.
+    #[serde(default)]
+    pub per_rank_damage: f64,
+    /// Лечение в % от максимума HP (kind heal).
+    #[serde(default)]
+    pub heal_pct: i64,
+    /// Прибавка к лечению за ранг таланта выше первого.
+    #[serde(default)]
+    pub per_rank_heal: i64,
+    /// Шанс оглушения цели, % (kind stun).
+    #[serde(default)]
+    pub stun_chance: i64,
+    /// Длительность оглушения, с.
+    #[serde(default)]
+    pub stun_s: f64,
+    /// Прибавка к урону группы, % (kind buff).
+    #[serde(default)]
+    pub buff_pct: i64,
+    /// Длительность баффа, с.
+    #[serde(default)]
+    pub buff_s: i64,
+    /// Ограничение класса (`warrior`/`archer`/`mage`); None — любой.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub profile: Option<String>,
+    /// Ранг навыка, открывающий приём (для `active` навыка).
+    #[serde(default)]
+    pub req_rank: u32,
+    /// Дополнительные требования по рангам других навыков.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub req_skills: BTreeMap<String, u32>,
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+fn default_ability_kind() -> String {
+    "damage".into()
+}
+
 /// Эффект таланта (M97): плоское (`pct = false`) или процентное
 /// (`pct = true`, `value` = проценты) значение на ранг.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -179,6 +245,9 @@ pub struct ContentTalent {
     #[serde(default)]
     pub description: String,
     pub effects: Vec<ContentTalentEffect>,
+    /// M109: активная способность таланта (ранг 1 открывает приём).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub active: Option<ContentAbility>,
     /// Неизвестные поля схемы (открытый контент, §6/§11).
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,

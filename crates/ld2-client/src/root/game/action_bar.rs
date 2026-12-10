@@ -1,9 +1,5 @@
-//! M64: нижняя панель действий — отдельный layout внизу игрового экрана.
-//!
-//! Слева «Атака» по центру высоты, справа два зелья друг над другом,
-//! между ними два ряда по 5 ячеек: «Приёмы» (только магия) и «Действия»
-//! (приём/предмет/используемый навык). Над ячейкой — горячая клавиша,
-//! под ней — полоса кулдауна (свой/мировой). Назначение — ПКМ по ячейке.
+//! M64: нижняя панель действий: «Атака», два ряда по 5 ячеек и зелья;
+//! M109: в ячейки кладутся приёмы навыков и активных талантов.
 
 use crate::ui_tokens::{FONT_SM, FONT_XS};
 use ld2_core::config::ActionBinding;
@@ -373,8 +369,6 @@ impl Root {
                 .font_weight(gpui::FontWeight::BOLD)
                 .child(t(self.lang, Key::ActionAssignTitle)),
         );
-        // Список доступных действий: только кнопки, которые реально
-        // умеет применять клиент (иначе привязка была бы мёртвой).
         let mut any = false;
         if bar == BAR_SPELLS {
             for (id, name) in spell_options(snap) {
@@ -518,8 +512,6 @@ impl Root {
                 let Some((staff_uid, socket_index)) = parse_rune_id(&b.id) else {
                     return;
                 };
-                // Кулдаун руны уже проверяется сервером; клиентский
-                // бар показывает `item_cd_bar` по def_id.
                 self.on_click(
                     Click::RuneCast {
                         staff_uid,
@@ -540,15 +532,19 @@ impl Root {
                     self.on_click(Click::UseItem(uid), cx);
                 }
             }
-            "skill" if b.id == domain::SKILL_POWER_STRIKE => {
-                let own = self.own_cd_left_ms(domain::SKILL_POWER_STRIKE, now);
-                let open = self
+            "skill" => {
+                let ability = self
                     .store
                     .snapshot
                     .as_ref()
-                    .is_some_and(|s| power_strike_open(&s.char.skills));
-                if AppStore::action_ready(own, 0).0 && open {
-                    self.on_click(Click::PowerStrike, cx);
+                    .and_then(|s| s.char.abilities.iter().find(|a| a.id == b.id).cloned());
+                if let Some(ability) = ability {
+                    let own = self.own_cd_left_ms(&ability.id, now);
+                    let need_target = matches!(ability.kind.as_str(), "damage" | "stun");
+                    let has_target = self.store.target.is_some();
+                    if AppStore::action_ready(own, 0).0 && (!need_target || has_target) {
+                        self.on_click(Click::UseAbility(ability.id), cx);
+                    }
                 }
             }
             _ => {}
@@ -622,16 +618,20 @@ fn item_options(snap: &StateSnapshot) -> Vec<(String, String)> {
     out
 }
 
-/// Варианты-навыки: только те, что клиент умеет применять.
+/// M109: активные приёмы из снапшота (навыки + активные таланты).
 fn skill_options(snap: &StateSnapshot) -> Vec<(String, String)> {
-    let mut out = Vec::new();
-    if power_strike_open(&snap.char.skills) {
-        out.push((
-            domain::SKILL_POWER_STRIKE.to_string(),
-            skill_label(snap, domain::SKILL_POWER_STRIKE),
-        ));
-    }
-    out
+    snap.char
+        .abilities
+        .iter()
+        .map(|a| {
+            let label = if a.cost > 0 {
+                format!("{} (−{})", a.name, a.cost)
+            } else {
+                a.name.clone()
+            };
+            (a.id.clone(), label)
+        })
+        .collect()
 }
 
 /// Отображаемое имя навыка (из снапшота, иначе id).

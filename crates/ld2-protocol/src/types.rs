@@ -488,6 +488,10 @@ pub struct CharacterState {
     /// M97: деревья талантов своего профиля (каталог для окна).
     #[serde(default)]
     pub talent_trees: Vec<TalentTreeSnapshot>,
+    /// M109: открытые активные приёмы (навыки и активные таланты) —
+    /// панель действий рисуется по этому списку.
+    #[serde(default)]
+    pub abilities: Vec<AbilitySnapshot>,
     /// M15/F24: уровень персонажа (`None` — сервер без уровня, шкалу
     /// не показываем; аддитивно §11).
     #[serde(default, skip_serializing_if = "Option::is_none")]

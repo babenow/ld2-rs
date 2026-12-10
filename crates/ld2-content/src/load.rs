@@ -145,6 +145,15 @@ pub fn load_talents(dir: &Path) -> Result<Vec<ContentTalentTree>, ContentError> 
     }
 }
 
+/// M109: каталог навыков (`skills.json`) — базовые активные приёмы.
+pub fn load_skills(dir: &Path) -> Result<Vec<ContentSkill>, ContentError> {
+    let path = dir.join("skills.json");
+    let text = std::fs::read_to_string(&path).map_err(|e| ContentError::Io(path.clone(), e))?;
+    Ok(serde_json::from_str::<SkillsRoot>(&text)
+        .map_err(|e| ContentError::Json(path, e))?
+        .skills)
+}
+
 /// M101: каталог тренировочных рецептов; файла нет → пусто (старый каталог).
 pub fn load_trainer_recipes(dir: &Path) -> Result<Vec<ContentTrainerRecipes>, ContentError> {
     let path = dir.join(TRAINER_RECIPES_FILE);

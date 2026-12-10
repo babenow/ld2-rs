@@ -224,8 +224,9 @@ async fn trainer_fee_is_flat_from_dialog() {
     assert_eq!(left, 990, "списано 10 очков опыта");
 }
 
-/// M98: новый навык (ранг 0) покупается у тренера без полной шкалы —
-/// иначе «Парное оружие» нечем прокачать до первого ранга.
+/// M98/M109: новый навык (ранг 0) покупается у тренера без полной шкалы —
+/// иначе «Парное оружие» нечем прокачать до первого ранга. Воин M109
+/// стартует с ним, поэтому берём кинжал.
 #[tokio::test]
 async fn new_skill_is_learned_at_rank_zero_without_bar() {
     let Some(db_url) = common::test_url() else {
@@ -240,7 +241,7 @@ async fn new_skill_is_learned_at_rank_zero_without_bar() {
     let seq = c
         .send(
             "cmd/skill.train",
-            json!({ "entity_id": "npc_elder", "skill_id": "dual_wield" }),
+            json!({ "entity_id": "npc_elder", "skill_id": "bow" }),
         )
         .await;
     let ack = c.ack(seq).await;
@@ -250,7 +251,7 @@ async fn new_skill_is_learned_at_rank_zero_without_bar() {
     let cfg = common::test_config(&db_url, |_| {});
     let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
     let rank: Option<i32> = sqlx::query_scalar(
-        "SELECT rank FROM character_skills WHERE character_id = $1 AND skill_id = 'dual_wield'",
+        "SELECT rank FROM character_skills WHERE character_id = $1 AND skill_id = 'bow'",
     )
     .bind(&char_id)
     .fetch_optional(&pool)

@@ -366,10 +366,17 @@ cmd/session.refresh — продление access-token (клиент треки
                             "sockets":[{"index":0,"rune":{"name":"Руна огня","charges":7,"max":10}},{"index":1,"rune":null}],"stats":{}} ],
             "crime": {"statuses": [{"kind":"murderer","severity":"high","expires_at": 1762150000}]},
             "talents": [{"id":"war_arms_power","rank":2}],
+            "abilities": [{"id":"power_strike","name":"Мощный удар","kind":"damage",
+                           "cost":25,"cooldown_s":8,"damage_mult":1.8,"rank":1,
+                           "max_rank":1,"source":"skill","description":"×1.8 урона."}],
             "talent_trees": [{"id":"war_arms","name":"Оружие","talents":[
               {"id":"war_arms_power","name":"Сила удара","max_rank":5,"tier":1,
-               "requires":0,"description":"Урон +2% за ранг.",
-               "effects":[{"param":"damage","value":2,"pct":true}]}]}],
+               "requires":0,"active":false,"description":"Урон +2% за ранг.",
+               "effects":[{"param":"damage","value":2,"pct":true}]},
+              {"id":"war_arms_execute","name":"Казнь","max_rank":1,"tier":2,
+               "requires":5,"active":true,"description":"×2.2 урона одной цели.",
+               "effects":[],"active_ability":{"kind":"damage","cost":20,"cooldown_s":25,
+                                              "damage_mult":2.2}}]}],
             "quests": [{"id":"q_boars","state":"active","goals":[{"text":" Кабанов: 2/5"}]}] },
   "location": { "id": "l_forest", "name": "Чёрный лес", "flags": ["pvp"],
                 "text": "Сосны давят тьмою…",
@@ -383,6 +390,12 @@ cmd/session.refresh — продление access-token (клиент треки
 
 M97: поля `talents`/`talent_trees` аддитивны (`serde(default)`); `talent_trees`
 содержит только деревья профиля персонажа, `rank` в `talents` — 1…5.
+M109: `abilities` — доступные персонажу активные приёмы (из `skills.json → active` и
+`talents.json → talent.active`): базовые открываются рангом навыка (`source:"skill"`),
+талантские — рангом активного таланта (`source:"talent"`); `cost` — цена в ресурсе
+класса, `cooldown_s` — серверный кулдаун. `active` у таланта — признак активного
+(2 на ветку, ярусы 2 и 5, `max_rank` 1 и 3); пассивные действуют всегда.
+Поля аддитивны (`serde(default)`), `v` конверта не менялся.
 Команды трат: `cmd/talent.learn {talent_id}` (ack с полным `char`,
 `E_XP_POINTS`/`E_REQUIREMENT_ATTR`) и `cmd/talent.reset` (то же).
 

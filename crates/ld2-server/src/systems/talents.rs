@@ -194,6 +194,7 @@ mod tests {
             tier,
             requires,
             description: String::new(),
+            active: None,
             effects: vec![ContentTalentEffect {
                 param: "damage".into(),
                 value: 2,
@@ -274,6 +275,7 @@ mod tests {
             vec![
                 talent("a", 1, 0, 3),
                 ContentTalent {
+                    active: None,
                     effects: vec![
                         ContentTalentEffect {
                             param: "hp".into(),

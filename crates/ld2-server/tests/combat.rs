@@ -296,20 +296,11 @@ async fn skill_use_power_strike_gate_damage_and_cooldown() {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
     };
-    let addr = common::start_server_with(&db_url, |cfg| {
-        cfg.skills
-            .active
-            .get_mut("power_strike")
-            .expect("power_strike в конфиге")
-            // Кулдаун в целых секундах (сервер округляет вверх): 3 с
-            // даёт надёжное окно для проверки E_COOLDOWN.
-            .cooldown_s = 3.0;
-    })
-    .await;
-    let ws = format!("ws://{addr}/ws");
+    // M109: приём и его кулдаун — из контента (`skills.json`).
+    let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, char_id) = in_world(&ws).await;
 
-    // 1) Гейт (§4: открывается владением мечом 5) → E_REQUIREMENT_ATTR;
+    // 1) Гейт (§4: открывается владением мечом 5) → приём не найден;
     //    проверяется раньше цели — моб в другой локации не мешает.
     let seq = c
         .send(
@@ -319,14 +310,21 @@ async fn skill_use_power_strike_gate_damage_and_cooldown() {
         .await;
     let ack = c.ack(seq).await;
     assert_eq!(
-        ack["error"]["code"], "E_REQUIREMENT_ATTR",
+        ack["error"]["code"], "E_TARGET_GONE",
         "гейт без ранга: {ack}"
+    );
+    assert!(
+        ack["error"]["message"]
+            .as_str()
+            .unwrap_or_default()
+            .contains("не открыта"),
+        "текст про закрытый приём: {ack}"
     );
 
     // 2) Ранг есть → удар проходит: урон 6 × 1.8 = 10.8 → 11 (§4).
     set_skill_rank(&db_url, &char_id, "sword", 5).await;
     // M17/F30e: удар стоит25 ярости — даём ресурс (старт — 0).
-    set_resource(&db_url, &char_id, 100, 100).await;
+    set_resource(&db_url, &char_id, 500, 500).await;
     // Кэш боя обновляется при экипировке: без меча точность остаётся
     // низкой, и проверка попадания становится флейковой.
     let uid = give(&mut c, "armor_bronze").await;
@@ -436,20 +434,12 @@ async fn skill_use_power_strike_kills_and_grants_xp() {
         eprintln!("пропуск: LD2_TEST_DATABASE_URL не задан");
         return;
     };
-    // Короткий кулдаун — второй удар идёт сразу после ожидания перезарядки.
-    let addr = common::start_server_with(&db_url, |cfg| {
-        cfg.skills
-            .active
-            .get_mut("power_strike")
-            .expect("power_strike в конфиге")
-            .cooldown_s = 0.5;
-    })
-    .await;
-    let ws = format!("ws://{addr}/ws");
+    // M109: приём и кулдаун — из контента (`skills.json`).
+    let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, char_id) = in_world(&ws).await;
     set_skill_rank(&db_url, &char_id, "sword", 5).await;
     // M17/F30e: удар стоит25 ярости — даём ресурс (старт — 0).
-    set_resource(&db_url, &char_id, 100, 100).await;
+    set_resource(&db_url, &char_id, 500, 500).await;
     // Кэш боя обновляется при экипировке: без меча точность остаётся
     // низкой, и проверка попадания становится флейковой.
     let uid = give(&mut c, "armor_bronze").await;
@@ -502,7 +492,7 @@ async fn skill_use_power_strike_kills_and_grants_xp() {
     assert!(amount > 0, "удар нанёс урон: {hit}");
     // M17/F30f: в логе имя способности (не id) и жирный урон.
     let text = hit["payload"]["text"].as_str().unwrap_or_default();
-    assert!(text.contains("«Удар мощью»"), "имя скилла: {text}");
+    assert!(text.contains("«Мощный удар»"), "имя скилла: {text}");
     assert!(
         text.contains(&format!("**−{amount}**")),
         "жирный урон: {text}"

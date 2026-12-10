@@ -4,13 +4,37 @@
       "id": "sword",
       "name": "Владение мечом",
       "group": "weapon",
-      "description": "+2% точности мечом; с р.10 — 10% шанс кровотечения"
+      "description": "+2% точности мечом; с р.10 — 10% шанс кровотечения",
+      "active": {
+        "id": "power_strike",
+        "name": "Мощный удар",
+        "description": "×1.8 урона одной цели.",
+        "kind": "damage",
+        "cost": 25,
+        "cooldown_s": 8,
+        "damage_mult": 1.8,
+        "profile": "warrior",
+        "req_rank": 5
+      }
     },
     {
       "id": "axe",
       "name": "Владение топором",
       "group": "weapon",
-      "description": "+2% точности топорами; с р.10 — 8% оглушения"
+      "description": "+2% точности топорами; с р.10 — 8% оглушения",
+      "active": {
+        "id": "cleave",
+        "name": "Раскол",
+        "description": "×1.4 урона и 20% шанс оглушить цель на 2 с.",
+        "kind": "stun",
+        "cost": 30,
+        "cooldown_s": 12,
+        "damage_mult": 1.4,
+        "stun_chance": 20,
+        "stun_s": 2,
+        "profile": "warrior",
+        "req_rank": 8
+      }
     },
     {
       "id": "polearm",
@@ -22,7 +46,18 @@
       "id": "bow",
       "name": "Стрельба",
       "group": "weapon",
-      "description": "+2% точности; +0.5% крита"
+      "description": "+2% точности; +0.5% крита",
+      "active": {
+        "id": "volley",
+        "name": "Град стрел",
+        "description": "×1.5 урона одной цели.",
+        "kind": "damage",
+        "cost": 25,
+        "cooldown_s": 10,
+        "damage_mult": 1.5,
+        "profile": "archer",
+        "req_rank": 12
+      }
     },
     {
       "id": "dagger",
@@ -64,7 +99,20 @@
       "id": "block",
       "name": "Блок",
       "group": "defense",
-      "description": "+2% шанса полного блока; с р.10 — контрудар от блока"
+      "description": "+2% шанса полного блока; с р.10 — контрудар от блока",
+      "active": {
+        "id": "shield_bash",
+        "name": "Удар щитом",
+        "description": "×1.0 урона и оглушение цели на 2 с.",
+        "kind": "stun",
+        "cost": 20,
+        "cooldown_s": 15,
+        "damage_mult": 1.0,
+        "stun_chance": 100,
+        "stun_s": 2,
+        "profile": "warrior",
+        "req_rank": 8
+      }
     },
     {
       "id": "evasion",
@@ -142,7 +190,21 @@
       "id": "stealth",
       "name": "Скрытность",
       "group": "stealth",
-      "description": "+2% шанса уйти в скрытность; медленнее рассеивается"
+      "description": "+2% шанса уйти в скрытность; медленнее рассеивается",
+      "active": {
+        "id": "ambush",
+        "name": "Засада",
+        "description": "×2.5 урона из скрытности.",
+        "kind": "damage",
+        "cost": 35,
+        "cooldown_s": 30,
+        "damage_mult": 2.5,
+        "profile": "archer",
+        "req_rank": 10,
+        "req_skills": {
+          "dagger": 5
+        }
+      }
     },
     {
       "id": "lockpicking",
@@ -178,7 +240,17 @@
       "id": "survival",
       "name": "Выживание",
       "group": "practice",
-      "description": "+1.5% урона по «диким» зверям; +1% шанс трофея"
+      "description": "+1.5% урона по «диким» зверям; +1% шанс трофея",
+      "active": {
+        "id": "second_wind",
+        "name": "Второе дыхание",
+        "description": "Лечит 10% максимального здоровья.",
+        "kind": "heal",
+        "cost": 20,
+        "cooldown_s": 120,
+        "heal_pct": 10,
+        "req_rank": 15
+      }
     },
     {
       "id": "bestiary",
@@ -202,7 +274,18 @@
       "id": "leadership",
       "name": "Командование",
       "group": "social",
-      "description": "+0.5% опыта всем членам группы (вклада себе не даёт)"
+      "description": "+0.5% опыта всем членам группы (вклада себе не даёт)",
+      "active": {
+        "id": "rally",
+        "name": "Стойкость",
+        "description": "+10% урона группе на 20 с.",
+        "kind": "buff",
+        "cost": 30,
+        "cooldown_s": 60,
+        "buff_pct": 10,
+        "buff_s": 20,
+        "req_rank": 10
+      }
     },
     {
       "id": "power_strike",

@@ -203,6 +203,16 @@ async fn warrior_needs_dual_wield_for_second_weapon() {
     };
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, char_id) = in_world_profile(&ws, "warrior").await;
+    // M109: воин стартует с «Парным оружием»; убираем навык, чтобы
+    // проверить гейт (M98).
+    let cfg = common::test_config(&db_url, |_| {});
+    let pool = ld2_server::db::pool(&cfg.database).await.expect("pool");
+    sqlx::query("DELETE FROM character_skills WHERE character_id = $1 AND skill_id = 'dual_wield'")
+        .bind(&char_id)
+        .execute(&pool)
+        .await
+        .expect("снять навык");
+    pool.close().await;
 
     let first = give(&mut c, "sword_knight").await;
     let ack = equip(&mut c, &first, "main_hand").await;

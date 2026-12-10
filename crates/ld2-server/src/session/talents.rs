@@ -4,6 +4,8 @@
 //! тратятся по одному; правила изучения (ярус/ранг/профиль) — в
 //! `systems::talents::check_learn`, деревья — в `AppState::content()`.
 
+use std::collections::BTreeMap;
+
 use tracing::warn;
 
 use ld2_protocol::cmd::{TalentLearn, TalentReset};
@@ -12,6 +14,72 @@ use ld2_protocol::{envelope::Envelope, ErrorCode};
 use super::Session;
 use crate::db;
 use crate::systems::talents as rules;
+
+/// M109: открытые активные приёмы персонажа — базовые навыки по рангу
+/// и активные таланты по вложенным рангам. Панель действий рисует их.
+pub(crate) fn available_abilities(
+    skills_content: &[ld2_content::ContentSkill],
+    trees: &[ld2_content::ContentTalentTree],
+    profile: &str,
+    skill_ranks: &BTreeMap<String, u32>,
+    talent_ranks: &BTreeMap<String, u32>,
+) -> Vec<ld2_protocol::types::AbilitySnapshot> {
+    let snapshot = |ability: &ld2_content::ContentAbility,
+                    source: &str,
+                    rank: u32,
+                    max_rank: u32| ld2_protocol::types::AbilitySnapshot {
+        id: ability.id.clone(),
+        name: ability.name.clone(),
+        description: ability.description.clone(),
+        kind: ability.kind.clone(),
+        cost: ability.cost,
+        cooldown_s: ability.cooldown_s,
+        damage_mult: ability.damage_mult,
+        per_rank_damage: ability.per_rank_damage,
+        heal_pct: ability.heal_pct,
+        per_rank_heal: ability.per_rank_heal,
+        buff_pct: ability.buff_pct,
+        buff_s: ability.buff_s,
+        stun_chance: ability.stun_chance,
+        stun_s: ability.stun_s,
+        source: source.to_string(),
+        rank,
+        max_rank,
+        extra: Default::default(),
+    };
+    let open = |ability: &ld2_content::ContentAbility| {
+        ability.profile.as_deref().is_none_or(|p| p == profile)
+            && ability
+                .req_skills
+                .iter()
+                .all(|(id, rank)| skill_ranks.get(id.as_str()).copied().unwrap_or(0) >= *rank)
+    };
+    let mut out = Vec::new();
+    for skill in skills_content {
+        let Some(ability) = &skill.active else {
+            continue;
+        };
+        let rank = skill_ranks.get(&skill.id).copied().unwrap_or(0);
+        if rank >= ability.req_rank && open(ability) {
+            out.push(snapshot(ability, "skill", rank, 1));
+        }
+    }
+    for tree in trees {
+        if tree.profile != profile {
+            continue;
+        }
+        for talent in &tree.talents {
+            let Some(ability) = &talent.active else {
+                continue;
+            };
+            let rank = talent_ranks.get(&talent.id).copied().unwrap_or(0);
+            if rank >= 1 && open(ability) {
+                out.push(snapshot(ability, "talent", rank, talent.max_rank));
+            }
+        }
+    }
+    out
+}
 
 /// Снапшот дерева для окна «Таланты» (клиент рисует по нему сетку).
 pub(crate) fn tree_snapshot(
@@ -40,6 +108,7 @@ pub(crate) fn tree_snapshot(
                         extra: Default::default(),
                     })
                     .collect(),
+                active: t.active.is_some(),
                 extra: Default::default(),
             })
             .collect(),
@@ -257,4 +326,25 @@ pub(crate) async fn snapshot_parts(
         .map(tree_snapshot)
         .collect();
     (talents, talent_trees, mods)
+}
+
+/// M109: доступные приёмы персонажа для снапшота/листа —
+/// навыки (`skills.json → active`) и активные таланты.
+pub(super) fn char_abilities(
+    content: &crate::state::ContentState,
+    skills: &[ld2_protocol::types::SkillSnapshot],
+    talents: &[ld2_protocol::types::TalentState],
+    profile: &str,
+) -> Vec<ld2_protocol::types::AbilitySnapshot> {
+    let skill_ranks: std::collections::BTreeMap<String, u32> =
+        skills.iter().map(|s| (s.id.clone(), s.rank)).collect();
+    let talent_ranks: std::collections::BTreeMap<String, u32> =
+        talents.iter().map(|t| (t.id.clone(), t.rank)).collect();
+    available_abilities(
+        &content.skills,
+        &content.talents,
+        profile,
+        &skill_ranks,
+        &talent_ranks,
+    )
 }

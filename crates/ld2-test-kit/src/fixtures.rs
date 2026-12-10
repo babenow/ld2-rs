@@ -488,6 +488,7 @@ pub fn character(id: &str, name: &str) -> CharacterState {
         // M97: талантов по умолчанию нет (тесты доходят до окна сами).
         talents: Vec::new(),
         talent_trees: Vec::new(),
+        abilities: Vec::new(),
         attrs: BTreeMap::from([("str".to_string(), 14i64), ("int".to_string(), 9i64)]),
         skills: vec![
             SkillSnapshot {

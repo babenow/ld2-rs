@@ -98,7 +98,17 @@ impl Root {
                 .flex_col()
                 .flex_grow_1()
                 .min_w_0()
-                .child(format!("{}  {}/{}", talent.name, rank, talent.max_rank))
+                .child(format!(
+                    "{}  {}/{}{}",
+                    talent.name,
+                    rank,
+                    talent.max_rank,
+                    if talent.active {
+                        "  · активный"
+                    } else {
+                        ""
+                    }
+                ))
                 .child(
                     div()
                         .text_size(px(crate::ui_tokens::FONT_XS))

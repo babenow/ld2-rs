@@ -34,8 +34,7 @@ pub struct DropEntry {
     pub chance: f64,
 }
 
-/// Бросок шанса (0..1) — CSPRNG (getrandom); R7: публичный для
-/// боевых/заточных бросков (wall-clock-хэш позволял угадывать исход).
+/// Бросок шанса (0..1) — CSPRNG (getrandom), R7.
 pub fn roll_chance(chance: f64) -> bool {
     if chance >= 1.0 {
         return true;
@@ -85,7 +84,7 @@ fn boss_summon_count() -> i64 {
     DEFAULT_SUMMON_COUNT
 }
 
-/// M25: навык босса — кулдаун, каст (подготовка) и урон/бафф.
+/// M25: навык босса — кулдаун, каст и урон/бафф.
 #[derive(Debug, Clone, serde::Deserialize)]
 pub struct BossSkill {
     pub id: String,
@@ -96,22 +95,21 @@ pub struct BossSkill {
     pub damage: i64,
     #[serde(default)]
     pub cast_s: i64,
-    /// M25: бафф на себя при применении.
     #[serde(default)]
     pub self_buff: Option<BossSelfBuff>,
     #[serde(default)]
     pub effect: Option<BossEffect>,
-    /// M37: призыв мобов при применении («Громкий вой»).
+    /// Призыв мобов при применении.
     #[serde(default)]
     pub summon: Option<BossSummon>,
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
 pub struct BossEffect {
-    /// `stun` | `silence` | `blind` | `bleed` (M37).
+    /// `stun` | `silence` | `blind` | `bleed`.
     pub kind: String,
     pub duration_s: i64,
-    /// M37: для `bleed` — урон в секунду (по умолчанию 1).
+    /// Для `bleed` — урон в секунду.
     #[serde(default)]
     pub value: Option<i64>,
 }
@@ -345,6 +343,7 @@ impl LiveMob {
 }
 
 impl World {
+    /// M109: оглушить моба до `until_ms` (активные приёмы навыков).
     /// M18/F58d: стан моба активен на `now_ms` (атаки пропускаются).
     pub fn mob_stunned(&self, mob_id: &str, now_ms: i64) -> bool {
         self.mobs.get(mob_id).is_some_and(|m| m.stun_until > now_ms)

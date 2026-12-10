@@ -132,6 +132,16 @@ impl Session {
                         warn!("char.create (ресурс): {e}");
                     }
                 }
+                // M109: воин с рождения владеет парным оружием
+                // (две одноручные руки — `session/items.rs`).
+                if cmd.profile == PROFILE_WARRIOR {
+                    if let Err(e) =
+                        db::skills::grant_tx(pool, &row.id, crate::consts::SKILL_DUAL_WIELD, 0, 1)
+                            .await
+                    {
+                        warn!("char.create (парное оружие): {e}");
+                    }
+                }
                 // M28/B2: стартовые сумки (4 слота) — сразу при создании.
                 let inv = &self.state.config.gameplay.inventory;
                 if let Err(e) = db::items::grant_bags(
@@ -543,6 +553,9 @@ impl Session {
         let (talent_state, talent_trees, talent_mods) =
             super::talents::snapshot_parts(pool, &content_snapshot.talents, &row.id, &row.profile)
                 .await;
+        // M109: активные приёмы — навыки по рангу и активные таланты.
+        let abilities =
+            super::talents::char_abilities(&content_snapshot, &skills, &talent_state, &row.profile);
         let recalc = crate::stats::recalculate_with_talents(
             crate::stats::RecalcInput {
                 attrs: &attrs,
@@ -652,6 +665,7 @@ impl Session {
             // M97: изученные таланты и деревья своего класса.
             talents: talent_state,
             talent_trees,
+            abilities,
             attrs,
             skills,
             // Изученные профессии (§6, M12.6).

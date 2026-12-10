@@ -93,10 +93,7 @@ async fn warrior_learns_talents_and_tier_gates() {
 
     // Талант другого класса — отказ.
     let seq = c
-        .send(
-            "cmd/talent.learn",
-            json!({ "talent_id": "mag_fire_ignite" }),
-        )
+        .send("cmd/talent.learn", json!({ "talent_id": "mag_fire_power" }))
         .await;
     assert_eq!(c.ack(seq).await["error"]["code"], "E_REQUIREMENT_ATTR");
 

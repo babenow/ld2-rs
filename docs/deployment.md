@@ -306,6 +306,10 @@ Rate-limit auth-команд по IP (D30) — фиксированное зна
 | `gates` | таблица rank→attr | `{ 10 = 12 }` | Гейты атрибутов → `E_REQUIREMENT_ATTR` |
 | `kill_xp_base` / `kill_xp_per_difficulty` | i64 | `8` / `6` | XP убийства: `base + difficulty×per` |
 
+Активных способностей в `server.toml` нет с M109: приёмы, их цена, кулдаун и эффект
+описаны в контенте — `content/skills.json` (`active`) и `content/talents.json`
+(`talent.active`); правка `server.toml` не требуется.
+
 ### `[gameplay.professions]` (skills.md §8, M12.6)
 
 | Ключ | Тип | Пример | Назначение |

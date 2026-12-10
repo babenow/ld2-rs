@@ -45,11 +45,16 @@ pub async fn reload_state(state: &SharedState) -> Result<ReloadOutcome, ContentE
             warn!("тренировочные рецепты не перезагружены: {e}");
             state.content().trainer_recipes.clone()
         });
+    let skills = content::load_skills(&state.config.world.content_dir).unwrap_or_else(|e| {
+        warn!("навыки не перезагружены: {e}");
+        state.content().skills.clone()
+    });
     state.set_content(ContentState {
         version: report.version.clone(),
         dialogs: report.dialogs,
         shops: report.shops,
         talents,
+        skills,
         trainer_recipes,
     });
     // M70: настройки респавна магазинов живут в мире — обновляем их.

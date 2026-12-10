@@ -16,8 +16,8 @@ mod seed;
 pub use seed::{fingerprint, load, reload, seed, validate};
 
 pub use ld2_content::{
-    load_talents, load_trainer_recipes, ContentExit, ContentGoal, ContentInput, ContentItemDef,
-    ContentLocation, ContentOutput, ContentProfession, ContentQuest, ContentRecipe,
+    load_skills, load_talents, load_trainer_recipes, ContentExit, ContentGoal, ContentInput,
+    ContentItemDef, ContentLocation, ContentOutput, ContentProfession, ContentQuest, ContentRecipe,
     ContentRecipeXp, ContentRequires, ContentSkill, ContentTalent, ContentTalentEffect,
     ContentTalentTree, ContentTool, ContentTrainerRecipe, ContentTrainerRecipes, GameContent,
     CONTENT_FILES, TALENTS_FILE, TRAINER_RECIPES_FILE,

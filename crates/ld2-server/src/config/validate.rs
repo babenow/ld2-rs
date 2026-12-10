@@ -478,20 +478,6 @@ impl Config {
                 out.push("gameplay.resource.energy_regen_s: должен быть > 0".into());
             }
         }
-        for (id, act) in &self.skills.active {
-            if !act.cooldown_s.is_finite() || act.cooldown_s <= 0.0 {
-                out.push(format!("skills.active.{id}.cooldown_s: должен быть > 0"));
-            }
-            if act.damage_mult < 1.0 {
-                out.push(format!("skills.active.{id}.damage_mult: должен быть ≥ 1.0"));
-            }
-            if act.req_rank > self.skills.rank_max {
-                out.push(format!(
-                    "skills.active.{id}.req_rank: больше skills.rank_max ({})",
-                    self.skills.rank_max
-                ));
-            }
-        }
     }
 
     fn check_combat(&self, out: &mut Vec<String>) {

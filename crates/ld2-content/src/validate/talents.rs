@@ -1,6 +1,6 @@
 //! M97: валидация деревьев талантов (`content/talents.json`).
 
-use crate::model::GameContent;
+use crate::model::{ContentAbility, GameContent};
 use std::collections::HashSet;
 
 /// Профили-классы (совпадают с `ld2_server::consts::PROFILE_*`).
@@ -38,6 +38,70 @@ fn is_known_param(param: &str) -> bool {
     ATTRS.contains(&param) || POOLS.contains(&param) || DERIVED.contains(&param)
 }
 
+/// M109: активные приёмы — у навыка (базовый) и у таланта.
+const KINDS: [&str; 4] = ["damage", "heal", "stun", "buff"];
+
+/// Проверить один активный приём; `who` — контекст для сообщения.
+fn validate_ability(
+    who: &str,
+    ability: &ContentAbility,
+    skills: &HashSet<&str>,
+    ids: &mut HashSet<String>,
+    errors: &mut Vec<String>,
+) {
+    let at = format!("{who}/{}", ability.id);
+    if ability.id.trim().is_empty() || ability.name.trim().is_empty() {
+        errors.push(format!("{who}: пустой id или название приёма"));
+    }
+    if !ids.insert(ability.id.clone()) {
+        errors.push(format!("{at}: дубликат id приёма"));
+    }
+    if !KINDS.contains(&ability.kind.as_str()) {
+        errors.push(format!("{at}: неизвестный вид приёма {}", ability.kind));
+    }
+    if ability.cooldown_s <= 0.0 {
+        errors.push(format!("{at}: cooldown_s должен быть > 0"));
+    }
+    if ability.cost < 0 {
+        errors.push(format!("{at}: cost не может быть отрицательным"));
+    }
+    if ability.req_rank == 0 {
+        errors.push(format!("{at}: req_rank должен быть >= 1"));
+    }
+    if let Some(profile) = &ability.profile {
+        if !PROFILES.contains(&profile.as_str()) {
+            errors.push(format!("{at}: неизвестный профиль {profile}"));
+        }
+    }
+    for skill in ability.req_skills.keys() {
+        if !skills.contains(skill.as_str()) {
+            errors.push(format!("{at}: требование по неизвестному навыку {skill}"));
+        }
+    }
+    match ability.kind.as_str() {
+        "damage" | "stun" => {
+            if ability.damage_mult <= 0.0 {
+                errors.push(format!("{at}: damage_mult должен быть > 0"));
+            }
+        }
+        "heal" => {
+            if ability.heal_pct <= 0 {
+                errors.push(format!("{at}: heal_pct должен быть > 0"));
+            }
+        }
+        "buff" if ability.buff_pct <= 0 || ability.buff_s <= 0 => {
+            errors.push(format!("{at}: buff_pct и buff_s должны быть > 0"));
+        }
+        _ => {}
+    }
+    if ability.kind == "stun" && !(1..=100).contains(&ability.stun_chance) {
+        errors.push(format!("{at}: stun_chance должен быть 1..=100"));
+    }
+    if ability.kind == "stun" && ability.stun_s <= 0.0 {
+        errors.push(format!("{at}: stun_s должен быть > 0"));
+    }
+}
+
 /// Проверить деревья талантов; ошибки — фатальные, предупреждения — нет.
 pub(crate) fn validate(
     content: &GameContent,
@@ -48,6 +112,19 @@ pub(crate) fn validate(
     // тогда проверять нечего; при наличии требуем полный набор.
     if content.talents.is_empty() {
         return;
+    }
+    let skills: HashSet<&str> = content.skills.iter().map(|s| s.id.as_str()).collect();
+    let mut ability_ids: HashSet<String> = HashSet::new();
+    for skill in &content.skills {
+        if let Some(active) = &skill.active {
+            validate_ability(
+                &format!("навык {}", skill.id),
+                active,
+                &skills,
+                &mut ability_ids,
+                errors,
+            );
+        }
     }
     let mut tree_by_profile: std::collections::BTreeMap<&str, usize> =
         std::collections::BTreeMap::new();
@@ -73,6 +150,7 @@ pub(crate) fn validate(
         }
 
         let mut tiers: HashSet<u32> = HashSet::with_capacity(tree.talents.len());
+        let mut active_count = 0usize;
         for talent in &tree.talents {
             let who = format!("таланты: {}/{}", tree.id, talent.id);
             if !talent_ids.insert(talent.id.as_str()) {
@@ -84,6 +162,12 @@ pub(crate) fn validate(
             if !(1..=5).contains(&talent.max_rank) {
                 errors.push(format!("{who}: max_rank должен быть 1..=5"));
             }
+            if talent.active.is_some() {
+                active_count += 1;
+                if talent.max_rank > 3 {
+                    errors.push(format!("{who}: активный талант качается до 3"));
+                }
+            }
             if !tiers.insert(talent.tier) {
                 errors.push(format!("{who}: дубликат яруса {}", talent.tier));
             }
@@ -94,8 +178,11 @@ pub(crate) fn validate(
                     talent.requires, talent.tier
                 ));
             }
-            if talent.effects.is_empty() {
+            if talent.effects.is_empty() && talent.active.is_none() {
                 errors.push(format!("{who}: нет эффектов"));
+            }
+            if let Some(active) = &talent.active {
+                validate_ability(&who, active, &skills, &mut ability_ids, errors);
             }
             let mut seen: HashSet<&str> = HashSet::new();
             for effect in &talent.effects {
@@ -115,6 +202,12 @@ pub(crate) fn validate(
                     warnings.push(format!("{who}: параметр {} повторяется", effect.param));
                 }
             }
+        }
+        if active_count != 2 {
+            errors.push(format!(
+                "таланты: дерево {} — активных талантов {active_count} (нужно 2)",
+                tree.id
+            ));
         }
         // Ярусы должны идти подряд 1..N — пропуск делает дерево
         // недостижимым в середине (сервер всё равно проверит requires).
@@ -167,6 +260,19 @@ mod tests {
             54,
             "шесть талантов на дерево"
         );
+        assert_eq!(
+            content.skills.iter().filter(|s| s.active.is_some()).count(),
+            7,
+            "семь базовых приёмов"
+        );
+        for tree in &content.talents {
+            assert_eq!(
+                tree.talents.iter().filter(|t| t.active.is_some()).count(),
+                2,
+                "два активных таланта в дереве {}",
+                tree.id
+            );
+        }
     }
 
     #[test]

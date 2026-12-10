@@ -19,6 +19,7 @@ mod loot;
 mod mobs;
 mod shop;
 mod spawn;
+mod stun;
 
 pub use chars::*;
 pub use entities::*;

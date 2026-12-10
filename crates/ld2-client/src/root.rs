@@ -218,6 +218,8 @@ pub(crate) enum Click {
     },
     UseItem(String),
     PowerStrike,
+    /// M109: применить активный приём навыка/таланта по id.
+    UseAbility(String),
     /// M64: применить ячейку нижней панели действий (ряд, ячейка).
     ActionSlotUse {
         bar: u8,
