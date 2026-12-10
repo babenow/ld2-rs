@@ -147,19 +147,25 @@ def tree(tree_id, profile, name, actives, passives):
         passive(*passives[3], max_rank=5),
     ]
     talents = []
+    # M109-fix: ярус требует столько очков, сколько максимум можно вложить
+    # в предыдущие ярусы, — иначе при разных max_rank часть талантов
+    # недостижима (было 5·(ярус−1), а вся ветка даёт лишь 18 очков).
+    requires = 0
     for tier, row in enumerate(rows, start=1):
+        max_rank = row.get("max_rank", 1)
         talents.append(
             {
                 "id": row["id"],
                 "name": row["name"],
-                "max_rank": row.get("max_rank", 1),
+                "max_rank": max_rank,
                 "tier": tier,
-                "requires": 5 * (tier - 1),
+                "requires": requires,
                 "description": row["description"],
                 "effects": row.get("effects", []),
                 "active": row.get("active"),
             }
         )
+        requires += max_rank
     return {"id": tree_id, "name": name, "profile": profile, "talents": talents}
 
 

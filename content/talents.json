@@ -46,7 +46,7 @@
           "name": "Точность",
           "max_rank": 3,
           "tier": 3,
-          "requires": 10,
+          "requires": 6,
           "description": "+2 точности за ранг.",
           "effects": [
             {
@@ -62,7 +62,7 @@
           "name": "Кровопускание",
           "max_rank": 1,
           "tier": 4,
-          "requires": 15,
+          "requires": 9,
           "description": "+5% шанса крита.",
           "effects": [
             {
@@ -78,7 +78,7 @@
           "name": "Вихрь клинков",
           "max_rank": 3,
           "tier": 5,
-          "requires": 20,
+          "requires": 10,
           "description": "×1.5 урона, +0.3 за ранг.",
           "effects": [],
           "active": {
@@ -98,7 +98,7 @@
           "name": "Мастерство",
           "max_rank": 5,
           "tier": 6,
-          "requires": 25,
+          "requires": 13,
           "description": "+1 силы за ранг.",
           "effects": [
             {
@@ -159,7 +159,7 @@
           "name": "Щит",
           "max_rank": 3,
           "tier": 3,
-          "requires": 10,
+          "requires": 6,
           "description": "+2% шанса блока за ранг.",
           "effects": [
             {
@@ -175,7 +175,7 @@
           "name": "Живучесть",
           "max_rank": 1,
           "tier": 4,
-          "requires": 15,
+          "requires": 9,
           "description": "+3% максимального HP.",
           "effects": [
             {
@@ -191,7 +191,7 @@
           "name": "Последний рубеж",
           "max_rank": 3,
           "tier": 5,
-          "requires": 20,
+          "requires": 10,
           "description": "Лечит 20% HP, +5% за ранг.",
           "effects": [],
           "active": {
@@ -211,7 +211,7 @@
           "name": "Парирование",
           "max_rank": 5,
           "tier": 6,
-          "requires": 25,
+          "requires": 13,
           "description": "+1% шанса парирования за ранг.",
           "effects": [
             {
@@ -270,7 +270,7 @@
           "name": "Жестокость",
           "max_rank": 3,
           "tier": 3,
-          "requires": 10,
+          "requires": 6,
           "description": "+2% шанса крита за ранг.",
           "effects": [
             {
@@ -286,7 +286,7 @@
           "name": "Берсерк",
           "max_rank": 1,
           "tier": 4,
-          "requires": 15,
+          "requires": 9,
           "description": "+10% критического урона.",
           "effects": [
             {
@@ -302,7 +302,7 @@
           "name": "Буйство",
           "max_rank": 3,
           "tier": 5,
-          "requires": 20,
+          "requires": 10,
           "description": "×1.6 урона и 20% шанс оглушить на 1.5 с.",
           "effects": [],
           "active": {
@@ -324,7 +324,7 @@
           "name": "Мощь",
           "max_rank": 5,
           "tier": 6,
-          "requires": 25,
+          "requires": 13,
           "description": "+1 силы за ранг.",
           "effects": [
             {
@@ -383,7 +383,7 @@
           "name": "Выверенный выстрел",
           "max_rank": 3,
           "tier": 3,
-          "requires": 10,
+          "requires": 6,
           "description": "+2% шанса крита за ранг.",
           "effects": [
             {
@@ -399,7 +399,7 @@
           "name": "Бронебой",
           "max_rank": 1,
           "tier": 4,
-          "requires": 15,
+          "requires": 9,
           "description": "+10% критического урона.",
           "effects": [
             {
@@ -415,7 +415,7 @@
           "name": "Дождь стрел",
           "max_rank": 3,
           "tier": 5,
-          "requires": 20,
+          "requires": 10,
           "description": "×1.4 урона, +0.25 за ранг.",
           "effects": [],
           "active": {
@@ -435,7 +435,7 @@
           "name": "Сноровка",
           "max_rank": 5,
           "tier": 6,
-          "requires": 25,
+          "requires": 13,
           "description": "+1 ловкости за ранг.",
           "effects": [
             {
@@ -495,7 +495,7 @@
           "name": "Ловкость",
           "max_rank": 3,
           "tier": 3,
-          "requires": 10,
+          "requires": 6,
           "description": "+1% уклонения за ранг.",
           "effects": [
             {
@@ -511,7 +511,7 @@
           "name": "Закалка",
           "max_rank": 1,
           "tier": 4,
-          "requires": 15,
+          "requires": 9,
           "description": "+5% сопротивления магии.",
           "effects": [
             {
@@ -527,7 +527,7 @@
           "name": "Заживление",
           "max_rank": 3,
           "tier": 5,
-          "requires": 20,
+          "requires": 10,
           "description": "Лечит 15% HP, +4% за ранг.",
           "effects": [],
           "active": {
@@ -547,7 +547,7 @@
           "name": "Здоровье",
           "max_rank": 5,
           "tier": 6,
-          "requires": 25,
+          "requires": 13,
           "description": "+1 выносливости за ранг.",
           "effects": [
             {
@@ -606,7 +606,7 @@
           "name": "Коварство",
           "max_rank": 3,
           "tier": 3,
-          "requires": 10,
+          "requires": 6,
           "description": "+2% урона за ранг.",
           "effects": [
             {
@@ -622,7 +622,7 @@
           "name": "Увёртка",
           "max_rank": 1,
           "tier": 4,
-          "requires": 15,
+          "requires": 9,
           "description": "+5% уклонения.",
           "effects": [
             {
@@ -638,7 +638,7 @@
           "name": "Дымовая завеса",
           "max_rank": 3,
           "tier": 5,
-          "requires": 20,
+          "requires": 10,
           "description": "Оглушает цель на 1.5 с.",
           "effects": [],
           "active": {
@@ -660,7 +660,7 @@
           "name": "Ловкость",
           "max_rank": 5,
           "tier": 6,
-          "requires": 25,
+          "requires": 13,
           "description": "+1 ловкости за ранг.",
           "effects": [
             {
@@ -719,7 +719,7 @@
           "name": "Искра",
           "max_rank": 3,
           "tier": 3,
-          "requires": 10,
+          "requires": 6,
           "description": "+2% шанса маг. крита за ранг.",
           "effects": [
             {
@@ -735,7 +735,7 @@
           "name": "Повелитель огня",
           "max_rank": 1,
           "tier": 4,
-          "requires": 15,
+          "requires": 9,
           "description": "+10% маг. критического урона.",
           "effects": [
             {
@@ -751,7 +751,7 @@
           "name": "Инферно",
           "max_rank": 3,
           "tier": 5,
-          "requires": 20,
+          "requires": 10,
           "description": "×2.6 урона одной цели.",
           "effects": [],
           "active": {
@@ -771,7 +771,7 @@
           "name": "Интеллект",
           "max_rank": 5,
           "tier": 6,
-          "requires": 25,
+          "requires": 13,
           "description": "+1 интеллекта за ранг.",
           "effects": [
             {
@@ -830,7 +830,7 @@
           "name": "Морозная кожа",
           "max_rank": 3,
           "tier": 3,
-          "requires": 10,
+          "requires": 6,
           "description": "+5% сопротивления магии за ранг.",
           "effects": [
             {
@@ -846,7 +846,7 @@
           "name": "Рассеивание",
           "max_rank": 1,
           "tier": 4,
-          "requires": 15,
+          "requires": 9,
           "description": "+5% рассеивания магии.",
           "effects": [
             {
@@ -862,7 +862,7 @@
           "name": "Ледяная нова",
           "max_rank": 3,
           "tier": 5,
-          "requires": 20,
+          "requires": 10,
           "description": "×1.2 урона и 30% шанс оглушить на 2 с.",
           "effects": [],
           "active": {
@@ -884,7 +884,7 @@
           "name": "Мудрость",
           "max_rank": 5,
           "tier": 6,
-          "requires": 25,
+          "requires": 13,
           "description": "+1 интеллекта за ранг.",
           "effects": [
             {
@@ -943,7 +943,7 @@
           "name": "Прозрение",
           "max_rank": 3,
           "tier": 3,
-          "requires": 10,
+          "requires": 6,
           "description": "+2% шанса маг. крита за ранг.",
           "effects": [
             {
@@ -959,7 +959,7 @@
           "name": "Средоточие",
           "max_rank": 1,
           "tier": 4,
-          "requires": 15,
+          "requires": 9,
           "description": "+5% маг. урона.",
           "effects": [
             {
@@ -975,7 +975,7 @@
           "name": "Чародейский барьер",
           "max_rank": 3,
           "tier": 5,
-          "requires": 20,
+          "requires": 10,
           "description": "Лечит 18% HP, +4% за ранг.",
           "effects": [],
           "active": {
@@ -995,7 +995,7 @@
           "name": "Знание",
           "max_rank": 5,
           "tier": 6,
-          "requires": 25,
+          "requires": 13,
           "description": "+1 интеллекта за ранг.",
           "effects": [
             {

@@ -171,7 +171,14 @@ pub(crate) fn validate(
             if !tiers.insert(talent.tier) {
                 errors.push(format!("{who}: дубликат яруса {}", talent.tier));
             }
-            let expected = 5 * talent.tier.saturating_sub(1);
+            // M109-fix: порог яруса — сумма max_rank предыдущих ярусов;
+            // фиксированные 5·(ярус−1) делали глубокие ярусы недостижимыми.
+            let expected: u32 = tree
+                .talents
+                .iter()
+                .filter(|other| other.tier < talent.tier)
+                .map(|other| other.max_rank)
+                .sum();
             if talent.requires != expected {
                 errors.push(format!(
                     "{who}: requires {} для яруса {} (ожидается {expected})",
@@ -280,7 +287,17 @@ mod tests {
         let content = repo_content();
         for tree in &content.talents {
             for talent in &tree.talents {
-                assert_eq!(talent.requires, 5 * (talent.tier - 1));
+                let expected: u32 = tree
+                    .talents
+                    .iter()
+                    .filter(|other| other.tier < talent.tier)
+                    .map(|other| other.max_rank)
+                    .sum();
+                assert_eq!(
+                    talent.requires, expected,
+                    "{}/{}: порог яруса достижим",
+                    tree.id, talent.id
+                );
                 assert!(talent.max_rank <= 5);
                 for effect in &talent.effects {
                     assert!(is_known_param(&effect.param), "{}", effect.param);
