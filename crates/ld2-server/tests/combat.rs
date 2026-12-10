@@ -323,8 +323,11 @@ async fn skill_use_power_strike_gate_damage_and_cooldown() {
 
     // 2) Ранг есть → удар проходит: урон 6 × 1.8 = 10.8 → 11 (§4).
     set_skill_rank(&db_url, &char_id, "sword", 5).await;
-    // M17/F30e: удар стоит25 ярости — даём ресурс (старт — 0).
-    set_resource(&db_url, &char_id, 500, 500).await;
+    // M17/F30e: удар стоит 25 ярости — даём ресурс (старт — 0).
+    // Максимум ярости у воина меньше 500 и зажимается сервером, поэтому
+    // перед каждым ударом пополняем запас из БД (skill.use читает mp_cur
+    // из БД каждый раз).
+    set_resource(&db_url, &char_id, 100, 100).await;
     // Кэш боя обновляется при экипировке: без меча точность остаётся
     // низкой, и проверка попадания становится флейковой.
     let uid = give(&mut c, "armor_bronze").await;
@@ -438,8 +441,11 @@ async fn skill_use_power_strike_kills_and_grants_xp() {
     let ws = common::start_ws_server(&db_url).await;
     let (mut c, _login, char_id) = in_world(&ws).await;
     set_skill_rank(&db_url, &char_id, "sword", 5).await;
-    // M17/F30e: удар стоит25 ярости — даём ресурс (старт — 0).
-    set_resource(&db_url, &char_id, 500, 500).await;
+    // M17/F30e: удар стоит 25 ярости — даём ресурс (старт — 0).
+    // Максимум ярости у воина меньше 500 и зажимается сервером, поэтому
+    // перед каждым ударом пополняем запас из БД (skill.use читает mp_cur
+    // из БД каждый раз).
+    set_resource(&db_url, &char_id, 100, 100).await;
     // Кэш боя обновляется при экипировке: без меча точность остаётся
     // низкой, и проверка попадания становится флейковой.
     let uid = give(&mut c, "armor_bronze").await;
@@ -457,7 +463,7 @@ async fn skill_use_power_strike_kills_and_grants_xp() {
     // Бросок попадания случаен, а точная последовательность ГПСЧ зависит
     // от тиков мобов — при промахе повторяем после кулдауна (до 8 раз).
     let mut hit = None;
-    for attempt in 0..8 {
+    for attempt in 0..12 {
         let seq = c
             .send(
                 "cmd/skill.use",
@@ -465,6 +471,12 @@ async fn skill_use_power_strike_kills_and_grants_xp() {
             )
             .await;
         let ack = c.ack(seq).await;
+        // Ярость могла кончиться после серии промахов — пополняем и
+        // повторяем, не считая это ударом.
+        if ack["error"]["code"] == "E_NOT_ENOUGH_MP" {
+            set_resource(&db_url, &char_id, 100, 100).await;
+            continue;
+        }
         // Кулдаун на сервере округляется вверх до целой секунды —
         // 0.5 с из конфига может держаться до 1 с; ждём retry_after_s.
         if ack["error"]["code"] == "E_COOLDOWN" {
