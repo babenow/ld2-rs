@@ -2,9 +2,9 @@
 """M109: активные и пассивные способности классов (замена M97-генератора).
 
 Пишет `content/skills.json` (поле `active` у 7 базовых навыков) и
-`content/talents.json` (9 деревьев: 2 активных таланта и 4 пассивных;
-ранги 5/1/3/1/3/5 — не все таланты качаются до 5). Скрипт идемпотентен:
-повторный запуск даёт тот же JSON.
+`content/talents.json` (9 деревьев по 12 талантов: 2 активных и 10
+пассивных, по два на ярус; ранги 5/3, 1/2, 3/5, 1/5, 3/3, 5/5 — всего
+41 очко на ветку). Скрипт идемпотентен: повторный запуск даёт тот же JSON.
 """
 
 import json
@@ -137,35 +137,116 @@ def effect(param, value, pct=False):
     return {"param": param, "value": value, "pct": pct}
 
 
+# M110: второй талант в каждом ярусе — вариативность выбора.
+# Ранги дополнений по ярусам: 3/2/5/5/3/5 (итого 23; с базовыми 18 — 41
+# очко на ветку, а на 60 уровне персонаж имеет 51 очко: 1 ветка + ~25%
+# второй).
+EXTRA_RANKS = [3, 2, 5, 5, 3, 5]
+EXTRA = {
+    "war_arms": [
+        ("war_arms_sharpen", "Заточка", "+2% критического урона за ранг.", [effect("crit_damage", 2, True)]),
+        ("war_arms_rend", "Рассечение", "+2% урона за ранг.", [effect("damage", 2, True)]),
+        ("war_arms_stance", "Стойка бойца", "+1% шанса парирования за ранг.", [effect("parry_chance", 1, True)]),
+        ("war_arms_bloodlust", "Жажда крови", "+2% урона за ранг.", [effect("damage", 2, True)]),
+        ("war_arms_battlefury", "Боевая ярость", "+2% шанса крита за ранг.", [effect("crit_chance", 2, True)]),
+        ("war_arms_blademaster", "Мастер клинка", "+2 точности за ранг.", [effect("accuracy", 2)]),
+    ],
+    "war_protection": [
+        ("war_protection_toughness", "Стойкость", "+2% максимального HP за ранг.", [effect("hp", 2, True)]),
+        ("war_protection_reflect", "Отражение", "+1% шанса парирования за ранг.", [effect("parry_chance", 1, True)]),
+        ("war_protection_thick_skin", "Толстая кожа", "+2% брони за ранг.", [effect("armor", 2, True)]),
+        ("war_protection_indomitable", "Несокрушимость", "+3% максимального HP за ранг.", [effect("hp", 3, True)]),
+        ("war_protection_counter", "Контрудар", "+2% шанса блока за ранг.", [effect("block_chance", 2, True)]),
+        ("war_protection_stone_will", "Каменная воля", "+2% сопротивления магии за ранг.", [effect("magic_resist", 2, True)]),
+    ],
+    "war_fury": [
+        ("war_fury_ferocity", "Бешенство", "+1% шанса крита за ранг.", [effect("crit_chance", 1, True)]),
+        ("war_fury_bloodthirst", "Кровожадность", "+2% урона за ранг.", [effect("damage", 2, True)]),
+        ("war_fury_reckless", "Безрассудство", "+3% критического урона за ранг.", [effect("crit_damage", 3, True)]),
+        ("war_fury_frenzy", "Исступление", "+2% шанса крита за ранг.", [effect("crit_chance", 2, True)]),
+        ("war_fury_berserker", "Ярость берсерка", "+3% урона за ранг.", [effect("damage", 3, True)]),
+        ("war_fury_unbroken", "Неукротимость", "+2% максимального HP за ранг.", [effect("hp", 2, True)]),
+    ],
+    "arc_marks": [
+        ("arc_marks_keen_eye", "Наметанный глаз", "+1% шанса крита за ранг.", [effect("crit_chance", 1, True)]),
+        ("arc_marks_quick_shot", "Быстрый выстрел", "+2% урона за ранг.", [effect("damage", 2, True)]),
+        ("arc_marks_sniper", "Снайпер", "+3% критического урона за ранг.", [effect("crit_damage", 3, True)]),
+        ("arc_marks_steady_aim", "Точный глаз", "+2 точности за ранг.", [effect("accuracy", 2)]),
+        ("arc_marks_squall", "Шквал", "+2% урона за ранг.", [effect("damage", 2, True)]),
+        ("arc_marks_hunter", "Охотник", "+2% шанса крита за ранг.", [effect("crit_chance", 2, True)]),
+    ],
+    "arc_survival": [
+        ("arc_survival_forest_spirit", "Дух леса", "+1% уклонения за ранг.", [effect("dodge", 1, True)]),
+        ("arc_survival_tough", "Стойкость охотника", "+2% максимального HP за ранг.", [effect("hp", 2, True)]),
+        ("arc_survival_slip", "Скольжение", "+2% сопротивления магии за ранг.", [effect("magic_resist", 2, True)]),
+        ("arc_survival_nature_ward", "Природная защита", "+2% брони за ранг.", [effect("armor", 2, True)]),
+        ("arc_survival_regen", "Регенерация", "+3% максимального HP за ранг.", [effect("hp", 3, True)]),
+        ("arc_survival_hardy", "Живучесть", "+1 выносливости за ранг.", [effect("vit", 1)]),
+    ],
+    "arc_subtlety": [
+        ("arc_subtlety_shadow_blade", "Клинок из тени", "+1% урона за ранг.", [effect("damage", 1, True)]),
+        ("arc_subtlety_surprise", "Внезапность", "+2% шанса крита за ранг.", [effect("crit_chance", 2, True)]),
+        ("arc_subtlety_poison", "Яд", "+2% урона за ранг.", [effect("damage", 2, True)]),
+        ("arc_subtlety_nimble", "Ловкач", "+3% уклонения за ранг.", [effect("dodge", 3, True)]),
+        ("arc_subtlety_cloak", "Маскировка", "+3% критического урона за ранг.", [effect("crit_damage", 3, True)]),
+        ("arc_subtlety_shade", "Тёмное чутьё", "+2% шанса крита за ранг.", [effect("crit_chance", 2, True)]),
+    ],
+    "mag_fire": [
+        ("mag_fire_heat", "Жар", "+2% маг. критического урона за ранг.", [effect("magic_crit_damage", 2, True)]),
+        ("mag_fire_flash", "Вспышка", "+2% шанса маг. крита за ранг.", [effect("magic_crit_chance", 2, True)]),
+        ("mag_fire_stream", "Пламенный поток", "+2% урона за ранг.", [effect("damage", 2, True)]),
+        ("mag_fire_ash", "Пепел", "+2% маг. критического урона за ранг.", [effect("magic_crit_damage", 2, True)]),
+        ("mag_fire_pyromania", "Пиромания", "+3% урона за ранг.", [effect("damage", 3, True)]),
+        ("mag_fire_incinerate", "Испепеление", "+2% шанса маг. крита за ранг.", [effect("magic_crit_chance", 2, True)]),
+    ],
+    "mag_frost": [
+        ("mag_frost_cold", "Стужа", "+2% сопротивления магии за ранг.", [effect("magic_resist", 2, True)]),
+        ("mag_frost_ice_armor", "Ледяной панцирь", "+2% брони за ранг.", [effect("armor", 2, True)]),
+        ("mag_frost_frost", "Мороз", "+2% урона за ранг.", [effect("damage", 2, True)]),
+        ("mag_frost_deep_freeze", "Промерзание", "+2% шанса маг. крита за ранг.", [effect("magic_crit_chance", 2, True)]),
+        ("mag_frost_shackles", "Ледяные оковы", "+2% сопротивления магии за ранг.", [effect("magic_resist", 2, True)]),
+        ("mag_frost_absolute", "Абсолютный ноль", "+3% маг. критического урона за ранг.", [effect("magic_crit_damage", 3, True)]),
+    ],
+    "mag_arcane": [
+        ("mag_arcane_clarity", "Ясность", "+1% шанса маг. крита за ранг.", [effect("magic_crit_chance", 1, True)]),
+        ("mag_arcane_meditation", "Медитация", "+3% максимальной маны за ранг.", [effect("mp", 3, True)]),
+        ("mag_arcane_weave", "Плетение", "+2% урона за ранг.", [effect("damage", 2, True)]),
+        ("mag_arcane_archmage_power", "Чародейская мощь", "+3% маг. критического урона за ранг.", [effect("magic_crit_damage", 3, True)]),
+        ("mag_arcane_astral", "Астральный щит", "+2% максимального HP за ранг.", [effect("hp", 2, True)]),
+        ("mag_arcane_archmage", "Архимаг", "+2% шанса маг. крита за ранг.", [effect("magic_crit_chance", 2, True)]),
+    ],
+}
+
+
 def tree(tree_id, profile, name, actives, passives):
-    rows = [
-        passive(*passives[0], max_rank=5),
-        talent_active(*actives[0]),
-        passive(*passives[1], max_rank=3),
-        passive(*passives[2], max_rank=1),
-        talent_active(*actives[1], max_rank=3),
-        passive(*passives[3], max_rank=5),
+    """M110: два таланта в каждом ярусе и порог = сумма рангов прошлых ярусов."""
+    extra = EXTRA[tree_id]
+    tiers = [
+        [passive(*passives[0], max_rank=5), passive(*extra[0], max_rank=EXTRA_RANKS[0])],
+        [talent_active(*actives[0]), passive(*extra[1], max_rank=EXTRA_RANKS[1])],
+        [passive(*passives[1], max_rank=3), passive(*extra[2], max_rank=EXTRA_RANKS[2])],
+        [passive(*passives[2], max_rank=1), passive(*extra[3], max_rank=EXTRA_RANKS[3])],
+        [talent_active(*actives[1], max_rank=3), passive(*extra[4], max_rank=EXTRA_RANKS[4])],
+        [passive(*passives[3], max_rank=5), passive(*extra[5], max_rank=EXTRA_RANKS[5])],
     ]
     talents = []
-    # M109-fix: ярус требует столько очков, сколько максимум можно вложить
-    # в предыдущие ярусы, — иначе при разных max_rank часть талантов
-    # недостижима (было 5·(ярус−1), а вся ветка даёт лишь 18 очков).
     requires = 0
-    for tier, row in enumerate(rows, start=1):
-        max_rank = row.get("max_rank", 1)
-        talents.append(
-            {
-                "id": row["id"],
-                "name": row["name"],
-                "max_rank": max_rank,
-                "tier": tier,
-                "requires": requires,
-                "description": row["description"],
-                "effects": row.get("effects", []),
-                "active": row.get("active"),
-            }
-        )
-        requires += max_rank
+    for tier, rows in enumerate(tiers, start=1):
+        for row in rows:
+            talents.append(
+                {
+                    "id": row["id"],
+                    "name": row["name"],
+                    "max_rank": row.get("max_rank", 1),
+                    "tier": tier,
+                    "requires": requires,
+                    "description": row["description"],
+                    "effects": row.get("effects", []),
+                    "active": row.get("active"),
+                }
+            )
+        # Порог следующего яруса — сумма максимумов обоих талантов текущего.
+        requires += sum(row.get("max_rank", 1) for row in rows)
     return {"id": tree_id, "name": name, "profile": profile, "talents": talents}
 
 

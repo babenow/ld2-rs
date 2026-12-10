@@ -65,7 +65,18 @@ impl Root {
                     .font_weight(gpui::FontWeight::BOLD)
                     .child(format!("{} — {spent}", tree.name)),
             );
+            let mut last_tier = 0;
             for talent in &tree.talents {
+                if talent.tier != last_tier {
+                    last_tier = talent.tier;
+                    col = col.child(
+                        div()
+                            .mt(px(4.0))
+                            .text_size(px(crate::ui_tokens::FONT_XS))
+                            .text_color(rgb(pal.muted))
+                            .child(format!("Ярус {}", talent.tier)),
+                    );
+                }
                 col = col.child(self.talent_row(cx, pal, tree, talent, spent, points));
             }
         }

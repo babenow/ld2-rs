@@ -149,7 +149,8 @@ pub(crate) fn validate(
             errors.push(format!("таланты: дерево {} пустое", tree.id));
         }
 
-        let mut tiers: HashSet<u32> = HashSet::with_capacity(tree.talents.len());
+        // M110: в ярусе несколько талантов (вариативность выбора).
+        let mut per_tier: std::collections::BTreeMap<u32, usize> = Default::default();
         let mut active_count = 0usize;
         for talent in &tree.talents {
             let who = format!("таланты: {}/{}", tree.id, talent.id);
@@ -168,9 +169,7 @@ pub(crate) fn validate(
                     errors.push(format!("{who}: активный талант качается до 3"));
                 }
             }
-            if !tiers.insert(talent.tier) {
-                errors.push(format!("{who}: дубликат яруса {}", talent.tier));
-            }
+            *per_tier.entry(talent.tier).or_insert(0) += 1;
             // M109-fix: порог яруса — сумма max_rank предыдущих ярусов;
             // фиксированные 5·(ярус−1) делали глубокие ярусы недостижимыми.
             let expected: u32 = tree
@@ -216,9 +215,18 @@ pub(crate) fn validate(
                 tree.id
             ));
         }
+        // M110: в каждом ярусе минимум два таланта на выбор.
+        for (tier, count) in &per_tier {
+            if *count < 2 {
+                errors.push(format!(
+                    "таланты: дерево {} — в ярусе {tier} талантов {count} (нужно 2)",
+                    tree.id
+                ));
+            }
+        }
         // Ярусы должны идти подряд 1..N — пропуск делает дерево
         // недостижимым в середине (сервер всё равно проверит requires).
-        let mut sorted: Vec<u32> = tree.talents.iter().map(|t| t.tier).collect();
+        let mut sorted: Vec<u32> = per_tier.keys().copied().collect();
         sorted.sort_unstable();
         if sorted.windows(2).any(|w| w[1] != w[0] + 1) {
             warnings.push(format!(
@@ -264,9 +272,19 @@ mod tests {
                 .iter()
                 .map(|t| t.talents.len())
                 .sum::<usize>(),
-            54,
-            "шесть талантов на дерево"
+            108,
+            "двенадцать талантов на дерево"
         );
+        for tree in &content.talents {
+            let points: u32 = tree.talents.iter().map(|t| t.max_rank).sum();
+            assert_eq!(points, 41, "ветка {} стоит 41 очко", tree.id);
+            let mut tiers: std::collections::BTreeMap<u32, usize> = Default::default();
+            for t in &tree.talents {
+                *tiers.entry(t.tier).or_insert(0) += 1;
+            }
+            assert_eq!(tiers.len(), 6, "шесть ярусов в {}", tree.id);
+            assert!(tiers.values().all(|n| *n >= 2), "варианты выбора в ярусах");
+        }
         assert_eq!(
             content.skills.iter().filter(|s| s.active.is_some()).count(),
             7,
