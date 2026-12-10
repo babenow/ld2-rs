@@ -77,7 +77,9 @@ impl Root {
                     cx.notify();
                 });
             });
-        div().flex_grow_1().min_h_0().flex().child(tabs)
+        // M107-fix: flex-**колонка**, иначе Tabs сжимается по контенту и
+        // Ely-слайдеры вкладки «Шрифты» получают нулевую ширину трека.
+        div().flex_grow_1().min_h_0().flex().flex_col().child(tabs)
     }
 
     pub(super) fn settings_dialog(
