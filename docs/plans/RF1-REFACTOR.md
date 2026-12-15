@@ -83,9 +83,9 @@ M42b качество крафта), не меняя игровое поведе
   `tick/combat/resolve.rs` (применение попаданий, лут-события),
   `tick/combat/rage.rs` (ярость/ресурсы); `run.rs` вызывает модули.
 - `crates/ld2-server/src/world/spawn.rs::seed_mobs` (213) → `world/spawn/seed.rs`.
-- `crates/ld2-server/src/tick/jobs.rs` (932, запас −) → `tick/jobs/` (craft,
+- `crates/ld2-server/src/tick/jobs.rs` (804) → `tick/jobs/` (craft,
   respawn, cleanup).
-- `crates/ld2-server/src/content/mod.rs::seed_content` (201, запас 0/1) — остаток
+- `crates/ld2-server/src/content/mod.rs::seed_content` (201) — остаток
   перенос в `content/seed.rs` (M105 уже заложил).
 - Критерии: tick/combat.rs ≤ 600; функций > 200 — нет; боевые e2e
   (combat/spawn/instances-гейты) зелёные.
@@ -136,7 +136,7 @@ M42b качество крафта), не меняя игровое поведе
 
 | Фаза | Почему именно сейчас | Оценка |
 |---|---|---|
-| RF1.1 клиент | M43 (UI профессий) и M42b упираются в запас 0 | 3–4 ветки |
+| RF1.1 клиент | M43 (UI профессий) и M42 упираются в запас 0 | 3–4 ветки |
 | RF1.2 session | M40 подземелья добавят обработчики — нужны свободные лимиты | 3–4 ветки |
 | RF1.3 tick | боевая логика подземелий растёт в этом же файле | 2 ветки |
 | RF1.4 core | l10n блокирует каждую фичу (685 ключей, запас 2) | 1–2 ветки |
